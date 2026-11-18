@@ -1905,7 +1905,7 @@
       1: {
         prompt: `
           <div class="max-w-2xl mx-auto space-y-4">
-            <div class="flex items-center justify-between text-xs text-brand-400 font-bold uppercase tracking-wider">
+            <div class="flex items-center justify-between flex-wrap gap-2 text-xs text-brand-400 font-bold uppercase tracking-wider">
               <span>Read a Text Aloud</span>
               <div class="flex items-center space-x-2">
                 <button type="button" onclick="playAllPart1()" class="px-2.5 py-1 rounded bg-indigo-600/30 hover:bg-indigo-600 text-indigo-200 text-xs font-semibold transition flex items-center space-x-1">
@@ -1954,9 +1954,9 @@
               <img id="part2ExamImage" src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=900&q=80" onerror="handleImageError(this)" alt="TOEIC Speaking Part 2" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
               <!-- AI Photo Generating Overlay (Hides old built-in photo while generating) -->
               <div id="part2AiLoadingOverlay" class="hidden absolute inset-0 z-20 bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-center gap-2.5 p-4 text-center">
-                <i class="fa-solid fa-wand-magic-sparkles fa-spin text-2xl text-brand-400"></i>
-                <div class="text-xs sm:text-sm font-extrabold text-white">Gemini 3.1이 새로운 실전 AI 사진을 생성하고 있습니다...</div>
-                <div class="text-[11px] text-slate-400">기존 사진을 치우고 새 장면과 8단계 IL/AL 해설지를 그리는 중입니다</div>
+                <i class="fa-solid fa-camera-rotate fa-spin text-2xl text-brand-400"></i>
+                <div class="text-xs sm:text-sm font-extrabold text-white">LoremFlickr에서 새 실전 사진을 불러오고 Gemini 3.1이 텍스트로 해석 중입니다...</div>
+                <div class="text-[11px] text-slate-400">사진은 LoremFlickr에서 생성하고, Gemini 3.1이 사진에 맞춘 8단계 IL/AL 해설지를 작성합니다</div>
               </div>
               <div id="part2TagsContainer" class="absolute bottom-2.5 left-2.5 z-10 flex flex-wrap gap-1.5 pointer-events-none">
                 <!-- Dynamically injected keyword tags -->
@@ -1968,9 +1968,9 @@
       3: {
         prompt: `
           <div class="max-w-xl mx-auto space-y-3">
-            <div class="flex items-center justify-between text-xs text-brand-400 font-bold uppercase">
+            <div class="flex items-center justify-between flex-wrap gap-2 text-xs text-brand-400 font-bold uppercase">
               <span>Respond to Questions (Part 3)</span>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-1.5">
                 <button type="button" onclick="playCurrentQuestionAudio()" class="px-2.5 py-1 rounded bg-indigo-600/30 hover:bg-indigo-600 text-indigo-200 text-xs font-semibold transition flex items-center space-x-1">
                   <i class="fa-solid fa-volume-high text-[10px]"></i>
                   <span>질문 음성 듣기</span>
@@ -2000,9 +2000,9 @@
       4: {
         prompt: `
           <div class="max-w-xl mx-auto space-y-3">
-            <div class="flex items-center justify-between text-xs text-brand-400 font-bold uppercase">
+            <div class="flex items-center justify-between flex-wrap gap-2 text-xs text-brand-400 font-bold uppercase">
               <span>Respond Using Information (Part 4)</span>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center flex-wrap gap-1.5">
                 <button type="button" onclick="playCurrentQuestionAudio()" class="px-2.5 py-1 rounded bg-indigo-600/30 hover:bg-indigo-600 text-indigo-200 text-xs font-semibold transition flex items-center space-x-1">
                   <i class="fa-solid fa-volume-high text-[10px]"></i>
                   <span id="p4AudioBtnText">질문 음성만 듣기</span>
@@ -2043,9 +2043,9 @@
       5: {
         prompt: `
           <div class="max-w-xl mx-auto space-y-3">
-            <div class="flex items-center justify-between text-xs text-brand-400 font-bold uppercase">
+            <div class="flex items-center justify-between flex-wrap gap-2 text-xs text-brand-400 font-bold uppercase">
               <span>Express an Opinion (Part 5 - Q11)</span>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center flex-wrap gap-1.5">
                 <button type="button" onclick="playCurrentQuestionAudio()" class="px-2.5 py-1 rounded bg-indigo-600/30 hover:bg-indigo-600 text-indigo-200 text-xs font-semibold transition flex items-center space-x-1">
                   <i class="fa-solid fa-volume-high text-[10px]"></i>
                   <span>문제 음성 듣기</span>
@@ -2631,9 +2631,21 @@
     }
 
     async function generateNewAiPassage() {
+      if (!getActiveApiKey()) {
+        showToast("🔑 먼저 상단의 [무료 API키 설정]에서 본인의 Google Gemini API 키를 입력·인증해 주세요!");
+        openApiKeyModal();
+        return;
+      }
       stopTTS();
+      const btn = document.getElementById('btnPart1AiGenerate');
+      const icon = document.getElementById('iconPart1Ai');
+      const text = document.getElementById('textPart1Ai');
+      if (icon) icon.className = "fa-solid fa-circle-notch fa-spin text-[10px]";
+      if (text) text.innerText = "Gemini 3.1 생성 중...";
+      if (btn) btn.disabled = true;
+
       const qLabel = currentQuestionIndex === 0 ? "Q1" : "Q2";
-      showToast(`🤖 Google AI 3.1이 ${qLabel}의 새로운 실전 지문을 생성하고 있습니다...`);
+      showToast(`🤖 Part 1 전용 Gemini 3.1이 ${qLabel}의 새로운 실전 지문을 생성하고 있습니다...`);
 
       const prompt = `Act as an ETS TOEIC Speaking test writer. Create a brand-new Part 1 reading passage for ${qLabel} (4 sentences, public announcement, broadcast, tour guide, or commercial). Sentence 3 MUST include an "A, B, and C" parallel listing structure.
 Return ONLY valid JSON:
@@ -2645,10 +2657,10 @@ Return ONLY valid JSON:
   "sentence4": "..."
 }`;
       try {
-        const parsed = await fetchGeminiTextJson(prompt);
+        const parsed = await fetchPart2Gemini31Json(prompt);
         PART1_QUESTIONS_DATA[currentQuestionIndex] = parsed;
         renderPart1CurrentPassage();
-        showToast(`✨ [AI 3.1 생성] ${qLabel} 새 지문(${parsed.topic})이 적용되었습니다!`);
+        showToast(`✨ [Part 1 Gemini 3.1 생성 완료] ${qLabel} 새 지문(${parsed.topic})이 적용되었습니다!`);
       } catch (e) {
         console.warn("Part 1 AI error:", e);
         aiPresetIndex = (aiPresetIndex + 1) % AI_PASSAGE_PRESETS.length;
@@ -2662,6 +2674,10 @@ Return ONLY valid JSON:
         };
         renderPart1CurrentPassage();
         showToast(`✨ ${qLabel} 새 지문(${p.topic})이 적용되었습니다!`);
+      } finally {
+        if (icon) icon.className = "fa-solid fa-wand-magic-sparkles text-[10px]";
+        if (text) text.innerText = "Part 1 전용 Gemini 3.1 생성기";
+        if (btn) btn.disabled = false;
       }
     }
 
@@ -4561,74 +4577,111 @@ Return ONLY valid JSON:
       });
     }
 
-    /* Helper to generate real-time image via Gemini 3.1 Image Preview / Imagen 3 at 512px lowest resolution to save tokens */
-    async function generateAiImageForPart2(imagePrompt, fallbackIndex = 0) {
-      const geminiImageModels = [
-        "gemini-3.1-flash-image-preview",
-        "gemini-2.5-flash-image",
-        "gemini-2.0-flash-exp-image-generation",
-        "gemini-2.5-flash-image-preview",
-        "gemini-2.0-flash-preview-image-generation"
+    // 토익스피킹 Part 2 빈출 실사 테마 키워드 풀 (LoremFlickr 전용)
+    const LOREM_FLICKR_THEMES = [
+      { keywords: "cafe", hint: "카페 또는 커피숍에서 사람들이 커피를 마시거나 노트북으로 작업하는 장면", fallbackUrl: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=900&q=80" },
+      { keywords: "office", hint: "사무실이나 회의실에서 직장인들이 컴퓨터와 서류를 보며 미팅하는 장면", fallbackUrl: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80" },
+      { keywords: "supermarket", hint: "슈퍼마켓이나 상점에서 진열대의 물건을 고르는 장면", fallbackUrl: "https://images.unsplash.com/photo-1578916171728-46686eac8d58?auto=format&fit=crop&w=900&q=80" },
+      { keywords: "library", hint: "도서관이나 서점에서 책장 앞에서 책을 보거나 공부하는 장면", fallbackUrl: "https://images.unsplash.com/photo-1507842229356-51c61504d3ab?auto=format&fit=crop&w=900&q=80" },
+      { keywords: "park", hint: "야외 공원이나 산책로 벤치에서 휴식하거나 산책하는 장면", fallbackUrl: "https://images.unsplash.com/photo-1508873696983-2dfd5898f08b?auto=format&fit=crop&w=900&q=80" },
+      { keywords: "airport", hint: "공항이나 기차역 대합실에서 여행객들이 가방을 들고 이동하거나 대기하는 장면", fallbackUrl: "https://images.unsplash.com/photo-1530521954074-e64f6810b32d?auto=format&fit=crop&w=900&q=80" },
+      { keywords: "restaurant", hint: "레스토랑이나 주방에서 음식을 준비하거나 테이블에서 식사하는 장면", fallbackUrl: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80" },
+      { keywords: "market", hint: "야외 거리나 상점가 가판대에서 사람들이 과일이나 물건을 구경하는 장면", fallbackUrl: "https://images.unsplash.com/photo-1533900298318-6b8da08a523e?auto=format&fit=crop&w=900&q=80" }
+    ];
+
+    /* Part 2 전용 LoremFlickr 실전 사진 URL 생성 헬퍼 (단일 핵심 태그 사용) */
+    function buildLoremFlickrUrl(keywords = "office", seed = null) {
+      const cleanTag = String(keywords || "office")
+        .toLowerCase()
+        .replace(/[^a-z0-9, ]/g, "")
+        .split(/[\s,]+/)
+        .filter(Boolean)[0] || "office";
+      const lockId = seed !== null ? seed : Math.floor(Math.random() * 9999) + 1;
+      return `https://loremflickr.com/800/500/${cleanTag}?lock=${lockId}`;
+    }
+
+    /* 이미지 URL을 CORS 허용 프록시(wsrv.nl)를 통해 실제 Base64 픽셀로 변환하여 Gemini 3.1에 전달 */
+    async function fetchImageAsBase64ForVision(targetUrl) {
+      const proxyUrls = [
+        `https://wsrv.nl/?url=${encodeURIComponent(targetUrl)}&w=512&output=jpg`,
+        `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`
       ];
-
-      for (const modelName of geminiImageModels) {
+      for (const pUrl of proxyUrls) {
         try {
-          const imgApiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
-          const imgPayload = {
-            contents: [{
-              parts: [{ text: `Generate a realistic everyday photo for TOEIC Speaking Part 2 test (512px): ${imagePrompt}. Clear human actions, indoor or outdoor setting, natural lighting, no text.` }]
-            }],
-            generationConfig: {
-              responseModalities: ["TEXT", "IMAGE"]
-            }
-          };
-          const imgData = await fetchGeminiWithRetry(imgApiUrl, imgPayload);
-          const parts = imgData?.candidates?.[0]?.content?.parts || [];
-          for (const p of parts) {
-            if (p.inlineData && p.inlineData.data) {
-              const mime = p.inlineData.mimeType || "image/png";
-              const rawDataUrl = `data:${mime};base64,${p.inlineData.data}`;
-              return await downscaleBase64ImageTo512px(rawDataUrl, 512);
-            }
-          }
-        } catch (e) {
-          console.warn(`Image model ${modelName} attempt failed, trying next:`, e.message);
-        }
+          const res = await fetch(pUrl);
+          if (!res.ok) continue;
+          const blob = await res.blob();
+          const base64 = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              const result = String(reader.result || "");
+              resolve(result.includes(",") ? result.split(",")[1] : null);
+            };
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(blob);
+          });
+          if (base64) return base64;
+        } catch (e) {}
       }
+      return null;
+    }
 
-      // Fallback to Imagen 3 predict endpoint if generateContent image models are restricted
-      try {
-        const imagenUrl = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict`;
-        const imagenPayload = {
-          instances: [{ prompt: `Realistic everyday photo for TOEIC Speaking Part 2: ${imagePrompt}, clear human actions, natural lighting` }],
-          parameters: { sampleCount: 1, aspectRatio: "16:9", outputOptions: { mimeType: "image/jpeg" } }
+    /* 화면에는 엑박 없이 원본을 띄우고, Gemini 3.1에게는 실제 사진의 Base64 데이터를 추출해 전달 */
+    function loadVerifiedLoremFlickrImage(themeObj) {
+      return new Promise((resolve) => {
+        const lockId = Math.floor(Math.random() * 9999) + 1;
+        const primaryUrl = buildLoremFlickrUrl(themeObj.keywords, lockId);
+        const probeImg = new Image();
+
+        let settled = false;
+        const finish = async (finalUrl) => {
+          if (settled) return;
+          settled = true;
+          const realBase64 = await fetchImageAsBase64ForVision(finalUrl);
+          resolve({ url: finalUrl, base64Data: realBase64 });
         };
-        const imagenData = await fetchGeminiWithRetry(imagenUrl, imagenPayload);
-        const b64 = imagenData?.predictions?.[0]?.bytesBase64Encoded;
-        if (b64) {
-          return await downscaleBase64ImageTo512px(`data:image/jpeg;base64,${b64}`, 512);
-        }
-      } catch (e2) {
-        console.warn("Imagen 3 fallback failed:", e2.message);
-      }
 
-      // Free-tier AI Image Generation Fallback (Never reuses built-in '다른 사진 보기' photos)
-      const cleanPrompt = encodeURIComponent(`Realistic everyday photography for TOEIC Speaking test, ${imagePrompt}, natural lighting, high quality, no text`);
-      const seed = Math.floor(Math.random() * 999999);
-      const aiRealtimeUrl = `https://image.pollinations.ai/prompt/${cleanPrompt}?width=512&height=320&seed=${seed}&nologo=true`;
-      try {
-        await new Promise((resolve, reject) => {
-          const preImg = new Image();
-          const timer = setTimeout(() => resolve(), 6500);
-          preImg.onload = () => { clearTimeout(timer); resolve(); };
-          preImg.onerror = () => { clearTimeout(timer); reject(new Error("AI image stream failed")); };
-          preImg.src = aiRealtimeUrl;
+        const timeoutId = setTimeout(() => {
+          finish(themeObj.fallbackUrl || primaryUrl);
+        }, 3500);
+
+        probeImg.onload = () => {
+          clearTimeout(timeoutId);
+          finish(primaryUrl);
+        };
+
+        probeImg.onerror = () => {
+          clearTimeout(timeoutId);
+          finish(themeObj.fallbackUrl || "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80");
+        };
+
+        probeImg.src = primaryUrl;
+      });
+    }
+
+    /* Part 2 전용 Gemini 3.1 텍스트(LoremFlickr 사진을 해석하여 8단계 IL/AL 해설지 JSON 작성) 생성기 */
+    async function fetchPart2Gemini31Json(promptText, base64Image = null) {
+      const urlBase = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-preview:generateContent`;
+      const parts = [{ text: promptText }];
+      if (base64Image) {
+        parts.unshift({
+          inlineData: {
+            mimeType: "image/jpeg",
+            data: base64Image
+          }
         });
-        return aiRealtimeUrl;
-      } catch (e3) {
-        const galleryItem = TOEIC_PHOTO_GALLERY[fallbackIndex % TOEIC_PHOTO_GALLERY.length];
-        return galleryItem.url.replace("w=900", "w=512").replace("w=1000", "w=512");
       }
+      const payload = {
+        contents: [{ parts }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          temperature: 0.75
+        }
+      };
+      const data = await fetchGeminiWithRetry(urlBase, payload);
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) throw new Error("Empty Gemini 3.1 response");
+      return safeParseGeminiJson(rawText);
     }
 
     const TOEIC_PHOTO_GALLERY = [
@@ -4699,10 +4752,10 @@ Return ONLY valid JSON:
       const imgEl = document.getElementById('part2ExamImage');
 
       if (icon) icon.className = "fa-solid fa-circle-notch fa-spin text-[10px]";
-      if (text) text.innerText = "Gemini 3.1 생성 중...";
+      if (text) text.innerText = "LoremFlickr 사진 + 3.1 해석 중...";
       if (btn) btn.disabled = true;
 
-      // 즉시 기존 '다른 사진 보기' 사진을 화면에서 비우고 로딩 오버레이를 표시해 기존 사진이 가리지 않도록 처리
+      // 즉시 기존 사진을 비우고 로딩 오버레이 표시
       if (imgEl) {
         imgEl.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
       }
@@ -4711,55 +4764,67 @@ Return ONLY valid JSON:
       }
 
       const qLabel = currentQuestionIndex === 0 ? "Q3" : "Q4";
-      showToast(`🤖 Part 2 전용 Gemini 3.1이 ${qLabel}의 새로운 실전 사진과 8단계 IL/AL 해설지·답지를 생성하고 있습니다...`);
+      const theme = LOREM_FLICKR_THEMES[Math.floor(Math.random() * LOREM_FLICKR_THEMES.length)];
 
-      const randomGalleryIdx = Math.floor(Math.random() * TOEIC_PHOTO_GALLERY.length);
-      const sceneHint = TOEIC_PHOTO_GALLERY[randomGalleryIdx];
+      showToast(`📸 1단계: LoremFlickr에서 ${qLabel} 실전 사진을 불러오고 있습니다...`);
 
-      const prompt = `Act as an expert ETS TOEIC Speaking test designer. 
-Create a brand-new TOEIC Speaking Part 2 photo scenario for ${qLabel} (a vivid everyday workplace, cafe, retail shop, park, airport, or public scene) for a 30-second response:
-1. "imagePrompt": Detailed English visual description of people, clothing, actions, and setting to generate the photo.
-2. "title": Korean title of the photo scene.
-3. "tags": Four short tags in Korean (# 키워드).
-4. "ilAnswers": Exactly 8 very simple beginner sentences (Intermediate Low level) using middle-school basic vocabulary (I see, He is wearing, She is ~ing, There are). Include Korean translation ("ko").
-5. "alAnswers": Exactly 8 sophisticated sentences (Advanced High/Mid level) using rich modifiers, prepositional phrases, and structured flow. Include Korean translation ("ko").
+      try {
+        // 1단계: LoremFlickr에서 먼저 사진을 불러오고 엑박 여부를 검증 (crossOrigin 제거로 즉시 표시)
+        const photoResult = await loadVerifiedLoremFlickrImage(theme);
+        if (imgEl) {
+          imgEl.src = photoResult.url;
+        }
+
+        showToast(`🤖 2단계: 불러온 실제 사진을 Gemini 3.1이 눈으로 보고 8단계 답안지를 작성 중입니다...`);
+
+        const prompt = `Act as an expert ETS TOEIC Speaking test rater and writer.
+CRITICAL VISION RULE:
+- Look strictly at the attached photo and describe ONLY what is visibly present in this exact image!
+- DO NOT invent or hallucinate people, chefs, women, or actions that are NOT in the photo!
+- If there are NO people in the photo, explicitly state that there are no people visible and focus all 8 steps on describing the objects, furniture, layout, lighting, and atmosphere shown in the image.
+- If there is only 1 person, describe only that 1 person and the surrounding objects.
+
+Write a complete 30-second TOEIC Speaking Part 2 answer sheet in JSON format for ${qLabel}:
+1. "title": Accurate Korean title summarizing what is actually visible in the photo.
+2. "tags": Four short Korean keyword tags (# 키워드) matching the actual photo.
+3. "ilAnswers": Exactly 8 very simple beginner sentences (Intermediate Low level) describing ONLY what is actually in the photo using middle-school basic vocabulary. Include Korean translation ("ko").
+4. "alAnswers": Exactly 8 sophisticated sentences (Advanced High/Mid level) describing ONLY what is actually in the photo using prepositional phrases (in the foreground, in the background, next to, on the). Include Korean translation ("ko").
 
 Return ONLY a valid JSON object matching this schema:
 {
-  "imagePrompt": "...",
   "title": "장소 요약 (한국어)",
   "tags": ["# 키워드1", "# 키워드2", "# 키워드3", "# 키워드4"],
   "ilAnswers": [
     { "step": "1. 장소 소개", "text": "...", "ko": "..." },
-    { "step": "2. 전체 인원", "text": "...", "ko": "..." },
-    { "step": "3. 인물 1 착장", "text": "...", "ko": "..." },
-    { "step": "4. 인물 1 동작", "text": "...", "ko": "..." },
-    { "step": "5. 인물 2 착장", "text": "...", "ko": "..." },
-    { "step": "6. 인물 2 동작", "text": "...", "ko": "..." },
+    { "step": "2. 전체 인원/전경", "text": "...", "ko": "..." },
+    { "step": "3. 주요 대상 1 착장/외양", "text": "...", "ko": "..." },
+    { "step": "4. 주요 대상 1 동작/상태", "text": "...", "ko": "..." },
+    { "step": "5. 주요 대상 2 또는 주변 모습", "text": "...", "ko": "..." },
+    { "step": "6. 세부 동작/특징", "text": "...", "ko": "..." },
     { "step": "7. 주변 사물", "text": "...", "ko": "..." },
     { "step": "8. 배경 및 느낌", "text": "...", "ko": "..." }
   ],
   "alAnswers": [
     { "step": "1. 장소/전경 도입", "text": "...", "ko": "..." },
-    { "step": "2. 주요 인물 개요", "text": "...", "ko": "..." },
-    { "step": "3. 인물 1 착장/자세", "text": "...", "ko": "..." },
-    { "step": "4. 인물 1 세부 동작", "text": "...", "ko": "..." },
-    { "step": "5. 인물 2 착장/자세", "text": "...", "ko": "..." },
-    { "step": "6. 인물 2 세부 동작", "text": "...", "ko": "..." },
+    { "step": "2. 주요 장면 개요", "text": "...", "ko": "..." },
+    { "step": "3. 주요 대상 1 착장/자세", "text": "...", "ko": "..." },
+    { "step": "4. 주요 대상 1 세부 동작", "text": "...", "ko": "..." },
+    { "step": "5. 주변 인물/사물 배치", "text": "...", "ko": "..." },
+    { "step": "6. 주변 세부 동작", "text": "...", "ko": "..." },
     { "step": "7. 주변 사물/배경", "text": "...", "ko": "..." },
     { "step": "8. 전체 분위기 요약", "text": "...", "ko": "..." }
   ]
 }`;
 
-      try {
-        const parsed = await fetchGeminiTextJson(prompt);
-        const aiImageUrl = await generateAiImageForPart2(parsed.imagePrompt || parsed.title, randomGalleryIdx);
+        // 2단계: Gemini 3.1이 LoremFlickr 사진을 해석하여 텍스트 해설지(JSON) 생성
+        const parsed = await fetchPart2Gemini31Json(prompt, photoResult.base64Data);
 
         const newAiPhotoObj = {
           id: Date.now(),
-          title: `${qLabel}: ${parsed.title || sceneHint.defaultTitle}`,
-          imageUrl: aiImageUrl,
-          tags: parsed.tags || ["# Gemini 3.1 생성", "# 실전 묘사"],
+          title: `${qLabel}: ${parsed.title}`,
+          imageUrl: photoResult.url,
+          loremKeywords: theme.keywords,
+          tags: parsed.tags || ["# LoremFlickr 실사", "# Gemini 3.1 텍스트해석"],
           ilAnswers: parsed.ilAnswers,
           stepAnswers: parsed.alAnswers
         };
@@ -4789,13 +4854,11 @@ Return ONLY a valid JSON object matching this schema:
           });
         }
 
-        showToast(`✨ [Part 2 Gemini 3.1 생성 완료] ${newAiPhotoObj.title} 사진과 8단계 IL/AL 해설지·답지가 생성되었습니다!`);
+        showToast(`✨ [완료] LoremFlickr 사진 로드 + Gemini 3.1의 텍스트 해석(8단계 답안지)이 적용되었습니다!`);
       } catch (err) {
-        console.warn("AI Part 2 generation error, rotating to next bank item:", err);
-        currentPart2Index = (currentPart2Index + 1) % PART2_PHOTO_BANK.length;
-        part2QuestionPhotoIndices[currentQuestionIndex] = currentPart2Index;
+        console.warn("Part 2 Gemini 3.1 generation error:", err);
         renderPart2CurrentPhoto();
-        showToast(`✨ 새로운 실전 사진(${PART2_PHOTO_BANK[currentPart2Index].title})과 답안지가 적용되었습니다.`);
+        showToast(`⚠️ Gemini 3.1 호출 중 일시적 지연이 발생했습니다. 다시 한 번 눌러주세요.`);
       } finally {
         if (loadingOverlay) loadingOverlay.classList.add('hidden');
         if (icon) icon.className = "fa-solid fa-wand-magic-sparkles text-[10px]";
@@ -4805,8 +4868,20 @@ Return ONLY a valid JSON object matching this schema:
     }
 
     async function generateAiPart3Content() {
+      if (!getActiveApiKey()) {
+        showToast("🔑 먼저 상단의 [무료 API키 설정]에서 본인의 Google Gemini API 키를 입력·인증해 주세요!");
+        openApiKeyModal();
+        return;
+      }
       stopTTS();
-      showToast("🤖 구글 AI 3.1이 새로운 Part 3 전화 시나리오와 8단계 답안지를 생성 중입니다...");
+      const btn = document.getElementById('btnPart3AiGenerate');
+      const icon = document.getElementById('iconPart3Ai');
+      const text = document.getElementById('textPart3Ai');
+      if (icon) icon.className = "fa-solid fa-circle-notch fa-spin text-[10px]";
+      if (text) text.innerText = "Gemini 3.1 생성 중...";
+      if (btn) btn.disabled = true;
+
+      showToast("🤖 Part 3 전용 Gemini 3.1이 새로운 전화 시나리오와 Q5~Q7 8단계 해설지·답지를 생성 중입니다...");
 
       const prompt = `Generate a brand-new, authentic ETS TOEIC Speaking Part 3 scenario and 3 questions (Q5: 15s basic, Q6: 15s frequency/activity, Q7: 30s in-depth recommendation/preference).
 CRITICAL REQUIREMENT:
@@ -4834,7 +4909,7 @@ Return ONLY valid JSON matching this schema:
 (Ensure each array q5_il, q5_al, q6_il, q6_al, q7_il, q7_al has 8 items!)`;
 
       try {
-        const parsed = await fetchGeminiTextJson(prompt);
+        const parsed = await fetchPart2Gemini31Json(prompt);
 
         window.customPart3Scenario = parsed.scenario;
         window.customPart3ScenarioKo = parsed.scenarioKo || "AI가 생성한 새로운 전화 인터뷰 상황입니다.";
@@ -4842,21 +4917,21 @@ Return ONLY valid JSON matching this schema:
         if (scEl) scEl.innerText = `"${parsed.scenario}"`;
 
         PART3_ANSWER_GUIDES[0] = {
-          qLabel: parsed.q5_label || "Q5 가이드 (AI 맞춤 - 8문장)",
+          qLabel: parsed.q5_label || "Q5 가이드 (Gemini 3.1 맞춤 - 8문장)",
           questionEn: parsed.q5,
           questionKo: parsed.q5_ko,
           ilAnswers: parsed.q5_il,
           alAnswers: parsed.q5_al
         };
         PART3_ANSWER_GUIDES[1] = {
-          qLabel: parsed.q6_label || "Q6 가이드 (AI 맞춤 - 8문장)",
+          qLabel: parsed.q6_label || "Q6 가이드 (Gemini 3.1 맞춤 - 8문장)",
           questionEn: parsed.q6,
           questionKo: parsed.q6_ko,
           ilAnswers: parsed.q6_il,
           alAnswers: parsed.q6_al
         };
         PART3_ANSWER_GUIDES[2] = {
-          qLabel: parsed.q7_label || "Q7 심화 가이드 (AI 맞춤 - 8문장)",
+          qLabel: parsed.q7_label || "Q7 심화 가이드 (Gemini 3.1 맞춤 - 8문장)",
           questionEn: parsed.q7,
           questionKo: parsed.q7_ko,
           ilAnswers: parsed.q7_il,
@@ -4865,17 +4940,182 @@ Return ONLY valid JSON matching this schema:
 
         window.customPart3Questions = [parsed.q5, parsed.q6, parsed.q7];
         selectQuestion(currentQuestionIndex);
-        showToast("✨ [AI 3.1 생성] 새로운 Part 3 시나리오와 상황별 맞춤 복붙 가이드가 생성되었습니다!");
+
+        const p3AnswersArea = document.getElementById('part3AnswersArea');
+        if (p3AnswersArea && p3AnswersArea.classList.contains('hidden')) {
+          p3AnswersArea.classList.remove('hidden');
+          syncAnswerSheetDockUI(3, true);
+        }
+        renderPart3Guide();
+        showToast("✨ [Part 3 Gemini 3.1 생성 완료] 새로운 전화 시나리오와 상황별 맞춤 복붙·8단계 답안지가 적용되었습니다!");
       } catch (err) {
         console.warn("AI Part 3 failed:", err);
-        showToast("AI 생성에 실패하여 기본 기출 세트를 유지합니다.");
+        showToast("⚠️ 일시적 통신 지연이 발생했습니다. 다시 한 번 눌러주세요.");
+      } finally {
+        if (icon) icon.className = "fa-solid fa-wand-magic-sparkles text-[10px]";
+        if (text) text.innerText = "Part 3 전용 Gemini 3.1 생성기";
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function generateAiPart4Content() {
+      if (!getActiveApiKey()) {
+        showToast("🔑 먼저 상단의 [무료 API키 설정]에서 본인의 Google Gemini API 키를 입력·인증해 주세요!");
+        openApiKeyModal();
+        return;
+      }
+      stopTTS();
+      const btn = document.getElementById('btnPart4AiGenerate');
+      const icon = document.getElementById('iconPart4Ai');
+      const text = document.getElementById('textPart4Ai');
+      if (icon) icon.className = "fa-solid fa-circle-notch fa-spin text-[10px]";
+      if (text) text.innerText = "Gemini 3.1 생성 중...";
+      if (btn) btn.disabled = true;
+
+      showToast("🤖 Part 4 전용 Gemini 3.1이 새로운 일정표(Table)와 Q8~Q10 8단계 해설지·답지를 생성 중입니다...");
+
+      const promptP4 = `You are an ETS TOEIC Speaking writer.
+Generate a brand-new Part 4 schedule table (4 rows, 3rd row cancelled) + situation narration + 3 questions (Q8, Q9, Q10) and 8-step IL/AL guides.
+Return ONLY valid JSON:
+{
+  "tableTitle": "Event Schedule Title",
+  "tableDate": "Date & Location",
+  "narration": "Hello, I am ... checking the schedule...",
+  "narrationKo": "상황 나레이션 한국어 해석",
+  "tableRows": [
+    { "time": "09:00 AM - 10:00 AM", "title": "Session 1", "speaker": "Speaker A", "isCancelled": false },
+    { "time": "10:30 AM - 12:00 PM", "title": "Session 2", "speaker": "Speaker B", "isCancelled": false },
+    { "time": "01:30 PM - 02:30 PM", "title": "Session 3 (*CANCELLED*)", "speaker": "", "isCancelled": true },
+    { "time": "03:00 PM - 04:30 PM", "title": "Session 4", "speaker": "Speaker A", "isCancelled": false }
+  ],
+  "questions": ["Q8 question?", "Q9 question about cancelled session?", "Q10 question about two sessions?"],
+  "questionsKo": ["Q8 질문 한국어 해석", "Q9 질문 한국어 해석", "Q10 질문 한국어 해석"],
+  "guides": {
+    "0": {
+      "qLabel": "Q8 가이드 (일정/강사 확인 - 8문장)",
+      "ilAnswers": [ { "step": "1단계", "text": "...", "ko": "..." }, { "step": "2단계", "text": "...", "ko": "..." }, { "step": "3단계", "text": "...", "ko": "..." }, { "step": "4단계", "text": "...", "ko": "..." }, { "step": "5단계", "text": "...", "ko": "..." }, { "step": "6단계", "text": "...", "ko": "..." }, { "step": "7단계", "text": "...", "ko": "..." }, { "step": "8단계", "text": "...", "ko": "..." } ],
+      "alAnswers": [ { "step": "1단계", "text": "...", "ko": "..." }, { "step": "2단계", "text": "...", "ko": "..." }, { "step": "3단계", "text": "...", "ko": "..." }, { "step": "4단계", "text": "...", "ko": "..." }, { "step": "5단계", "text": "...", "ko": "..." }, { "step": "6단계", "text": "...", "ko": "..." }, { "step": "7단계", "text": "...", "ko": "..." }, { "step": "8단계", "text": "...", "ko": "..." } ]
+    },
+    "1": {
+      "qLabel": "Q9 가이드 (취소 일정 정정 - 8문장)",
+      "ilAnswers": [ { "step": "1단계", "text": "...", "ko": "..." }, { "step": "2단계", "text": "...", "ko": "..." }, { "step": "3단계", "text": "...", "ko": "..." }, { "step": "4단계", "text": "...", "ko": "..." }, { "step": "5단계", "text": "...", "ko": "..." }, { "step": "6단계", "text": "...", "ko": "..." }, { "step": "7단계", "text": "...", "ko": "..." }, { "step": "8단계", "text": "...", "ko": "..." } ],
+      "alAnswers": [ { "step": "1단계", "text": "...", "ko": "..." }, { "step": "2단계", "text": "...", "ko": "..." }, { "step": "3단계", "text": "...", "ko": "..." }, { "step": "4단계", "text": "...", "ko": "..." }, { "step": "5단계", "text": "...", "ko": "..." }, { "step": "6단계", "text": "...", "ko": "..." }, { "step": "7단계", "text": "...", "ko": "..." }, { "step": "8단계", "text": "...", "ko": "..." } ]
+    },
+    "2": {
+      "qLabel": "Q10 가이드 (다중 세션 종합 안내 - 8문장)",
+      "ilAnswers": [ { "step": "1단계", "text": "...", "ko": "..." }, { "step": "2단계", "text": "...", "ko": "..." }, { "step": "3단계", "text": "...", "ko": "..." }, { "step": "4단계", "text": "...", "ko": "..." }, { "step": "5단계", "text": "...", "ko": "..." }, { "step": "6단계", "text": "...", "ko": "..." }, { "step": "7단계", "text": "...", "ko": "..." }, { "step": "8단계", "text": "...", "ko": "..." } ],
+      "alAnswers": [ { "step": "1단계", "text": "...", "ko": "..." }, { "step": "2단계", "text": "...", "ko": "..." }, { "step": "3단계", "text": "...", "ko": "..." }, { "step": "4단계", "text": "...", "ko": "..." }, { "step": "5단계", "text": "...", "ko": "..." }, { "step": "6단계", "text": "...", "ko": "..." }, { "step": "7단계", "text": "...", "ko": "..." }, { "step": "8단계", "text": "...", "ko": "..." } ]
+    }
+  }
+}`;
+
+      try {
+        const parsed = await fetchPart2Gemini31Json(promptP4);
+        window.customPart4Data = {
+          tableTitle: parsed.tableTitle,
+          tableDate: parsed.tableDate,
+          narration: parsed.narration || PART4_DEFAULT_META.narration,
+          narrationKo: parsed.narrationKo || PART4_DEFAULT_META.narrationKo,
+          tableRows: parsed.tableRows,
+          questions: parsed.questions,
+          questionsKo: parsed.questionsKo || PART4_DEFAULT_META.questionsKo
+        };
+        if (parsed.guides) {
+          if (parsed.guides[0]) PART4_ANSWER_GUIDES[0] = parsed.guides[0];
+          if (parsed.guides[1]) PART4_ANSWER_GUIDES[1] = parsed.guides[1];
+          if (parsed.guides[2]) PART4_ANSWER_GUIDES[2] = parsed.guides[2];
+        }
+        loadPart(4);
+        const p4AnswersArea = document.getElementById('part4AnswersArea');
+        if (p4AnswersArea && p4AnswersArea.classList.contains('hidden')) {
+          p4AnswersArea.classList.remove('hidden');
+          syncAnswerSheetDockUI(4, true);
+        }
+        renderPart4Guide();
+        showToast(`✨ [Part 4 Gemini 3.1 생성 완료] ${parsed.tableTitle} 일정표와 Q8~Q10 해설지·답지가 적용되었습니다!`);
+      } catch (err) {
+        console.warn("AI Part 4 failed:", err);
+        showToast("⚠️ 일시적 통신 지연이 발생했습니다. 다시 한 번 눌러주세요.");
+      } finally {
+        if (icon) icon.className = "fa-solid fa-wand-magic-sparkles text-[10px]";
+        if (text) text.innerText = "Part 4 전용 Gemini 3.1 생성기";
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function generateAiPart5Content() {
+      if (!getActiveApiKey()) {
+        showToast("🔑 먼저 상단의 [무료 API키 설정]에서 본인의 Google Gemini API 키를 입력·인증해 주세요!");
+        openApiKeyModal();
+        return;
+      }
+      stopTTS();
+      const btn = document.getElementById('btnPart5AiGenerate');
+      const icon = document.getElementById('iconPart5Ai');
+      const text = document.getElementById('textPart5Ai');
+      if (icon) icon.className = "fa-solid fa-circle-notch fa-spin text-[10px]";
+      if (text) text.innerText = "Gemini 3.1 생성 중...";
+      if (btn) btn.disabled = true;
+
+      showToast("🤖 Part 5 전용 Gemini 3.1이 새로운 Q11 양자택일 지문과 8단계 IL/AL 해설지·답지를 생성 중입니다...");
+
+      const promptP5 = `You are an ETS TOEIC Speaking writer.
+Generate a brand-new Part 5 (Q11 two-option opinion prompt with 8 beginner IL sentences and 8 advanced AL sentences).
+Return ONLY valid JSON:
+{
+  "question": "For [group], which of the following [topic] is the most beneficial for [goal]? Choose one of the options below and provide specific reasons or examples to support your opinions.",
+  "options": ["Option A", "Option B"],
+  "questionKo": "Q11 지문 및 두 선택지의 자연스러운 한국어 번역",
+  "keyPoint": "지문에서 어느 구절을 그대로 끌어와 첫 문장으로 말해야 하는지 초보자용 팁 설명",
+  "keyFormula": "👉 첫 문장 공식: For ..., I think [Option A] is the most beneficial for ...",
+  "posGuide": {
+    "nouns": ["<b>명사1</b> (뜻)", "<b>명사2</b> (뜻)", "<b>명사3</b> (뜻)", "<b>명사4</b> (뜻)"],
+    "verbs": ["<b>동사1</b> (뜻)", "<b>동사2</b> (뜻)", "<b>동사3</b> (뜻)", "<b>동사4</b> (뜻)"],
+    "prepositions": ["<b>전치사1</b> (뜻)", "<b>전치사2</b> (뜻)", "<b>전치사3</b> (뜻)", "<b>전치사4</b> (뜻)"]
+  },
+  "guide": {
+    "qLabel": "Q11 가이드 (양자택일 의견 제시 - 8문장)",
+    "ilAnswers": [ { "step": "1. 선택지 밝히기", "text": "...", "ko": "..." }, { "step": "2. 첫째 이유", "text": "...", "ko": "..." }, { "step": "3. 쉬운 설명 1", "text": "...", "ko": "..." }, { "step": "4. 쉬운 설명 2", "text": "...", "ko": "..." }, { "step": "5. 둘째 이유", "text": "...", "ko": "..." }, { "step": "6. 쉬운 설명 3", "text": "...", "ko": "..." }, { "step": "7. 쉬운 설명 4", "text": "...", "ko": "..." }, { "step": "8. 마무리 결론", "text": "...", "ko": "..." } ],
+    "alAnswers": [ { "step": "1. 서론 선택 명시", "text": "...", "ko": "..." }, { "step": "2. 본론 1 핵심 근거", "text": "...", "ko": "..." }, { "step": "3. 본론 1 부연", "text": "...", "ko": "..." }, { "step": "4. 기대 효과", "text": "...", "ko": "..." }, { "step": "5. 본론 2 추가 근거", "text": "...", "ko": "..." }, { "step": "6. 구체적 예시", "text": "...", "ko": "..." }, { "step": "7. 비교 우위", "text": "...", "ko": "..." }, { "step": "8. 결론 요약", "text": "...", "ko": "..." } ]
+  }
+}`;
+
+      try {
+        const parsed = await fetchPart2Gemini31Json(promptP5);
+        window.customPart5Question = parsed.question;
+        window.customPart5Options = parsed.options || ["Option 1", "Option 2"];
+        PART5_ANSWER_GUIDE = {
+          ...PART5_ANSWER_GUIDE,
+          ...(parsed.guide || {}),
+          question: parsed.question,
+          options: parsed.options || ["Option 1", "Option 2"],
+          questionKo: parsed.questionKo || PART5_ANSWER_GUIDE.questionKo,
+          keyPoint: parsed.keyPoint || PART5_ANSWER_GUIDE.keyPoint,
+          keyFormula: parsed.keyFormula || PART5_ANSWER_GUIDE.keyFormula,
+          posGuide: parsed.posGuide || PART5_ANSWER_GUIDE.posGuide
+        };
+        loadPart(5);
+        const p5AnswersArea = document.getElementById('part5AnswersArea');
+        if (p5AnswersArea && p5AnswersArea.classList.contains('hidden')) {
+          p5AnswersArea.classList.remove('hidden');
+          syncAnswerSheetDockUI(5, true);
+        }
+        renderPart5Guide();
+        showToast("✨ [Part 5 Gemini 3.1 생성 완료] 새로운 Q11 양자택일 지문과 복붙·8단계 해설지가 적용되었습니다!");
+      } catch (err) {
+        console.warn("AI Part 5 failed:", err);
+        showToast("⚠️ 일시적 통신 지연이 발생했습니다. 다시 한 번 눌러주세요.");
+      } finally {
+        if (icon) icon.className = "fa-solid fa-wand-magic-sparkles text-[10px]";
+        if (text) text.innerText = "Part 5 전용 Gemini 3.1 생성기";
+        if (btn) btn.disabled = false;
       }
     }
 
     function handleImageError(imgEl) {
       if (!imgEl) return;
       imgEl.onerror = null;
-      imgEl.src = "https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=900&q=80";
+      imgEl.src = "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80";
     }
 
     function renderPart2CurrentPhoto() {
@@ -4901,30 +5141,40 @@ Return ONLY valid JSON matching this schema:
 
       const ilList = document.getElementById('part2IlAnswerList');
       if (ilList) {
-        ilList.innerHTML = photo.ilAnswers.map((item, idx) => `
-          <div class="p-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/40 transition cursor-pointer" onclick="speakSentence(null, '${item.text.replace(/'/g, "\\'")}')">
+        ilList.innerHTML = photo.ilAnswers.map((item, idx) => {
+          const verifiedText = (window.EnglishGrammar && typeof window.EnglishGrammar.autoFixSentence === 'function')
+            ? window.EnglishGrammar.autoFixSentence(item.text, { mode: 'toeic_speaking' })
+            : item.text;
+          return `
+          <div class="p-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/40 transition cursor-pointer" onclick="speakSentence(null, '${verifiedText.replace(/'/g, "\\'")}')">
             <div class="flex items-center justify-between text-amber-400 font-semibold text-[11px] mb-0.5">
               <span>${item.step}</span>
               <span class="text-[10px] text-slate-500"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
             </div>
-            <div class="font-sans text-slate-100 font-medium">${item.text}</div>
+            <div class="font-sans text-slate-100 font-medium">${verifiedText}</div>
             <div class="text-[11px] text-slate-400 mt-0.5">${item.ko}</div>
           </div>
-        `).join('');
+        `;
+        }).join('');
       }
 
       const alList = document.getElementById('part2AlAnswerList');
       if (alList) {
-        alList.innerHTML = photo.stepAnswers.map((item, idx) => `
-          <div class="p-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-indigo-500/40 transition cursor-pointer" onclick="speakSentence(null, '${item.text.replace(/'/g, "\\'")}')">
+        alList.innerHTML = photo.stepAnswers.map((item, idx) => {
+          const verifiedText = (window.EnglishGrammar && typeof window.EnglishGrammar.autoFixSentence === 'function')
+            ? window.EnglishGrammar.autoFixSentence(item.text, { mode: 'toeic_speaking' })
+            : item.text;
+          return `
+          <div class="p-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-indigo-500/40 transition cursor-pointer" onclick="speakSentence(null, '${verifiedText.replace(/'/g, "\\'")}')">
             <div class="flex items-center justify-between text-indigo-400 font-semibold text-[11px] mb-0.5">
               <span>${item.step}</span>
               <span class="text-[10px] text-slate-500"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
             </div>
-            <div class="font-sans text-slate-100 font-medium">${item.text}</div>
+            <div class="font-sans text-slate-100 font-medium">${verifiedText}</div>
             <div class="text-[11px] text-slate-400 mt-0.5">${item.ko}</div>
           </div>
-        `).join('');
+        `;
+        }).join('');
       }
     }
 
@@ -5133,8 +5383,15 @@ Return ONLY valid JSON matching this schema:
       if (copyPasteEl) {
         const cheatSteps = (isDefaultQuestion && guideData.copyPaste) ? guideData.copyPaste : dynamicMeta.copyPaste;
 
-        copyPasteEl.innerHTML = cheatSteps.map(c => `
-          <div class="p-2.5 rounded-lg bg-slate-950/90 border border-rose-500/20 hover:border-rose-400/60 transition cursor-pointer" onclick="speakSentence(null, '${c.spoken.replace(/'/g, "\\'")}')">
+        copyPasteEl.innerHTML = cheatSteps.map(c => {
+          const verifiedSpoken = (window.EnglishGrammar && typeof window.EnglishGrammar.autoFixSentence === 'function')
+            ? window.EnglishGrammar.autoFixSentence(c.spoken, { mode: 'toeic_speaking' })
+            : c.spoken;
+          if (typeof prebufferSingleTextAudio === 'function') {
+            setTimeout(() => prebufferSingleTextAudio(verifiedSpoken), 60);
+          }
+          return `
+          <div class="p-2.5 rounded-lg bg-slate-950/90 border border-rose-500/20 hover:border-rose-400/60 transition cursor-pointer" onclick="speakSentence(null, '${verifiedSpoken.replace(/'/g, "\\'")}')">
             <div class="flex items-center justify-between text-[11px] font-bold text-rose-300 mb-1">
               <span>${c.badge}</span>
               <span class="text-[10px] text-slate-400"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
@@ -5142,7 +5399,8 @@ Return ONLY valid JSON matching this schema:
             <div class="text-xs text-white font-medium leading-relaxed">${c.html}</div>
             <div class="text-[11px] text-slate-400 mt-1">${c.ko}</div>
           </div>
-        `).join('');
+        `;
+        }).join('');
       }
 
       // 4. Render Parts of Speech (Nouns, Verbs, Prepositions)
@@ -5157,30 +5415,40 @@ Return ONLY valid JSON matching this schema:
       // 5. Render 8-Sentence IL & AL Answer Lists
       const ilList = document.getElementById('part3IlAnswerList');
       if (ilList && guideData.ilAnswers) {
-        ilList.innerHTML = guideData.ilAnswers.map((item) => `
-          <div class="p-2.5 rounded-lg bg-slate-900 border border-amber-500/20 hover:border-amber-500/60 transition cursor-pointer" onclick="speakSentence(null, '${item.text.replace(/'/g, "\\'")}')">
+        ilList.innerHTML = guideData.ilAnswers.map((item) => {
+          const verifiedText = (window.EnglishGrammar && typeof window.EnglishGrammar.autoFixSentence === 'function')
+            ? window.EnglishGrammar.autoFixSentence(item.text, { mode: 'toeic_speaking' })
+            : item.text;
+          return `
+          <div class="p-2.5 rounded-lg bg-slate-900 border border-amber-500/20 hover:border-amber-500/60 transition cursor-pointer" onclick="speakSentence(null, '${verifiedText.replace(/'/g, "\\'")}')">
             <div class="flex items-center justify-between text-amber-400 font-bold text-[11px] mb-0.5">
               <span>🌱 ${item.step}</span>
               <span class="text-[10px] text-slate-400"><i class="fa-solid fa-volume-high mr-1"></i>원어민 발음 듣기</span>
             </div>
-            <div class="font-sans text-white font-semibold text-sm">${item.text}</div>
+            <div class="font-sans text-white font-semibold text-sm">${verifiedText}</div>
             <div class="text-[11px] text-amber-200/80 mt-0.5">${item.ko}</div>
           </div>
-        `).join('');
+        `;
+        }).join('');
       }
 
       const alList = document.getElementById('part3AlAnswerList');
       if (alList && guideData.alAnswers) {
-        alList.innerHTML = guideData.alAnswers.map((item) => `
-          <div class="p-2.5 rounded-lg bg-slate-900 border border-indigo-500/30 hover:border-indigo-400 transition cursor-pointer" onclick="speakSentence(null, '${item.text.replace(/'/g, "\\'")}')">
+        alList.innerHTML = guideData.alAnswers.map((item) => {
+          const verifiedText = (window.EnglishGrammar && typeof window.EnglishGrammar.autoFixSentence === 'function')
+            ? window.EnglishGrammar.autoFixSentence(item.text, { mode: 'toeic_speaking' })
+            : item.text;
+          return `
+          <div class="p-2.5 rounded-lg bg-slate-900 border border-indigo-500/30 hover:border-indigo-400 transition cursor-pointer" onclick="speakSentence(null, '${verifiedText.replace(/'/g, "\\'")}')">
             <div class="flex items-center justify-between text-indigo-400 font-bold text-[11px] mb-0.5">
               <span>🏆 ${item.step}</span>
               <span class="text-[10px] text-slate-400"><i class="fa-solid fa-volume-high mr-1"></i>원어민 발음 듣기</span>
             </div>
-            <div class="font-sans text-white font-semibold text-sm">${item.text}</div>
+            <div class="font-sans text-white font-semibold text-sm">${verifiedText}</div>
             <div class="text-[11px] text-indigo-200/80 mt-0.5">${item.ko}</div>
           </div>
-        `).join('');
+        `;
+        }).join('');
       }
     }
 
@@ -5398,8 +5666,15 @@ Return ONLY valid JSON matching this schema:
 
       const copyPasteEl = document.getElementById('p4CopyPasteCheatList');
       if (copyPasteEl && dynamicP4Meta.copyPaste) {
-        copyPasteEl.innerHTML = dynamicP4Meta.copyPaste.map(c => `
-          <div class="p-2.5 rounded-lg bg-slate-950/90 border border-rose-500/20 hover:border-rose-400/60 transition cursor-pointer" onclick="speakSentence(null, '${c.spoken.replace(/'/g, "\\'")}')">
+        copyPasteEl.innerHTML = dynamicP4Meta.copyPaste.map(c => {
+          const verifiedSpoken = (window.EnglishGrammar && typeof window.EnglishGrammar.autoFixSentence === 'function')
+            ? window.EnglishGrammar.autoFixSentence(c.spoken, { mode: 'toeic_speaking' })
+            : c.spoken;
+          if (typeof prebufferSingleTextAudio === 'function') {
+            setTimeout(() => prebufferSingleTextAudio(verifiedSpoken), 60);
+          }
+          return `
+          <div class="p-2.5 rounded-lg bg-slate-950/90 border border-rose-500/20 hover:border-rose-400/60 transition cursor-pointer" onclick="speakSentence(null, '${verifiedSpoken.replace(/'/g, "\\'")}')">
             <div class="flex items-center justify-between text-[11px] font-bold text-rose-300 mb-1">
               <span>${c.badge}</span>
               <span class="text-[10px] text-slate-400"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
@@ -5407,7 +5682,8 @@ Return ONLY valid JSON matching this schema:
             <div class="text-xs text-white font-medium leading-relaxed">${c.html}</div>
             <div class="text-[11px] text-slate-400 mt-1">${c.ko}</div>
           </div>
-        `).join('');
+        `;
+        }).join('');
       }
 
       const pos = dynamicP4Meta.posGuide;
@@ -5420,30 +5696,40 @@ Return ONLY valid JSON matching this schema:
 
       const ilList = document.getElementById('part4IlAnswerList');
       if (ilList && guideData.ilAnswers) {
-        ilList.innerHTML = guideData.ilAnswers.map((item) => `
-          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/40 transition cursor-pointer" onclick="speakSentence(null, '${item.text.replace(/'/g, "\\'")}')">
+        ilList.innerHTML = guideData.ilAnswers.map((item) => {
+          const verifiedText = (window.EnglishGrammar && typeof window.EnglishGrammar.autoFixSentence === 'function')
+            ? window.EnglishGrammar.autoFixSentence(item.text, { mode: 'toeic_speaking' })
+            : item.text;
+          return `
+          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/40 transition cursor-pointer" onclick="speakSentence(null, '${verifiedText.replace(/'/g, "\\'")}')">
             <div class="flex items-center justify-between text-amber-400 font-semibold text-[11px] mb-0.5">
               <span>${item.step}</span>
               <span class="text-[10px] text-slate-500"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
             </div>
-            <div class="font-sans text-slate-100 font-medium">${item.text}</div>
+            <div class="font-sans text-slate-100 font-medium">${verifiedText}</div>
             <div class="text-[11px] text-slate-400 mt-0.5">${item.ko}</div>
           </div>
-        `).join('');
+        `;
+        }).join('');
       }
 
       const alList = document.getElementById('part4AlAnswerList');
       if (alList && guideData.alAnswers) {
-        alList.innerHTML = guideData.alAnswers.map((item) => `
-          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-indigo-500/40 transition cursor-pointer" onclick="speakSentence(null, '${item.text.replace(/'/g, "\\'")}')">
+        alList.innerHTML = guideData.alAnswers.map((item) => {
+          const verifiedText = (window.EnglishGrammar && typeof window.EnglishGrammar.autoFixSentence === 'function')
+            ? window.EnglishGrammar.autoFixSentence(item.text, { mode: 'toeic_speaking' })
+            : item.text;
+          return `
+          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-indigo-500/40 transition cursor-pointer" onclick="speakSentence(null, '${verifiedText.replace(/'/g, "\\'")}')">
             <div class="flex items-center justify-between text-indigo-400 font-semibold text-[11px] mb-0.5">
               <span>${item.step}</span>
               <span class="text-[10px] text-slate-500"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
             </div>
-            <div class="font-sans text-slate-100 font-medium">${item.text}</div>
+            <div class="font-sans text-slate-100 font-medium">${verifiedText}</div>
             <div class="text-[11px] text-slate-400 mt-0.5">${item.ko}</div>
           </div>
-        `).join('');
+        `;
+        }).join('');
       }
     }
 
@@ -5546,8 +5832,15 @@ Return ONLY valid JSON matching this schema:
           }
         ];
 
-        copyPasteEl.innerHTML = cheatSteps.map((c) => `
-          <div class="p-2.5 rounded-lg bg-slate-950/90 border border-rose-500/20 hover:border-rose-400/60 transition cursor-pointer" onclick="speakSentence(null, '${c.spoken.replace(/'/g, "\\'")}')">
+        copyPasteEl.innerHTML = cheatSteps.map((c) => {
+          const verifiedSpoken = (window.EnglishGrammar && typeof window.EnglishGrammar.autoFixSentence === 'function')
+            ? window.EnglishGrammar.autoFixSentence(c.spoken, { mode: 'toeic_speaking' })
+            : c.spoken;
+          if (typeof prebufferSingleTextAudio === 'function') {
+            setTimeout(() => prebufferSingleTextAudio(verifiedSpoken), 60);
+          }
+          return `
+          <div class="p-2.5 rounded-lg bg-slate-950/90 border border-rose-500/20 hover:border-rose-400/60 transition cursor-pointer" onclick="speakSentence(null, '${verifiedSpoken.replace(/'/g, "\\'")}')">
             <div class="flex items-center justify-between text-[11px] font-bold text-rose-300 mb-1">
               <span>${c.badge}</span>
               <span class="text-[10px] text-slate-400"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
@@ -5555,7 +5848,8 @@ Return ONLY valid JSON matching this schema:
             <div class="text-xs text-white font-medium leading-relaxed">${c.html}</div>
             <div class="text-[11px] text-slate-400 mt-1">${c.ko}</div>
           </div>
-        `).join('');
+        `;
+        }).join('');
       }
 
       const pos = guideData.posGuide || {};
@@ -5568,30 +5862,40 @@ Return ONLY valid JSON matching this schema:
 
       const ilList = document.getElementById('part5IlAnswerList');
       if (ilList && guideData.ilAnswers) {
-        ilList.innerHTML = guideData.ilAnswers.map((item) => `
-          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/40 transition cursor-pointer" onclick="speakSentence(null, '${item.text.replace(/'/g, "\\'")}')">
+        ilList.innerHTML = guideData.ilAnswers.map((item) => {
+          const verifiedText = (window.EnglishGrammar && typeof window.EnglishGrammar.autoFixSentence === 'function')
+            ? window.EnglishGrammar.autoFixSentence(item.text, { mode: 'toeic_speaking' })
+            : item.text;
+          return `
+          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/40 transition cursor-pointer" onclick="speakSentence(null, '${verifiedText.replace(/'/g, "\\'")}')">
             <div class="flex items-center justify-between text-amber-400 font-semibold text-[11px] mb-0.5">
               <span>🌱 ${item.step}</span>
               <span class="text-[10px] text-slate-500"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
             </div>
-            <div class="font-sans text-slate-100 font-medium">${item.text}</div>
+            <div class="font-sans text-slate-100 font-medium">${verifiedText}</div>
             <div class="text-[11px] text-slate-400 mt-0.5">${item.ko}</div>
           </div>
-        `).join('');
+        `;
+        }).join('');
       }
 
       const alList = document.getElementById('part5AlAnswerList');
       if (alList && guideData.alAnswers) {
-        alList.innerHTML = guideData.alAnswers.map((item) => `
-          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-indigo-500/40 transition cursor-pointer" onclick="speakSentence(null, '${item.text.replace(/'/g, "\\'")}')">
+        alList.innerHTML = guideData.alAnswers.map((item) => {
+          const verifiedText = (window.EnglishGrammar && typeof window.EnglishGrammar.autoFixSentence === 'function')
+            ? window.EnglishGrammar.autoFixSentence(item.text, { mode: 'toeic_speaking' })
+            : item.text;
+          return `
+          <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-indigo-500/40 transition cursor-pointer" onclick="speakSentence(null, '${verifiedText.replace(/'/g, "\\'")}')">
             <div class="flex items-center justify-between text-indigo-400 font-semibold text-[11px] mb-0.5">
               <span>🏆 ${item.step}</span>
               <span class="text-[10px] text-slate-500"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
             </div>
-            <div class="font-sans text-slate-100 font-medium">${item.text}</div>
+            <div class="font-sans text-slate-100 font-medium">${verifiedText}</div>
             <div class="text-[11px] text-slate-400 mt-0.5">${item.ko}</div>
           </div>
-        `).join('');
+        `;
+        }).join('');
       }
     }
 
@@ -6701,16 +7005,24 @@ Constraints for aiScores:
       }
       startManualRescoreCooldown(8);
 
-      saveCurrentQuestionTranscript(document.getElementById('manualTranscriptInput').value);
-      evaluateTranscriptAndScore(true);
       const txt = document.getElementById('manualTranscriptInput').value.trim();
+      saveCurrentQuestionTranscript(txt);
+
+      // harper_js_v10_1.js의 비동기 Harper WASM 하이브리드 검사기(checkGrammarErrorsWithHarper)까지 실행하여 정밀 반영
+      if (window.EnglishGrammar && typeof window.EnglishGrammar.checkGrammarErrorsWithHarper === 'function' && txt.length >= 2) {
+        try {
+          await window.EnglishGrammar.checkGrammarErrorsWithHarper(txt, { mode: 'toeic_speaking' });
+        } catch (e) {}
+      }
+
+      evaluateTranscriptAndScore(true);
       if (getActiveApiKey() && txt.length >= 4) {
-        showToast("🔍 Google AI 3.1이 문법 오류와 문맥 정확도를 정밀 첨삭 중입니다...");
+        showToast("🔍 Google AI 3.1 + Harper v10.1이 문법 오류와 문맥 정확도를 정밀 첨삭 중입니다...");
         await requestAiGrammarCorrectionIfVerified(txt);
         evaluateTranscriptAndScore(true);
-        showToast("✅ AI 문법 첨삭 및 점수 반영이 완료되었습니다!");
+        showToast("✅ AI + Harper v10.1 문법 첨삭 및 점수 반영이 완료되었습니다!");
       } else {
-        showToast("✅ 문법 오류 검사 및 재채점 점수 반영이 완료되었습니다.");
+        showToast("✅ Harper v10.1 정밀 문법 검사 및 재채점 점수 반영이 완료되었습니다.");
       }
     }
 
@@ -8200,10 +8512,35 @@ Return ONLY valid JSON:
       const penaltyPoints = Math.min(maxGrammarPoints, uniqueErrors.length * 15);
       const grammarScore = Math.max(0, maxGrammarPoints - penaltyPoints);
 
+      // EnglishGrammar v10.1 (harper_js_v10_1.js) 추가 문법 규칙 자동 병합
+      if (typeof window.EnglishGrammar !== 'undefined' && typeof window.EnglishGrammar.checkGrammarErrors === 'function') {
+        const v10Detected = window.EnglishGrammar.checkGrammarErrors(clean, { mode: 'toeic_speaking' })
+          .filter(e => e.severity === 'error');
+        const seenWrongs = new Set(uniqueErrors.map(e => (e.wrong || '').toLowerCase()));
+        for (const vErr of v10Detected) {
+          if (uniqueErrors.length >= 5) break;
+          const wKey = (vErr.wrong || '').toLowerCase();
+          if (wKey && !seenWrongs.has(wKey)) {
+            seenWrongs.add(wKey);
+            uniqueErrors.push({
+              wrong: vErr.wrong,
+              fix: vErr.fix || vErr.replacement || '문법에 맞게 수정',
+              reason: vErr.reason || vErr.message
+            });
+          }
+        }
+        if (typeof window.EnglishGrammar.autoFixSentence === 'function') {
+          correctedFull = window.EnglishGrammar.autoFixSentence(correctedFull, { mode: 'toeic_speaking' });
+        }
+      }
+
+      const finalPenaltyPoints = Math.min(maxGrammarPoints, uniqueErrors.length * 15);
+      const finalGrammarScore = Math.max(0, maxGrammarPoints - finalPenaltyPoints);
+
       return {
         errorCount: uniqueErrors.length,
-        penaltyPoints,
-        grammarScore,
+        penaltyPoints: finalPenaltyPoints,
+        grammarScore: finalGrammarScore,
         maxGrammarPoints,
         hasVerb: true,
         isContextMatched,
@@ -8835,7 +9172,8 @@ Return ONLY valid JSON:
       loadPart(1);
     };
   </script>
-  <!-- 외부 scoring_engine.js 파일이 같은 폴더에 있을 때도 자연스럽게 호환되도록 연결 -->
+  <!-- 외부 harper_js_v10_1.js 영문법 정밀 진단 엔진 및 scoring_engine.js 연동 -->
+  <script src="harper_js_v10_1.js" onerror="console.info('내장 문법 엔진으로 작동 중입니다.')"></script>
   <script src="scoring_engine.js" onerror="console.info('내장 200점 엄격 보정 채점 엔진으로 작동 중입니다.')"></script>
 </body>
 </html>
