@@ -184,30 +184,88 @@
     #aiReportCard .grid > div,
     #part1FeedbackDetails .grid > div,
     #part3FeedbackDetails .grid > div,
-    #part3BeginnerAnalysisBox > div,
-    #part4NarrationAndQuestionBox > div,
-    #part5BeginnerAnalysisBox > div,
+    #part3BeginnerAnalysisBox .grid > div,
+    #part4NarrationAndQuestionBox .grid > div,
+    #part5BeginnerAnalysisBox .grid > div,
+    #p3SheetScenarioCard,
+    #p3SheetQuestionCard,
+    #p4SheetNarrationCard,
+    #p4SheetQuestionCard,
+    #p5SheetQuestionCard,
+    #part3BeginnerAnalysisBox .bg-amber-500\/10,
+    #part4NarrationAndQuestionBox .bg-amber-500\/10,
+    #part5BeginnerAnalysisBox .bg-amber-500\/10,
+    #part2AnswersArea .bg-slate-900,
+    #part3AnswersArea .bg-slate-900:not(#part3BeginnerAnalysisBox),
+    #part4AnswersArea .bg-slate-900:not(#part4NarrationAndQuestionBox),
+    #part5AnswersArea .bg-slate-900:not(#part5BeginnerAnalysisBox),
+    #part2IlContent > div:first-child,
+    #part2AlContent > div:first-child,
+    #part3IlContent > div:first-child,
+    #part3AlContent > div:first-child,
+    #part4IlContent > div:first-child,
+    #part4AlContent > div:first-child,
+    #part5IlContent > div:first-child,
+    #part5AlContent > div:first-child,
+    #p3CopyPasteCheatList > div,
+    #p4CopyPasteCheatList > div,
+    #p5CopyPasteCheatList > div,
     #view-rubric .grid > div {
-      background: rgba(255, 255, 255, 0.03) !important;
-      border-color: rgba(255, 255, 255, 0.1) !important;
+      background: rgba(255, 255, 255, 0.04) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
       box-shadow: none !important;
     }
 
-    /* Slightly darker, richer highlight for the critical Copy-Paste Speaking Tip boxes */
+    /* 공식 시험 안내문(Official Test Directions)과 동일한 깔끔한 단일 글래스 톤으로 통일 */
     .copy-paste-tip-box {
-      background: linear-gradient(135deg, rgba(136, 19, 55, 0.42) 0%, rgba(24, 16, 34, 0.65) 100%) !important;
-      border: 1px solid rgba(251, 113, 133, 0.35) !important;
+      background: rgba(255, 255, 255, 0.04) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 1px solid rgba(255, 255, 255, 0.1) !important;
+      box-shadow: none !important;
     }
 
-    /* Flatten nested analysis boxes inside Answer Sheet so there are no boxes-inside-boxes */
-    #part3BeginnerAnalysisBox,
-    #part4NarrationAndQuestionBox,
-    #part5BeginnerAnalysisBox {
+    #p3SheetScenarioCard:hover,
+    #p3SheetQuestionCard:hover,
+    #p4SheetNarrationCard:hover,
+    #p4SheetQuestionCard:hover,
+    #p5SheetQuestionCard:hover,
+    #p3CopyPasteCheatList > div:hover,
+    #p4CopyPasteCheatList > div:hover,
+    #p5CopyPasteCheatList > div:hover {
+      background: rgba(255, 255, 255, 0.08) !important;
+      border-color: rgba(255, 255, 255, 0.18) !important;
+    }
+
+    /* Flatten nested analysis boxes inside Answer Sheet (이중 backdrop-filter 및 여분 테두리 선 완전 제거) */
+    #part3AnswersArea #part3BeginnerAnalysisBox,
+    #part4AnswersArea #part4NarrationAndQuestionBox,
+    #part5AnswersArea #part5BeginnerAnalysisBox {
       background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
       border: none !important;
       border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
       border-radius: 0 !important;
       padding: 0 0 1rem 0 !important;
+    }
+
+    /* 제목 줄 및 레이아웃 래퍼에는 배경색·블러·그림자가 절대 칠해지지 않도록 투명 고정 */
+    #part3BeginnerAnalysisBox > div:first-child,
+    #part4NarrationAndQuestionBox > div:first-child,
+    #part5BeginnerAnalysisBox > div:first-child,
+    #part3BeginnerAnalysisBox > div.grid,
+    #part4NarrationAndQuestionBox > div.grid,
+    #part3BeginnerAnalysisBox > div.space-y-1\.5,
+    #part4NarrationAndQuestionBox > div.space-y-1\.5,
+    #part5BeginnerAnalysisBox > div.space-y-1\.5 {
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
     }
 
     /* 7. Razor-Sharp Text Legibility */
@@ -328,6 +386,8 @@
     #part5AlAnswerList > div {
       border: 1px solid rgba(255, 255, 255, 0.08) !important;
       background: rgba(255, 255, 255, 0.035) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
       box-shadow: none !important;
       transition: background 0.18s ease, border-color 0.18s ease !important;
     }
@@ -800,6 +860,7 @@
                 <span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/30 text-amber-300 font-bold">■ 노란색: 표 화면 그대로 읽기</span>
                 <span class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 font-bold">■ 하늘색: 시간·장소 연결어</span>
                 <span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 font-bold">■ 초록색: 만능 응대 문장</span>
+                <span class="px-2 py-0.5 rounded bg-orange-500/15 border border-orange-400/35 text-orange-300 font-bold">■ 주황색: 생략 가능 (말해도 되고 안 해도 됨)</span>
               </div>
               <div id="p4CopyPasteCheatList" class="space-y-1.5 text-xs">
                 <!-- Dynamically populated copy-paste cheat blocks for Q8, Q9, Q10 -->
@@ -4675,13 +4736,140 @@ Return ONLY valid JSON:
         contents: [{ parts }],
         generationConfig: {
           responseMimeType: "application/json",
-          temperature: 0.75
+          temperature: 0.75,
+          maxOutputTokens: 8192
         }
       };
       const data = await fetchGeminiWithRetry(urlBase, payload);
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (!rawText) throw new Error("Empty Gemini 3.1 response");
       return safeParseGeminiJson(rawText);
+    }
+
+    /**
+     * [전 파트 8문장 고정 안전장치]
+     * Part 2, 3, 4, 5의 초보자(IL) / 고득점(AL) 답안 배열을 항상 정확히 8개로 고정합니다.
+     * AI 응답이 8개 미만으로 오더라도 해당 파트·등급의 보충 문장으로 채워 8개를 보장합니다.
+     */
+    function ensureExactlyEightSteps(rawList, partNum = 4, qIdx = 0, level = 'il') {
+      const fallbackByPart = {
+        2: {
+          il: [
+            { step: "1. 장소 소개", text: "This picture was taken in a busy everyday place.", ko: "이 사진은 활기찬 일상 공간에서 찍혔습니다." },
+            { step: "2. 전체 모습", text: "I can see the main scene very clearly.", ko: "전체 장면이 매우 선명하게 보입니다." },
+            { step: "3. 주요 대상 1", text: "In the center, there is a main focus of the photo.", ko: "중앙에 사진의 주요 대상이 있습니다." },
+            { step: "4. 세부 모습 1", text: "Everything in the front looks very neat and clear.", ko: "앞쪽의 모든 모습이 매우 깔끔하고 선명해 보입니다." },
+            { step: "5. 주요 대상 2", text: "Next to it, I can also see other items nearby.", ko: "그 옆에는 주변의 다른 사물들도 보입니다." },
+            { step: "6. 세부 모습 2", text: "They are placed nicely in the space.", ko: "그것들은 공간 안에 보기 좋게 배치되어 있습니다." },
+            { step: "7. 배경 및 조명", text: "In the background, the lighting looks bright and natural.", ko: "배경의 조명은 밝고 자연스러워 보입니다." },
+            { step: "8. 전체 분위기", text: "Overall, the scene looks very pleasant and peaceful.", ko: "전반적으로 장면이 매우 쾌적하고 평화로워 보입니다." }
+          ],
+          al: [
+            { step: "1. 장소/전경 도입", text: "This picture captures a vivid everyday setting in natural lighting.", ko: "이 사진은 자연스러운 조명 속 생생한 일상 공간을 담고 있습니다." },
+            { step: "2. 중심 장면 개요", text: "In the foreground, the primary elements of the scene are clearly visible.", ko: "전경에는 장면의 핵심 요소들이 뚜렷하게 보입니다." },
+            { step: "3. 주요 대상 묘사 1", text: "Toward the center of the frame, the main subject draws immediate attention.", ko: "화면 중앙 쪽으로 주요 대상이 시선을 사로잡습니다." },
+            { step: "4. 세부 특징 묘사 1", text: "Various details and textures are arranged neatly within the focal area.", ko: "초점 구역 안에 다양한 디테일과 질감이 깔끔하게 정돈되어 있습니다." },
+            { step: "5. 주변 배치 묘사", text: "Adjacent to the center, additional objects complement the surrounding space.", ko: "중앙 옆으로는 추가 사물들이 주변 공간과 조화를 이루고 있습니다." },
+            { step: "6. 공간 구조 설명", text: "The layout appears well-organized and practical for everyday use.", ko: "전체 배치가 일상적으로 이용하기에 잘 정돈되고 실용적으로 보입니다." },
+            { step: "7. 배경 및 채광", text: "In the softly lit background, the environment looks clean and inviting.", ko: "부드럽게 비추는 배경 속 환경이 깨끗하고 매력적으로 보입니다." },
+            { step: "8. 전체 분위기 요약", text: "Overall, the atmosphere feels calm, orderly, and visually engaging.", ko: "전반적으로 분위기가 차분하고 정돈되어 있으며 인상적으로 느껴집니다." }
+          ]
+        },
+        3: {
+          il: [
+            { step: "1. 핵심 답변", text: "I have a clear answer to this question.", ko: "이 질문에 대해 명확한 답변이 있습니다." },
+            { step: "2. 기본 설명", text: "It is a very important part of my daily life.", ko: "그것은 제 일상생활에서 매우 중요한 부분입니다." },
+            { step: "3. 첫째 이유", text: "First, it is very convenient and easy for me.", ko: "첫째, 저에게 매우 편리하고 쉽습니다." },
+            { step: "4. 부연 설명 1", text: "It helps me save a lot of time every week.", ko: "매주 많은 시간을 절약하는 데 도움이 됩니다." },
+            { step: "5. 둘째 이유", text: "Second, the cost is very reasonable.", ko: "둘째, 비용도 매우 합리적입니다." },
+            { step: "6. 부연 설명 2", text: "I also enjoy doing it with my friends or family.", ko: "또한 친구나 가족과 함께하는 것도 즐깁니다." },
+            { step: "7. 긍정적 효과", text: "It always makes me feel happy and relaxed.", ko: "항상 저를 행복하고 편안하게 만들어 줍니다." },
+            { step: "8. 마무리 결론", text: "For these reasons, I really like it.", ko: "이러한 이유들로 저는 그것을 정말 좋아합니다." }
+          ],
+          al: [
+            { step: "1. 고득점 도입", text: "To answer your question directly, I have a strong preference regarding this topic.", ko: "질문에 바로 답하자면, 저는 이 주제에 대해 확고한 선호가 있습니다." },
+            { step: "2. 배경 설명", text: "It fits seamlessly into my regular weekly routine and personal lifestyle.", ko: "그것은 제 정기적인 주간 루틴과 라이프스타일에 자연스럽게 어울립니다." },
+            { step: "3. 첫째 핵심 근거", text: "First of all, it offers remarkable convenience and saves valuable time.", ko: "무엇보다도 뛰어난 편리함을 제공하고 귀중한 시간을 절약해 줍니다." },
+            { step: "4. 구체적 부연", text: "Having such an efficient option makes managing a busy schedule much easier.", ko: "이처럼 효율적인 선택지가 있으면 바쁜 일정을 관리하기가 훨씬 수월합니다." },
+            { step: "5. 둘째 핵심 근거", text: "Furthermore, it provides great overall value for the time and money spent.", ko: "더 나아가 투자한 시간과 비용 대비 전반적인 만족도가 매우 높습니다." },
+            { step: "6. 개인 경험 예시", text: "Whenever I take part in it, I feel noticeably more refreshed and energized.", ko: "참여할 때마다 눈에 띄게 상쾌하고 활력이 생기는 것을 느낍니다." },
+            { step: "7. 추가 장점", text: "It also gives me a wonderful chance to unwind and relieve daily stress.", ko: "일상의 스트레스를 풀고 긴장을 완화할 수 있는 훌륭한 기회도 줍니다." },
+            { step: "8. 결론 요약", text: "Therefore, it remains my top choice and I would gladly recommend it.", ko: "따라서 그것은 언제나 저의 최우선 선택이며 기꺼이 추천하고 싶습니다." }
+          ]
+        },
+        4: {
+          il: [
+            { step: "1. 인사 및 확인", text: "Sure, I can check the schedule for you right now.", ko: "네, 지금 바로 일정표를 확인해 드리겠습니다." },
+            { step: "2. 기본 안내", text: "According to the table, all key details are clearly listed.", ko: "표에 따르면 모든 핵심 세부 사항이 명확히 적혀 있습니다." },
+            { step: "3. 핵심 정보 1", text: "Please check the exact time and title on the chart.", ko: "표에 적힌 정확한 시간과 제목을 확인해 주세요." },
+            { step: "4. 핵심 정보 2", text: "Make sure to note the venue and any special conditions.", ko: "장소와 특별 안내 사항도 꼭 메모해 두세요." },
+            { step: "5. 추가 안내 1", text: "There are also other helpful details shown on the schedule.", ko: "일정표에 다른 유용한 세부 정보도 함께 나와 있습니다." },
+            { step: "6. 추가 안내 2", text: "Arriving ten minutes early is always a good idea.", ko: "10분 일찍 도착하시는 것이 언제나 좋습니다." },
+            { step: "7. 확인 당부", text: "Please double-check the updated details before you attend.", ko: "참석하시기 전에 변경된 세부 사항을 꼭 다시 확인해 주세요." },
+            { step: "8. 마무리 인사", text: "Let me know if you have any other questions. Thank you!", ko: "다른 질문이 있으시면 언제든 말씀해 주세요. 감사합니다!" }
+          ],
+          al: [
+            { step: "1. 정중한 응대", text: "Certainly, I would be happy to verify the exact details on the schedule for you.", ko: "네, 일정표의 정확한 세부 사항을 기꺼이 확인해 드리겠습니다." },
+            { step: "2. 표 정보 도입", text: "According to the latest timetable provided, here is the information you need.", ko: "제공된 최신 시간표에 따르면 필요한 정보는 다음과 같습니다." },
+            { step: "3. 핵심 세부 1", text: "First, please pay close attention to the scheduled time and title listed.", ko: "먼저 표에 기재된 예정 시각과 제목을 잘 확인해 주시기 바랍니다." },
+            { step: "4. 핵심 세부 2", text: "In addition, the venue, fee, or speaker details are specified right next to it.", ko: "또한 장소, 비용 또는 담당자 세부 정보도 바로 옆에 명시되어 있습니다." },
+            { step: "5. 변동/조건 안내", text: "Please also keep in mind any special notes or changes highlighted on the chart.", ko: "표에 강조된 특별 안내 사항이나 변경 사항도 꼭 유념해 주세요." },
+            { step: "6. 참석 준비 팁", text: "We recommend arriving slightly ahead of schedule so you can get settled comfortably.", ko: "여유롭게 자리 잡으실 수 있도록 예정 시각보다 조금 일찍 도착하시는 것을 권장합니다." },
+            { step: "7. 추가 지원 안내", text: "If any further updates occur, our staff will inform you immediately.", ko: "추가 변동 사항이 생기면 저희 직원이 즉시 안내해 드리겠습니다." },
+            { step: "8. 마무리 인사", text: "Please feel free to reach out if there is anything else I can assist you with.", ko: "그 밖에 도와드릴 사항이 있으면 언제든 편하게 문의해 주세요." }
+          ]
+        },
+        5: {
+          il: [
+            { step: "1. 선택지 밝히기", text: "I strongly believe the first option is the most beneficial choice.", ko: "저는 첫 번째 선택지가 가장 유익한 선택이라고 굳게 믿습니다." },
+            { step: "2. 첫째 이유", text: "First, it helps people save a lot of time and money.", ko: "첫째, 사람들이 많은 시간과 비용을 절약하도록 도와줍니다." },
+            { step: "3. 쉬운 설명 1", text: "In our busy lives, saving time is very important.", ko: "바쁜 일상 속에서 시간을 아끼는 것은 매우 중요합니다." },
+            { step: "4. 쉬운 설명 2", text: "People can use that extra time to rest or study.", ko: "사람들은 그 여유 시간을 쉬거나 공부하는 데 쓸 수 있습니다." },
+            { step: "5. 둘째 이유", text: "Second, it reduces stress and improves daily satisfaction.", ko: "둘째, 스트레스를 줄이고 일상 만족도를 높여 줍니다." },
+            { step: "6. 쉬운 설명 3", text: "When people feel comfortable, they can focus much better.", ko: "사람들이 편안함을 느끼면 훨씬 더 잘 집중할 수 있습니다." },
+            { step: "7. 쉬운 설명 4", text: "This naturally leads to better results for everyone.", ko: "이것은 자연스럽게 모두에게 더 좋은 결과로 이어집니다." },
+            { step: "8. 마무리 결론", text: "For these reasons, this option is definitely the best choice.", ko: "이러한 이유들로 이 선택지가 단연 최고의 선택입니다." }
+          ],
+          al: [
+            { step: "1. 서론 선택 명시", text: "Between the two options, I firmly believe the first choice is far more beneficial overall.", ko: "두 가지 선택지 중에서 저는 첫 번째 선택이 전반적으로 훨씬 더 유익하다고 굳게 믿습니다." },
+            { step: "2. 본론 1 핵심 근거", text: "First of all, it significantly enhances efficiency while saving valuable time and resources.", ko: "무엇보다도 귀중한 시간과 자원을 절약하면서 효율성을 크게 높여 줍니다." },
+            { step: "3. 본론 1 부연", text: "In today's fast-paced environment, minimizing unnecessary hassle is a major advantage.", ko: "오늘날처럼 빠르게 돌아가는 환경에서는 불필요한 번거로움을 줄이는 것이 큰 강점입니다." },
+            { step: "4. 기대 효과", text: "This allows individuals to focus their energy on more meaningful priorities.", ko: "이를 통해 개인이 더 의미 있는 우선순위에 에너지를 집중할 수 있습니다." },
+            { step: "5. 본론 2 추가 근거", text: "Furthermore, it promotes greater long-term satisfaction and reduces everyday stress.", ko: "더 나아가 장기적인 만족도를 높이고 일상적인 스트레스를 줄여 줍니다." },
+            { step: "6. 구체적 예시", text: "For instance, from my personal experience, adopting this approach consistently produced better outcomes.", ko: "예를 들어 제 개인적인 경험상 이 방식을 택했을 때 늘 더 나은 결과가 나왔습니다." },
+            { step: "7. 비교 우위", text: "Compared to the alternative, it offers far more practical flexibility and reliability.", ko: "다른 대안에 비해 훨씬 더 실용적인 유연성과 안정성을 제공합니다." },
+            { step: "8. 결론 요약", text: "Therefore, this option is undoubtedly the smartest and most effective choice.", ko: "따라서 이 선택지가 단연 가장 현명하고 효과적인 선택임에 틀림없습니다." }
+          ]
+        }
+      };
+
+      const validItems = Array.isArray(rawList)
+        ? rawList
+            .filter(item => item && typeof item.text === 'string' && item.text.trim().length > 0)
+            .map((item, i) => ({
+              step: item.step || `${i + 1}단계`,
+              text: item.text.trim(),
+              ko: (item.ko && String(item.ko).trim()) || "핵심 표현을 자연스럽게 발화해 보세요."
+            }))
+        : [];
+
+      if (validItems.length >= 8) {
+        return validItems.slice(0, 8);
+      }
+
+      const pool = (fallbackByPart[partNum] && fallbackByPart[partNum][level]) || fallbackByPart[4].il;
+      const result = [...validItems];
+      let poolIdx = result.length;
+      while (result.length < 8) {
+        const fb = pool[poolIdx % pool.length];
+        result.push({
+          step: `${result.length + 1}단계`,
+          text: fb.text,
+          ko: fb.ko
+        });
+        poolIdx++;
+      }
+      return result.slice(0, 8);
     }
 
     const TOEIC_PHOTO_GALLERY = [
@@ -4722,7 +4910,8 @@ Return ONLY valid JSON:
             contents: [{ parts: [{ text: promptText }] }],
             generationConfig: {
               responseMimeType: "application/json",
-              temperature: 0.85
+              temperature: 0.85,
+              maxOutputTokens: 8192
             }
           };
           const data = await fetchGeminiWithRetry(urlBase, payload);
@@ -4825,8 +5014,8 @@ Return ONLY a valid JSON object matching this schema:
           imageUrl: photoResult.url,
           loremKeywords: theme.keywords,
           tags: parsed.tags || ["# LoremFlickr 실사", "# Gemini 3.1 텍스트해석"],
-          ilAnswers: parsed.ilAnswers,
-          stepAnswers: parsed.alAnswers
+          ilAnswers: ensureExactlyEightSteps(parsed.ilAnswers, 2, currentQuestionIndex, 'il'),
+          stepAnswers: ensureExactlyEightSteps(parsed.alAnswers || parsed.stepAnswers, 2, currentQuestionIndex, 'al')
         };
 
         PART2_PHOTO_BANK.unshift(newAiPhotoObj);
@@ -4920,22 +5109,22 @@ Return ONLY valid JSON matching this schema:
           qLabel: parsed.q5_label || "Q5 가이드 (Gemini 3.1 맞춤 - 8문장)",
           questionEn: parsed.q5,
           questionKo: parsed.q5_ko,
-          ilAnswers: parsed.q5_il,
-          alAnswers: parsed.q5_al
+          ilAnswers: ensureExactlyEightSteps(parsed.q5_il, 3, 0, 'il'),
+          alAnswers: ensureExactlyEightSteps(parsed.q5_al, 3, 0, 'al')
         };
         PART3_ANSWER_GUIDES[1] = {
           qLabel: parsed.q6_label || "Q6 가이드 (Gemini 3.1 맞춤 - 8문장)",
           questionEn: parsed.q6,
           questionKo: parsed.q6_ko,
-          ilAnswers: parsed.q6_il,
-          alAnswers: parsed.q6_al
+          ilAnswers: ensureExactlyEightSteps(parsed.q6_il, 3, 1, 'il'),
+          alAnswers: ensureExactlyEightSteps(parsed.q6_al, 3, 1, 'al')
         };
         PART3_ANSWER_GUIDES[2] = {
           qLabel: parsed.q7_label || "Q7 심화 가이드 (Gemini 3.1 맞춤 - 8문장)",
           questionEn: parsed.q7,
           questionKo: parsed.q7_ko,
-          ilAnswers: parsed.q7_il,
-          alAnswers: parsed.q7_al
+          ilAnswers: ensureExactlyEightSteps(parsed.q7_il, 3, 2, 'il'),
+          alAnswers: ensureExactlyEightSteps(parsed.q7_al, 3, 2, 'al')
         };
 
         window.customPart3Questions = [parsed.q5, parsed.q6, parsed.q7];
@@ -4972,42 +5161,9 @@ Return ONLY valid JSON matching this schema:
       if (text) text.innerText = "Gemini 3.1 생성 중...";
       if (btn) btn.disabled = true;
 
-      showToast("🤖 Part 4 전용 Gemini 3.1이 새로운 일정표(Table)와 Q8~Q10 8단계 해설지·답지를 생성 중입니다...");
+      showToast("🤖 Part 4 전용 Gemini 3.1이 최신 실전 기출 유형을 반영한 일정표와 Q8~Q10 해설지·답지를 생성 중입니다...");
 
-      const promptP4 = `You are an ETS TOEIC Speaking writer.
-Generate a brand-new Part 4 schedule table (4 rows, 3rd row cancelled) + situation narration + 3 questions (Q8, Q9, Q10) and 8-step IL/AL guides.
-Return ONLY valid JSON:
-{
-  "tableTitle": "Event Schedule Title",
-  "tableDate": "Date & Location",
-  "narration": "Hello, I am ... checking the schedule...",
-  "narrationKo": "상황 나레이션 한국어 해석",
-  "tableRows": [
-    { "time": "09:00 AM - 10:00 AM", "title": "Session 1", "speaker": "Speaker A", "isCancelled": false },
-    { "time": "10:30 AM - 12:00 PM", "title": "Session 2", "speaker": "Speaker B", "isCancelled": false },
-    { "time": "01:30 PM - 02:30 PM", "title": "Session 3 (*CANCELLED*)", "speaker": "", "isCancelled": true },
-    { "time": "03:00 PM - 04:30 PM", "title": "Session 4", "speaker": "Speaker A", "isCancelled": false }
-  ],
-  "questions": ["Q8 question?", "Q9 question about cancelled session?", "Q10 question about two sessions?"],
-  "questionsKo": ["Q8 질문 한국어 해석", "Q9 질문 한국어 해석", "Q10 질문 한국어 해석"],
-  "guides": {
-    "0": {
-      "qLabel": "Q8 가이드 (일정/강사 확인 - 8문장)",
-      "ilAnswers": [ { "step": "1단계", "text": "...", "ko": "..." }, { "step": "2단계", "text": "...", "ko": "..." }, { "step": "3단계", "text": "...", "ko": "..." }, { "step": "4단계", "text": "...", "ko": "..." }, { "step": "5단계", "text": "...", "ko": "..." }, { "step": "6단계", "text": "...", "ko": "..." }, { "step": "7단계", "text": "...", "ko": "..." }, { "step": "8단계", "text": "...", "ko": "..." } ],
-      "alAnswers": [ { "step": "1단계", "text": "...", "ko": "..." }, { "step": "2단계", "text": "...", "ko": "..." }, { "step": "3단계", "text": "...", "ko": "..." }, { "step": "4단계", "text": "...", "ko": "..." }, { "step": "5단계", "text": "...", "ko": "..." }, { "step": "6단계", "text": "...", "ko": "..." }, { "step": "7단계", "text": "...", "ko": "..." }, { "step": "8단계", "text": "...", "ko": "..." } ]
-    },
-    "1": {
-      "qLabel": "Q9 가이드 (취소 일정 정정 - 8문장)",
-      "ilAnswers": [ { "step": "1단계", "text": "...", "ko": "..." }, { "step": "2단계", "text": "...", "ko": "..." }, { "step": "3단계", "text": "...", "ko": "..." }, { "step": "4단계", "text": "...", "ko": "..." }, { "step": "5단계", "text": "...", "ko": "..." }, { "step": "6단계", "text": "...", "ko": "..." }, { "step": "7단계", "text": "...", "ko": "..." }, { "step": "8단계", "text": "...", "ko": "..." } ],
-      "alAnswers": [ { "step": "1단계", "text": "...", "ko": "..." }, { "step": "2단계", "text": "...", "ko": "..." }, { "step": "3단계", "text": "...", "ko": "..." }, { "step": "4단계", "text": "...", "ko": "..." }, { "step": "5단계", "text": "...", "ko": "..." }, { "step": "6단계", "text": "...", "ko": "..." }, { "step": "7단계", "text": "...", "ko": "..." }, { "step": "8단계", "text": "...", "ko": "..." } ]
-    },
-    "2": {
-      "qLabel": "Q10 가이드 (다중 세션 종합 안내 - 8문장)",
-      "ilAnswers": [ { "step": "1단계", "text": "...", "ko": "..." }, { "step": "2단계", "text": "...", "ko": "..." }, { "step": "3단계", "text": "...", "ko": "..." }, { "step": "4단계", "text": "...", "ko": "..." }, { "step": "5단계", "text": "...", "ko": "..." }, { "step": "6단계", "text": "...", "ko": "..." }, { "step": "7단계", "text": "...", "ko": "..." }, { "step": "8단계", "text": "...", "ko": "..." } ],
-      "alAnswers": [ { "step": "1단계", "text": "...", "ko": "..." }, { "step": "2단계", "text": "...", "ko": "..." }, { "step": "3단계", "text": "...", "ko": "..." }, { "step": "4단계", "text": "...", "ko": "..." }, { "step": "5단계", "text": "...", "ko": "..." }, { "step": "6단계", "text": "...", "ko": "..." }, { "step": "7단계", "text": "...", "ko": "..." }, { "step": "8단계", "text": "...", "ko": "..." } ]
-    }
-  }
-}`;
+      const promptP4 = buildPart4Gemini31Prompt(`Part 4 최신 기출 랜덤 테마 (시드:${Date.now() % 100000})`);
 
       try {
         const parsed = await fetchPart2Gemini31Json(promptP4);
@@ -5018,12 +5174,13 @@ Return ONLY valid JSON:
           narrationKo: parsed.narrationKo || PART4_DEFAULT_META.narrationKo,
           tableRows: parsed.tableRows,
           questions: parsed.questions,
-          questionsKo: parsed.questionsKo || PART4_DEFAULT_META.questionsKo
+          questionsKo: parsed.questionsKo || PART4_DEFAULT_META.questionsKo,
+          factCheck: parsed.factCheck || null
         };
         if (parsed.guides) {
-          if (parsed.guides[0]) PART4_ANSWER_GUIDES[0] = parsed.guides[0];
-          if (parsed.guides[1]) PART4_ANSWER_GUIDES[1] = parsed.guides[1];
-          if (parsed.guides[2]) PART4_ANSWER_GUIDES[2] = parsed.guides[2];
+          if (parsed.guides[0]) PART4_ANSWER_GUIDES[0] = { ...parsed.guides[0], ilAnswers: ensureExactlyEightSteps(parsed.guides[0].ilAnswers, 4, 0, 'il'), alAnswers: ensureExactlyEightSteps(parsed.guides[0].alAnswers, 4, 0, 'al') };
+          if (parsed.guides[1]) PART4_ANSWER_GUIDES[1] = { ...parsed.guides[1], ilAnswers: ensureExactlyEightSteps(parsed.guides[1].ilAnswers, 4, 1, 'il'), alAnswers: ensureExactlyEightSteps(parsed.guides[1].alAnswers, 4, 1, 'al') };
+          if (parsed.guides[2]) PART4_ANSWER_GUIDES[2] = { ...parsed.guides[2], ilAnswers: ensureExactlyEightSteps(parsed.guides[2].ilAnswers, 4, 2, 'il'), alAnswers: ensureExactlyEightSteps(parsed.guides[2].alAnswers, 4, 2, 'al') };
         }
         loadPart(4);
         const p4AnswersArea = document.getElementById('part4AnswersArea');
@@ -5087,6 +5244,8 @@ Return ONLY valid JSON:
         PART5_ANSWER_GUIDE = {
           ...PART5_ANSWER_GUIDE,
           ...(parsed.guide || {}),
+          ilAnswers: ensureExactlyEightSteps(parsed.guide?.ilAnswers, 5, 0, 'il'),
+          alAnswers: ensureExactlyEightSteps(parsed.guide?.alAnswers, 5, 0, 'al'),
           question: parsed.question,
           options: parsed.options || ["Option 1", "Option 2"],
           questionKo: parsed.questionKo || PART5_ANSWER_GUIDE.questionKo,
@@ -5141,7 +5300,8 @@ Return ONLY valid JSON:
 
       const ilList = document.getElementById('part2IlAnswerList');
       if (ilList) {
-        ilList.innerHTML = photo.ilAnswers.map((item, idx) => {
+        const fixedP2Il = ensureExactlyEightSteps(photo.ilAnswers, 2, currentQuestionIndex, 'il');
+        ilList.innerHTML = fixedP2Il.map((item, idx) => {
           const verifiedText = (window.EnglishGrammar && typeof window.EnglishGrammar.autoFixSentence === 'function')
             ? window.EnglishGrammar.autoFixSentence(item.text, { mode: 'toeic_speaking' })
             : item.text;
@@ -5160,7 +5320,8 @@ Return ONLY valid JSON:
 
       const alList = document.getElementById('part2AlAnswerList');
       if (alList) {
-        alList.innerHTML = photo.stepAnswers.map((item, idx) => {
+        const fixedP2Al = ensureExactlyEightSteps(photo.stepAnswers || photo.alAnswers, 2, currentQuestionIndex, 'al');
+        alList.innerHTML = fixedP2Al.map((item, idx) => {
           const verifiedText = (window.EnglishGrammar && typeof window.EnglishGrammar.autoFixSentence === 'function')
             ? window.EnglishGrammar.autoFixSentence(item.text, { mode: 'toeic_speaking' })
             : item.text;
@@ -5412,10 +5573,11 @@ Return ONLY valid JSON:
       if (verbsEl && pos.verbs) verbsEl.innerHTML = pos.verbs.map(v => `<div>• ${v}</div>`).join('');
       if (prepsEl && pos.prepositions) prepsEl.innerHTML = pos.prepositions.map(p => `<div>• ${p}</div>`).join('');
 
-      // 5. Render 8-Sentence IL & AL Answer Lists
+      // 5. Render 8-Sentence IL & AL Answer Lists (with EnglishGrammar v10.1 verification)
       const ilList = document.getElementById('part3IlAnswerList');
-      if (ilList && guideData.ilAnswers) {
-        ilList.innerHTML = guideData.ilAnswers.map((item) => {
+      if (ilList) {
+        const fixedP3Il = ensureExactlyEightSteps(guideData.ilAnswers, 3, currentQuestionIndex, 'il');
+        ilList.innerHTML = fixedP3Il.map((item) => {
           const verifiedText = (window.EnglishGrammar && typeof window.EnglishGrammar.autoFixSentence === 'function')
             ? window.EnglishGrammar.autoFixSentence(item.text, { mode: 'toeic_speaking' })
             : item.text;
@@ -5433,8 +5595,9 @@ Return ONLY valid JSON:
       }
 
       const alList = document.getElementById('part3AlAnswerList');
-      if (alList && guideData.alAnswers) {
-        alList.innerHTML = guideData.alAnswers.map((item) => {
+      if (alList) {
+        const fixedP3Al = ensureExactlyEightSteps(guideData.alAnswers, 3, currentQuestionIndex, 'al');
+        alList.innerHTML = fixedP3Al.map((item) => {
           const verifiedText = (window.EnglishGrammar && typeof window.EnglishGrammar.autoFixSentence === 'function')
             ? window.EnglishGrammar.autoFixSentence(item.text, { mode: 'toeic_speaking' })
             : item.text;
@@ -5452,7 +5615,7 @@ Return ONLY valid JSON:
       }
     }
 
-    // Part 4 표 정보(tableTitle, tableDate, tableRows)와 질문(Q8, Q9, Q10)을 실시간 분석하여 '지문 핵심 타겟', '표 화면 그대로 복붙 꿀팁', '품사 정리'를 생성하는 함수
+    // Part 4 표 정보(tableTitle, tableDate, tableRows)와 질문(Q8, Q9, Q10) 및 최신 기출 유형(factCheck)을 실시간 분석하여 '지문 핵심 타겟', '표 화면 그대로 복붙 꿀팁', '품사 정리'를 생성하는 함수
     function buildDynamicPart4CopyPasteAndMeta(qIdx, curQEn, guideData) {
       const defaultRows = [
         { time: "09:00 AM - 10:00 AM", title: "Opening Keynote: AI in Modern Marketing", speaker: "", isCancelled: false },
@@ -5463,25 +5626,16 @@ Return ONLY valid JSON:
       const p4Data = window.customPart4Data || {
         tableTitle: "Annual Marketing Conference",
         tableDate: "October 15, Room 302",
-        tableRows: defaultRows
+        tableRows: defaultRows,
+        factCheck: null
       };
 
       const tTitle = p4Data.tableTitle || "Annual Marketing Conference";
       const tDate = p4Data.tableDate || "October 15, Room 302";
       const rows = (p4Data.tableRows && p4Data.tableRows.length >= 4) ? p4Data.tableRows : defaultRows;
+      const fc = p4Data.factCheck || null;
 
-      const il = guideData.ilAnswers || [];
-      const s1 = il[0]?.text || "Sure, I can check the schedule for you.";
-      const s1Ko = il[0]?.ko || "네, 일정을 확인해 드릴 수 있습니다.";
-      const s2 = il[1]?.text || `The event is ${tTitle} on ${tDate}.`;
-      const s2Ko = il[1]?.ko || `이 행사는 ${tDate}에 열리는 ${tTitle}입니다.`;
-      const s3 = il[2]?.text || `It starts at ${rows[0].time}.`;
-      const s3Ko = il[2]?.ko || `그 일정은 ${rows[0].time}에 진행됩니다.`;
-      const s4 = il[3]?.text || `The title is ${rows[0].title.replace(/\(\*CANCELLED\*\)/gi, '').trim()}.`;
-      const s4Ko = il[3]?.ko || `세션 제목은 ${rows[0].title}입니다.`;
-      const s6 = il[5]?.text || il[4]?.text || "Please check the time carefully.";
-      const s6Ko = il[5]?.ko || il[4]?.ko || "시간을 잘 확인해 주세요.";
-
+      const il = Array.isArray(guideData.ilAnswers) ? guideData.ilAnswers.filter(item => item && item.text && item.text.trim()) : [];
       const row0Title = rows[0].title.replace(/\(\*CANCELLED\*\)/gi, '').trim();
       const row1Title = rows[1].title.replace(/\(\*CANCELLED\*\)/gi, '').trim();
       const cancelledRow = rows.find(r => r.isCancelled) || rows[2];
@@ -5489,120 +5643,256 @@ Return ONLY valid JSON:
       const altRow = rows[3] || rows[rows.length - 1];
       const altTitle = altRow.title.replace(/\(\*CANCELLED\*\)/gi, '').trim();
 
+      // 순수 인사/사과 문장만 걸러내어 실제 핵심 정답 문장(il[0] 포함)을 순서대로 누락 없이 추출하는 헬퍼
+      const isPureGreetingLine = (txt) => {
+        const t = (txt || "").trim();
+        return /^(yes|sure|certainly|of course|hello|hi)\b/i.test(t)
+          && /\b(check|help|schedule|timetable|details|information)\b/i.test(t)
+          && !/\d|am|pm|\$|room|hall|studio|speaker|keynote|topic|session|workshop|class|deadline|lunch|bring|free|cost|price|delay|cancel/i.test(t);
+      };
+      const isPureApologyLine = (txt) => {
+        const t = (txt || "").trim();
+        return /^(i am|i'm)\s+(very\s+)?(sorry|afraid)\b/i.test(t)
+          && !/\d|am|pm|\$|free|cost|delay|postpone|cancel|reschedule|workshop|lecture|tuesday|monday|room|hall|lunch/i.test(t);
+      };
+
+      // [복붙 3단계 질문 연동 필터링] 실제 질문(curQEn)에서 묻지 않은 항목(준비물·요금·점심·마감일)을 자동 판별
+      const qLower = (curQEn || "").toLowerCase();
+      const asksBring = /\b(bring|receipt|id|badge|confirm|confirmation|document|resume|need to take|required|materials?)\b/i.test(qLower);
+      const asksFee = /\b(price|fee|cost|how much|pay|dollar|admission|ticket|free|day pass|one day|charge)\b/i.test(qLower);
+      const asksLunch = /\b(lunch|meal|food|dinner|breakfast|cafeteria|eat|refreshments?)\b/i.test(qLower);
+      const asksDeadline = /\b(deadline|register by|reservation|reserve|sign up by|fall season|season start|due)\b/i.test(qLower);
+
+      const isUnaskedSideNote = (txt) => {
+        const t = (txt || "").toLowerCase();
+        if (!asksBring && /\b(bring|receipt|confirmation|identification|\bid\b|badge|resume)\b/i.test(t)) return true;
+        if (!asksFee && /\b(price|fee|cost|\$|dollar|admission|free for|pay for)\b/i.test(t)) return true;
+        if (!asksLunch && /\b(lunch|cafeteria|meal is served)\b/i.test(t)) return true;
+        if (!asksDeadline && /\b(deadline|reservation|register by|sign up by)\b/i.test(t)) return true;
+        return false;
+      };
+
       let keyPoint = "";
       let keyFormula = "";
       let copyPaste = [];
 
       if (qIdx === 0) {
-        // Q8: 단일 일정 시간/주제/강사 확인 (15초)
-        keyPoint = `<b>Q8(첫 번째 질문)</b>은 표의 <b>맨 위쪽(1번째 또는 2번째 줄)</b>에 있는 세션의 <b class="text-red-400 font-black">시작 시간</b>과 <b class="text-amber-300 font-extrabold">주제(또는 강사 이름)</b>를 묻습니다! 질문을 정확히 못 들었더라도 <b class="text-cyan-300 font-bold">표의 제목(${tTitle})과 첫 번째 줄 시간·제목을 그대로 읽으면</b> 점수가 나옵니다!`;
-        keyFormula = `👉 Q8 필승 공식: Yes, I can check the schedule. + [시간: from ~ to ~] + [제목/강사: The topic/speaker is ~]`;
+        // Q8: il[0]을 절대 누락하지 않고 질문의 핵심 정답(첫 세션명·시간·연사·가격·마감일 등)을 정확한 순서로 매칭
+        const q8Facts = il.filter(item => !isPureGreetingLine(item.text));
+        const q8AskedFacts = q8Facts.filter(item => !isUnaskedSideNote(item.text));
+        const q8CorePool = q8AskedFacts.length >= 3 ? q8AskedFacts : q8Facts;
+
+        const f0 = q8CorePool[0] || { text: `The first session is ${row0Title}.`, ko: `첫 번째 세션은 ${row0Title}입니다.` };
+        const f1 = q8CorePool[1] || { text: `It starts at ${rows[0].time}.`, ko: `시간은 ${rows[0].time}입니다.` };
+        const f2 = q8CorePool[2] || { text: rows[0].speaker ? `The speaker is ${rows[0].speaker}.` : `It is held at ${tDate}.`, ko: rows[0].speaker ? `발표자는 ${rows[0].speaker}입니다.` : `${tDate}에서 열립니다.` };
+
+        // 3단계 추가 디테일: 질문에 실제로 언급된 항목이거나 자연스러운 연장선(종료시간·소요시간·장소·주제·연사)만 선별
+        const remainingFacts = q8Facts.slice(3, Math.max(4, q8Facts.length - 1)).filter(item => !isUnaskedSideNote(item.text));
+        const askedSpecificRegexParts = ["topic", "speaker", "keynote", "room", "hall", "studio", "venue", "held", "location", "ends?", "finish(?:es)?", "hour", "minutes?", "long", "arrive", "early"];
+        if (asksBring) askedSpecificRegexParts.push("bring", "receipt", "id", "badge", "confirmation", "resume");
+        if (asksFee) askedSpecificRegexParts.push("price", "fee", "cost", "dollar", "free", "admission");
+        if (asksLunch) askedSpecificRegexParts.push("lunch", "cafeteria", "meal");
+        if (asksDeadline) askedSpecificRegexParts.push("deadline", "reservation", "register", "season");
+        const detailRegex = new RegExp(`\\b(${askedSpecificRegexParts.join("|")})\\b`, "i");
+
+        const detailPick = remainingFacts.find(item => detailRegex.test(item.text))
+          || remainingFacts[0]
+          || { text: `It takes place during ${rows[0].time} as part of ${tTitle}.`, ko: `${tTitle} 일정 중 ${rows[0].time}에 진행됩니다.` };
+
+        const q8Hint = fc && fc.q8HintKo
+          ? `이번 <b>Q8(첫 번째 질문)</b>의 핵심 타겟은 <b class="text-red-400 font-black">${fc.q8HintKo}</b>입니다! 표 상단 헤더(<b>${tDate}</b>)와 첫 번째 줄(<b>${rows[0].time} · ${row0Title}</b>)을 눈으로 보고 그대로 읽으면 점수가 나옵니다!`
+          : `<b>Q8(첫 번째 질문)</b>은 표의 <b>상단 헤더(${tDate})</b> 또는 <b>맨 위쪽(1번째·2번째 줄)</b>에 적힌 <b class="text-red-400 font-black">시간·장소·가격·예약기한·첫 세션 주제(또는 발표자)</b>를 묻습니다!`;
+        keyPoint = q8Hint;
+        keyFormula = `👉 Q8 필승 공식: Sure, I can check the schedule for you. + [${f0.text}] + [${f1.text}]`;
         copyPaste = [
           {
-            badge: `<span class="text-amber-300 font-extrabold">복붙 1단계</span> (서론 4초 벌기): 만능 첫 인사 + <span class="text-red-400 font-black">표 맨 위 제목·날짜</span> 그대로 읽기`,
-            html: `<span class="text-emerald-300 font-extrabold">Sure, I can check the schedule for you.</span> The <span class="text-amber-300 font-bold">[표 맨 위 그대로] ${tTitle}</span> <span class="text-red-400 font-black bg-red-500/20 px-1.5 py-0.5 rounded">is on</span> <span class="text-cyan-300 font-extrabold">[표 날짜/장소 그대로] ${tDate}.</span>`,
-            spoken: `Sure, I can check the schedule for you. The ${tTitle} is on ${tDate}.`,
-            ko: `해석: 네, 일정을 확인해 드릴게요. (표 맨 위 제목과 <b class="text-red-400 font-black">is on + 날짜/장소</b>를 그대로 읽으면 5초 확보!)`
+            badge: `<span class="text-amber-300 font-extrabold">복붙 1단계</span> (서론 + <span class="text-red-400 font-black">첫 번째 핵심 정답</span> 바로 읽기)`,
+            html: `<span class="text-emerald-300 font-extrabold">Sure, I can check the schedule for you.</span> <span class="text-red-400 font-black bg-red-500/20 px-1.5 py-0.5 rounded">${f0.text}</span>`,
+            spoken: `Sure, I can check the schedule for you. ${f0.text}`,
+            ko: `해석: 네, 일정을 확인해 드릴게요. <b class="text-red-400 font-black">${f0.ko}</b>`
           },
           {
-            badge: `<span class="text-amber-300 font-extrabold">복붙 2단계</span> (<span class="text-red-400 font-black">핵심 시간·제목</span> 읽기): 표의 숫자 앞에 전치사만 붙여 그대로 읽기`,
-            html: `<span class="text-red-400 font-black bg-red-500/20 px-1.5 py-0.5 rounded">${s3}</span> <span class="text-amber-300 font-extrabold">${s4}</span>`,
-            spoken: `${s3} ${s4}`,
-            ko: `해석: <b class="text-red-400 font-black">${s3Ko}</b> ${s4Ko} (표에 적힌 시간과 제목을 눈으로 보고 그대로 읽으세요!)`
+            badge: `<span class="text-amber-300 font-extrabold">복붙 2단계</span> (<span class="text-red-400 font-black">핵심 정답 이어 읽기</span>): 시간·발표자·가격·마감일 그대로 읽기`,
+            html: `<span class="text-amber-300 font-extrabold">${f1.text}</span> <span class="text-cyan-300 font-extrabold">${f2.text}</span>`,
+            spoken: `${f1.text} ${f2.text}`,
+            ko: `해석: ${f1.ko} ${f2.ko}`
           },
           {
-            badge: `<span class="text-amber-300 font-extrabold">복붙 3단계</span> (<span class="text-red-400 font-black">강사/세부내용</span> 추가): 표의 괄호 안 정보나 주제 그대로 읽기`,
-            html: emphasizeCriticalTokensHtml(s6, "text-cyan-300 font-extrabold"),
-            spoken: s6,
-            ko: `해석: ${s6Ko}`
+            badge: `<span class="text-orange-300 font-extrabold">복붙 3단계 [생략 가능]</span> (시간 남을 때만 추가 디테일 보강 — 안 말해도 감점 없음!)`,
+            html: `<span class="text-orange-300 font-bold">[생략 가능] ${detailPick.text}</span>`,
+            spoken: detailPick.text,
+            ko: `해석: ${detailPick.ko} <span class="text-orange-300/90">(※ 시간이 부족하거나 질문에 없는 부가 정보라면 생략하세요!)</span>`
           },
           {
-            badge: `<span class="text-emerald-300 font-extrabold">만능 마무리 치트키</span> (시간 남을 때 붙이는 정중한 비즈니스 인사)`,
-            html: `<span class="text-purple-300 font-extrabold">Please come on time.</span> <span class="text-emerald-300 font-extrabold">Let me know if you have any questions!</span>`,
-            spoken: "Please come on time. Let me know if you have any questions!",
-            ko: "해석: 제시간에 맞춰 와 주세요. 질문 있으시면 언제든 말씀해 주세요!"
+            badge: `<span class="text-emerald-300 font-extrabold">만능 마무리 치트키</span> <span class="text-orange-300 font-bold">[생략 가능]</span> (시간 남을 때 붙이는 정중한 비즈니스 인사)`,
+            html: `<span class="text-emerald-300 font-extrabold">Please let me know if you have any other questions!</span>`,
+            spoken: "Please let me know if you have any other questions!",
+            ko: "해석: 다른 질문이 있으시면 언제든 말씀해 주세요! (시간이 남을 때만 선택 발화)"
           }
         ];
       } else if (qIdx === 1) {
-        // Q9: 취소선(*CANCELLED*) 또는 잘못 알고 있는 정보 정정 (15초)
-        keyPoint = `<b>Q9(두 번째 질문)</b>은 100% <b>표에서 취소선(*CANCELLED*)이 그어진 줄(${cancelledRow.time})</b>이나 잘못된 정보를 물어봅니다! <b class="text-red-400 font-black">"I am sorry, but ~ has been cancelled."</b> 한 문장만 말하고 <b class="text-emerald-300 font-extrabold">바로 아랫줄 대안 일정(${altRow.time})</b>을 읽어주면 만점입니다!`;
-        keyFormula = `👉 Q9 필승 공식: I'm sorry, but [${cancelledTitle}] at [${cancelledRow.time}] has been cancelled. Instead, there is [${altTitle}] at [${altRow.time}].`;
-        copyPaste = [
-          {
-            badge: `<span class="text-red-400 font-black">만능 사과 오프닝</span> (Q9 시작하자마자 무조건 뱉는 <span class="text-red-400 font-black">3초 핵심 문장</span>)`,
-            html: `<span class="text-red-400 font-black bg-red-500/20 px-1.5 py-0.5 rounded">I am very sorry,</span> <span class="text-purple-300 font-bold">but</span> <span class="text-amber-300 font-extrabold">there is a change in the schedule.</span>`,
-            spoken: "I am very sorry, but there is a change in the schedule.",
-            ko: `해석: <b class="text-red-400 font-black">I am very sorry(정말 죄송하지만)</b> 일정에 변경 사항이 있습니다. (Q9 필수 감점방지 오프닝!)`
-          },
-          {
-            badge: `<span class="text-amber-300 font-extrabold">복붙 1단계</span> (취소선 줄 그대로 읽기): 표의 취소선 줄 + <span class="text-red-400 font-black">'has been cancelled'</span>`,
-            html: `The <span class="text-amber-300 font-bold">[취소선 줄 그대로] ${cancelledTitle}</span> <span class="text-cyan-300 font-bold">at ${cancelledRow.time}</span> <span class="text-red-400 font-black bg-red-500/25 px-1.5 py-0.5 rounded underline decoration-red-400">has been cancelled.</span>`,
-            spoken: `The ${cancelledTitle} at ${cancelledRow.time} has been cancelled.`,
-            ko: `해석: ${cancelledRow.time}에 예정된 '${cancelledTitle}' 세션은 <b class="text-red-400 font-black">취소되었습니다(has been cancelled)</b>.`
-          },
-          {
-            badge: `<span class="text-amber-300 font-extrabold">복붙 2단계</span> (대안 줄 그대로 읽기): <span class="text-red-400 font-black">'Instead(대신에)'</span> + 표 맨 아랫줄 그대로 읽기`,
-            html: `<span class="text-red-400 font-black bg-red-500/20 px-1.5 py-0.5 rounded">Instead, there is</span> <span class="text-amber-300 font-extrabold">[표 아랫줄 그대로] ${altTitle}</span> <span class="text-cyan-300 font-extrabold">from ${altRow.time.replace('-', 'to')}.</span>`,
-            spoken: `Instead, there is ${altTitle} from ${altRow.time.replace('-', 'to')}.`,
-            ko: `해석: <b class="text-red-400 font-black">대신에(Instead)</b>, ${altRow.time}에 '${altTitle}' 세션이 있습니다. (표 맨 아랫줄을 그대로 읽으세요!)`
-          },
-          {
-            badge: `<span class="text-emerald-300 font-extrabold">만능 마무리 치트키</span> (정중한 대안 추천 한마디)`,
-            html: `<span class="text-emerald-300 font-extrabold">You can join that session instead.</span> <span class="text-purple-300 font-bold">Thank you!</span>`,
-            spoken: "You can join that session instead. Thank you!",
-            ko: "해석: 대신 그 세션에 참여하실 수 있습니다. 감사합니다!"
-          }
-        ];
+        // Q9: 기존 취소(*CANCELLED*) 유형 + 최신 기출(지연/연기, 비용·코치 무료, 워크숍 1개+다른거 1개, 날짜·장소·주제 오류, 일정 충돌) 모두 자동 대응
+        const q9Type = (fc && fc.q9Type) || (rows.some(r => r.isCancelled) ? "cancelled" : "general_correction");
+
+        if (q9Type === "cancelled") {
+          keyPoint = `<b>Q9(두 번째 질문)</b>은 <b>표에서 취소선(*CANCELLED*)이 그어진 줄(${cancelledRow.time})</b>을 정정하는 문제입니다! <b class="text-red-400 font-black">"I am sorry, but ~ has been cancelled."</b>를 먼저 말하고 <b class="text-emerald-300 font-extrabold">대안 일정(${altRow.time})</b>을 이어서 읽어주면 만점입니다!`;
+          keyFormula = `👉 Q9 필승 공식: I'm sorry, but [${cancelledTitle}] at [${cancelledRow.time}] has been cancelled. Instead, there is [${altTitle}] at [${altRow.time}].`;
+          copyPaste = [
+            {
+              badge: `<span class="text-red-400 font-black">만능 사과 오프닝</span> (Q9 시작하자마자 무조건 뱉는 <span class="text-red-400 font-black">3초 핵심 문장</span>)`,
+              html: `<span class="text-red-400 font-black bg-red-500/20 px-1.5 py-0.5 rounded">I am very sorry,</span> <span class="text-purple-300 font-bold">but</span> <span class="text-amber-300 font-extrabold">there is a change in the schedule.</span>`,
+              spoken: "I am very sorry, but there is a change in the schedule.",
+              ko: `해석: <b class="text-red-400 font-black">I am very sorry(정말 죄송하지만)</b> 일정에 변경 사항이 있습니다. (Q9 필수 감점방지 오프닝!)`
+            },
+            {
+              badge: `<span class="text-amber-300 font-extrabold">복붙 1단계</span> (취소선 줄 그대로 읽기): 표의 취소선 줄 + <span class="text-red-400 font-black">'has been cancelled'</span>`,
+              html: `The <span class="text-amber-300 font-bold">[취소선 줄 그대로] ${cancelledTitle}</span> <span class="text-cyan-300 font-bold">at ${cancelledRow.time}</span> <span class="text-red-400 font-black bg-red-500/25 px-1.5 py-0.5 rounded underline decoration-red-400">has been cancelled.</span>`,
+              spoken: `The ${cancelledTitle} at ${cancelledRow.time} has been cancelled.`,
+              ko: `해석: ${cancelledRow.time}에 예정된 '${cancelledTitle}' 세션은 <b class="text-red-400 font-black">취소되었습니다(has been cancelled)</b>.`
+            },
+            {
+              badge: `<span class="text-amber-300 font-extrabold">복붙 2단계</span> (대안 줄 그대로 읽기): <span class="text-red-400 font-black">'Instead(대신에)'</span> + 표 맨 아랫줄 그대로 읽기`,
+              html: `<span class="text-red-400 font-black bg-red-500/20 px-1.5 py-0.5 rounded">Instead, there is</span> <span class="text-amber-300 font-extrabold">[표 아랫줄 그대로] ${altTitle}</span> <span class="text-cyan-300 font-extrabold">from ${altRow.time.replace('-', 'to')}.</span>`,
+              spoken: `Instead, there is ${altTitle} from ${altRow.time.replace('-', 'to')}.`,
+              ko: `해석: <b class="text-red-400 font-black">대신에(Instead)</b>, ${altRow.time}에 '${altTitle}' 세션이 있습니다. (표 맨 아랫줄을 그대로 읽으세요!)`
+            },
+            {
+              badge: `<span class="text-emerald-300 font-extrabold">만능 마무리 치트키</span> <span class="text-orange-300 font-bold">[생략 가능]</span> (시간 남을 때 붙이는 대안 추천 한마디)`,
+              html: `<span class="text-orange-300 font-bold">[생략 가능] You can join that session instead.</span> <span class="text-emerald-300 font-extrabold">Thank you!</span>`,
+              spoken: "You can join that session instead. Thank you!",
+              ko: "해석: 대신 그 세션에 참여하실 수 있습니다. 감사합니다! (시간 부족 시 생략 가능)"
+            }
+          ];
+        } else {
+          // 최신 기출 정정형: il[0]부터 핵심 정정 문장을 누락 없이 매칭하고 질문과 무관한 엉뚱한 부가 정보는 복붙 3단계에서 필터링
+          const q9Facts = il.filter(item => !isPureApologyLine(item.text));
+          const c0 = q9Facts[0] || { text: "Actually, there is a small difference on the schedule.", ko: "사실 일정표에 약간 다른 내용이 있습니다." };
+          const c1 = q9Facts[1] || { text: `Please check the note for ${tDate}.`, ko: `${tDate} 안내 사항을 확인해 주세요.` };
+          const c2 = q9Facts[2] || { text: `The first session is ${row0Title}.`, ko: `첫 세션은 ${row0Title}입니다.` };
+          const safeQ9Extra = q9Facts.slice(3, Math.max(4, q9Facts.length - 1)).filter(item => !isUnaskedSideNote(item.text));
+          const c3 = safeQ9Extra[0] || { text: "Please double-check the updated details before you attend.", ko: "참석하시기 전에 변경된 세부 사항을 꼭 다시 확인해 주세요." };
+
+          const c0HasIntro = /^(actually|no,|yes,|sorry|unfortunately|i'm afraid|in fact)/i.test(c0.text.trim());
+          const step0Spoken = c0HasIntro ? c0.text : `Actually, let me clarify that for you. ${c0.text}`;
+          const step0Html = c0HasIntro
+            ? `<span class="text-red-400 font-black bg-red-500/20 px-1.5 py-0.5 rounded">${c0.text}</span>`
+            : `<span class="text-red-400 font-black bg-red-500/20 px-1.5 py-0.5 rounded">Actually, let me clarify that for you.</span> <span class="text-amber-300 font-extrabold">${c0.text}</span>`;
+          const step0Ko = c0HasIntro ? c0.ko : `사실 그 부분을 정확히 안내해 드릴게요. ${c0.ko}`;
+
+          const correctionSummary = (fc && fc.q9CorrectionSummaryKo) || "상대방이 잘못 알고 있는 조건(비용/날짜/장소/유형/연기/시간 충돌)을 표의 실제 내용으로 정정하기";
+          keyPoint = `<b>Q9(두 번째 질문 · 최신 기출 정정형)</b>은 상대방이 잘못 알고 있거나 헷갈려 하는 내용을 바로잡는 문제입니다! 핵심 포인트: <b class="text-red-400 font-black">${correctionSummary}</b>`;
+          keyFormula = `👉 Q9 최신 기출 정정 공식: [${c0.text}] + [${c1.text}]`;
+          copyPaste = [
+            {
+              badge: `<span class="text-red-400 font-black">복붙 1단계 (핵심 정정 오프닝)</span>: 질문의 함정·착각을 첫 문장에서 바로잡기`,
+              html: step0Html,
+              spoken: step0Spoken,
+              ko: `해석: <b class="text-red-400 font-black">${step0Ko}</b>`
+            },
+            {
+              badge: `<span class="text-amber-300 font-extrabold">복붙 2단계</span> (<span class="text-red-400 font-black">표의 진짜 팩트</span> 이어 읽기): 실제 시간·요금·장소·조건 그대로 읽기`,
+              html: `<span class="text-red-400 font-black bg-red-500/25 px-1.5 py-0.5 rounded">${c1.text}</span> <span class="text-amber-300 font-extrabold">${c2.text}</span>`,
+              spoken: `${c1.text} ${c2.text}`,
+              ko: `해석: <b class="text-red-400 font-black">${c1.ko}</b> ${c2.ko}`
+            },
+            {
+              badge: `<span class="text-orange-300 font-extrabold">복붙 3단계 [생략 가능]</span> (시간 남을 때만 추가 안내·대안 1줄 보강)`,
+              html: `<span class="text-orange-300 font-bold">[생략 가능] ${c3.text}</span>`,
+              spoken: c3.text,
+              ko: `해석: ${c3.ko} <span class="text-orange-300/90">(※ 1~2단계만 말해도 핵심 정정 완료 · 생략 가능)</span>`
+            },
+            {
+              badge: `<span class="text-emerald-300 font-extrabold">만능 마무리 치트키</span> <span class="text-orange-300 font-bold">[생략 가능]</span> (확인 및 안내 마무리)`,
+              html: `<span class="text-emerald-300 font-extrabold">Please let me know if you have any other questions. Thank you!</span>`,
+              spoken: "Please let me know if you have any other questions. Thank you!",
+              ko: "해석: 다른 질문이 있으시면 언제든 말씀해 주세요. 감사합니다! (시간 부족 시 생략 가능)"
+            }
+          ];
+        }
       } else {
-        // Q10: 2개 이상의 일정 종합 안내 (30초, 질문 2회 방송)
-        keyPoint = `<b>Q10(세 번째 질문)</b>은 질문이 <b>2번 반복 방송</b>되며, <b>오전 일정 2개</b> 또는 <b>특정 강사/오후 일정 2개</b>를 모두 말해달라는 문제입니다! <b class="text-red-400 font-black">"Sure, there are two sessions. First, ~ Second, ~"</b> 틀에 맞춰 표의 두 줄을 천천히 그대로 읽으면 30초가 꽉 찹니다!`;
-        keyFormula = `👉 Q10 필승 공식: Sure, there are two sessions. + First, from [시간1], there is [제목1]. + Second, from [시간2], there is [제목2].`;
+        // Q10: 2개 이상의 일정/강사/주제/지원자 필터링 종합 안내 (30초, 질문 2회 방송)
+        const targetIndices = (fc && Array.isArray(fc.q10TargetRowIndices) && fc.q10TargetRowIndices.length >= 2)
+          ? fc.q10TargetRowIndices.filter(i => rows[i])
+          : [0, 1];
+        const rA = rows[targetIndices[0]] || rows[0];
+        const rB = rows[targetIndices[1]] || rows[1];
+        const rATitle = (rA.title || "").replace(/\(\*CANCELLED\*\)/gi, '').trim();
+        const rBTitle = (rB.title || "").replace(/\(\*CANCELLED\*\)/gi, '').trim();
+
+        // ilAnswers 안에서 First / Second 위치를 정확히 찾아 라벨과 문장이 어긋나지 않도록 매칭
+        const countLine = il.find(item => /\b(two|both|only one|scheduled|sessions?|classes?|candidates?|items?)\b/i.test(item.text) && !/^first\b|^second\b/i.test(item.text.trim()))
+          || { text: "There are two items matching your request.", ko: "요청하신 조건에 맞는 항목이 두 개 있습니다." };
+        const firstIdx = il.findIndex(item => /^first\b/i.test(item.text.trim()));
+        const secondIdx = il.findIndex(item => /^second\b/i.test(item.text.trim()));
+
+        const firstMain = firstIdx >= 0
+          ? il[firstIdx]
+          : { text: `First, ${rA.time}: ${rATitle}.`, ko: `첫째, ${rA.time}에 '${rATitle}'가 있습니다.` };
+        const firstSub = (firstIdx >= 0 && firstIdx + 1 < (secondIdx > firstIdx ? secondIdx : il.length - 1))
+          ? il[firstIdx + 1]
+          : { text: rA.speaker ? `It is led by ${rA.speaker}.` : "", ko: rA.speaker ? `담당자는 ${rA.speaker}입니다.` : "" };
+
+        const secondMain = secondIdx >= 0
+          ? il[secondIdx]
+          : { text: `Second, ${rB.time}: ${rBTitle}.`, ko: `둘째, ${rB.time}에 '${rBTitle}'가 있습니다.` };
+        const secondSub = (secondIdx >= 0 && secondIdx + 1 < il.length - 1)
+          ? il[secondIdx + 1]
+          : { text: rB.speaker ? `It is led by ${rB.speaker}.` : "", ko: rB.speaker ? `담당자는 ${rB.speaker}입니다.` : "" };
+
+        const closingLine = il[il.length - 1] || { text: `All of these details are listed for ${tDate}. Have a nice day!`, ko: `모든 세부 정보는 ${tDate} 일정에 포함되어 있습니다. 좋은 하루 보내세요!` };
+
+        const q10Hint = (fc && fc.q10HintKo)
+          ? `이번 Q10 핵심 필터: <b class="text-amber-300 font-extrabold">${fc.q10HintKo}</b> (표에서 해당하는 2개 항목을 <b>First, ~ Second, ~</b>로 모두 읽으세요!)`
+          : `<b>오전/오후 일정 2개</b>, <b>특정 강사·주제(클라이밍/포토그래피/워크숍/사이트) 2개</b>, 또는 <b>티칭 경력 지원자 2명</b>을 모두 말해달라는 문제입니다!`;
+
+        keyPoint = `<b>Q10(세 번째 질문 · 2회 반복 방송)</b> — ${q10Hint} <b class="text-red-400 font-black">"Sure, there are two items. First, ~ Second, ~"</b> 틀에 맞춰 표의 두 줄을 천천히 그대로 읽으면 30초가 꽉 찹니다!`;
+        keyFormula = `👉 Q10 필승 공식: Sure, there are two options/sessions. + First, [${rA.time} / ${rATitle}]. + Second, [${rB.time} / ${rBTitle}].`;
         copyPaste = [
           {
-            badge: `<span class="text-amber-300 font-extrabold">복붙 1단계</span> (서론 5초 벌기): <span class="text-red-400 font-black">'There are two sessions'</span>로 총 개수 먼저 말하기`,
-            html: `<span class="text-emerald-300 font-extrabold">Sure, I can tell you about the schedule.</span> <span class="text-red-400 font-black bg-red-500/20 px-1.5 py-0.5 rounded">${il[1]?.text || "There are two sessions scheduled."}</span>`,
-            spoken: `Sure, I can tell you about the schedule. ${il[1]?.text || "There are two sessions scheduled."}`,
-            ko: `해석: 네, 일정에 대해 말씀드릴게요. <b class="text-red-400 font-black">${il[1]?.ko || "예정된 세션이 두 개 있습니다."}</b>`
+            badge: `<span class="text-amber-300 font-extrabold">복붙 1단계</span> (서론 5초 벌기): <span class="text-red-400 font-black">총 개수·개요</span> 먼저 말하기`,
+            html: `<span class="text-emerald-300 font-extrabold">Sure, I can give you all the details.</span> <span class="text-red-400 font-black bg-red-500/20 px-1.5 py-0.5 rounded">${countLine.text}</span>`,
+            spoken: `Sure, I can give you all the details. ${countLine.text}`,
+            ko: `해석: 네, 모든 세부 사항을 말씀드릴게요. <b class="text-red-400 font-black">${countLine.ko}</b>`
           },
           {
-            badge: `<span class="text-amber-300 font-extrabold">복붙 2단계</span> (첫 번째 줄 읽기 10초): <span class="text-red-400 font-black">'First,'</span> 붙이고 표의 첫 줄 그대로 읽기`,
-            html: `<span class="text-red-400 font-black bg-red-500/20 px-1.5 py-0.5 rounded">First,</span> <span class="text-amber-300 font-extrabold">${(il[2]?.text || `from ${rows[0].time.replace('-', 'to')}, there is ${row0Title}.`).replace(/^First,\s*/i, '')}</span> <span class="text-cyan-300 font-bold">${il[3]?.text || ""}</span>`,
-            spoken: `${il[2]?.text || `First, from ${rows[0].time.replace('-', 'to')}, there is ${row0Title}.`} ${il[3]?.text || ""}`,
-            ko: `해석: ${il[2]?.ko || ""} ${il[3]?.ko || ""} (<b class="text-red-400 font-black">First</b>를 힘주어 말한 뒤 표에 적힌 시간과 제목을 그대로 읽으세요!)`
+            badge: `<span class="text-amber-300 font-extrabold">복붙 2단계</span> (첫 번째 항목 10초): <span class="text-red-400 font-black">'First,'</span> + 표의 첫 번째 해당 줄 읽기`,
+            html: `<span class="text-red-400 font-black bg-red-500/20 px-1.5 py-0.5 rounded">First,</span> <span class="text-amber-300 font-extrabold">${firstMain.text.replace(/^First,?\s*/i, '')}</span> ${firstSub.text ? `<span class="text-cyan-300 font-bold">${firstSub.text}</span>` : ''}`,
+            spoken: `First, ${firstMain.text.replace(/^First,?\s*/i, '')} ${firstSub.text || ""}`.trim(),
+            ko: `해석: ${firstMain.ko} ${firstSub.ko || ""}`.trim()
           },
           {
-            badge: `<span class="text-amber-300 font-extrabold">복붙 3단계</span> (두 번째 줄 읽기 10초): <span class="text-red-400 font-black">'Second,'</span> 붙이고 표의 두 번째 줄 그대로 읽기`,
-            html: `<span class="text-red-400 font-black bg-red-500/20 px-1.5 py-0.5 rounded">Second,</span> <span class="text-amber-300 font-extrabold">${(il[4]?.text || `from ${rows[1].time.replace('-', 'to')}, there is ${row1Title}.`).replace(/^Second,\s*/i, '')}</span> <span class="text-cyan-300 font-bold">${il[5]?.text || ""}</span>`,
-            spoken: `${il[4]?.text || `Second, from ${rows[1].time.replace('-', 'to')}, there is ${row1Title}.`} ${il[5]?.text || ""}`,
-            ko: `해석: ${il[4]?.ko || ""} ${il[5]?.ko || ""}`
+            badge: `<span class="text-amber-300 font-extrabold">복붙 3단계</span> (두 번째 항목 10초): <span class="text-red-400 font-black">'Second,'</span> + 표의 두 번째 해당 줄 읽기`,
+            html: `<span class="text-red-400 font-black bg-red-500/20 px-1.5 py-0.5 rounded">Second,</span> <span class="text-amber-300 font-extrabold">${secondMain.text.replace(/^Second,?\s*/i, '')}</span> ${secondSub.text ? `<span class="text-cyan-300 font-bold">${secondSub.text}</span>` : ''}`,
+            spoken: `Second, ${secondMain.text.replace(/^Second,?\s*/i, '')} ${secondSub.text || ""}`.trim(),
+            ko: `해석: ${secondMain.ko} ${secondSub.ko || ""}`.trim()
           },
           {
-            badge: `<span class="text-amber-300 font-extrabold">복붙 4단계</span> (마무리 5초): 표 맨 위 <span class="text-red-400 font-black">장소/날짜</span> 한 번 더 읽으며 끝내기`,
-            html: `<span class="text-emerald-300 font-extrabold">${il[7]?.text || `All sessions are held on ${tDate}. Have a nice day!`}</span>`,
-            spoken: il[7]?.text || `All sessions are held on ${tDate}. Have a nice day!`,
-            ko: `해석: ${il[7]?.ko || `모든 세션은 ${tDate}에서 열립니다. 좋은 하루 보내세요!`}`
+            badge: `<span class="text-orange-300 font-extrabold">복붙 4단계 [생략 가능]</span> (시간 남을 때만 마무리 5초 보강)`,
+            html: `<span class="text-orange-300 font-bold">[생략 가능] ${closingLine.text}</span>`,
+            spoken: closingLine.text,
+            ko: `해석: ${closingLine.ko} <span class="text-orange-300/90">(※ 1~3단계로 2개 항목을 다 말했다면 생략해도 무방!)</span>`
           }
         ];
       }
 
       const posGuide = {
         nouns: [
-          `<b>${tTitle}</b> (행사 제목)`,
-          `<b>${row0Title.split(':')[0]}</b> (세션/수업 이름)`,
-          "<b>schedule / session</b> (일정표, 세션/수업)",
-          "<b>speaker / instructor</b> (발표자, 강사)"
+          `<b>${tTitle}</b> (행사/표 제목)`,
+          `<b>${row0Title.split(':')[0]}</b> (첫 항목/세션 이름)`,
+          "<b>schedule / deadline / fee</b> (일정표, 마감일, 참가비)",
+          "<b>speaker / candidate / venue</b> (발표자, 지원자, 장소)"
         ],
         verbs: [
-          "<b>starts / begins</b> (~에 시작하다: starts at 9 AM)",
-          "<b>ends / finishes</b> (~에 끝나다: ends at 10 AM)",
-          "<b>has been cancelled</b> (취소되었다 - Q9 핵심!)",
-          "<b>is held / takes place</b> (개최되다, 열리다)"
+          "<b>starts / begins / ends</b> (~에 시작하다·끝나다)",
+          "<b>has been cancelled / delayed</b> (취소·지연되었다)",
+          "<b>is free / costs / requires</b> (무료다, 비용이 ~이다, 필요하다)",
+          "<b>has experience in / teaches</b> (~경험이 있다, 가르치다)"
         ],
         prepositions: [
-          "<b>at</b> (시각 앞: <b>at</b> 9:00 AM, <b>at</b> 2:00 PM)",
-          "<b>from A to B</b> (시간 범위: <b>from</b> 9 AM <b>to</b> 10 AM)",
-          "<b>on</b> (날짜/요일 앞: <b>on</b> October 15)",
-          "<b>in / by</b> (장소 <b>in</b> Room 302 / 강사 led <b>by</b> ~)"
+          "<b>at</b> (시각·장소 앞: <b>at</b> 9:00 AM, <b>at</b> Hall B)",
+          "<b>from A to B / by</b> (범위 <b>from</b> 9 <b>to</b> 10 / 마감 <b>by</b> Oct 10)",
+          "<b>on</b> (날짜·요일 앞: <b>on</b> Tuesday, <b>on</b> October 15)",
+          "<b>for / in / with</b> (대상 <b>for</b> coaches / 준비물 <b>with</b> receipt)"
         ]
       };
 
@@ -5695,8 +5985,9 @@ Return ONLY valid JSON:
       if (prepsEl && pos.prepositions) prepsEl.innerHTML = pos.prepositions.map(p => `<div>• ${p}</div>`).join('');
 
       const ilList = document.getElementById('part4IlAnswerList');
-      if (ilList && guideData.ilAnswers) {
-        ilList.innerHTML = guideData.ilAnswers.map((item) => {
+      if (ilList) {
+        const fixedP4Il = ensureExactlyEightSteps(guideData.ilAnswers, 4, currentQuestionIndex, 'il');
+        ilList.innerHTML = fixedP4Il.map((item) => {
           const verifiedText = (window.EnglishGrammar && typeof window.EnglishGrammar.autoFixSentence === 'function')
             ? window.EnglishGrammar.autoFixSentence(item.text, { mode: 'toeic_speaking' })
             : item.text;
@@ -5714,8 +6005,9 @@ Return ONLY valid JSON:
       }
 
       const alList = document.getElementById('part4AlAnswerList');
-      if (alList && guideData.alAnswers) {
-        alList.innerHTML = guideData.alAnswers.map((item) => {
+      if (alList) {
+        const fixedP4Al = ensureExactlyEightSteps(guideData.alAnswers, 4, currentQuestionIndex, 'al');
+        alList.innerHTML = fixedP4Al.map((item) => {
           const verifiedText = (window.EnglishGrammar && typeof window.EnglishGrammar.autoFixSentence === 'function')
             ? window.EnglishGrammar.autoFixSentence(item.text, { mode: 'toeic_speaking' })
             : item.text;
@@ -5861,8 +6153,9 @@ Return ONLY valid JSON:
       if (prepsEl && pos.prepositions) prepsEl.innerHTML = pos.prepositions.map(p => `<div>• ${p}</div>`).join('');
 
       const ilList = document.getElementById('part5IlAnswerList');
-      if (ilList && guideData.ilAnswers) {
-        ilList.innerHTML = guideData.ilAnswers.map((item) => {
+      if (ilList) {
+        const fixedP5Il = ensureExactlyEightSteps(guideData.ilAnswers, 5, 0, 'il');
+        ilList.innerHTML = fixedP5Il.map((item) => {
           const verifiedText = (window.EnglishGrammar && typeof window.EnglishGrammar.autoFixSentence === 'function')
             ? window.EnglishGrammar.autoFixSentence(item.text, { mode: 'toeic_speaking' })
             : item.text;
@@ -5880,8 +6173,9 @@ Return ONLY valid JSON:
       }
 
       const alList = document.getElementById('part5AlAnswerList');
-      if (alList && guideData.alAnswers) {
-        alList.innerHTML = guideData.alAnswers.map((item) => {
+      if (alList) {
+        const fixedP5Al = ensureExactlyEightSteps(guideData.alAnswers, 5, 0, 'al');
+        alList.innerHTML = fixedP5Al.map((item) => {
           const verifiedText = (window.EnglishGrammar && typeof window.EnglishGrammar.autoFixSentence === 'function')
             ? window.EnglishGrammar.autoFixSentence(item.text, { mode: 'toeic_speaking' })
             : item.text;
@@ -7748,13 +8042,12 @@ Constraints for aiScores:
         TOS_EXAM_STRUCTURE[3].scenario = mockSet.part3.scenario;
         window.customPart3Questions = mockSet.part3.questions;
         if (mockSet.part3.guides) {
-          if (mockSet.part3.guides[0]) PART3_ANSWER_GUIDES[0] = { ...mockSet.part3.guides[0], questionEn: mockSet.part3.questions?.[0] };
-          if (mockSet.part3.guides[1]) PART3_ANSWER_GUIDES[1] = { ...mockSet.part3.guides[1], questionEn: mockSet.part3.questions?.[1] };
-          if (mockSet.part3.guides[2]) PART3_ANSWER_GUIDES[2] = { ...mockSet.part3.guides[2], questionEn: mockSet.part3.questions?.[2] };
+          if (mockSet.part3.guides[0]) PART3_ANSWER_GUIDES[0] = { ...mockSet.part3.guides[0], questionEn: mockSet.part3.questions?.[0], ilAnswers: ensureExactlyEightSteps(mockSet.part3.guides[0].ilAnswers, 3, 0, 'il'), alAnswers: ensureExactlyEightSteps(mockSet.part3.guides[0].alAnswers, 3, 0, 'al') };
+          if (mockSet.part3.guides[1]) PART3_ANSWER_GUIDES[1] = { ...mockSet.part3.guides[1], questionEn: mockSet.part3.questions?.[1], ilAnswers: ensureExactlyEightSteps(mockSet.part3.guides[1].ilAnswers, 3, 1, 'il'), alAnswers: ensureExactlyEightSteps(mockSet.part3.guides[1].alAnswers, 3, 1, 'al') };
+          if (mockSet.part3.guides[2]) PART3_ANSWER_GUIDES[2] = { ...mockSet.part3.guides[2], questionEn: mockSet.part3.questions?.[2], ilAnswers: ensureExactlyEightSteps(mockSet.part3.guides[2].ilAnswers, 3, 2, 'il'), alAnswers: ensureExactlyEightSteps(mockSet.part3.guides[2].alAnswers, 3, 2, 'al') };
         }
       }
-
-      // 4. Part 4 (Schedule Table + Narration + Q8, Q9, Q10 + Korean Translations + IL/AL Answer Guides)
+      // 4. Part 4 (Schedule Table + Narration + Q8, Q9, Q10 + Korean Translations + IL/AL Answer Guides + Dynamic FactCheck Metadata)
       if (mockSet.part4) {
         window.customPart4Data = {
           tableTitle: mockSet.part4.tableTitle,
@@ -7763,12 +8056,13 @@ Constraints for aiScores:
           narrationKo: mockSet.part4.narrationKo || PART4_DEFAULT_META.narrationKo,
           tableRows: mockSet.part4.tableRows,
           questions: mockSet.part4.questions,
-          questionsKo: mockSet.part4.questionsKo || PART4_DEFAULT_META.questionsKo
+          questionsKo: mockSet.part4.questionsKo || PART4_DEFAULT_META.questionsKo,
+          factCheck: mockSet.part4.factCheck || null
         };
         if (mockSet.part4.guides) {
-          if (mockSet.part4.guides[0]) PART4_ANSWER_GUIDES[0] = mockSet.part4.guides[0];
-          if (mockSet.part4.guides[1]) PART4_ANSWER_GUIDES[1] = mockSet.part4.guides[1];
-          if (mockSet.part4.guides[2]) PART4_ANSWER_GUIDES[2] = mockSet.part4.guides[2];
+          if (mockSet.part4.guides[0]) PART4_ANSWER_GUIDES[0] = { ...mockSet.part4.guides[0], ilAnswers: ensureExactlyEightSteps(mockSet.part4.guides[0].ilAnswers, 4, 0, 'il'), alAnswers: ensureExactlyEightSteps(mockSet.part4.guides[0].alAnswers, 4, 0, 'al') };
+          if (mockSet.part4.guides[1]) PART4_ANSWER_GUIDES[1] = { ...mockSet.part4.guides[1], ilAnswers: ensureExactlyEightSteps(mockSet.part4.guides[1].ilAnswers, 4, 1, 'il'), alAnswers: ensureExactlyEightSteps(mockSet.part4.guides[1].alAnswers, 4, 1, 'al') };
+          if (mockSet.part4.guides[2]) PART4_ANSWER_GUIDES[2] = { ...mockSet.part4.guides[2], ilAnswers: ensureExactlyEightSteps(mockSet.part4.guides[2].ilAnswers, 4, 2, 'il'), alAnswers: ensureExactlyEightSteps(mockSet.part4.guides[2].alAnswers, 4, 2, 'al') };
         }
       }
 
@@ -7779,6 +8073,8 @@ Constraints for aiScores:
         PART5_ANSWER_GUIDE = {
           ...PART5_ANSWER_GUIDE,
           ...(mockSet.part5.guide || {}),
+          ilAnswers: ensureExactlyEightSteps(mockSet.part5.guide?.ilAnswers, 5, 0, 'il'),
+          alAnswers: ensureExactlyEightSteps(mockSet.part5.guide?.alAnswers, 5, 0, 'al'),
           question: mockSet.part5.question,
           options: mockSet.part5.options || ["Working from home", "Working in a traditional office"],
           questionKo: mockSet.part5.questionKo || PART5_ANSWER_GUIDE.questionKo,
@@ -7830,6 +8126,146 @@ Constraints for aiScores:
           if (timerText) timerText.innerText = formatTime(batchCooldownRemaining);
         }
       }, 1000);
+    }
+
+    // 최신 토익스피킹 Part 4 실전 기출 8대 시나리오 풀 (기존 취소형 + 최신 기출 인터뷰·비용·딜레이·장소변경·일정충돌·유형착각·조건필터 통합)
+    const PART4_REAL_EXAM_ARCHETYPES = [
+      {
+        id: "cancelled_classic",
+        name: "컨퍼런스/워크숍 취소 일정(*CANCELLED*) + 오전/오후 2개 세션",
+        q9Type: "cancelled",
+        instruction: `Design a realistic Conference/Workshop schedule table (4 rows).
+- Include date, venue, and registration fee or deadline in "tableDate" (e.g., "Oct 15 | Room 302 | Fee: $40 (1-day: $25)").
+- Mark the 3rd row as cancelled ("isCancelled": true, include "(*CANCELLED*)" in title).
+- Q8: Ask when/where it is held AND the price (or first session topic & start time / keynote speaker).
+- Q9: Caller mistakenly thinks the 3rd row (*CANCELLED*) session is still happening (or asks to attend it) -> must apologize, say it is cancelled, and suggest the 4th row alternative.
+- Q10: Ask for ALL details about 2 active sessions (either the two morning sessions, two afternoon sessions, or two sessions led by the same speaker like "Adam Brock").`
+      },
+      {
+        id: "delay_and_author_book",
+        name: "작가 북토크/컨퍼런스 지연(*DELAYED*) + 점심/특정 인물 2개 세션",
+        q9Type: "delayed",
+        instruction: `Design a Book Festival / Author Talk / Conference schedule table (4 rows).
+- Put venue, lunch time/place, or items to bring (e.g., "Bring receipt & ID") inside "tableDate".
+- Mark ONE row as delayed/postponed (set "isCancelled": false, include "(*DELAYED 30 MIN*)" or "(*POSTPONED TO 3:30 PM*)" in title, e.g., an author's book signing or talk).
+- Q8: Ask what the first task/session is, when it starts, and who gives the welcome speech or keynote (or what items A & B to bring such as receipt and badge).
+- Q9: Caller asks if the author's book session is on schedule or how long it is delayed / asks if it was postponed -> must explain the exact delay/new time clearly.
+- Q10: Ask for all details about 2 sessions led by one specific speaker (e.g., "Adam Brock") OR 2 sessions taking place after lunch.`
+      },
+      {
+        id: "fee_and_coach_free",
+        name: "스포츠/클라이밍/트레이닝 행사 (코치 무료·1일권 요금 + 클라이밍 2개 세션)",
+        q9Type: "wrong_fee",
+        instruction: `Design a Sports / Climbing / Fitness Training Event schedule table (4 rows, with at least 2 "Climbing" or "Workshop" sessions).
+- Inside "tableDate", clearly state: date, venue, 1-day fee & full fee, AND a special note like "Coaches: FREE" or "Registration deadline: Sep 5, Fall Season starts Sep 12".
+- Set "isCancelled": false for all 4 rows.
+- Q8: Ask for the reservation deadline and when the fall season starts (OR "I'm only going for one day, how much is it and where is it held?").
+- Q9: Caller asks a mistaken fee/eligibility question: e.g., "Do coaches also have to pay the admission fee?" OR "I heard the fee is $80, is that right?" -> must correct it using the exact info in tableDate (e.g., coaches attend for free / actual fee).
+- Q10: Ask for all details about the 2 Climbing sessions (or 2 Workshop sessions) listed on the schedule.`
+      },
+      {
+        id: "workshop_type_mistake",
+        name: "워크숍 1개 + 강의/세미나 1개 유형 착각 정정 + 포토그래피/워크숍 2개 안내",
+        q9Type: "wrong_type",
+        instruction: `Design a Photography / Creative Arts / Tech Training schedule table (4 rows).
+- Include 2 Photography classes (or 2 Site tour/Workshop items) across the 4 rows, and clearly distinguish session types (e.g., 1 Workshop + 1 Lecture/Seminar on the same topic or afternoon).
+- Put venue (e.g., "Moved from Main Hall to West Studio this year") and fee in "tableDate".
+- Set "isCancelled": false for all rows.
+- Q8: Ask where and when the event is held and what the admission fee is (or first lecture topic and start time).
+- Q9: Caller makes a type/venue mistake: e.g., "There are two workshops in the afternoon, right?" (when in fact there is only ONE workshop and ONE seminar/lecture) OR "Is it held at the same venue as last year?" -> must clearly correct the misconception!
+- Q10: Ask for all details about the 2 Photography classes (or the 2 Site visits / 2 Workshop-related sessions).`
+      },
+      {
+        id: "interview_candidates_instruments",
+        name: "음악/강사 채용 인터뷰 지원자 표 (드럼·피아노 악기 & 가르친 경험 있는 2명)",
+        q9Type: "wrong_date_venue",
+        instruction: `Design an Interview / Music Instructor Candidate Schedule table (4 rows).
+- Use the left column "time" for "Candidate Name & Interview Time" (e.g., "09:30 AM - Alex Kim") and right column "title" for "Instrument & Experience" (e.g., "Drums & Piano | 4 yrs teaching experience", "Guitar | Studio performer (no teaching)", "Violin & Piano | 6 yrs teaching experience", "Saxophone | Band member").
+- Inside "tableDate", specify the interview date, room, and a reminder (e.g., "Oct 20, Room 204 | Bring resume & ID").
+- Set "isCancelled": false for all rows.
+- Q8: Ask when the first interview begins, who the first candidate is, and what documents (A & B) to bring (or where it is held).
+- Q9: Caller asks a mistaken date/day or time question: e.g., "I heard the interviews are on Tuesday (or May 10), is that right?" OR "Do I need to pay for parking / Is there an interview before 9 AM?" -> must correct it using the table.
+- Q10: Ask for ALL details about the 2 candidates who have teaching experience (specifically mentioning their instruments like drums, piano, violin, and interview times).`
+      },
+      {
+        id: "schedule_conflict_and_lunch",
+        name: "일정 충돌(정오 퇴장·10시 일정·오전세션 없음)·점심시간 안내 + 오후/오전 2개",
+        q9Type: "schedule_conflict",
+        instruction: `Design a Corporate Seminar / Training Day schedule table (4 rows).
+- Include clear times (e.g., either ALL sessions in the afternoon 1:00 PM - 5:00 PM, OR morning sessions + Lunch at 12:00 PM in Cafeteria B + afternoon sessions) and specify Lunch time/location or speaker schedule in "tableDate".
+- Set "isCancelled": false for all rows.
+- Q8: Ask when and where lunch is served today (OR what the first session/task is and who gives the welcome speech).
+- Q9: Caller asks a realistic schedule conflict question: e.g., "I'm a speaker at the morning session and have to leave at noon—will that be a problem?" OR "I have another appointment at 10:00 AM, will it interfere?" OR "Are there any sessions before 12:00 PM?" (when all sessions are in the afternoon) OR asks about the wrong topic for the final lecture -> answer accurately based on the table!
+- Q10: Ask for all details about the 2 morning sessions (before 12 PM) OR the 2 sessions after lunch (after 1 PM).`
+      }
+    ];
+
+    function buildPart4Gemini31Prompt(chosenTheme) {
+      const archetype = PART4_REAL_EXAM_ARCHETYPES[Math.floor(Math.random() * PART4_REAL_EXAM_ARCHETYPES.length)];
+      return `You are an ETS TOEIC Speaking Part 4 test writer creating authentic 2025-2026 exam questions.
+General Theme Context: ${chosenTheme}
+MANDATORY PART 4 ARCHETYPE FOR THIS TEST: [${archetype.name}]
+${archetype.instruction}
+
+CRITICAL FORMATTING RULES:
+1. Keep the exact 4-row table structure ("tableRows" MUST have exactly 4 objects with "time", "title", "speaker", "isCancelled").
+2. Put key extra info (venue, fee, 1-day price, coach free note, deadline, lunch info, venue change, or items to bring) neatly inside "tableDate" so it fits cleanly in the existing table header without changing UI layout.
+3. For Q8, Q9, Q10, provide natural spoken English questions, Korean translations ("questionsKo"), and MANDATORY EXACTLY 8-step IL/AL guides ("guides": EVERY "ilAnswers" array MUST have length === 8 and EVERY "alAnswers" array MUST have length === 8; NEVER return 3 or fewer items).
+   - STEP ORDERING RULE FOR ALL 8-STEP GUIDES:
+     * Steps 1 to 4 MUST strictly and directly answer ONLY what the specific question (Q8, Q9, or Q10) actually asks (exact title, start/end time, speaker, venue, or exact trap correction) — NEVER insert unasked side details (such as "bring ID/receipt", unasked fees, or unasked lunch notes) into Steps 1 to 4!
+     * Steps 5 to 8 serve as extended study guide sentences for the scenario: you may add natural follow-up context (duration, arriving early, venue tips, or useful extra notes from the table) clearly labeled as supplementary learning points.
+4. Include a "factCheck" object so the automated scoring engine can accurately verify the user's answer for this exact archetype!
+   - "q8Keywords": 3 to 5 lowercase English keywords/numbers that MUST appear in a correct Q8 answer (e.g. ["9", "room 302", "25", "september 5"]).
+   - "q8HintKo": Short Korean summary of what Q8 asks.
+   - "q9Type": "${archetype.q9Type}"
+   - "q9Keywords": 3 to 6 lowercase English correction keywords/synonyms that prove the test-taker caught the Q9 trap (e.g. ["free", "no fee", "coach"] or ["delayed", "30", "postponed"] or ["one workshop", "only one", "lecture"] or ["cancelled", "canceled"] or ["afternoon", "no morning", "1"]).
+   - "q9CorrectionSummaryKo": Short Korean explanation of the Q9 trap and exact correct fact.
+   - "q10TargetRowIndices": Array of the exact 2 zero-based row indices in "tableRows" that answer Q10 (e.g. [0, 2]).
+   - "q10Keywords": 4 to 6 lowercase English keywords from those 2 target rows.
+   - "q10HintKo": Short Korean description of the Q10 filter (e.g., "티칭 경력이 있는 지원자 2명(드럼·피아노 등)").
+
+Return ONLY valid JSON:
+{
+  "tableTitle": "Event or Schedule Title",
+  "tableDate": "Date | Venue | Fee/Deadline/Note",
+  "narration": "Hello, I am ... calling about...",
+  "narrationKo": "상황 나레이션 한국어 해석",
+  "tableRows": [
+    { "time": "09:00 AM - 10:00 AM", "title": "Row 1 Title/Details", "speaker": "Name or empty", "isCancelled": false },
+    { "time": "10:30 AM - 12:00 PM", "title": "Row 2 Title/Details", "speaker": "Name or empty", "isCancelled": false },
+    { "time": "01:30 PM - 02:30 PM", "title": "Row 3 Title/Details", "speaker": "Name or empty", "isCancelled": false },
+    { "time": "03:00 PM - 04:30 PM", "title": "Row 4 Title/Details", "speaker": "Name or empty", "isCancelled": false }
+  ],
+  "questions": ["Q8 question?", "Q9 trap/correction question?", "Q10 two-item filter question?"],
+  "questionsKo": ["Q8 질문 한국어 해석", "Q9 질문 한국어 해석", "Q10 질문 한국어 해석"],
+  "factCheck": {
+    "q8Keywords": ["kw1", "kw2", "kw3"],
+    "q8HintKo": "Q8 핵심 확인 포인트(한국어)",
+    "q9Type": "${archetype.q9Type}",
+    "q9Keywords": ["kw1", "kw2", "kw3"],
+    "q9CorrectionSummaryKo": "Q9 함정 및 정확한 팩트 설명(한국어)",
+    "q10TargetRowIndices": [0, 3],
+    "q10Keywords": ["kw1", "kw2", "kw3", "kw4"],
+    "q10HintKo": "Q10 2개 항목 필터 조건(한국어)"
+  },
+  "guides": {
+    "0": {
+      "qLabel": "Q8 가이드 (핵심 주제 요약 - 8문장)",
+      "ilAnswers": [ { "step": "1단계", "text": "...", "ko": "..." }, { "step": "2단계", "text": "...", "ko": "..." }, { "step": "3단계", "text": "...", "ko": "..." }, { "step": "4단계", "text": "...", "ko": "..." }, { "step": "5단계", "text": "...", "ko": "..." }, { "step": "6단계", "text": "...", "ko": "..." }, { "step": "7단계", "text": "...", "ko": "..." }, { "step": "8단계", "text": "...", "ko": "..." } ],
+      "alAnswers": [ { "step": "1단계", "text": "...", "ko": "..." }, { "step": "2단계", "text": "...", "ko": "..." }, { "step": "3단계", "text": "...", "ko": "..." }, { "step": "4단계", "text": "...", "ko": "..." }, { "step": "5단계", "text": "...", "ko": "..." }, { "step": "6단계", "text": "...", "ko": "..." }, { "step": "7단계", "text": "...", "ko": "..." }, { "step": "8단계", "text": "...", "ko": "..." } ]
+    },
+    "1": {
+      "qLabel": "Q9 가이드 (함정·오류 정정 - 8문장)",
+      "ilAnswers": [ { "step": "1단계", "text": "...", "ko": "..." }, { "step": "2단계", "text": "...", "ko": "..." }, { "step": "3단계", "text": "...", "ko": "..." }, { "step": "4단계", "text": "...", "ko": "..." }, { "step": "5단계", "text": "...", "ko": "..." }, { "step": "6단계", "text": "...", "ko": "..." }, { "step": "7단계", "text": "...", "ko": "..." }, { "step": "8단계", "text": "...", "ko": "..." } ],
+      "alAnswers": [ { "step": "1단계", "text": "...", "ko": "..." }, { "step": "2단계", "text": "...", "ko": "..." }, { "step": "3단계", "text": "...", "ko": "..." }, { "step": "4단계", "text": "...", "ko": "..." }, { "step": "5단계", "text": "...", "ko": "..." }, { "step": "6단계", "text": "...", "ko": "..." }, { "step": "7단계", "text": "...", "ko": "..." }, { "step": "8단계", "text": "...", "ko": "..." } ]
+    },
+    "2": {
+      "qLabel": "Q10 가이드 (조건 필터링 2개 안내 - 8문장)",
+      "ilAnswers": [ { "step": "1단계", "text": "...", "ko": "..." }, { "step": "2단계", "text": "...", "ko": "..." }, { "step": "3단계", "text": "...", "ko": "..." }, { "step": "4단계", "text": "...", "ko": "..." }, { "step": "5단계", "text": "...", "ko": "..." }, { "step": "6단계", "text": "...", "ko": "..." }, { "step": "7단계", "text": "...", "ko": "..." }, { "step": "8단계", "text": "...", "ko": "..." } ],
+      "alAnswers": [ { "step": "1단계", "text": "...", "ko": "..." }, { "step": "2단계", "text": "...", "ko": "..." }, { "step": "3단계", "text": "...", "ko": "..." }, { "step": "4단계", "text": "...", "ko": "..." }, { "step": "5단계", "text": "...", "ko": "..." }, { "step": "6단계", "text": "...", "ko": "..." }, { "step": "7단계", "text": "...", "ko": "..." }, { "step": "8단계", "text": "...", "ko": "..." } ]
+    }
+  }
+}`;
     }
 
     async function generateFullMockExamBatch() {
@@ -7907,40 +8343,7 @@ Return ONLY valid JSON:
   }
 }`;
 
-      const promptP4 = `You are an ETS TOEIC Speaking writer. Theme: ${chosenTheme}.
-Generate a brand-new Part 4 schedule table (4 rows, 3rd row cancelled) + situation narration + 3 questions (Q8, Q9, Q10) and 8-step IL/AL guides.
-Return ONLY valid JSON:
-{
-  "tableTitle": "Event Schedule Title",
-  "tableDate": "Date & Location",
-  "narration": "Hello, I am ... checking the schedule...",
-  "narrationKo": "상황 나레이션 한국어 해석",
-  "tableRows": [
-    { "time": "09:00 AM - 10:00 AM", "title": "Session 1", "speaker": "Speaker A", "isCancelled": false },
-    { "time": "10:30 AM - 12:00 PM", "title": "Session 2", "speaker": "Speaker B", "isCancelled": false },
-    { "time": "01:30 PM - 02:30 PM", "title": "Session 3 (*CANCELLED*)", "speaker": "", "isCancelled": true },
-    { "time": "03:00 PM - 04:30 PM", "title": "Session 4", "speaker": "Speaker A", "isCancelled": false }
-  ],
-  "questions": ["Q8 question?", "Q9 question about cancelled session?", "Q10 question about two sessions?"],
-  "questionsKo": ["Q8 질문 한국어 해석", "Q9 질문 한국어 해석", "Q10 질문 한국어 해석"],
-  "guides": {
-    "0": {
-      "qLabel": "Q8 가이드 (일정/강사 확인 - 8문장)",
-      "ilAnswers": [ { "step": "1단계", "text": "...", "ko": "..." }, { "step": "2단계", "text": "...", "ko": "..." }, { "step": "3단계", "text": "...", "ko": "..." }, { "step": "4단계", "text": "...", "ko": "..." }, { "step": "5단계", "text": "...", "ko": "..." }, { "step": "6단계", "text": "...", "ko": "..." }, { "step": "7단계", "text": "...", "ko": "..." }, { "step": "8단계", "text": "...", "ko": "..." } ],
-      "alAnswers": [ { "step": "1단계", "text": "...", "ko": "..." }, { "step": "2단계", "text": "...", "ko": "..." }, { "step": "3단계", "text": "...", "ko": "..." }, { "step": "4단계", "text": "...", "ko": "..." }, { "step": "5단계", "text": "...", "ko": "..." }, { "step": "6단계", "text": "...", "ko": "..." }, { "step": "7단계", "text": "...", "ko": "..." }, { "step": "8단계", "text": "...", "ko": "..." } ]
-    },
-    "1": {
-      "qLabel": "Q9 가이드 (취소 일정 정정 - 8문장)",
-      "ilAnswers": [ { "step": "1단계", "text": "...", "ko": "..." }, { "step": "2단계", "text": "...", "ko": "..." }, { "step": "3단계", "text": "...", "ko": "..." }, { "step": "4단계", "text": "...", "ko": "..." }, { "step": "5단계", "text": "...", "ko": "..." }, { "step": "6단계", "text": "...", "ko": "..." }, { "step": "7단계", "text": "...", "ko": "..." }, { "step": "8단계", "text": "...", "ko": "..." } ],
-      "alAnswers": [ { "step": "1단계", "text": "...", "ko": "..." }, { "step": "2단계", "text": "...", "ko": "..." }, { "step": "3단계", "text": "...", "ko": "..." }, { "step": "4단계", "text": "...", "ko": "..." }, { "step": "5단계", "text": "...", "ko": "..." }, { "step": "6단계", "text": "...", "ko": "..." }, { "step": "7단계", "text": "...", "ko": "..." }, { "step": "8단계", "text": "...", "ko": "..." } ]
-    },
-    "2": {
-      "qLabel": "Q10 가이드 (다중 세션 종합 안내 - 8문장)",
-      "ilAnswers": [ { "step": "1단계", "text": "...", "ko": "..." }, { "step": "2단계", "text": "...", "ko": "..." }, { "step": "3단계", "text": "...", "ko": "..." }, { "step": "4단계", "text": "...", "ko": "..." }, { "step": "5단계", "text": "...", "ko": "..." }, { "step": "6단계", "text": "...", "ko": "..." }, { "step": "7단계", "text": "...", "ko": "..." }, { "step": "8단계", "text": "...", "ko": "..." } ],
-      "alAnswers": [ { "step": "1단계", "text": "...", "ko": "..." }, { "step": "2단계", "text": "...", "ko": "..." }, { "step": "3단계", "text": "...", "ko": "..." }, { "step": "4단계", "text": "...", "ko": "..." }, { "step": "5단계", "text": "...", "ko": "..." }, { "step": "6단계", "text": "...", "ko": "..." }, { "step": "7단계", "text": "...", "ko": "..." }, { "step": "8단계", "text": "...", "ko": "..." } ]
-    }
-  }
-}`;
+      const promptP4 = buildPart4Gemini31Prompt(chosenTheme);
 
       const promptP5 = `You are an ETS TOEIC Speaking writer. Theme: ${chosenTheme}.
 Generate a brand-new Part 5 (Q11 two-option opinion prompt with 8 beginner IL sentences and 8 advanced AL sentences).
@@ -8640,11 +9043,13 @@ Return ONLY valid JSON:
         tableTitle: "Annual Marketing Conference",
         tableDate: "October 15, Room 302",
         tableRows: defaultRows,
-        questions: PART4_DEFAULT_META.questions
+        questions: PART4_DEFAULT_META.questions,
+        factCheck: null
       };
 
       const rows = (p4Data.tableRows && p4Data.tableRows.length >= 4) ? p4Data.tableRows : defaultRows;
       const curQuestion = ((p4Data.questions && p4Data.questions[qIdx]) || PART4_DEFAULT_META.questions[qIdx] || "").toLowerCase();
+      const fc = p4Data.factCheck || null;
 
       const numWordsMap = {
         "1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "6": "six",
@@ -8673,81 +9078,136 @@ Return ONLY valid JSON:
         return raw.replace(/[^\w\s]/g, " ").split(/\s+/).filter(w => w.length >= 3 && !["the", "and", "for", "with", "from", "session", "class", "workshop", "speaker"].includes(w));
       };
 
+      const matchFlexibleKeyword = (kw) => {
+        const cleanKw = String(kw || "").toLowerCase().trim();
+        if (!cleanKw) return false;
+        if (lower.includes(cleanKw)) return true;
+        if (numWordsMap[cleanKw] && lower.includes(numWordsMap[cleanKw])) return true;
+        const numOnly = cleanKw.replace(/[^\d]/g, "");
+        if (numOnly && numOnly.length >= 1 && lower.includes(numOnly)) return true;
+        return false;
+      };
+
       let factScore = 0;
       let responseScore = 0;
 
       if (qIdx === 0) {
-        let targetRow = rows[0];
-        for (const r of rows) {
-          const kws = extractTitleKeywords(r);
-          if (kws.some(k => curQuestion.includes(k))) {
-            targetRow = r;
-            break;
+        // [Q8 검증] 최신 기출 메타데이터(가격·마감일·장소·준비물·첫세션)가 있으면 동적 키워드 + 표 검증 병행
+        if (fc && Array.isArray(fc.q8Keywords) && fc.q8Keywords.length > 0) {
+          const matchedFc = fc.q8Keywords.filter(matchFlexibleKeyword);
+          const ratio = matchedFc.length / Math.min(3, fc.q8Keywords.length);
+          if (ratio >= 0.65 || matchedFc.length >= 2) {
+            factScore = 25;
+            feedbackNotes.push(`✅ <b>[Q8 표 팩트체크 정확 (+25점)]</b> 핵심 정답 요소(<code>${matchedFc.join(", ")}</code>)를 정확히 말씀하셨습니다! (${fc.q8HintKo || "기본 정보 확인"})`);
+          } else if (matchedFc.length === 1) {
+            factScore = 13;
+            feedbackNotes.push(`⚠️ <b>[Q8 핵심 정보 일부 누락 (+13점 / 25점)]</b> <code>${matchedFc[0]}</code>은 확인되었으나, 나머지 핵심 정보(<b>${fc.q8HintKo || fc.q8Keywords.join(", ")}</b>)를 함께 말씀해 주세요.`);
+          } else {
+            factScore = 0;
+            feedbackNotes.push(`❌ <b>[Q8 핵심 정보 누락 감점 (0점)]</b> 표에서 묻는 핵심 정보(<b>${fc.q8HintKo || fc.q8Keywords.join(", ")}</b>)가 답변에서 확인되지 않았습니다.`);
           }
-        }
-
-        const timeOk = checkTimeMentioned(targetRow.time);
-        const targetKws = extractTitleKeywords(targetRow);
-        const matchedKws = targetKws.filter(k => lower.includes(k));
-        const speakerKws = (targetRow.speaker || "").toLowerCase().split(/\s+/).filter(Boolean);
-        const speakerOk = speakerKws.length === 0 || speakerKws.some(sk => lower.includes(sk));
-
-        if (timeOk && matchedKws.length >= 1 && speakerOk) {
-          factScore = 25;
-          feedbackNotes.push(`✅ <b>[Q8 표 팩트체크 정확 (+25점)]</b> 표에 기재된 시간(<code>${targetRow.time}</code>)과 핵심 정보(<code>${targetRow.title}${targetRow.speaker ? ' / ' + targetRow.speaker : ''}</code>)를 정확히 말씀하셨습니다!`);
         } else {
-          if (!timeOk) {
-            feedbackNotes.push(`❌ <b>[Q8 시간 정보 누락·오류 감점]</b> 표에는 해당 세션 시간이 <b>${targetRow.time}</b>으로 적혀 있는데, 정확한 시작 시각 숫자를 말씀하지 않으셔서 감점되었습니다.`);
-          } else {
-            factScore += 12;
+          let targetRow = rows[0];
+          for (const r of rows) {
+            const kws = extractTitleKeywords(r);
+            if (kws.some(k => curQuestion.includes(k))) {
+              targetRow = r;
+              break;
+            }
           }
-          if (matchedKws.length === 0 || !speakerOk) {
-            feedbackNotes.push(`❌ <b>[Q8 주제/발표자 누락 감점]</b> 표에 적힌 핵심 정보(<b>${targetRow.title}${targetRow.speaker ? ', 발표자: ' + targetRow.speaker : ''}</b>)가 답변에서 확인되지 않아 감점되었습니다.`);
+
+          const timeOk = checkTimeMentioned(targetRow.time);
+          const targetKws = extractTitleKeywords(targetRow);
+          const matchedKws = targetKws.filter(k => lower.includes(k));
+          const speakerKws = (targetRow.speaker || "").toLowerCase().split(/\s+/).filter(Boolean);
+          const speakerOk = speakerKws.length === 0 || speakerKws.some(sk => lower.includes(sk));
+
+          if (timeOk && matchedKws.length >= 1 && speakerOk) {
+            factScore = 25;
+            feedbackNotes.push(`✅ <b>[Q8 표 팩트체크 정확 (+25점)]</b> 표에 기재된 시간(<code>${targetRow.time}</code>)과 핵심 정보(<code>${targetRow.title}${targetRow.speaker ? ' / ' + targetRow.speaker : ''}</code>)를 정확히 말씀하셨습니다!`);
           } else {
-            factScore += 10;
+            if (!timeOk) {
+              feedbackNotes.push(`❌ <b>[Q8 시간 정보 누락·오류 감점]</b> 표에는 해당 세션 시간이 <b>${targetRow.time}</b>으로 적혀 있는데, 정확한 시작 시각 숫자를 말씀하지 않으셔서 감점되었습니다.`);
+            } else {
+              factScore += 12;
+            }
+            if (matchedKws.length === 0 || !speakerOk) {
+              feedbackNotes.push(`❌ <b>[Q8 주제/발표자 누락 감점]</b> 표에 적힌 핵심 정보(<b>${targetRow.title}${targetRow.speaker ? ', 발표자: ' + targetRow.speaker : ''}</b>)가 답변에서 확인되지 않아 감점되었습니다.`);
+            } else {
+              factScore += 10;
+            }
           }
         }
 
-        const hasOpening = /\b(sure|yes|certainly|according to|schedule|begins at|starts at|held on|room|hall|ballroom|studio)\b/i.test(lower);
+        const hasOpening = /\b(sure|yes|certainly|according to|schedule|begins at|starts at|held on|room|hall|ballroom|studio|cost|fee|dollar|deadline|bring|lunch)\b/i.test(lower);
         responseScore = hasOpening ? 15 : 7;
 
       } else if (qIdx === 1) {
-        const cancelledRow = rows.find(r => r.isCancelled) || rows[2];
-        const altRow = rows[3] || rows[rows.length - 1];
-        const cleanCancelledTitle = cancelledRow.title.replace(/\(\*CANCELLED\*\)/gi, "").trim();
+        // [Q9 검증] 취소형(기존 유지) vs 최신 기출 함정 정정형(지연·비용·코치무료·워크숍유형·날짜/장소·일정충돌) 자동 분기
+        const q9Type = (fc && fc.q9Type) || "cancelled";
 
-        const mentionedCancelWord = /\b(cancel|cancelled|canceled|not available|no longer available|cannot attend|can't attend|won't take place|not taking place)\b/i.test(lower);
-        const mentionedApology = /\b(sorry|afraid|unfortunately|apologize|bad news|change)\b/i.test(lower);
-        const altKws = extractTitleKeywords(altRow);
-        const mentionedAlternative = /\b(instead|alternative|another|however)\b/i.test(lower) || altKws.some(k => lower.includes(k));
+        if (q9Type === "cancelled" || (!fc && rows.some(r => r.isCancelled))) {
+          const cancelledRow = rows.find(r => r.isCancelled) || rows[2];
+          const altRow = rows[3] || rows[rows.length - 1];
+          const cleanCancelledTitle = cancelledRow.title.replace(/\(\*CANCELLED\*\)/gi, "").trim();
 
-        if (mentionedCancelWord) {
-          factScore = 25;
-          feedbackNotes.push(`✅ <b>[Q9 취소 일정 팩트체크 통과 (+25점)]</b> 표의 <b>${cancelledRow.time} (${cleanCancelledTitle})</b> 일정이 취소(<code>cancelled</code>)되었다는 핵심 사실을 정확히 짚어주셨습니다!`);
+          const mentionedCancelWord = /\b(cancel|cancelled|canceled|not available|no longer available|cannot attend|can't attend|won't take place|not taking place)\b/i.test(lower);
+          const mentionedApology = /\b(sorry|afraid|unfortunately|apologize|bad news|change)\b/i.test(lower);
+          const altKws = extractTitleKeywords(altRow);
+          const mentionedAlternative = /\b(instead|alternative|another|however)\b/i.test(lower) || altKws.some(k => lower.includes(k));
+
+          if (mentionedCancelWord) {
+            factScore = 25;
+            feedbackNotes.push(`✅ <b>[Q9 취소 일정 팩트체크 통과 (+25점)]</b> 표의 <b>${cancelledRow.time} (${cleanCancelledTitle})</b> 일정이 취소(<code>cancelled</code>)되었다는 핵심 사실을 정확히 짚어주셨습니다!`);
+          } else {
+            factScore = 0;
+            feedbackNotes.push(`🚨 <b>[Q9 치명적 오답 감점 (-25점)]</b> 표에는 <b>${cancelledRow.time} '${cleanCancelledTitle}'</b> 세션에 <b>*CANCELLED*(취소됨)</b> 표시가 되어 있는데, 답변에서 취소되었다(<code>cancelled</code> / <code>cannot attend</code>)는 말을 하지 않거나 정상 진행된다고 답하셔서 크게 감점되었습니다!`);
+          }
+
+          if (mentionedApology && mentionedAlternative) {
+            responseScore = 15;
+            feedbackNotes.push(`✅ <b>[Q9 사과 오프닝 & 대안 일정 안내 (+15점)]</b> 유감 표명(<code>sorry/unfortunately</code>)과 함께 대안 세션(<b>${altRow.time}</b>)까지 완벽히 안내하셨습니다.`);
+          } else if (mentionedApology || mentionedAlternative) {
+            responseScore = 9;
+            feedbackNotes.push(`⚠️ <b>[Q9 대안 안내 보완 팁 (+9점 / 15점)]</b> 취소 사실 전달 후 <code>Instead, there is ~ at ${altRow.time}</code>으로 아랫줄 대안 일정을 함께 추천하면 만점을 받을 수 있습니다.`);
+          } else {
+            responseScore = 3;
+            feedbackNotes.push(`⚠️ <b>[Q9 비즈니스 사과 표현 누락]</b> Q9는 상대방의 예상을 정정하는 문제이므로 첫 문장을 <code>I'm sorry, but...</code>으로 시작하세요.`);
+          }
         } else {
-          factScore = 0;
-          feedbackNotes.push(`🚨 <b>[Q9 치명적 오답 감점 (-25점)]</b> 표에는 <b>${cancelledRow.time} '${cleanCancelledTitle}'</b> 세션에 <b>*CANCELLED*(취소됨)</b> 표시가 되어 있는데, 답변에서 취소되었다(<code>cancelled</code> / <code>cannot attend</code>)는 말을 하지 않거나 정상 진행된다고 답하셔서 크게 감점되었습니다!`);
-        }
+          const q9Kws = (fc && Array.isArray(fc.q9Keywords)) ? fc.q9Keywords : [];
+          const matchedQ9 = q9Kws.filter(matchFlexibleKeyword);
+          const hasCorrectionOpening = /\b(actually|no|sorry|afraid|unfortunately|incorrect|wrong|not|however|instead|free|delay|delayed|postpone|postponed|reschedule|rescheduled|only one|moved|changed|different|problem|fine|okay|ok)\b/i.test(lower);
 
-        if (mentionedApology && mentionedAlternative) {
-          responseScore = 15;
-          feedbackNotes.push(`✅ <b>[Q9 사과 오프닝 & 대안 일정 안내 (+15점)]</b> 유감 표명(<code>sorry/unfortunately</code>)과 함께 대안 세션(<b>${altRow.time}</b>)까지 완벽히 안내하셨습니다.`);
-        } else if (mentionedApology || mentionedAlternative) {
-          responseScore = 9;
-          feedbackNotes.push(`⚠️ <b>[Q9 대안 안내 보완 팁 (+9점 / 15점)]</b> 취소 사실 전달 후 <code>Instead, there is ~ at ${altRow.time}</code>으로 아랫줄 대안 일정을 함께 추천하면 만점을 받을 수 있습니다.`);
-        } else {
-          responseScore = 3;
-          feedbackNotes.push(`⚠️ <b>[Q9 비즈니스 사과 표현 누락]</b> Q9는 상대방의 예상을 정정하는 문제이므로 첫 문장을 <code>I'm sorry, but...</code>으로 시작하세요.`);
+          if (matchedQ9.length >= 2 || (matchedQ9.length >= 1 && hasCorrectionOpening)) {
+            factScore = 25;
+            feedbackNotes.push(`✅ <b>[Q9 최신 기출 함정 정정 통과 (+25점)]</b> 상대방의 착각/조건을 정확히 정정했습니다! (감지된 핵심어: <code>${matchedQ9.join(", ") || "정정 표현"}</code> · 정답 포인트: ${fc.q9CorrectionSummaryKo || "표의 실제 내용 정정"})`);
+          } else if (matchedQ9.length === 1 || hasCorrectionOpening) {
+            factScore = 12;
+            feedbackNotes.push(`⚠️ <b>[Q9 정정 디테일 부족 (+12점 / 25점)]</b> 정정 의도는 보였으나 핵심 팩트(<b>${fc.q9CorrectionSummaryKo || q9Kws.join(", ")}</b>)를 더 명확하게 언급해 주세요.`);
+          } else {
+            factScore = 0;
+            feedbackNotes.push(`🚨 <b>[Q9 함정 정정 실패 (-25점)]</b> 질문의 함정을 놓쳤습니다! 핵심 정답: <b>${fc.q9CorrectionSummaryKo || q9Kws.join(", ")}</b> — <code>Actually, ...</code>로 정확히 바로잡아 주세요.`);
+          }
+
+          responseScore = hasCorrectionOpening ? 15 : 6;
         }
 
       } else {
-        const activeRows = rows.filter(r => !r.isCancelled);
+        // [Q10 검증] 최신 기출 필터링 2개 대상(q10TargetRowIndices) 우선 검증 + 기존 2개 세션 검증 호환
+        const targetRows = (fc && Array.isArray(fc.q10TargetRowIndices) && fc.q10TargetRowIndices.length >= 2)
+          ? fc.q10TargetRowIndices.map(i => rows[i]).filter(Boolean)
+          : rows.filter(r => !r.isCancelled);
+
         let matchedRowCount = 0;
-        activeRows.forEach(r => {
+        targetRows.forEach(r => {
           const kws = extractTitleKeywords(r);
-          const hasTime = checkTimeMentioned(r.time);
+          const timeTokens = (r.time || "").toLowerCase().replace(/[^\w\s]/g, " ").split(/\s+/).filter(w => w.length >= 3);
+          const hasTimeOrName = checkTimeMentioned(r.time) || timeTokens.some(t => lower.includes(t));
           const hasKw = kws.some(k => lower.includes(k));
-          if (hasTime && hasKw) {
+          if (hasTimeOrName && hasKw) {
+            matchedRowCount++;
+          } else if (kws.filter(k => lower.includes(k)).length >= 2) {
             matchedRowCount++;
           }
         });
@@ -8762,16 +9222,16 @@ Return ONLY valid JSON:
           feedbackNotes.push(`🚨 <b>[Q10 취소선 일정 혼동 감점]</b> 취소된 세션(<b>${cancelledRow.time}</b>)을 언급하실 때는 반드시 <code>was cancelled</code>라고 밝혀야 감점되지 않습니다!`);
         } else if (matchedRowCount >= 2) {
           factScore = 25;
-          feedbackNotes.push(`✅ <b>[Q10 다중 일정 2개 모두 팩트체크 완료 (+25점)]</b> 표에서 요구된 두 세션의 시간과 제목을 빠짐없이 정확하게 안내하셨습니다!`);
+          feedbackNotes.push(`✅ <b>[Q10 조건 필터링 2개 항목 모두 팩트체크 완료 (+25점)]</b> 표에서 요구된 두 항목(${(fc && fc.q10HintKo) || "2개 세션/대상"})을 빠짐없이 정확하게 안내하셨습니다!`);
         } else if (matchedRowCount === 1) {
           factScore = 13;
-          feedbackNotes.push(`⚠️ <b>[Q10 일정 1개 누락 감점 (+13점 / 25점)]</b> Q10은 표에서 <b>2개의 세션</b>을 모두 말해야 만점인데, 1개 세션의 시간·제목만 확인되었습니다. <code>First, ~ Second, ~</code> 구조로 두 줄을 모두 읽어주세요!`);
+          feedbackNotes.push(`⚠️ <b>[Q10 항목 1개 누락 감점 (+13점 / 25점)]</b> Q10은 조건에 맞는 <b>2개 항목</b>(${(fc && fc.q10HintKo) || "표의 두 줄"})을 모두 말해야 만점인데, 1개만 확인되었습니다. <code>First, ~ Second, ~</code> 구조로 두 개를 모두 읽어주세요!`);
         } else {
           factScore = 0;
-          feedbackNotes.push(`❌ <b>[Q10 표 핵심 정보 미언급 (0점)]</b> 표에 적힌 세션들의 정확한 시간 숫자와 제목이 답변에서 확인되지 않았습니다.`);
+          feedbackNotes.push(`❌ <b>[Q10 표 핵심 정보 미언급 (0점)]</b> 조건에 해당하는 항목(${(fc && fc.q10HintKo) || "표의 세션 시간과 제목"})이 답변에서 확인되지 않았습니다.`);
         }
 
-        const hasStructure = /\b(two|both|first|second|also|in addition|morning|afternoon)\b/i.test(lower);
+        const hasStructure = /\b(two|both|first|second|also|in addition|morning|afternoon|experience|candidate|session|class|workshop)\b/i.test(lower);
         responseScore = hasStructure ? 15 : 6;
       }
 
