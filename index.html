@@ -1555,18 +1555,22 @@
             </div>
             <p class="text-xs text-slate-400 mt-1">랜덤 연습을 누르거나 영어 질문을 직접 입력하면 18개 유형 중 해당하는 템플릿과 6가지 맞춤 대체 문장(초스피드 1초 즉답 포함)을 즉시 띄워줍니다.</p>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="pickRandomQuestion18(true)" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:brightness-110 text-white text-xs font-extrabold shadow-md shadow-brand-600/25 transition flex items-center gap-1.5 active:scale-95">
+          <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+            <button type="button" onclick="switchP3HubTab('classifier')" id="p3hub-tab-classifier" class="p3hub-tab-btn px-2.5 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-bold transition">18유형 분류기</button>
+            <button type="button" onclick="switchP3HubTab('easy18')" id="p3hub-tab-easy18" class="p3hub-tab-btn px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white text-xs font-bold transition">쉬운 공식 모아보기 (18개)</button>
+            <button type="button" onclick="switchP3HubTab('realsets')" id="p3hub-tab-realsets" class="p3hub-tab-btn px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white text-xs font-bold transition">실전 기출 세트 (5세트)</button>
+            <button type="button" onclick="pickRandomQuestion18(true)" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:brightness-110 text-white text-xs font-extrabold shadow-md shadow-brand-600/25 transition flex items-center gap-1.5 active:scale-95">
               <i class="fa-solid fa-shuffle text-[11px]"></i>
-              <span>랜덤 질문 뽑기</span>
+              <span>랜덤 뽑기</span>
             </button>
-            <button type="button" onclick="playCurrentClassifierQuestion()" class="px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-indigo-200 text-xs font-bold transition flex items-center gap-1.5">
+            <button type="button" onclick="playCurrentClassifierQuestion()" class="px-2.5 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-indigo-200 text-xs font-bold transition flex items-center gap-1.5">
               <i class="fa-solid fa-volume-high text-[10px]"></i>
               <span>질문 듣기</span>
             </button>
           </div>
         </div>
 
+        <div id="p3hub-panel-classifier" class="p3hub-panel space-y-4">
         <!-- Direct Question Input & Auto-Classify Bar -->
         <div class="flex flex-col sm:flex-row gap-2">
           <input type="text" id="q18CustomInput" oninput="classifyCustomInput18(this.value)" placeholder="영어 질문을 입력하거나 붙여넣으세요 (예: How often do you visit a library? / Have you ever...)" class="flex-1 bg-slate-950/90 border border-white/15 focus:border-indigo-400 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none transition">
@@ -1599,6 +1603,22 @@
 
         <!-- Matched Alternative Sentences (4 variations per detected type) -->
         <div id="q18AlternativeTemplatesArea" class="space-y-3"></div>
+        </div>
+
+        <!-- SUB-TAB 2: Part 3 쉬운 공식 모아보기 (18개) -->
+        <div id="p3hub-panel-easy18" class="p3hub-panel hidden space-y-3">
+          <div class="text-xs text-slate-300 flex items-center justify-between flex-wrap gap-2">
+            <span>3초 준비 시간 안에 바로 꺼내 쓰는 <b>18개 핵심 쉬운 공식</b>입니다. 카드를 누르면 예문이 바로 재생됩니다.</span>
+            <span class="text-[10px] text-slate-400">빨간 뼈대 + 하늘색 단어 교체 + 점선 추가</span>
+          </div>
+          <div id="p3Easy18Grid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- SUB-TAB 3: Part 3 실전 기출 세트 (5세트) -->
+        <div id="p3hub-panel-realsets" class="p3hub-panel hidden space-y-4">
+          <div id="p3RealSetPills" class="flex flex-wrap gap-1.5"></div>
+          <div id="p3RealSetContent" class="space-y-3"></div>
+        </div>
 
       </div>
 
@@ -1615,6 +1635,7 @@
           <div class="flex items-center gap-1.5 flex-wrap shrink-0">
             <button type="button" onclick="switchP4HubTab('classifier')" id="p4hub-tab-classifier" class="p4hub-tab-btn px-2.5 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-bold transition">16유형 검색·검증</button>
             <button type="button" onclick="switchP4HubTab('q8910')" id="p4hub-tab-q8910" class="p4hub-tab-btn px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white text-xs font-bold transition">Q8·Q9·Q10</button>
+            <button type="button" onclick="switchP4HubTab('realsets')" id="p4hub-tab-realsets" class="p4hub-tab-btn px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white text-xs font-bold transition">실전 기출 세트 (3세트)</button>
           </div>
         </div>
 
@@ -1672,6 +1693,12 @@
         <div id="p4hub-panel-q8910" class="p4hub-panel hidden space-y-3">
           <div id="p4HubQ8910Grid" class="grid grid-cols-1 lg:grid-cols-3 gap-3"></div>
         </div>
+
+        <!-- SUB-TAB 3: Part 4 실전 기출 세트 (3세트 · 표 포함) -->
+        <div id="p4hub-panel-realsets" class="p4hub-panel hidden space-y-4">
+          <div id="p4RealSetPills" class="flex flex-wrap gap-1.5"></div>
+          <div id="p4RealSetContent" class="space-y-3"></div>
+        </div>
       </div>
 
       <!-- Part 5 60초 만능 카드 즉석 조립기 (Compact Interactive Builder) -->
@@ -1713,6 +1740,9 @@
           <span class="text-slate-300 font-bold mr-1">2. 이유 카드 2장 선택:</span>
           <div id="tplAssemblerCardButtons" class="flex flex-wrap items-center gap-1.5"></div>
         </div>
+
+        <!-- Real Exam Prompt Banner (shown for real exam topics) -->
+        <div id="tplAssemblerRealPrompt" class="hidden p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-xs space-y-1 cursor-pointer hover:bg-amber-500/15 transition"></div>
 
         <!-- Output Preview -->
         <div id="tplAssemblerOutput" class="p-4 rounded-2xl bg-slate-950/90 border border-white/10 text-sm text-white leading-relaxed space-y-2"></div>
@@ -9525,6 +9555,9 @@ Return ONLY valid JSON:
       const maxVocabPts = currentPart === 2 ? 25 : 30;
       const maxGrammarPts = currentPart === 2 ? 35 : 40;
       const maxTaskPts = currentPart === 2 ? 50 : 40;
+      const qMeta = TOS_EXAM_STRUCTURE[currentPart]?.questions?.[currentQuestionIndex];
+      const qId = qMeta ? qMeta.qId : `Part ${currentPart}`;
+      const respSec = qMeta ? qMeta.respSec : 30;
 
       const avgVol = (typeof calibrationVolumeSamples !== 'undefined' && calibrationVolumeSamples.length > 0)
         ? Math.round(calibrationVolumeSamples.reduce((a, b) => a + b, 0) / calibrationVolumeSamples.length)
@@ -9534,12 +9567,27 @@ Return ONLY valid JSON:
         : 0.82;
       const midPauses = typeof calibrationMidPauseCount !== 'undefined' ? calibrationMidPauseCount : 0;
 
+      const partFairnessGuide = {
+        1: "Part 1 (Read Aloud): Focus on text accuracy and delivery. Do NOT invent grammar errors for the printed passage, and return an empty string for alModelAnswer.",
+        2: "Part 2 (Describe a Picture): Do NOT penalize for omitting minor background objects if the main scene and key actions are clearly described.",
+        3: "Part 3 (Respond to Questions): For Q5 and Q6 (15s), a short, clear answer that fully answers the question should NOT be penalized for brevity. For Q7 (30s), one well-explained reason is also acceptable.",
+        4: "Part 4 (Using Information): Prioritize accuracy of the requested table facts. Do NOT penalize for omitting details the caller did not ask for.",
+        5: "Part 5 (Express an Opinion): Evaluate clarity of opinion, relevance, and sufficient explanation. Do NOT penalize solely for not following a rigid 2-reasons + personal-story + conclusion formula."
+      }[currentPart] || "";
+
       const prompt = `You are an official ETS TOEIC Speaking rater and English speaking coach.
-Question/Context (Part ${currentPart}): ${contextStr}
-Student's Spoken Answer (from STT): "${sourceText}"
+Question/Context (Part ${currentPart} - ${qId}, Time limit: ${respSec}s): ${contextStr}
+Student's Spoken Answer (from STT text): "${sourceText}"
 Audio Metrics: Mic Volume=${avgVol}/100, STT Confidence=${avgConf}, Mid-speech 3s+ Pauses=${midPauses}, Recording Duration=${totalRecordingSeconds}s.
 
-Evaluate ALL 6 TOEIC Speaking areas strictly and honestly. Look for STT misrecognitions caused by unclear pronunciation, broken syntax, awkward phrasing, vocabulary repetition, fluency/pacing, and task fulfillment.
+Fairness & Accuracy Rules (CRITICAL):
+1. Do NOT mark a grammatically correct sentence as an error simply because a more advanced or fancier phrasing exists. If it is grammatically accurate and clear, leave it out of "errors".
+2. Because you only see STT text (not raw audio), do NOT pretend you directly heard their exact pronunciation or intonation. If an odd word looks like a likely Speech-to-Text (STT) misrecognition, do NOT put it in "errors"; put it in "sttSuspects" instead as an estimated STT note.
+3. ${partFairnessGuide}
+4. Provide TWO distinct model versions:
+   - "correctedFull" (Version A): Preserve the student's exact opinion, reasons, and ideas. Fix ONLY genuine grammar errors or clearly unnatural expressions. Do NOT rewrite from scratch.
+   - "alModelAnswer" (Version B): A practical, easy-to-speak AL (160+) level model answer tailored to this question and ${respSec}-second limit. Use natural, simple, reusable expressions—avoid overly difficult academic words or complex clauses. (For Part 1, return "".)
+
 Return ONLY valid JSON matching this exact schema:
 {
   "aiScores": {
@@ -9550,23 +9598,31 @@ Return ONLY valid JSON matching this exact schema:
     "task": 32
   },
   "areaFeedback": {
-    "vocalPronGood": "발성·발음에서 명확하게 잘 들린 부분 (한국어)",
-    "vocalPronBad": "발음이 뭉개져 STT가 이상한 단어로 오인식했거나 강세가 어색한 부분과 교정 팁 (한국어)",
+    "vocalPronGood": "STT 텍스트·음량 지표 기준 전달이 명확했던 부분 (텍스트 기반 한계 반영, 한국어)",
+    "vocalPronBad": "STT 오인식 추정 구간이나 발음 점검이 필요한 부분과 팁 (단정하지 말고 추정 표현 사용, 한국어)",
     "fluencyGood": "속도, 호흡, 연결어 흐름에서 좋았던 점 (한국어)",
-    "fluencyBad": "중간 멈칫거림, 문장 끊김, 필러 등 유창성에서 어색했던 부분 (한국어)",
+    "fluencyBad": "중간 멈칫거림, 문장 끊김, 필러 등 유창성에서 아쉬웠던 부분 (한국어)",
     "vocabGood": "문맥에 맞게 잘 사용한 어휘나 표현 (한국어)",
-    "vocabBad": "단어 반복이나 어색한 어휘 선택 및 추천 대체 어휘 (한국어)",
+    "vocabBad": "단어 반복이나 어색한 어휘 선택 및 쉬운 추천 대체 어휘 (한국어)",
     "taskComment": "질문 의도 부합 여부 및 파트 핵심 감점/득점 요인 한줄평 (한국어)"
   },
   "errorCount": 0,
   "penaltyPoints": 0,
   "isContextMatched": true,
-  "correctedFull": "Natural, grammatically accurate version of the student's answer",
+  "correctedFull": "Version A: Student's answer with minimal grammar fixes while keeping their original ideas",
+  "alModelAnswer": "Version B: Natural, easy-to-speak AL (160+) model answer for the ${respSec}s time limit (empty string for Part 1)",
+  "sttSuspects": [
+    {
+      "heard": "odd word from STT text",
+      "likely": "likely intended English word",
+      "note": "STT 오인식 추정 사유 (한국어, 없으면 빈 배열 [])"
+    }
+  ],
   "errors": [
     {
       "wrong": "exact wrong phrase from student text",
       "fix": "corrected English phrase",
-      "reason": "Korean explanation of why this is wrong in TOEIC Speaking grammar/context"
+      "reason": "Easy Korean explanation of why this is a real grammar/meaning error"
     }
   ]
 }
@@ -9574,7 +9630,7 @@ Constraints for aiScores:
 - vocalPron: 0 to 30
 - fluency: 0 to 35
 - vocab: 0 to ${maxVocabPts}
-- grammar: 0 to ${maxGrammarPts} (deduct 15 pts per grammar/syntax error)
+- grammar: 0 to ${maxGrammarPts} (deduct 15 pts per real grammar/syntax error; do NOT count STT suspects or acceptable phrasing)
 - task: 0 to ${maxTaskPts}`;
 
       try {
@@ -9602,6 +9658,14 @@ Constraints for aiScores:
       } catch (e) {
         // Fallback to local grammar analyzer silently
       }
+    }
+
+    function escapeHtmlAttr(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
     }
 
     function renderGrammarDiagnosisUI(diag, originalText, isAiPowered = false) {
@@ -9635,17 +9699,34 @@ Constraints for aiScores:
         </div>
       `).join('');
 
+      const sttSuspects = Array.isArray(diag.sttSuspects)
+        ? diag.sttSuspects.filter(s => s && s.heard && s.likely)
+        : [];
+      const sttSuspectHtml = (isAiPowered && sttSuspects.length > 0) ? `
+        <div class="p-2.5 rounded-lg bg-sky-950/35 border border-sky-400/30 space-y-1">
+          <div class="text-sky-300 font-bold text-[11px] flex items-center justify-between">
+            <span><i class="fa-solid fa-ear-listen mr-1"></i>음성인식(STT) 오인식 추정 (문법 감점 미반영 · 참고용)</span>
+          </div>
+          ${sttSuspects.map(s => `
+            <div class="text-slate-200 leading-relaxed">
+              <span class="font-mono text-sky-300">"${s.heard}"</span> → <span class="font-mono text-white font-bold">"${s.likely}"</span>
+              ${s.note ? `<span class="text-slate-400 ml-1">(${s.note})</span>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      ` : '';
+
       const af = diag.areaFeedback;
       const aiMultiAreaHtml = (isAiPowered && af) ? `
         <div class="mt-2 pt-2.5 border-t border-white/10 space-y-2">
-          <div class="font-extrabold text-amber-300 text-[11px] flex items-center justify-between">
+          <div class="font-extrabold text-amber-300 text-[11px] flex items-center justify-between flex-wrap gap-1">
             <span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-200 font-black">[구글 AI 3.5 전 영역 심층 진단] 어디가 좋고 어디가 아쉬웠을까?</span>
             <span class="text-[10px] text-emerald-300 font-mono font-bold">AI 재산출 점수표 자동 반영됨</span>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px]">
             <div class="p-2.5 rounded-lg bg-slate-950/90 border border-white/10 space-y-1.5">
               <div>
-                <span class="inline-block px-2 py-0.5 rounded bg-sky-500/25 border border-sky-400/40 text-sky-200 font-black">발성 · 발음 (STT 인식 진단)</span>
+                <span class="inline-block px-2 py-0.5 rounded bg-sky-500/25 border border-sky-400/40 text-sky-200 font-black">발성 · 발음 (STT 참고 진단)</span>
               </div>
               <div class="text-emerald-300 leading-relaxed"><span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 font-black mr-1">좋은 점</span>${af.vocalPronGood || "전반적인 발성 에너지가 안정적입니다."}</div>
               <div class="text-rose-300 leading-relaxed"><span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400/30 text-rose-200 font-black mr-1">아쉬운 점</span>${af.vocalPronBad || "특별히 뭉개진 발음 없이 양호합니다."}</div>
@@ -9669,17 +9750,36 @@ Constraints for aiScores:
         </div>
       ` : '';
 
-      const fullFixHtml = (diag.correctedFull && diag.correctedFull.trim() !== originalText.trim())
-        ? `<div class="p-2.5 rounded-lg bg-emerald-950/40 border border-emerald-500/30 cursor-pointer hover:border-emerald-400 transition" onclick="speakSentence(null, '${diag.correctedFull.replace(/'/g, "\\'")}')">
-            <div class="flex items-center justify-between text-emerald-300 font-bold mb-0.5">
-              <span>문법 교정 완성본 (클릭 시 원어민 발음 듣기)</span>
+      const cleanCorrected = (diag.correctedFull || "").trim();
+      const cleanAlModel = (isAiPowered && currentPart !== 1 && diag.alModelAnswer) ? diag.alModelAnswer.trim() : "";
+      const showVerA = Boolean(cleanCorrected && (cleanCorrected !== originalText.trim() || cleanAlModel));
+      const showVerB = Boolean(cleanAlModel);
+
+      let modelCardsHtml = "";
+      if (showVerA || showVerB) {
+        const gridCols = (showVerA && showVerB) ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1";
+        const verAHtml = showVerA ? `
+          <div class="p-2.5 rounded-lg bg-emerald-950/40 border border-emerald-500/30 cursor-pointer hover:border-emerald-400 transition space-y-1" data-tts="${escapeHtmlAttr(cleanCorrected)}" onclick="speakSentence(null, this.dataset.tts)">
+            <div class="flex items-center justify-between text-emerald-300 font-bold">
+              <span>버전 A · 내 답변 유지 교정본</span>
               <span class="text-[10px] text-slate-400"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
             </div>
-            <div class="text-white font-medium">${diag.correctedFull}</div>
-          </div>`
-        : "";
+            <div class="text-white font-medium leading-relaxed">${cleanCorrected}</div>
+          </div>
+        ` : "";
+        const verBHtml = showVerB ? `
+          <div class="p-2.5 rounded-lg bg-indigo-950/40 border border-indigo-400/35 cursor-pointer hover:border-indigo-300 transition space-y-1" data-tts="${escapeHtmlAttr(cleanAlModel)}" onclick="speakSentence(null, this.dataset.tts)">
+            <div class="flex items-center justify-between text-indigo-300 font-bold">
+              <span>버전 B · 쉬운 AL(160+) 목표 답안</span>
+              <span class="text-[10px] text-slate-400"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
+            </div>
+            <div class="text-white font-medium leading-relaxed">${cleanAlModel}</div>
+          </div>
+        ` : "";
+        modelCardsHtml = `<div class="grid ${gridCols} gap-2 mt-2">${verAHtml}${verBHtml}</div>`;
+      }
 
-      listEl.innerHTML = itemsHtml + aiMultiAreaHtml + fullFixHtml;
+      listEl.innerHTML = itemsHtml + sttSuspectHtml + aiMultiAreaHtml + modelCardsHtml;
     }
 
     let manualRescoreCooldown = 0;
@@ -12741,6 +12841,844 @@ Return ONLY valid JSON:
     ]
   },
   {
+    "id": "real_flex",
+    "label": "실전·유연근무제",
+    "isReal": true,
+    "isComparative": true,
+    "en": "choosing your own start time",
+    "choiceEn": "choosing your own start time",
+    "qEn": "Which flexible work option is better for employees: choosing their own start time, or choosing which days of the week to work?",
+    "qKo": "직원들에게 어떤 유연근무제가 더 좋을까요? 출근 시작 시간 선택 vs 근무 요일 선택",
+    "pos": [
+      {
+        "id": "rf1",
+        "label": "출퇴근 혼잡 회피",
+        "core": "workers can avoid heavy rush-hour traffic every morning.",
+        "bonus": "As a result, they save energy and feel less stressed.",
+        "ko": "매일 아침 출근길 혼잡을 피해 에너지를 아끼고 스트레스를 줄입니다."
+      },
+      {
+        "id": "rf2",
+        "label": "개인 리듬·집중력",
+        "core": "people can work during the hours when they focus best.",
+        "bonus": "For example, morning people can start early and finish faster.",
+        "ko": "가장 집중이 잘 되는 시간대에 일해 업무를 더 빨리 끝냅니다."
+      },
+      {
+        "id": "rf3",
+        "label": "가족·육아 병행",
+        "core": "parents can take care of their children before going to work.",
+        "bonus": "This makes it much easier to balance work and family.",
+        "ko": "출근 전 자녀를 돌볼 수 있어 일과 가정의 균형을 맞추기 쉽습니다."
+      },
+      {
+        "id": "rf4",
+        "label": "직무 만족도 상승",
+        "core": "flexible hours make employees much happier with their jobs.",
+        "bonus": "Happier workers stay at their company much longer.",
+        "ko": "유연한 근무 시간이 직무 만족도를 높여 장기 근속으로 이어집니다."
+      }
+    ],
+    "neg": [
+      {
+        "id": "rf1",
+        "label": "팀 협업·회의 어려움",
+        "core": "it is hard to schedule team meetings when everyone works different hours.",
+        "bonus": "This can slow down group projects and communication.",
+        "ko": "근무 시간이 다르면 팀 회의를 잡기 어려워 협업 속도가 느려집니다."
+      },
+      {
+        "id": "rf2",
+        "label": "고객 응대 공백",
+        "core": "it can be inconvenient for clients when staff are not available.",
+        "bonus": "Urgent customer issues may take longer to solve.",
+        "ko": "직원이 부재중이면 고객이 불편해지고 급한 문제 해결이 늦어집니다."
+      },
+      {
+        "id": "rf3",
+        "label": "근무 요일 선택이 더 유리",
+        "core": "choosing workdays gives workers a full extra day to rest.",
+        "bonus": "A full day off is better for travel or personal errands.",
+        "ko": "근무 요일을 고르면 온전히 하루를 더 쉴 수 있어 여행·용무에 더 좋습니다."
+      },
+      {
+        "id": "rf4",
+        "label": "관리·공정성 문제",
+        "core": "it is harder for managers to track work hours fairly.",
+        "bonus": "Some workers might feel others are working less.",
+        "ko": "관리자가 근무 시간을 공정하게 관리하기 어려워질 수 있습니다."
+      }
+    ]
+  },
+  {
+    "id": "real_interview",
+    "label": "실전·면접 질문",
+    "isReal": true,
+    "statementEn": "job applicants should ask employers many questions during an interview",
+    "en": "job applicants asking many questions during an interview",
+    "choiceEn": "asking many questions during an interview",
+    "qEn": "Do you agree or disagree that job applicants should ask employers many questions during a job interview?",
+    "qKo": "지원자가 면접 동안 고용주에게 질문을 많이 하는 것이 좋다는 의견에 동의하나요?",
+    "pos": [
+      {
+        "id": "ri1",
+        "label": "열정·관심 어필",
+        "core": "asking good questions shows strong interest in the company.",
+        "bonus": "Employers like applicants who prepare carefully before interviews.",
+        "ko": "좋은 질문은 회사에 대한 높은 관심과 철저한 준비성을 보여줍니다."
+      },
+      {
+        "id": "ri2",
+        "label": "직무 적합성 확인",
+        "core": "applicants can check if the job really fits their goals.",
+        "bonus": "For example, they can learn about daily tasks and team culture.",
+        "ko": "일상 업무와 팀 문화를 확인해 자신에게 맞는 직장인지 판단할 수 있습니다."
+      },
+      {
+        "id": "ri3",
+        "label": "양방향 소통 인상",
+        "core": "it turns a stiff interview into a natural conversation.",
+        "bonus": "This helps the applicant stand out from other candidates.",
+        "ko": "딱딱한 면접을 자연스러운 대화로 바꿔 다른 지원자들과 차별화됩니다."
+      },
+      {
+        "id": "ri4",
+        "label": "입사 후 후회 방지",
+        "core": "getting clear information early prevents surprises after being hired.",
+        "bonus": "As a result, new employees stay at the company longer.",
+        "ko": "미리 명확한 정보를 얻으면 입사 후 실망을 줄이고 오래 다닐 수 있습니다."
+      }
+    ],
+    "neg": [
+      {
+        "id": "ri1",
+        "label": "면접 시간 부족",
+        "core": "interviews usually have a short and strict time limit.",
+        "bonus": "Asking too many questions can take away time to show their skills.",
+        "ko": "면접 시간은 제한적이라 질문이 너무 많으면 본인 역량을 보여줄 시간이 줄어듭니다."
+      },
+      {
+        "id": "ri2",
+        "label": "준비 부족 인상",
+        "core": "asking basic questions makes applicants look unprepared.",
+        "bonus": "They should research simple company facts online beforehand.",
+        "ko": "기본적인 질문을 많이 하면 사전 조사를 안 한 것처럼 보일 수 있습니다."
+      },
+      {
+        "id": "ri3",
+        "label": "질보다 양 문제",
+        "core": "two or three thoughtful questions are much better than many.",
+        "bonus": "Too many questions can make the interviewer feel tired.",
+        "ko": "많이 묻기보다 핵심적인 질문 2~3개가 면접관에게 훨씬 좋은 인상을 줍니다."
+      },
+      {
+        "id": "ri4",
+        "label": "부담·눈치 문제",
+        "core": "asking too much about pay or vacations can leave a bad impression.",
+        "bonus": "It is safer to focus on answering the employer's questions well.",
+        "ko": "급여·휴가 등을 너무 많이 물으면 안 좋은 인상을 줄 수 있습니다."
+      }
+    ]
+  },
+  {
+    "id": "real_monuments",
+    "label": "실전·역사 건물 보존",
+    "isReal": true,
+    "statementEn": "cities should preserve old buildings and monuments",
+    "en": "preserving old buildings and monuments",
+    "choiceEn": "preserving old buildings and monuments",
+    "qEn": "Do you agree or disagree that cities should spend money to preserve old buildings and historical monuments?",
+    "qKo": "도시가 오래된 건물과 역사적 기념물을 보존해야 한다는 의견에 동의하나요?",
+    "pos": [
+      {
+        "id": "rm1",
+        "label": "역사·문화 교육",
+        "core": "old buildings help young people learn about their history.",
+        "bonus": "Seeing real places teaches more than just reading textbooks.",
+        "ko": "오래된 건물은 젊은 세대가 교과서보다 생생하게 역사를 배우게 해 줍니다."
+      },
+      {
+        "id": "rm2",
+        "label": "관광객 유치·경제",
+        "core": "famous monuments attract many tourists and help the local economy.",
+        "bonus": "Visitors spend money at nearby restaurants, cafes, and hotels.",
+        "ko": "유명 기념물이 관광객을 유치해 주변 식당·호텔 등 지역 경제를 살립니다."
+      },
+      {
+        "id": "rm3",
+        "label": "도시 정체성·매력",
+        "core": "historic sites give a city its own unique character and beauty.",
+        "bonus": "Without them, every modern city would look the same.",
+        "ko": "역사 유적은 도시만의 고유한 개성과 아름다움을 지켜 줍니다."
+      },
+      {
+        "id": "rm4",
+        "label": "복구 불가능한 가치",
+        "core": "once a historic monument is destroyed, we can never get it back.",
+        "bonus": "So we have a duty to protect it for future generations.",
+        "ko": "한번 사라진 유산은 되돌릴 수 없으므로 미래 세대를 위해 지켜야 합니다."
+      }
+    ],
+    "neg": [
+      {
+        "id": "rm1",
+        "label": "유지·보수 비용",
+        "core": "repairing old buildings costs a huge amount of public money.",
+        "bonus": "Cities could use that budget for schools, hospitals, or parks.",
+        "ko": "낡은 건물 보수에 막대한 세금이 들어 학교·병원·공원 예산이 줄어듭니다."
+      },
+      {
+        "id": "rm2",
+        "label": "안전·노후 위험",
+        "core": "very old structures can be unsafe and hard to use.",
+        "bonus": "Replacing them with modern buildings is much safer for citizens.",
+        "ko": "너무 낡은 건물은 안전 위험이 있어 현대식 건물로 바꾸는 게 더 안전합니다."
+      },
+      {
+        "id": "rm3",
+        "label": "도심 공간 부족",
+        "core": "big cities need more space for housing and modern offices.",
+        "bonus": "Keeping unused old buildings wastes valuable land.",
+        "ko": "대도시는 주거와 사무 공간이 부족해 안 쓰는 낡은 건물이 땅을 낭비합니다."
+      },
+      {
+        "id": "rm4",
+        "label": "현대화·편의성",
+        "core": "new buildings are more energy-efficient and convenient.",
+        "bonus": "They offer better facilities like elevators and clean air systems.",
+        "ko": "새 건물은 에너지 효율이 높고 엘리베이터 등 편의 시설이 훨씬 좋습니다."
+      }
+    ]
+  },
+  {
+    "id": "real_smartphone_kids",
+    "label": "실전·스마트폰 육아",
+    "isReal": true,
+    "statementEn": "smartphones make it harder for parents to raise children",
+    "en": "the idea that smartphones make parenting harder",
+    "choiceEn": "limiting children's smartphone use",
+    "qEn": "Do you agree or disagree that smartphones have made it more difficult for parents to raise children?",
+    "qKo": "스마트폰 때문에 부모가 아이를 키우기 더 힘들어졌다는 의견에 동의하나요?",
+    "pos": [
+      {
+        "id": "rs1",
+        "label": "유해 콘텐츠 통제",
+        "core": "it is hard for parents to control what children watch online.",
+        "bonus": "Kids can easily see violent videos or unsuitable websites.",
+        "ko": "아이가 온라인에서 유해 영상이나 부적절한 사이트를 보는 걸 막기 어렵습니다."
+      },
+      {
+        "id": "rs2",
+        "label": "중독·학습 방해",
+        "core": "many children spend too much time on games and social media.",
+        "bonus": "This hurts their study habits, sleep, and eyesight.",
+        "ko": "게임과 SNS에 시간을 너무 써서 공부 습관·수면·시력에 해롭습니다."
+      },
+      {
+        "id": "rs3",
+        "label": "가족 대화 감소",
+        "core": "smartphones reduce face-to-face conversation at home.",
+        "bonus": "Even at the dinner table, kids often look only at screens.",
+        "ko": "식사 시간에도 화면만 보게 되어 집 안에서 가족 대화가 줄어듭니다."
+      },
+      {
+        "id": "rs4",
+        "label": "규칙 갈등 증가",
+        "core": "parents and children often argue about screen time limits.",
+        "bonus": "This creates extra daily stress for the whole family.",
+        "ko": "사용 시간 제한 문제로 부모와 아이가 자주 다퉈 가족 스트레스가 커집니다."
+      }
+    ],
+    "neg": [
+      {
+        "id": "rs1",
+        "label": "안전·위치 확인",
+        "core": "smartphones help parents check their children's safety anytime.",
+        "bonus": "Parents can call or message their kids right away after school.",
+        "ko": "방과 후 언제든 전화·메시지로 아이의 안전과 위치를 확인할 수 있습니다."
+      },
+      {
+        "id": "rs2",
+        "label": "교육·학습 앱 활용",
+        "core": "there are many helpful educational apps for learning languages and math.",
+        "bonus": "Children can study in a fun and interactive way.",
+        "ko": "외국어나 수학을 재미있게 공부할 수 있는 유익한 교육 앱이 많습니다."
+      },
+      {
+        "id": "rs3",
+        "label": "육아 정보 검색",
+        "core": "parents can quickly find useful parenting and health tips online.",
+        "bonus": "This saves time and helps them solve problems faster.",
+        "ko": "부모도 온라인에서 육아·건강 정보를 빠르게 찾아 문제를 해결할 수 있습니다."
+      },
+      {
+        "id": "rs4",
+        "label": "올바른 습관 교육",
+        "core": "with clear family rules, smartphones are very useful tools.",
+        "bonus": "Parents can use parental controls to keep kids safe.",
+        "ko": "가족 규칙과 자녀 보호 기능을 잘 쓰면 오히려 매우 유용한 도구가 됩니다."
+      }
+    ]
+  },
+  {
+    "id": "real_friend",
+    "label": "실전·친구 중요요소",
+    "isReal": true,
+    "en": "reliability in a friend",
+    "choiceEn": "reliability",
+    "qEn": "Which of the following is the most important quality in a good friend: honesty, a sense of humor, or reliability?",
+    "qKo": "친구 사이에서 가장 중요한 요소는 무엇인가요? (1. 정직함 2. 유머 감각 3. 신뢰성/믿음직함 중 택일)",
+    "pos": [
+      {
+        "id": "rfr1",
+        "label": "믿음직함(Reliability)",
+        "core": "a reliable friend is always there when you need help.",
+        "bonus": "Knowing someone supports you during hard times means a lot.",
+        "ko": "믿음직한 친구는 힘들 때 언제든 곁에서 도와주어 큰 의지가 됩니다."
+      },
+      {
+        "id": "rfr2",
+        "label": "약속·신뢰 유지",
+        "core": "reliable people keep their promises and respect your time.",
+        "bonus": "As a result, the friendship stays strong for many years.",
+        "ko": "약속을 잘 지키고 시간을 존중해 주므로 우정이 오랫동안 탄탄히 이어집니다."
+      },
+      {
+        "id": "rfr3",
+        "label": "유머 감각(Humor)",
+        "core": "a good sense of humor makes spending time together really fun.",
+        "bonus": "Laughing together is the best way to relieve daily stress.",
+        "ko": "유머 감각이 있으면 함께하는 시간이 즐겁고 일상 스트레스가 풀립니다."
+      },
+      {
+        "id": "rfr4",
+        "label": "정직함(Honesty)",
+        "core": "honest friends tell you the truth and give helpful advice.",
+        "bonus": "Real trust is impossible without honesty between friends.",
+        "ko": "정직한 친구는 진심 어린 조언을 해 주고 진정한 신뢰의 바탕이 됩니다."
+      }
+    ],
+    "neg": [
+      {
+        "id": "rfr1",
+        "label": "신뢰 부족 시 관계 붕괴",
+        "core": "if a friend breaks promises, it is hard to trust them again.",
+        "bonus": "Without trust, a friendship cannot last very long.",
+        "ko": "약속을 어기는 친구는 다시 믿기 어려워 우정이 오래가기 힘듭니다."
+      },
+      {
+        "id": "rfr2",
+        "label": "유머만으론 부족",
+        "core": "a funny friend is nice, but humor alone is not enough in tough times.",
+        "bonus": "People need real support when serious problems happen.",
+        "ko": "재미있기만 해서는 심각한 문제가 생겼을 때 진정한 힘이 되어주지 못합니다."
+      },
+      {
+        "id": "rfr3",
+        "label": "거짓말·오해 유발",
+        "core": "dishonesty easily causes misunderstandings and hurts feelings.",
+        "bonus": "Even small lies can ruin a long friendship.",
+        "ko": "작은 거짓말이라도 오해를 만들고 오랜 우정을 망칠 수 있습니다."
+      },
+      {
+        "id": "rfr4",
+        "label": "일방적 관계 피로",
+        "core": "relying only on one quality ignores balance in a friendship.",
+        "bonus": "Good friends should both support and enjoy each other.",
+        "ko": "한 가지 요소만으로는 균형 잡힌 우정을 유지하기 어렵습니다."
+      }
+    ]
+  },
+  {
+    "id": "real_teamwork",
+    "label": "실전·팀원 역량",
+    "isReal": true,
+    "en": "strong communication skills in a team member",
+    "choiceEn": "strong communication skills",
+    "qEn": "What is the most important quality for a good team member: strong communication skills, reliability, or creativity?",
+    "qKo": "좋은 팀원이 가져야 할 가장 중요한 역량은 무엇인가요? (소통 능력 / 책임감 / 창의성)",
+    "pos": [
+      {
+        "id": "rt1",
+        "label": "원활한 소통·오해 방지",
+        "core": "clear communication helps team members avoid mistakes and confusion.",
+        "bonus": "Everyone knows their role and finishes tasks much faster.",
+        "ko": "명확한 소통으로 실수와 혼란을 줄이고 각자 역할을 빨리 마칩니다."
+      },
+      {
+        "id": "rt2",
+        "label": "책임감·마감 준수",
+        "core": "a reliable teammate always finishes their work on time.",
+        "bonus": "Other members can trust them and focus on their own tasks.",
+        "ko": "책임감 있는 팀원이 마감을 지켜야 다른 팀원도 안심하고 자기 일에 집중합니다."
+      },
+      {
+        "id": "rt3",
+        "label": "아이디어 공유·문제 해결",
+        "core": "sharing ideas openly helps the team solve tough problems.",
+        "bonus": "Good teamwork always leads to much better results.",
+        "ko": "아이디어를 자유롭게 공유하면 어려운 문제도 쉽게 해결해 더 좋은 결과를 냅니다."
+      },
+      {
+        "id": "rt4",
+        "label": "긍정적 팀 분위기",
+        "core": "listening politely to others creates a respectful work environment.",
+        "bonus": "When the atmosphere is good, people enjoy working together.",
+        "ko": "서로 경청하는 태도가 존중받는 팀 분위기를 만들어 협업을 즐겁게 합니다."
+      }
+    ],
+    "neg": [
+      {
+        "id": "rt1",
+        "label": "소통 단절·재작업",
+        "core": "poor communication often causes errors and wasted time.",
+        "bonus": "Teams may have to redo their work from the beginning.",
+        "ko": "소통이 안 되면 오류가 생겨 일을 처음부터 다시 해야 합니다."
+      },
+      {
+        "id": "rt2",
+        "label": "마감 지연·전체 피해",
+        "core": "if one member misses a deadline, the whole project slows down.",
+        "bonus": "Other teammates have to work overtime to fix the gap.",
+        "ko": "한 명이 마감을 어기면 전체 프로젝트가 지연되고 다른 팀원이 야근하게 됩니다."
+      },
+      {
+        "id": "rt3",
+        "label": "협업 거부·갈등",
+        "core": "working only in one's own way creates conflict in a group.",
+        "bonus": "Even smart people cannot succeed if they ignore teammates.",
+        "ko": "자기 방식만 고집하면 갈등이 생겨 아무리 뛰어나도 팀에서 성공하기 어렵습니다."
+      },
+      {
+        "id": "rt4",
+        "label": "창의성만으론 부족",
+        "core": "creative ideas are useless if the team cannot carry them out.",
+        "bonus": "Practical teamwork and clear plans matter much more.",
+        "ko": "실행과 협업이 뒷받침되지 않으면 창의적인 아이디어도 쓸모가 없습니다."
+      }
+    ]
+  },
+  {
+    "id": "real_public_recog",
+    "label": "실전·공개 성과인정",
+    "isReal": true,
+    "statementEn": "companies should recognize employee performance publicly",
+    "en": "companies recognizing employee performance publicly",
+    "choiceEn": "recognizing employee performance publicly",
+    "qEn": "Do you agree or disagree with the following statement? Companies should recognize employee performance publicly.",
+    "qKo": "기업이 직원의 성과를 공개적으로 인정(칭찬·시상)해야 한다는 진술에 동의하나요?",
+    "pos": [
+      {
+        "id": "rp1",
+        "label": "동기 부여·자부심",
+        "core": "public praise gives employees great pride and motivation.",
+        "bonus": "When workers feel valued, they work much harder.",
+        "ko": "공개적인 칭찬이 직원에게 큰 자부심과 동기 부여를 주어 더 열심히 일하게 합니다."
+      },
+      {
+        "id": "rp2",
+        "label": "건강한 자극·롤모델",
+        "core": "it inspires other coworkers to improve their own work.",
+        "bonus": "Everyone can clearly see what good performance looks like.",
+        "ko": "다른 동료들에게도 좋은 자극이 되고 우수한 성과의 기준을 보여줍니다."
+      },
+      {
+        "id": "rp3",
+        "label": "긍정적 사내 문화",
+        "core": "celebrating success together builds a positive office culture.",
+        "bonus": "Employees feel happier and stay at the company longer.",
+        "ko": "성공을 함께 축하하면 긍정적인 사내 문화가 생겨 이직률이 줄어듭니다."
+      },
+      {
+        "id": "rp4",
+        "label": "비용 없는 효과적 보상",
+        "core": "public recognition is an easy and low-cost way to reward staff.",
+        "bonus": "Even a simple thank-you at a meeting makes a big difference.",
+        "ko": "회의 중 간단한 감사와 칭찬만으로도 큰 비용 없이 확실한 보상 효과를 냅니다."
+      }
+    ],
+    "neg": [
+      {
+        "id": "rp1",
+        "label": "동료 간 질투·비교",
+        "core": "public praise can cause jealousy and unhealthy competition.",
+        "bonus": "Unselected workers may feel ignored and lose motivation.",
+        "ko": "뽑히지 못한 직원은 소외감을 느껴 질투나 불필요한 경쟁이 생길 수 있습니다."
+      },
+      {
+        "id": "rp2",
+        "label": "내향적 직원 부담",
+        "core": "some shy employees feel uncomfortable getting attention in public.",
+        "bonus": "They may prefer quiet praise from their manager in private.",
+        "ko": "수줍은 직원은 공개 주목을 부담스러워해 개인적인 칭찬을 더 선호합니다."
+      },
+      {
+        "id": "rp3",
+        "label": "팀워크 저해 우려",
+        "core": "praising only one person ignores the teamwork behind the result.",
+        "bonus": "Many projects succeed because the whole team worked together.",
+        "ko": "개인만 칭찬하면 뒤에서 함께 고생한 팀 전체의 노력이 가려질 수 있습니다."
+      },
+      {
+        "id": "rp4",
+        "label": "실질적 보상이 우선",
+        "core": "most workers prefer practical rewards like a bonus or extra vacation.",
+        "bonus": "Words alone are not enough if salaries stay the same.",
+        "ko": "말뿐인 칭찬보다 보너스나 추가 휴가 같은 실질적인 보상이 훨씬 효과적입니다."
+      }
+    ]
+  },
+  {
+    "id": "real_job_sat",
+    "label": "실전·직업 만족도",
+    "isReal": true,
+    "isComparative": true,
+    "en": "having a personally satisfying job",
+    "choiceEn": "having a personally satisfying job",
+    "qEn": "Some people believe it is important to have a job that is personally satisfying, while others think salary and stability matter more. Which view do you agree with?",
+    "qKo": "개인적으로 만족하는 직업을 갖는 것이 중요하다 vs 연봉·안정성이 더 중요하다 — 어느 쪽에 동의하나요?",
+    "pos": [
+      {
+        "id": "rjs1",
+        "label": "긴 직장 시간·행복",
+        "core": "people spend most of their day at work, so happiness matters.",
+        "bonus": "Doing work you enjoy makes everyday life much better.",
+        "ko": "하루 대부분을 직장에서 보내므로 즐거운 일을 해야 일상 자체가 행복해집니다."
+      },
+      {
+        "id": "rjs2",
+        "label": "열정·자연스러운 성과",
+        "core": "when people love their job, they naturally get better results.",
+        "bonus": "In the long run, high performance also brings a higher salary.",
+        "ko": "좋아하는 일을 하면 자연히 성과가 좋아져 장기적으로 연봉도 따라옵니다."
+      },
+      {
+        "id": "rjs3",
+        "label": "스트레스·번아웃 예방",
+        "core": "a satisfying job reduces daily stress and prevents burnout.",
+        "bonus": "Working only for money can make people tired and unhappy.",
+        "ko": "돈만 보고 일하면 쉽게 지치지만 만족스러운 일은 번아웃을 막아 줍니다."
+      },
+      {
+        "id": "rjs4",
+        "label": "지속적 자기 성장",
+        "core": "interested workers keep learning new skills voluntarily.",
+        "bonus": "This helps them build a strong and long-lasting career.",
+        "ko": "흥미가 있으면 스스로 계속 배우게 되어 탄탄한 장기 커리어를 쌓습니다."
+      }
+    ],
+    "neg": [
+      {
+        "id": "rjs1",
+        "label": "생계·생활비 현실",
+        "core": "people need a stable income to pay for housing, food, and bills.",
+        "bonus": "Without enough money, it is hard to feel happy in daily life.",
+        "ko": "주거비와 생활비를 감당할 안정적 수입이 없으면 일상의 행복도 지키기 어렵습니다."
+      },
+      {
+        "id": "rjs2",
+        "label": "높은 연봉으로 취미 실현",
+        "core": "a well-paying job lets people enjoy hobbies after work.",
+        "bonus": "You can find personal satisfaction outside the office.",
+        "ko": "연봉이 높으면 퇴근 후 원하는 취미와 여가로 충분히 만족감을 얻을 수 있습니다."
+      },
+      {
+        "id": "rjs3",
+        "label": "미래 대비·가족 부양",
+        "core": "job stability helps people support their family and save for the future.",
+        "bonus": "Financial security reduces worry about unexpected emergencies.",
+        "ko": "고용 안정성과 저축이 가족을 부양하고 비상 상황에 대비하게 해 줍니다."
+      },
+      {
+        "id": "rjs4",
+        "label": "흥미는 변할 수 있음",
+        "core": "even a dream job can become stressful when it is daily work.",
+        "bonus": "So good pay and benefits are more reliable over time.",
+        "ko": "좋아하는 일도 직업이 되면 스트레스가 되므로 좋은 급여와 복지가 더 확실합니다."
+      }
+    ]
+  },
+  {
+    "id": "real_tech_transit",
+    "label": "실전·기술과 교통비",
+    "isReal": true,
+    "statementEn": "advances in technology have reduced transportation costs",
+    "en": "the idea that technology has reduced transportation costs",
+    "choiceEn": "using modern technology to save on travel costs",
+    "qEn": "Do you agree or disagree that advances in technology have reduced transportation costs for people?",
+    "qKo": "기술의 발전이 사람들의 교통비를 줄여 주었다는 의견에 동의하나요?",
+    "pos": [
+      {
+        "id": "rtt1",
+        "label": "재택·화상회의 이동 감소",
+        "core": "video calls and remote work reduce the need to commute or travel.",
+        "bonus": "Workers save a lot of money on gas, subways, and flights.",
+        "ko": "화상회의와 재택근무 덕분에 출퇴근·출장 교통비를 크게 아낄 수 있습니다."
+      },
+      {
+        "id": "rtt2",
+        "label": "최저가 비교 앱",
+        "core": "travel apps make it easy to compare ticket prices and find deals.",
+        "bonus": "People can book much cheaper flights and trains in minutes.",
+        "ko": "여행 앱으로 항공권·기차표 최저가를 쉽게 비교해 훨씬 싸게 예매합니다."
+      },
+      {
+        "id": "rtt3",
+        "label": "전기차·연비 향상",
+        "core": "electric cars and hybrid vehicles cost much less to run than gas cars.",
+        "bonus": "Modern navigation apps also find shorter routes and save fuel.",
+        "ko": "전기차·하이브리드차와 내비게이션 최단 경로 덕분에 유류비가 크게 줄었습니다."
+      },
+      {
+        "id": "rtt4",
+        "label": "공유 교통·할인 패스",
+        "core": "bike-sharing and transit apps offer affordable ways to get around.",
+        "bonus": "People do not even need to buy a personal car anymore.",
+        "ko": "공유 자전거와 교통 앱 덕분에 자가용 없이도 저렴하게 이동할 수 있습니다."
+      }
+    ],
+    "neg": [
+      {
+        "id": "rtt1",
+        "label": "첨단 차량 가격 상승",
+        "core": "modern cars with advanced technology are much more expensive to buy.",
+        "bonus": "Repairing electronic parts also costs a lot of money.",
+        "ko": "최신 기술이 들어간 차량은 구매 가격과 전자 부품 수리비가 훨씬 비쌉니다."
+      },
+      {
+        "id": "rtt2",
+        "label": "대중교통·항공 요금 상승",
+        "core": "subway, bus, and flight prices have actually kept going up.",
+        "bonus": "Technology alone cannot stop inflation and fuel costs.",
+        "ko": "지하철·버스·항공 요금은 오히려 계속 올라 물가 상승을 막지 못했습니다."
+      },
+      {
+        "id": "rtt3",
+        "label": "호출 앱 추가 수수료",
+        "core": "ride-hailing apps often charge extra fees during busy hours.",
+        "bonus": "Sometimes they are even more expensive than regular taxis.",
+        "ko": "차량 호출 앱은 혼잡 시간대 할증 수수료가 붙어 일반 택시보다 비쌀 때도 많습니다."
+      },
+      {
+        "id": "rtt4",
+        "label": "배달·이동 빈도 증가",
+        "core": "easy booking apps encourage people to travel more often.",
+        "bonus": "As a result, their total monthly spending actually increases.",
+        "ko": "예약이 쉬워져 오히려 이동 빈도가 늘면서 한 달 총 교통 지출이 커집니다."
+      }
+    ]
+  },
+  {
+    "id": "real_chores",
+    "label": "실전·아이 집안일",
+    "isReal": true,
+    "statementEn": "children should help with household chores",
+    "en": "children helping with household chores",
+    "choiceEn": "having children help with household chores",
+    "qEn": "Do you agree or disagree that children should be required to help with household chores?",
+    "qKo": "아이들이 집안일을 도와야 한다는 의견에 동의하나요?",
+    "pos": [
+      {
+        "id": "rc1",
+        "label": "책임감·독립심 형성",
+        "core": "doing chores teaches children responsibility from an early age.",
+        "bonus": "They learn basic life skills like cleaning and organizing.",
+        "ko": "어릴 때부터 청소·정리 같은 기본 생활 습관과 책임감을 배웁니다."
+      },
+      {
+        "id": "rc2",
+        "label": "부모 부담 경감",
+        "core": "it reduces stress for busy parents who work all day.",
+        "bonus": "Simple tasks like setting the table make a big help.",
+        "ko": "하루 종일 일하는 바쁜 부모님의 가사 부담과 스트레스를 줄여 줍니다."
+      },
+      {
+        "id": "rc3",
+        "label": "가족 협동심·감사",
+        "core": "working together builds strong teamwork within the family.",
+        "bonus": "Kids also learn to appreciate how hard their parents work.",
+        "ko": "함께 집안일을 하며 가족 협동심과 부모님에 대한 감사함을 배웁니다."
+      },
+      {
+        "id": "rc4",
+        "label": "성취감·좋은 습관",
+        "core": "finishing a chore gives children confidence and good habits.",
+        "bonus": "These habits help them stay organized at school and work later.",
+        "ko": "집안일을 끝내며 성취감과 정리 습관을 길러 훗날 학교·직장에서도 도움이 됩니다."
+      }
+    ],
+    "neg": [
+      {
+        "id": "rc1",
+        "label": "학업·숙제 집중",
+        "core": "children already have a lot of homework and school activities.",
+        "bonus": "They need enough time to focus on their studies first.",
+        "ko": "아이들은 이미 숙제와 학업이 많아 공부에 먼저 집중할 시간이 필요합니다."
+      },
+      {
+        "id": "rc2",
+        "label": "휴식·놀이 시간 보장",
+        "core": "kids need free time to play, rest, and grow creatively.",
+        "bonus": "Too many chores can make childhood stressful and tiring.",
+        "ko": "아이들은 놀고 쉬며 창의적으로 자랄 자유 시간이 필요합니다."
+      },
+      {
+        "id": "rc3",
+        "label": "안전사고 우려",
+        "core": "some chores like cooking or heavy cleaning can be unsafe for young kids.",
+        "bonus": "Parents can finish those tasks much faster and more safely.",
+        "ko": "요리나 무거운 청소는 어린아이에게 위험할 수 있어 어른이 하는 게 더 안전합니다."
+      },
+      {
+        "id": "rc4",
+        "label": "강요 시 반발감",
+        "core": "forcing chores can cause arguments between parents and children.",
+        "bonus": "It is better to let kids help naturally when they want to.",
+        "ko": "억지로 시키면 부모와 다투기 쉬워 원할 때 자연스럽게 돕게 하는 편이 낫습니다."
+      }
+    ]
+  },
+  {
+    "id": "real_fav_subject",
+    "label": "실전·좋아하는 과목",
+    "isReal": true,
+    "statementEn": "students should focus on studying subjects they enjoy",
+    "en": "studying subjects you enjoy",
+    "choiceEn": "studying subjects you enjoy",
+    "qEn": "Do you agree or disagree that it is more important for students to study subjects they enjoy rather than practical subjects?",
+    "qKo": "학생들이 실용적인 과목보다 자신이 좋아하는 과목을 공부하는 게 더 중요하다는 의견에 동의하나요?",
+    "pos": [
+      {
+        "id": "rfs1",
+        "label": "높은 집중력·성과",
+        "core": "students focus much better when they study topics they like.",
+        "bonus": "As a result, they understand deeper and get higher grades.",
+        "ko": "좋아하는 과목을 공부할 때 훨씬 잘 집중해 이해도와 성적이 높아집니다."
+      },
+      {
+        "id": "rfs2",
+        "label": "자기주도·꾸준한 동기",
+        "core": "interest keeps students motivated without being forced by others.",
+        "bonus": "They enjoy learning and do not give up easily.",
+        "ko": "누가 시키지 않아도 스스로 동기 부여를 받아 쉽게 포기하지 않습니다."
+      },
+      {
+        "id": "rfs3",
+        "label": "적성·진로 발견",
+        "core": "studying favorite subjects helps students find their true talent.",
+        "bonus": "This leads to a happier and more fulfilling future career.",
+        "ko": "좋아하는 과목을 깊이 파면 자신의 재능과 행복한 진로를 찾을 수 있습니다."
+      },
+      {
+        "id": "rfs4",
+        "label": "학업 스트레스 감소",
+        "core": "learning something fun reduces study stress significantly.",
+        "bonus": "Students feel much happier and more confident at school.",
+        "ko": "재미있는 공부는 학업 스트레스를 크게 줄이고 학교생활의 자신감을 높입니다."
+      }
+    ],
+    "neg": [
+      {
+        "id": "rfs1",
+        "label": "취업·실용 기술 필요",
+        "core": "practical subjects like math, English, and coding help students get good jobs.",
+        "bonus": "Job markets prefer skills that companies actually need.",
+        "ko": "수학·영어·코딩 같은 실용 과목이 실제 취업 시장에서 훨씬 유리합니다."
+      },
+      {
+        "id": "rfs2",
+        "label": "균형 잡힌 기초 지식",
+        "core": "students need basic knowledge in many areas for daily life.",
+        "bonus": "Studying only favorite subjects leaves big gaps in their education.",
+        "ko": "좋아하는 과목만 공부하면 일상생활에 필요한 기본 지식에 큰 구멍이 생깁니다."
+      },
+      {
+        "id": "rfs3",
+        "label": "새로운 관심사 발견",
+        "core": "trying difficult subjects can actually create new interests.",
+        "bonus": "Many students do not know what they are good at yet.",
+        "ko": "어려운 과목도 해 보면서 새로운 적성과 흥미를 발견하는 경우가 많습니다."
+      },
+      {
+        "id": "rfs4",
+        "label": "인내심·문제해결력",
+        "core": "learning challenging subjects builds patience and discipline.",
+        "bonus": "In real workplaces, people cannot do only the tasks they like.",
+        "ko": "직장에서는 좋아하는 일만 할 수 없으므로 어려운 과목으로 인내심을 길러야 합니다."
+      }
+    ]
+  },
+  {
+    "id": "real_manager",
+    "label": "실전·좋은 매니저",
+    "isReal": true,
+    "isComparative": true,
+    "en": "resolving disagreements among team members",
+    "choiceEn": "resolving disagreements among team members",
+    "qEn": "Which skill is more important for becoming a good manager: the ability to handle many tasks at once, or the ability to resolve disagreements among team members?",
+    "qKo": "좋은 매니저가 되기 위해 더 중요한 역량은? 1. 한 번에 많은 일을 처리하는 능력 vs 2. 팀원 간 의견 충돌을 해결하는 능력",
+    "pos": [
+      {
+        "id": "rmg1",
+        "label": "갈등 해결·팀워크 유지",
+        "core": "solving conflicts quickly keeps the whole team working smoothly.",
+        "bonus": "When coworkers get along well, projects finish much faster.",
+        "ko": "갈등을 빠르게 해결해야 팀 전체가 매끄럽게 협업해 프로젝트가 빨라집니다."
+      },
+      {
+        "id": "rmg2",
+        "label": "업무 분배가 매니저 본질",
+        "core": "a manager's main role is leading people, not doing every task alone.",
+        "bonus": "They can divide tasks among team members instead of multitasking.",
+        "ko": "매니저의 본질은 혼자 다 처리하는 게 아니라 팀원을 이끌고 일을 나누는 것입니다."
+      },
+      {
+        "id": "rmg3",
+        "label": "직장 스트레스·이직 감소",
+        "core": "fair conflict resolution lowers stress and builds trust in the office.",
+        "bonus": "As a result, talented employees stay on the team much longer.",
+        "ko": "공정한 갈등 해결이 신뢰를 쌓아 스트레스를 줄이고 우수 인재 이탈을 막습니다."
+      },
+      {
+        "id": "rmg4",
+        "label": "더 나은 아이디어 도출",
+        "core": "good managers turn different opinions into creative solutions.",
+        "bonus": "Listening to both sides helps everyone feel respected.",
+        "ko": "양쪽 의견을 경청해 의견 차이를 창의적인 해결책으로 바꿀 수 있습니다."
+      }
+    ],
+    "neg": [
+      {
+        "id": "rmg1",
+        "label": "멀티태스킹·마감 준수",
+        "core": "managers have to check budgets, schedules, and reports at the same time.",
+        "bonus": "Handling many tasks well keeps every project on schedule.",
+        "ko": "매니저는 예산·일정·보고서를 동시에 챙겨야 하므로 다중 업무 능력이 필수입니다."
+      },
+      {
+        "id": "rmg2",
+        "label": "돌발 상황 빠른 대처",
+        "core": "unexpected problems happen every day in a busy office.",
+        "bonus": "A skilled multitasker can solve urgent issues without panic.",
+        "ko": "바쁜 사무실에서는 돌발 변수가 잦아 여러 일을 동시에 처리할 줄 알아야 합니다."
+      },
+      {
+        "id": "rmg3",
+        "label": "팀원 자율 해결 가능",
+        "core": "mature coworkers can often solve small disagreements by themselves.",
+        "bonus": "Managers should focus on big deadlines and team goals.",
+        "ko": "작은 의견 충돌은 팀원끼리 풀 수 있어 매니저는 큰 목표와 마감 관리에 집중해야 합니다."
+      },
+      {
+        "id": "rmg4",
+        "label": "업무 효율·성과 직결",
+        "core": "strong multitasking sets a great example and boosts team productivity.",
+        "bonus": "It helps the department achieve better business results.",
+        "ko": "매니저의 뛰어난 멀티태스킹 능력이 팀 전체의 업무 효율과 성과를 끌어올립니다."
+      }
+    ]
+  },
+  {
     "id": "universal",
     "label": "만능(기타 주제)",
     "en": "this idea",
@@ -12895,13 +13833,12 @@ Return ONLY valid JSON:
 
     function buildPart5StanceParts() {
       const topic = getActiveTplAssemblerTopic();
-      const tEn = topic.isUniversal
-        ? (window.tplAssemblerStance === "choice" ? "this option" : "this idea")
-        : topic.en;
-      const tHtml = `<span class="text-amber-300 font-black bg-amber-500/20 border border-amber-400/40 px-1.5 py-0.5 rounded">${tEn}</span>`;
       const red = (txt) => `<span class="text-red-400 font-black bg-red-500/20 px-1.5 py-0.5 rounded">${txt}</span>`;
+      const hl = (txt) => `<span class="text-amber-300 font-black bg-amber-500/20 border border-amber-400/40 px-1.5 py-0.5 rounded">${txt}</span>`;
 
       if (topic.isUniversal) {
+        const tEn = window.tplAssemblerStance === "choice" ? "this option" : "this idea";
+        const tHtml = hl(tEn);
         const uMap = {
           agree: {
             introText: `I strongly agree with ${tEn}. There are two reasons.`,
@@ -12925,35 +13862,52 @@ Return ONLY valid JSON:
         return uMap[window.tplAssemblerStance] || uMap.agree;
       }
 
-      const map = {
-        agree: {
-          introText: `I strongly agree with the idea of ${tEn}. There are two reasons.`,
-          outroText: `For these reasons, I strongly agree with the idea of ${tEn}.`,
-          introHtml: `${red("I strongly agree with the idea of")} ${tHtml}${red(". There are two reasons.")}`,
-          outroHtml: `${red("For these reasons, I strongly agree with the idea of")} ${tHtml}${red(".")}`
-        },
-        disagree: {
-          introText: `I disagree with the idea of ${tEn}. There are two reasons.`,
-          outroText: `For these reasons, I disagree with the idea of ${tEn}.`,
-          introHtml: `${red("I disagree with the idea of")} ${tHtml}${red(". There are two reasons.")}`,
-          outroHtml: `${red("For these reasons, I disagree with the idea of")} ${tHtml}${red(".")}`
-        },
-        choice: (() => {
-          const isComp = ["remote", "group", "online", "fourday"].includes(topic.id);
-          return isComp ? {
-            introText: `I think ${tEn} is better. There are two reasons.`,
-            outroText: `For these reasons, I think ${tEn} is the best.`,
-            introHtml: `${red("I think")} ${tHtml} ${red("is better. There are two reasons.")}`,
-            outroHtml: `${red("For these reasons, I think")} ${tHtml} ${red("is the best.")}`
-          } : {
-            introText: `I think ${tEn} is the best choice. There are two reasons.`,
-            outroText: `For these reasons, I think ${tEn} is the best choice.`,
-            introHtml: `${red("I think")} ${tHtml} ${red("is the best choice. There are two reasons.")}`,
-            outroHtml: `${red("For these reasons, I think")} ${tHtml} ${red("is the best choice.")}`
-          };
-        })()
+      const tEn = topic.en;
+      const tHtml = hl(tEn);
+      const stEn = topic.statementEn || "";
+      const stHtml = stEn ? hl(stEn) : "";
+      const chEn = topic.choiceEn || tEn;
+      const chHtml = hl(chEn);
+      const isComp = Boolean(topic.isComparative) || ["remote", "group", "online", "fourday"].includes(topic.id);
+
+      const agreeObj = stEn ? {
+        introText: `I strongly agree that ${stEn}. There are two reasons.`,
+        outroText: `For these reasons, I strongly agree that ${stEn}.`,
+        introHtml: `${red("I strongly agree that")} ${stHtml}${red(". There are two reasons.")}`,
+        outroHtml: `${red("For these reasons, I strongly agree that")} ${stHtml}${red(".")}`
+      } : {
+        introText: `I strongly agree with the idea of ${tEn}. There are two reasons.`,
+        outroText: `For these reasons, I strongly agree with the idea of ${tEn}.`,
+        introHtml: `${red("I strongly agree with the idea of")} ${tHtml}${red(". There are two reasons.")}`,
+        outroHtml: `${red("For these reasons, I strongly agree with the idea of")} ${tHtml}${red(".")}`
       };
-      return map[window.tplAssemblerStance] || map.agree;
+
+      const disagreeObj = stEn ? {
+        introText: `I disagree with the idea that ${stEn}. There are two reasons.`,
+        outroText: `For these reasons, I disagree with the idea that ${stEn}.`,
+        introHtml: `${red("I disagree with the idea that")} ${stHtml}${red(". There are two reasons.")}`,
+        outroHtml: `${red("For these reasons, I disagree with the idea that")} ${stHtml}${red(".")}`
+      } : {
+        introText: `I disagree with the idea of ${tEn}. There are two reasons.`,
+        outroText: `For these reasons, I disagree with the idea of ${tEn}.`,
+        introHtml: `${red("I disagree with the idea of")} ${tHtml}${red(". There are two reasons.")}`,
+        outroHtml: `${red("For these reasons, I disagree with the idea of")} ${tHtml}${red(".")}`
+      };
+
+      const choiceObj = isComp ? {
+        introText: `I think ${chEn} is better. There are two reasons.`,
+        outroText: `For these reasons, I think ${chEn} is the best.`,
+        introHtml: `${red("I think")} ${chHtml} ${red("is better. There are two reasons.")}`,
+        outroHtml: `${red("For these reasons, I think")} ${chHtml} ${red("is the best.")}`
+      } : {
+        introText: `I think ${chEn} is the best choice. There are two reasons.`,
+        outroText: `For these reasons, I think ${chEn} is the best choice.`,
+        introHtml: `${red("I think")} ${chHtml} ${red("is the best choice. There are two reasons.")}`,
+        outroHtml: `${red("For these reasons, I think")} ${chHtml} ${red("is the best choice.")}`
+      };
+
+      const map = { agree: agreeObj, disagree: disagreeObj, choice: choiceObj };
+      return map[window.tplAssemblerStance] || agreeObj;
     }
 
     function getAssembledPart5Text(coreOnly = false) {
@@ -12983,12 +13937,13 @@ Return ONLY valid JSON:
       const topicWrap = document.getElementById('tplAssemblerTopicButtons');
       const btnWrap = document.getElementById('tplAssemblerCardButtons');
       const outEl = document.getElementById('tplAssemblerOutput');
+      const promptBanner = document.getElementById('tplAssemblerRealPrompt');
       if (!btnWrap || !outEl) return;
 
       const isDisagree = window.tplAssemblerStance === "disagree";
+      const activeTopic = getActiveTplAssemblerTopic();
       const pool = getActiveTplAssemblerCards();
 
-      // Ensure selected IDs belong to current pool
       const validIds = window.tplAssemblerSelectedIds.filter(id => pool.some(c => c.id === id));
       if (validIds.length === 0) {
         window.tplAssemblerSelectedIds = pool.slice(0, 2).map(c => c.id);
@@ -12999,16 +13954,33 @@ Return ONLY valid JSON:
       if (topicWrap) {
         topicWrap.innerHTML = P5_ASSEMBLER_TOPICS.map(t => {
           const isActive = t.id === window.tplAssemblerTopicId;
+          const baseCls = t.isReal
+            ? (isActive ? 'bg-amber-500/30 border-amber-300 text-amber-100' : 'bg-indigo-950/60 border-indigo-400/30 text-indigo-200 hover:text-white')
+            : (isActive ? 'bg-amber-500/25 border-amber-400/60 text-amber-200' : 'bg-slate-800 border-white/10 text-slate-300 hover:text-white');
           return `
-            <button type="button" onclick="setTplAssemblerTopic('${t.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${
-              isActive
-                ? 'bg-amber-500/25 border-amber-400/60 text-amber-200'
-                : 'bg-slate-800 border-white/10 text-slate-300 hover:text-white'
-            }">
+            <button type="button" onclick="setTplAssemblerTopic('${t.id}')" class="px-2.5 py-1 rounded-lg text-xs font-bold border transition ${baseCls}">
               ${t.label}
             </button>
           `;
         }).join('');
+      }
+
+      if (promptBanner) {
+        if (activeTopic.qEn) {
+          promptBanner.classList.remove('hidden');
+          promptBanner.dataset.tts = activeTopic.qEn;
+          promptBanner.onclick = function() { speakSentence(null, this.dataset.tts); };
+          promptBanner.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded bg-amber-500/25 border border-amber-400/40 text-amber-200 font-black text-[10px]">실전 기출 질문 (클릭 시 듣기)</span>
+              <i class="fa-solid fa-volume-high text-[10px] text-amber-300"></i>
+            </div>
+            <div class="text-white font-bold leading-snug">${activeTopic.qEn}</div>
+            <div class="text-slate-300 text-[11px]">${activeTopic.qKo || ''}</div>
+          `;
+        } else {
+          promptBanner.classList.add('hidden');
+        }
       }
 
       btnWrap.innerHTML = pool.map(card => {
@@ -13086,7 +14058,10 @@ Return ONLY valid JSON:
     function renderMasterTemplates(filterKey = "all") {
       if (typeof initP2MasterHubUI === 'function') initP2MasterHubUI();
       if (typeof initQ18ClassifierUI === 'function') initQ18ClassifierUI();
+      if (typeof renderQ18Easy18SheetUI === 'function') renderQ18Easy18SheetUI();
+      if (typeof renderP3RealSetsUI === 'function') renderP3RealSetsUI();
       if (typeof initP4MasterHubUI === 'function') initP4MasterHubUI();
+      if (typeof renderP4RealSetsUI === 'function') renderP4RealSetsUI();
       renderTplAssembler();
     }
 
@@ -14218,6 +15193,61 @@ Return ONLY valid JSON:
           "제 주말을 아주 특별하게 만들어 줍니다."
         ]
       ]
+    },
+    {
+      "topic": "실전·커피빈도",
+      "q": "How often do you drink coffee, and do you think you drink too much?",
+      "ko": "커피를 얼마나 자주 마시며, 본인이 너무 많이 마신다고 생각하나요?",
+      "alts": [
+        [
+          "질문 보고 초스피드",
+          "I drink coffee once a day, so not too much.",
+          "",
+          "횟수 + 적정 여부 2가지를 한 번에 1초 즉답!",
+          "One cup in the morning is just right for me.",
+          "아침 한 잔이 저에게 딱 적당합니다."
+        ],
+        [
+          "하루 1잔·적당",
+          "I drink coffee once a day in the morning,",
+          "so I don't think I drink too much.",
+          "아침에 하루 한 잔 마셔서 너무 많이 마신다고 생각하지 않습니다.",
+          "It gives me energy without hurting my sleep.",
+          "잠을 방해하지 않으면서 활력을 줍니다."
+        ],
+        [
+          "하루 2~3잔·조금 많음",
+          "I drink about two or three cups a day,",
+          "so I think I drink a little too much.",
+          "하루에 두세 잔 정도 마셔서 조금 많이 마시는 것 같습니다.",
+          "I am trying to drink more water instead.",
+          "대신 물을 더 많이 마시려고 노력 중입니다."
+        ],
+        [
+          "평일만 섭취",
+          "I drink coffee on weekdays at work,",
+          "which is about five times a week.",
+          "평일 직장에서만 마셔서 일주일에 다섯 번 정도입니다.",
+          "Since I skip it on weekends, I think it's a healthy amount.",
+          "주말엔 안 마셔서 건강한 양이라고 생각합니다."
+        ],
+        [
+          "가끔 섭취",
+          "I only drink coffee two or three times a week,",
+          "so I definitely don't drink too much.",
+          "일주일에 두세 번만 마셔서 절대 많이 마시지 않습니다.",
+          "I usually prefer green tea or cold water.",
+          "보통은 녹차나 시원한 물을 더 선호합니다."
+        ],
+        [
+          "고득점 확장형",
+          "I usually drink one cup of coffee every morning, and I think that is a reasonable amount because it keeps me alert without affecting my health.",
+          "",
+          "매일 아침 한 잔씩 마시는데, 건강에 해를 주지 않고 집중력을 유지해줘서 적당한 양이라고 생각합니다.",
+          "I always avoid caffeine after 3 p.m.",
+          "오후 3시 이후에는 항상 카페인을 피합니다."
+        ]
+      ]
     }
   ],
   "02": [
@@ -14438,6 +15468,61 @@ Return ONLY valid JSON:
           "내 페이스대로 둘러보려고 보통 혼자 쇼핑하지만, 패션 조언이 필요할 땐 가끔 친구와 함께 갑니다.",
           "That way, shopping is easy and fun.",
           "그렇게 하면 쇼핑이 쉽고 즐겁습니다."
+        ]
+      ]
+    },
+    {
+      "topic": "실전·영화동행",
+      "q": "Do you prefer watching movies with friends or with family, and why?",
+      "ko": "친구와 영화를 보는 것과 가족과 보는 것 중 어느 쪽을 선호하며 이유는 무엇인가요?",
+      "alts": [
+        [
+          "질문 보고 초스피드",
+          "I prefer watching movies with my friends.",
+          "",
+          "친구/가족 중 하나를 바로 선택해 1초 즉답!",
+          "We like the same genres and talk afterward.",
+          "같은 장르를 좋아하고 본 뒤 이야기를 나눕니다."
+        ],
+        [
+          "친구·취향 일치",
+          "I prefer watching movies with my friends",
+          "because we enjoy the same genres like action and comedy.",
+          "액션이나 코미디처럼 같은 장르를 좋아해서 친구들과 보는 걸 선호합니다.",
+          "After the movie, we talk about it over dinner.",
+          "영화가 끝나면 저녁을 먹으며 이야기를 나눕니다."
+        ],
+        [
+          "친구·편안한 수다",
+          "I like going to the theater with close friends",
+          "because we can share snacks and laugh freely.",
+          "간식을 나눠 먹고 편하게 웃을 수 있어 친한 친구들과 영화관에 가는 걸 좋아합니다.",
+          "It is a fun way to relieve stress on weekends.",
+          "주말에 스트레스를 푸는 즐거운 방법입니다."
+        ],
+        [
+          "가족·추억 공유",
+          "I prefer watching movies with my family",
+          "because it is a great way to spend quality time together.",
+          "함께 뜻깊은 시간을 보내기 좋아서 가족과 보는 걸 선호합니다.",
+          "Everyone can relax together on the weekend.",
+          "주말에 다 같이 편안히 쉴 수 있습니다."
+        ],
+        [
+          "가족·편안함",
+          "I usually watch movies with my family at home",
+          "because it is comfortable and saves money.",
+          "편안하고 돈도 아낄 수 있어 보통 집에서 가족과 영화를 봅니다.",
+          "We don't have to worry about crowds.",
+          "사람이 붐비는 걱정을 안 해도 됩니다."
+        ],
+        [
+          "고득점 확장형",
+          "I prefer watching movies with my friends because we have similar tastes in films and always enjoy discussing the ending at a nearby cafe afterward.",
+          "",
+          "영화 취향이 비슷하고 끝나고 근처 카페에서 결말에 대해 이야기하는 게 즐거워서 친구들과 보는 걸 선호합니다.",
+          "Sharing reactions makes any movie much more fun.",
+          "반응을 나누면 어떤 영화든 훨씬 더 재미있습니다."
         ]
       ]
     }
@@ -14882,6 +15967,116 @@ Return ONLY valid JSON:
           "매일의 출퇴근을 없애 두 시간을 아끼고 조용한 환경에서 집중할 수 있어 재택근무를 선호합니다.",
           "It gives me a much better work-life balance.",
           "훨씬 더 좋은 워라밸을 만들어 줍니다."
+        ]
+      ]
+    },
+    {
+      "topic": "실전·일정관리",
+      "q": "Do you prefer managing your schedule on paper or on a smartphone?",
+      "ko": "종이 수첩과 스마트폰 중 어느 쪽으로 스케줄을 관리하는 것을 선호하나요?",
+      "alts": [
+        [
+          "질문 보고 초스피드",
+          "I prefer managing my schedule on a smartphone.",
+          "",
+          "둘 중 하나를 바로 선택해 1초 즉답!",
+          "I can check it anytime and set alarms.",
+          "언제든 확인하고 알람을 맞출 수 있습니다."
+        ],
+        [
+          "스마트폰·알람",
+          "I prefer using a smartphone to manage my schedule",
+          "because it sends me automatic reminders.",
+          "자동 알림을 보내줘서 스마트폰으로 일정을 관리하는 걸 선호합니다.",
+          "That way, I never miss important meetings.",
+          "그러면 중요한 회의를 절대 놓치지 않습니다."
+        ],
+        [
+          "스마트폰·휴대",
+          "I like using a calendar app on my phone",
+          "because I carry my phone everywhere.",
+          "휴대폰은 어디든 들고 다녀서 캘린더 앱을 쓰는 걸 좋아합니다.",
+          "Editing plans takes only a few seconds.",
+          "일정 수정도 몇 초밖에 안 걸립니다."
+        ],
+        [
+          "종이 수첩·기억",
+          "I prefer writing my schedule on paper",
+          "because writing by hand helps me remember better.",
+          "손으로 쓰면 기억이 더 잘 나서 종이에 적는 걸 선호합니다.",
+          "I also enjoy checking off finished tasks.",
+          "끝낸 일에 체크 표시하는 재미도 있습니다."
+        ],
+        [
+          "종이 수첩·집중",
+          "I prefer a paper planner",
+          "because it doesn't distract me with phone messages.",
+          "휴대폰 메시지로 집중이 깨지지 않아 종이 플래너를 선호합니다.",
+          "I can see my whole week at a glance.",
+          "일주일 전체 일정을 한눈에 볼 수 있습니다."
+        ],
+        [
+          "고득점 확장형",
+          "I strongly prefer managing my schedule on a smartphone because it is easy to update on the go and sends timely alerts before each event.",
+          "",
+          "이동 중에도 수정하기 쉽고 매 일정 전에 제때 알림을 보내줘서 스마트폰으로 관리하는 걸 강력히 선호합니다.",
+          "I can also sync it with my computer.",
+          "컴퓨터와 동기화할 수 있어 더욱 편리합니다."
+        ]
+      ]
+    },
+    {
+      "topic": "실전·근무스케줄",
+      "q": "Which work schedule do you prefer: starting early in the morning, starting later in the day, or taking a long break in the middle of the day? Why?",
+      "ko": "아침 일찍 시작하기, 늦게 시작하기, 중간에 긴 휴식 갖기 중 어떤 근무 스케줄을 선호하며 이유는 무엇인가요?",
+      "alts": [
+        [
+          "질문 보고 초스피드",
+          "I prefer starting early in the morning.",
+          "",
+          "3개 중 하나를 먼저 고른 뒤 이유 2개 연결!",
+          "I can finish work early and enjoy my evening.",
+          "일을 일찍 끝내고 저녁 시간을 즐길 수 있습니다."
+        ],
+        [
+          "일찍 시작·저녁여유",
+          "I prefer starting early in the morning",
+          "because I can finish work early and have more free time.",
+          "일을 일찍 마치고 자유 시간을 더 가질 수 있어 아침 일찍 시작하는 걸 선호합니다.",
+          "I can exercise or meet friends after work.",
+          "퇴근 후 운동하거나 친구를 만날 수 있습니다."
+        ],
+        [
+          "일찍 시작·집중력",
+          "Starting early works best for me",
+          "because my mind is freshest in the morning.",
+          "아침에 머리가 가장 맑아서 일찍 시작하는 게 가장 잘 맞습니다.",
+          "Also, the morning commute is less crowded.",
+          "또한 출근길도 덜 붐벼서 좋습니다."
+        ],
+        [
+          "늦게 시작·수면",
+          "I prefer starting later in the day",
+          "because I can get enough sleep and avoid rush hour.",
+          "충분히 자고 출근길 혼잡을 피할 수 있어 늦게 시작하는 걸 선호합니다.",
+          "I feel much more energetic when I am well rested.",
+          "충분히 쉬면 훨씬 더 활력이 넘칩니다."
+        ],
+        [
+          "중간 긴 휴식",
+          "I prefer taking a long break in the middle of the day",
+          "because I can recharge and run personal errands.",
+          "재충전하고 개인 용무도 볼 수 있어 낮에 긴 휴식을 갖는 걸 선호합니다.",
+          "After resting, I can focus much better in the afternoon.",
+          "쉬고 나면 오후에 훨씬 더 잘 집중할 수 있습니다."
+        ],
+        [
+          "고득점 확장형",
+          "Among the three options, I prefer starting early in the morning because I am most productive early in the day and can enjoy a longer evening with my family.",
+          "",
+          "세 가지 중 오전에 가장 생산적이고 가족과 더 긴 저녁을 보낼 수 있어 아침 일찍 시작하는 걸 선호합니다.",
+          "It helps me keep a healthy daily routine.",
+          "건강한 일상 루틴을 유지하는 데도 도움이 됩니다."
         ]
       ]
     }
@@ -15550,6 +16745,61 @@ Return ONLY valid JSON:
           "제 일상 루틴에 아주 잘 맞습니다."
         ]
       ]
+    },
+    {
+      "topic": "실전·여행소요",
+      "q": "When did you last go on a trip, and how long did it take to get there?",
+      "ko": "마지막으로 여행을 언제 갔고, 그곳까지 가는 데 얼마나 걸렸나요?",
+      "alts": [
+        [
+          "질문 보고 초스피드",
+          "Last month, and it took about two hours.",
+          "",
+          "시점 + 소요 시간(분/시간)으로 1초 즉답!",
+          "I went to a quiet beach town.",
+          "조용한 해변 도시에 다녀왔습니다."
+        ],
+        [
+          "근교 40분",
+          "I last went on a trip two weeks ago,",
+          "and it took about forty minutes by car.",
+          "2주 전에 마지막 여행을 갔고 차로 약 40분 걸렸습니다.",
+          "Since it was close, the trip wasn't tiring at all.",
+          "가까워서 여행이 전혀 피곤하지 않았습니다."
+        ],
+        [
+          "기차 2시간",
+          "My last trip was last month,",
+          "and it took about two hours by train.",
+          "지난달에 마지막 여행을 갔고 기차로 약 두 시간 걸렸습니다.",
+          "The train ride was comfortable and scenic.",
+          "기차 이동이 편안하고 경치도 좋았습니다."
+        ],
+        [
+          "버스 90분",
+          "I went on a weekend trip last summer,",
+          "and it took about ninety minutes by express bus.",
+          "지난여름 주말 여행을 갔고 고속버스로 약 90분 걸렸습니다.",
+          "I listened to music along the way.",
+          "가는 동안 음악을 들었습니다."
+        ],
+        [
+          "비행기 1시간",
+          "Last autumn, I visited Jeju Island,",
+          "and the flight took about sixty minutes.",
+          "지난가을 제주도에 갔고 비행기로 약 60분 걸렸습니다.",
+          "It was quick and convenient to get there.",
+          "이동이 빠르고 편리했습니다."
+        ],
+        [
+          "고득점 확장형",
+          "The last time I went on a trip was about a month ago, and it took roughly an hour and a half to get there by train.",
+          "",
+          "약 한 달 전이 마지막 여행이었고, 기차로 그곳까지 가는 데 대략 1시간 반 걸렸습니다.",
+          "The short travel time gave me more time to explore.",
+          "이동 시간이 짧아서 둘러볼 시간이 더 많았습니다."
+        ]
+      ]
     }
   ],
   "08": [
@@ -15770,6 +17020,61 @@ Return ONLY valid JSON:
           "평일에는 잠들기 전 30분 동안 책을 읽고, 영화는 여유로운 토요일 밤에 몰아 보는 편입니다.",
           "It is a very relaxing weekly habit.",
           "아주 편안한 주간 습관입니다."
+        ]
+      ]
+    },
+    {
+      "topic": "실전·전날일정",
+      "q": "Do you usually check the next day's schedule the night before?",
+      "ko": "보통 전날 밤에 다음 날 스케줄을 미리 확인하고 자나요?",
+      "alts": [
+        [
+          "질문 보고 초스피드",
+          "Yes, I always check it before going to bed.",
+          "",
+          "Yes/No + 시간 표현으로 1초 즉답!",
+          "It helps me prepare smoothly for the morning.",
+          "아침을 순조롭게 준비하는 데 도움이 됩니다."
+        ],
+        [
+          "매일 확인·준비",
+          "Yes, I usually check my schedule the night before",
+          "so I know what time to wake up.",
+          "몇 시에 일어나야 할지 알기 위해 보통 전날 밤에 일정을 확인합니다.",
+          "I also prepare my clothes and bag in advance.",
+          "옷과 가방도 미리 챙겨 둡니다."
+        ],
+        [
+          "스트레스 감소",
+          "Yes, I check my calendar every night",
+          "because it helps me feel organized and calm.",
+          "정돈되고 차분한 기분이 들어서 매일 밤 캘린더를 확인합니다.",
+          "That way, I don't rush in the morning.",
+          "그러면 아침에 허둥대지 않습니다."
+        ],
+        [
+          "실수 방지",
+          "Yes, I review my tasks before bed",
+          "so I don't forget any important meetings or deadlines.",
+          "중요한 회의나 마감일을 잊지 않도록 잠들기 전에 할 일을 점검합니다.",
+          "It only takes about two minutes.",
+          "약 2분밖에 걸리지 않습니다."
+        ],
+        [
+          "아침 확인파",
+          "No, I usually check my schedule in the morning",
+          "while I am drinking coffee.",
+          "아니요, 저는 보통 아침에 커피를 마시며 일정을 확인합니다.",
+          "At night, I prefer to relax without thinking about work.",
+          "밤에는 일 생각을 안 하고 편히 쉬고 싶습니다."
+        ],
+        [
+          "고득점 확장형",
+          "Yes, I make it a habit to check the next day's schedule every night so I can set my alarm accurately and start the morning without stress.",
+          "",
+          "알람을 정확히 맞추고 스트레스 없이 아침을 시작하기 위해 매일 밤 다음 날 일정을 확인하는 습관이 있습니다.",
+          "Being prepared makes my whole day more productive.",
+          "미리 준비하면 하루 전체가 더 생산적이 됩니다."
         ]
       ]
     }
@@ -16660,6 +17965,116 @@ Return ONLY valid JSON:
           "안전한 지역이라 밤에 걷기도 편합니다."
         ]
       ]
+    },
+    {
+      "topic": "실전·스포츠용품",
+      "q": "What is the most important factor you consider when buying sports equipment?",
+      "ko": "스포츠 용품을 살 때 가장 중요하게 고려하는 요소는 무엇인가요?",
+      "alts": [
+        [
+          "질문 보고 초스피드",
+          "Quality and safety are the most important.",
+          "",
+          "가장 중요한 요소 1개를 바로 던져 1초 즉답!",
+          "Good gear helps prevent injuries.",
+          "좋은 장비는 부상을 예방해 줍니다."
+        ],
+        [
+          "품질·내구성",
+          "The most important factor to me is quality",
+          "because good equipment lasts much longer.",
+          "좋은 장비가 훨씬 오래가서 저에게는 품질이 가장 중요합니다.",
+          "It actually saves money in the long run.",
+          "장기적으로는 오히려 돈을 아껴 줍니다."
+        ],
+        [
+          "안전·편안함",
+          "Comfort and safety matter the most to me",
+          "when I buy sports equipment.",
+          "스포츠 용품을 살 때 편안함과 안전이 가장 중요합니다.",
+          "Uncomfortable gear can easily cause injuries.",
+          "불편한 장비는 쉽게 부상을 유발할 수 있습니다."
+        ],
+        [
+          "가성비·가격",
+          "For me, a reasonable price is the most important",
+          "because sports gear can be quite expensive.",
+          "스포츠 장비가 꽤 비쌀 수 있어서 합리적인 가격이 가장 중요합니다.",
+          "I always compare prices online before buying.",
+          "사기 전에 항상 온라인으로 가격을 비교합니다."
+        ],
+        [
+          "후기·브랜드",
+          "I think customer reviews are the most important",
+          "because honest feedback helps me avoid bad products.",
+          "솔직한 후기가 나쁜 제품을 피하게 해줘서 리뷰가 가장 중요합니다.",
+          "I prefer trusted brands with high ratings.",
+          "평점이 높은 신뢰할 수 있는 브랜드를 선호합니다."
+        ],
+        [
+          "고득점 확장형",
+          "When buying sports equipment, durability and safety are my top priorities because reliable gear protects my body and improves performance.",
+          "",
+          "스포츠 용품을 살 때는 믿을 만한 장비가 몸을 보호하고 운동 효과를 높여줘서 내구성과 안전이 최우선입니다.",
+          "I am willing to pay a bit more for good quality.",
+          "좋은 품질이라면 비용을 조금 더 낼 의향이 있습니다."
+        ]
+      ]
+    },
+    {
+      "topic": "실전·영화선택",
+      "q": "When choosing a movie to watch, which is the most important to you: the storyline, the director, or the actors? Why?",
+      "ko": "볼 영화를 고를 때 스토리라인, 감독, 배우 중 무엇이 가장 중요하며 그 이유는 무엇인가요?",
+      "alts": [
+        [
+          "질문 보고 초스피드",
+          "The storyline is the most important to me.",
+          "",
+          "3개 보기 중 1개를 바로 골라 1초 즉답!",
+          "A great plot keeps me engaged.",
+          "좋은 줄거리가 끝까지 몰입하게 해 줍니다."
+        ],
+        [
+          "스토리라인 선택",
+          "To me, the storyline is the most important factor",
+          "because a good plot keeps the movie interesting.",
+          "좋은 줄거리가 영화를 흥미롭게 만들어서 스토리라인이 가장 중요합니다.",
+          "Even famous actors cannot save a boring story.",
+          "유명한 배우도 지루한 이야기는 살릴 수 없습니다."
+        ],
+        [
+          "배우 선택",
+          "I think the actors are the most important",
+          "because great acting makes the characters feel real.",
+          "훌륭한 연기가 캐릭터를 생생하게 만들어서 배우가 가장 중요합니다.",
+          "I always watch movies starring my favorite actors.",
+          "좋아하는 배우가 출연하는 영화는 꼭 챙겨 봅니다."
+        ],
+        [
+          "감독 선택",
+          "For me, the director matters the most",
+          "because a skilled director controls the overall quality.",
+          "실력 있는 감독이 전체 완성도를 좌우해서 감독이 가장 중요합니다.",
+          "I trust directors whose previous films I loved.",
+          "이전 작품이 좋았던 감독을 신뢰합니다."
+        ],
+        [
+          "스토리 + 몰입",
+          "I always check the storyline first",
+          "so I don't waste my time and ticket money.",
+          "시간과 티켓값을 낭비하지 않으려고 항상 스토리를 먼저 확인합니다.",
+          "A creative story stays in my mind for days.",
+          "창의적인 이야기는 며칠 동안 기억에 남습니다."
+        ],
+        [
+          "고득점 확장형",
+          "Among the three, the storyline is definitely the most important to me because a well-written plot keeps me focused from beginning to end.",
+          "",
+          "세 가지 중 잘 짜인 줄거리가 처음부터 끝까지 집중하게 해줘서 스토리라인이 단연 가장 중요합니다.",
+          "Without a strong story, even great visuals feel empty.",
+          "탄탄한 이야기가 없으면 멋진 영상미도 공허하게 느껴집니다."
+        ]
+      ]
     }
   ],
   "13": [
@@ -17104,6 +18519,61 @@ Return ONLY valid JSON:
           "주말을 알차게 즐기는 데 도움이 됩니다."
         ]
       ]
+    },
+    {
+      "topic": "실전·자동차·도보",
+      "q": "When you travel around a destination, do you prefer driving a car or walking?",
+      "ko": "여행지를 둘러볼 때 자동차 운전과 걷기 중 어느 쪽을 선호하나요?",
+      "alts": [
+        [
+          "질문 보고 초스피드",
+          "I prefer walking because I can see more.",
+          "",
+          "도보/자동차 중 하나를 바로 골라 1초 즉답!",
+          "I can stop at cute shops anytime.",
+          "언제든 예쁜 가게에 들를 수 있습니다."
+        ],
+        [
+          "도보·골목탐방",
+          "I prefer walking around a destination",
+          "because I can enjoy the scenery and local streets closely.",
+          "풍경과 현지 거리를 가까이 즐길 수 있어 걸어 다니는 걸 선호합니다.",
+          "I also don't have to worry about parking.",
+          "주차 걱정도 하지 않아도 됩니다."
+        ],
+        [
+          "도보·비용절약",
+          "I like walking when I travel",
+          "because it saves money and keeps me active.",
+          "돈을 아끼고 활동적으로 지낼 수 있어 여행할 때 걷는 걸 좋아합니다.",
+          "It is easy to stop for photos or snacks.",
+          "사진을 찍거나 간식을 사 먹기 편합니다."
+        ],
+        [
+          "자동차·편리함",
+          "I prefer driving a car",
+          "because I can visit many places quickly and comfortably.",
+          "여러 장소를 빠르고 편하게 갈 수 있어 자동차 운전을 선호합니다.",
+          "It is especially helpful in hot or rainy weather.",
+          "특히 덥거나 비 오는 날씨에 큰 도움이 됩니다."
+        ],
+        [
+          "자동차·짐보관",
+          "I prefer driving when I travel",
+          "because I can keep my bags safely in the car.",
+          "가방을 차에 안전하게 보관할 수 있어 운전하는 걸 선호합니다.",
+          "I can also travel freely on my own schedule.",
+          "제 일정에 맞춰 자유롭게 이동할 수 있습니다."
+        ],
+        [
+          "고득점 확장형",
+          "When exploring a travel destination, I prefer walking because I can experience the local atmosphere up close without dealing with traffic or parking.",
+          "",
+          "교통 체증이나 주차 문제 없이 현지 분위기를 가까이 느낄 수 있어 여행지에서는 걷는 걸 선호합니다.",
+          "Walking also helps me discover hidden cafes.",
+          "걸어 다니면 숨은 카페를 발견하는 재미도 있습니다."
+        ]
+      ]
     }
   ],
   "15": [
@@ -17324,6 +18794,61 @@ Return ONLY valid JSON:
           "선선한 공기, 맑은 파란 하늘, 알록달록한 단풍 덕분에 야외 산책이 최고인 가을을 단연 가장 좋아합니다.",
           "I love spending weekends outdoors then.",
           "그때 야외에서 주말을 보내는 걸 좋아합니다."
+        ]
+      ]
+    },
+    {
+      "topic": "실전·새카페",
+      "q": "Do you like going to new coffee shops, or do you prefer visiting your usual one? Why?",
+      "ko": "새로운 커피숍에 가는 것을 좋아하나요, 아니면 단골 카페를 선호하나요? 이유는 무엇인가요?",
+      "alts": [
+        [
+          "질문 보고 초스피드",
+          "I prefer going to new cafes because it's fun.",
+          "",
+          "선호 입장 + 이유 한 줄로 1초 즉답!",
+          "I love trying different drinks and desserts.",
+          "다양한 음료와 디저트를 맛보는 걸 좋아합니다."
+        ],
+        [
+          "새 카페·인테리어",
+          "I prefer going to new coffee shops",
+          "because I enjoy exploring unique interiors and menus.",
+          "독특한 인테리어와 메뉴를 탐방하는 게 즐거워서 새 커피숍 가는 걸 선호합니다.",
+          "It feels like a small weekend trip.",
+          "작은 주말 여행 같은 기분이 듭니다."
+        ],
+        [
+          "새 카페·디저트",
+          "I like visiting new cafes on weekends",
+          "because I can try special drinks and fresh pastries.",
+          "특별한 음료와 신선한 빵을 맛볼 수 있어 주말에 새 카페 가는 걸 좋아합니다.",
+          "I also enjoy taking nice photos there.",
+          "거기서 예쁜 사진 찍는 것도 즐깁니다."
+        ],
+        [
+          "단골 카페·편안함",
+          "I prefer visiting my usual coffee shop",
+          "because I already know the taste is great.",
+          "이미 맛이 훌륭하다는 걸 알아서 단골 카페 가는 걸 선호합니다.",
+          "I don't have to worry about being disappointed.",
+          "실망할 걱정을 하지 않아도 됩니다."
+        ],
+        [
+          "단골 카페·시간절약",
+          "I usually go to the same cafe near my house",
+          "because it saves time and feels very comfortable.",
+          "시간을 아끼고 아주 편안해서 보통 집 근처 같은 카페에 갑니다.",
+          "The staff is friendly and makes my order fast.",
+          "직원이 친절하고 주문을 빨리 만들어 줍니다."
+        ],
+        [
+          "고득점 확장형",
+          "I prefer going to new coffee shops because discovering fresh atmospheres and signature drinks adds excitement to my busy routine.",
+          "",
+          "새로운 분위기와 시그니처 음료를 발견하는 게 바쁜 일상에 즐거움을 더해줘서 새 커피숍 가는 걸 선호합니다.",
+          "Finding a hidden gem with friends is always rewarding.",
+          "친구들과 숨은 맛집 카페를 찾으면 늘 뿌듯합니다."
         ]
       ]
     }
@@ -17770,6 +19295,171 @@ Return ONLY valid JSON:
           "한 주를 마무리하는 좋은 방법이었습니다."
         ]
       ]
+    },
+    {
+      "topic": "실전·스포츠용품",
+      "q": "When was the last time you bought sports equipment, and where did you buy it?",
+      "ko": "최근에 스포츠 용품을 언제 샀고, 어디서 샀나요?",
+      "alts": [
+        [
+          "질문 보고 초스피드",
+          "Last month, at a sports store near my house.",
+          "",
+          "과거 시점 + 장소만 1초 만에 직답!",
+          "I bought new running shoes there.",
+          "거기서 새 러닝화를 샀습니다."
+        ],
+        [
+          "오프라인 매장",
+          "The last time I bought sports equipment was last month,",
+          "at a sports store near my house.",
+          "지난달 집 근처 스포츠 매장에서 마지막으로 스포츠 용품을 샀습니다.",
+          "I tried them on before paying.",
+          "결제 전에 직접 신어 보고 샀습니다."
+        ],
+        [
+          "온라인 구매",
+          "I bought some sports equipment two weeks ago",
+          "through an online shopping mall.",
+          "2주 전에 온라인 쇼핑몰에서 스포츠 용품을 샀습니다.",
+          "The delivery was fast and cheap.",
+          "배송이 빠르고 저렴했습니다."
+        ],
+        [
+          "백화점·아울렛",
+          "Last weekend, I bought a yoga mat",
+          "at a large outlet near downtown.",
+          "지난 주말 시내 근처 대형 아울렛에서 요가 매트를 샀습니다.",
+          "It was on sale for a great price.",
+          "세일 중이라 아주 좋은 가격에 샀습니다."
+        ],
+        [
+          "선물·함께 구매",
+          "About a month ago, I bought a tennis racket",
+          "at a local sporting goods shop.",
+          "약 한 달 전 동네 스포츠 용품점에서 테니스 라켓을 샀습니다.",
+          "The staff helped me choose a light one.",
+          "직원이 가벼운 제품을 고르도록 도와줬습니다."
+        ],
+        [
+          "고득점 확장형",
+          "The last time I bought sports equipment was about a month ago at a sporting goods store near my home, where I picked up a pair of running shoes.",
+          "",
+          "약 한 달 전 집 근처 스포츠 용품점에서 러닝화 한 켤레를 산 것이 마지막입니다.",
+          "They are comfortable and lightweight.",
+          "편하고 가벼워서 아주 만족합니다."
+        ]
+      ]
+    },
+    {
+      "topic": "실전·마지막영화",
+      "q": "When was the last time you watched a movie, and where did you watch it?",
+      "ko": "마지막으로 영화를 본 게 언제였고, 어디서 봤나요?",
+      "alts": [
+        [
+          "질문 보고 초스피드",
+          "Last weekend, at a movie theater.",
+          "",
+          "시점 + 장소(영화관/집)로 1초 즉답!",
+          "It was an exciting action movie.",
+          "신나는 액션 영화였습니다."
+        ],
+        [
+          "영화관 관람",
+          "The last time I watched a movie was last weekend",
+          "at a movie theater near my home.",
+          "지난 주말 집 근처 영화관에서 마지막으로 영화를 봤습니다.",
+          "The big screen and sound were amazing.",
+          "큰 화면과 사운드가 정말 좋았습니다."
+        ],
+        [
+          "집에서 OTT",
+          "I last watched a movie two days ago",
+          "at home on my TV.",
+          "이틀 전 집에서 TV로 마지막 영화를 봤습니다.",
+          "Watching at home was relaxing and comfortable.",
+          "집에서 보니 편안하고 여유로웠습니다."
+        ],
+        [
+          "친구와 관람",
+          "Last Friday night, I watched a comedy movie",
+          "at a downtown cinema with my friend.",
+          "지난 금요일 밤 친구와 시내 영화관에서 코미디 영화를 봤습니다.",
+          "We laughed a lot and relieved stress.",
+          "많이 웃고 스트레스를 풀었습니다."
+        ],
+        [
+          "모바일 감상",
+          "I watched a short documentary yesterday",
+          "on my tablet in my room.",
+          "어제 내 방에서 태블릿으로 짧은 다큐멘터리를 봤습니다.",
+          "It was informative and easy to follow.",
+          "유익하고 이해하기 쉬웠습니다."
+        ],
+        [
+          "고득점 확장형",
+          "The last time I watched a movie was last Saturday evening at a theater downtown, and I really enjoyed the impressive sound system.",
+          "",
+          "지난 토요일 저녁 시내 영화관에서 본 것이 마지막이며, 웅장한 사운드가 정말 좋았습니다.",
+          "It was a great way to unwind after work.",
+          "퇴근 후 긴장을 풀기에 좋은 시간이었습니다."
+        ]
+      ]
+    },
+    {
+      "topic": "실전·커피경험",
+      "q": "When was the last time you drank coffee, and where were you?",
+      "ko": "최근에 커피를 언제 마셨고, 어디에 있었나요?",
+      "alts": [
+        [
+          "질문 보고 초스피드",
+          "This morning, at a cafe near my office.",
+          "",
+          "시점 + 장소만 바로 말해서 1초 즉답!",
+          "I had a cup of iced Americano.",
+          "아이스 아메리카노 한 잔을 마셨습니다."
+        ],
+        [
+          "출근길 카페",
+          "The last time I drank coffee was this morning",
+          "at a coffee shop near my office.",
+          "오늘 아침 회사 근처 카페에서 마지막으로 커피를 마셨습니다.",
+          "It helped me wake up quickly.",
+          "잠을 빨리 깨는 데 도움이 됐습니다."
+        ],
+        [
+          "집에서 아침",
+          "I last drank coffee this morning",
+          "at home right after breakfast.",
+          "오늘 아침 집에서 식사 직후에 커피를 마셨습니다.",
+          "I like making a warm cup myself.",
+          "직접 따뜻한 커피를 내려 마시는 걸 좋아합니다."
+        ],
+        [
+          "점심 후 사무실",
+          "I drank coffee yesterday afternoon",
+          "at my desk in the office.",
+          "어제 오후 사무실 내 책상에서 커피를 마셨습니다.",
+          "It helped me focus on my work.",
+          "업무에 집중하는 데 도움이 됐습니다."
+        ],
+        [
+          "친구와 카페",
+          "I had a latte yesterday afternoon",
+          "at a cozy cafe near the subway station.",
+          "어제 오후 지하철역 근처 아늑한 카페에서 라떼를 마셨습니다.",
+          "I chatted with my friend for an hour.",
+          "친구와 한 시간 동안 수다를 떨었습니다."
+        ],
+        [
+          "고득점 확장형",
+          "The last time I drank coffee was just this morning at a small cafe near my workplace before starting my day.",
+          "",
+          "바로 오늘 아침 출근 전 직장 근처 작은 카페에서 마신 것이 마지막입니다.",
+          "Drinking coffee in the morning gives me fresh energy.",
+          "아침에 커피를 마시면 상쾌한 활력이 생깁니다."
+        ]
+      ]
     }
   ],
   "18": [
@@ -17992,6 +19682,61 @@ Return ONLY valid JSON:
           "건강을 지키는 게 올해 제 최우선 목표입니다."
         ]
       ]
+    },
+    {
+      "topic": "실전·스포츠쿠폰",
+      "q": "If someone gave you a coupon for a sports store, would you use it right away? Why or why not?",
+      "ko": "누군가 스포츠 용품점 쿠폰을 준다면 바로 쓰겠나요? 그 이유는 무엇인가요?",
+      "alts": [
+        [
+          "질문 보고 초스피드",
+          "Yes, I would use it right away.",
+          "",
+          "Yes/No 입장 먼저 1초 즉답 후 이유 연결!",
+          "I need new running shoes soon.",
+          "곧 새 러닝화가 필요합니다."
+        ],
+        [
+          "즉시 사용·필요",
+          "Yes, I would use it right away",
+          "because I need new workout clothes.",
+          "새 운동복이 필요해서 바로 사용할 것 같습니다.",
+          "Saving money with a coupon is great.",
+          "쿠폰으로 돈을 아끼면 정말 좋습니다."
+        ],
+        [
+          "즉시 사용·만료",
+          "Yes, I would use it as soon as possible",
+          "so I don't forget the expiration date.",
+          "유효기간을 잊어버리지 않도록 최대한 빨리 쓰겠습니다.",
+          "I can buy useful items like socks or a water bottle.",
+          "양말이나 물병 같은 실용적인 걸 살 수 있습니다."
+        ],
+        [
+          "나중에 사용",
+          "No, I wouldn't use it right away",
+          "because I want to wait for a bigger sale.",
+          "더 큰 세일을 기다리고 싶어서 바로 쓰진 않겠습니다.",
+          "Then I can save even more money.",
+          "그러면 돈을 더 많이 아낄 수 있습니다."
+        ],
+        [
+          "신중 비교",
+          "No, I would wait a little bit",
+          "until I find something I really need.",
+          "정말 필요한 물건을 찾을 때까지 조금 기다리겠습니다.",
+          "I try not to buy things I won't use.",
+          "안 쓸 물건은 사지 않으려고 합니다."
+        ],
+        [
+          "고득점 확장형",
+          "Yes, I would definitely use it right away because I exercise regularly and always need to replace worn-out gear like running shoes.",
+          "",
+          "규칙적으로 운동하고 낡은 러닝화 같은 장비를 늘 교체해야 해서 확실히 바로 쓰겠습니다.",
+          "A coupon also motivates me to work out more.",
+          "쿠폰이 있으면 운동 의욕도 더 생깁니다."
+        ]
+      ]
     }
   ]
 };
@@ -18069,10 +19814,255 @@ Return ONLY valid JSON:
       return matched.slice(0, 2);
     }
 
+    const Q18_EASY_FORMULAS = {
+  "01": {
+    "frameBefore": "I usually ",
+    "slot": "[동사]",
+    "frameAfter": " twice a week.",
+    "plus": "It helps me relieve stress.",
+    "exampleCore": "I usually go there twice a week.",
+    "examplePlus": "It helps me relieve stress.",
+    "ko": "보통 일주일에 두 번 ~합니다. (+ 스트레스 푸는 데 도움이 됩니다.)"
+  },
+  "02": {
+    "frameBefore": "I usually ",
+    "slot": "[동사]",
+    "frameAfter": " with my friends.",
+    "plus": "We always have a great time together.",
+    "exampleCore": "I usually go there with my friends.",
+    "examplePlus": "We always have a great time together.",
+    "ko": "보통 친구들과 함께 ~합니다. (+ 함께하면 늘 즐겁습니다.)"
+  },
+  "03": {
+    "frameBefore": "I usually ",
+    "slot": "[동사 1]",
+    "frameAfter": " and ",
+    "slot2": "[동사 2]",
+    "frameEnd": ".",
+    "plus": "It is really fun and relaxing.",
+    "exampleCore": "I usually walk around and listen to music.",
+    "examplePlus": "It is really fun and relaxing.",
+    "ko": "보통 ~하고 ~합니다. (+ 정말 재미있고 편안합니다.)"
+  },
+  "04": {
+    "frameBefore": "I prefer ",
+    "slot": "[A]",
+    "frameAfter": " because it is cheaper and easier.",
+    "plus": "It saves me a lot of time.",
+    "exampleCore": "I prefer the first option because it is cheaper and easier.",
+    "examplePlus": "It saves me a lot of time.",
+    "ko": "더 저렴하고 쉬워서 [A]를 선호합니다. (+ 시간을 많이 아껴 줍니다.)"
+  },
+  "05": {
+    "frameBefore": "I usually go to ",
+    "slot": "[장소]",
+    "frameAfter": " near my house.",
+    "plus": "It takes only ten minutes on foot.",
+    "exampleCore": "I usually go to a park near my house.",
+    "examplePlus": "It takes only ten minutes on foot.",
+    "ko": "보통 집 근처 [장소]에 갑니다. (+ 걸어서 10분밖에 안 걸립니다.)"
+  },
+  "06": {
+    "frameBefore": "I like it because it is ",
+    "slot": "[convenient / fun]",
+    "frameAfter": " and saves time.",
+    "plus": "Also, the price is very reasonable.",
+    "exampleCore": "I like it because it is convenient and saves time.",
+    "examplePlus": "Also, the price is very reasonable.",
+    "ko": "편리하고 시간을 아껴 줘서 좋아합니다. (+ 가격도 매우 합리적입니다.)"
+  },
+  "07": {
+    "frameBefore": "It usually takes about ",
+    "slot": "[30 minutes / an hour]",
+    "frameAfter": ".",
+    "plus": "That is just the right amount of time for me.",
+    "exampleCore": "It usually takes about thirty minutes.",
+    "examplePlus": "That is just the right amount of time for me.",
+    "ko": "보통 [30분/1시간] 정도 걸립니다. (+ 저에게 딱 알맞은 시간입니다.)"
+  },
+  "08": {
+    "frameBefore": "I usually do it ",
+    "slot": "[on weekends / in the evening]",
+    "frameAfter": ".",
+    "plus": "That is when I have the most free time.",
+    "exampleCore": "I usually do it on weekends.",
+    "examplePlus": "That is when I have the most free time.",
+    "ko": "보통 [주말/저녁]에 합니다. (+ 그때 자유 시간이 가장 많습니다.)"
+  },
+  "09": {
+    "frameBefore": "I like ",
+    "slot": "[종류]",
+    "frameAfter": " the most.",
+    "plus": "It makes me feel happy and relaxed.",
+    "exampleCore": "I like pop music the most.",
+    "examplePlus": "It makes me feel happy and relaxed.",
+    "ko": "저는 [종류]를 가장 좋아합니다. (+ 기분이 좋고 편안해집니다.)"
+  },
+  "10": {
+    "frameBefore": "I usually spend about ",
+    "slot": "[20 dollars]",
+    "frameAfter": ".",
+    "plus": "I think that is a reasonable price.",
+    "exampleCore": "I usually spend about twenty dollars.",
+    "examplePlus": "I think that is a reasonable price.",
+    "ko": "보통 [20달러] 정도 씁니다. (+ 합리적인 가격이라고 생각합니다.)"
+  },
+  "11": {
+    "frameBefore": "Yes, I tried it ",
+    "slot": "[last year]",
+    "frameAfter": ", and it was great.",
+    "plus": "I really want to do it again.",
+    "exampleCore": "Yes, I tried it last year, and it was great.",
+    "examplePlus": "I really want to do it again.",
+    "ko": "네, [작년]에 해봤고 아주 좋았습니다. (없으면: No, I haven't tried it yet, but I want to.)"
+  },
+  "12": {
+    "frameBefore": "The most important thing to me is ",
+    "slot": "[price / quality]",
+    "frameAfter": ".",
+    "plus": "That way, I can be satisfied.",
+    "exampleCore": "The most important thing to me is quality.",
+    "examplePlus": "That way, I can be satisfied.",
+    "ko": "저에게 가장 중요한 것은 [가격/품질]입니다. (+ 그래야 만족할 수 있습니다.)"
+  },
+  "13": {
+    "frameBefore": "I usually look for ",
+    "slot": "[good quality]",
+    "frameAfter": " and a fair price.",
+    "plus": "I also check online reviews first.",
+    "exampleCore": "I usually look for good quality and a fair price.",
+    "examplePlus": "I also check online reviews first.",
+    "ko": "보통 [좋은 품질]과 합리적인 가격을 봅니다. (+ 온라인 후기도 먼저 확인합니다.)"
+  },
+  "14": {
+    "frameBefore": "I usually go there ",
+    "slot": "[by subway / on foot]",
+    "frameAfter": ".",
+    "plus": "It is fast, cheap, and convenient.",
+    "exampleCore": "I usually go there by subway.",
+    "examplePlus": "It is fast, cheap, and convenient.",
+    "ko": "보통 [지하철로/걸어서] 갑니다. (+ 빠르고 저렴하고 편리합니다.)"
+  },
+  "15": {
+    "frameBefore": "I really like ",
+    "slot": "[대상]",
+    "frameAfter": " because it is ",
+    "slot2": "[quiet / fun]",
+    "frameEnd": ".",
+    "plus": "That is why I enjoy it so much.",
+    "exampleCore": "I really like my neighborhood because it is quiet and safe.",
+    "examplePlus": "That is why I enjoy it so much.",
+    "ko": "[조용/재미]해서 [대상]을 정말 좋아합니다. (+ 그래서 매우 즐깁니다.)"
+  },
+  "16": {
+    "frameBefore": "I would recommend ",
+    "slot": "[장소/항목]",
+    "frameAfter": " because it is really popular.",
+    "plus": "Everyone can enjoy it easily.",
+    "exampleCore": "I would recommend Central Park because it is really popular.",
+    "examplePlus": "Everyone can enjoy it easily.",
+    "ko": "인기가 많아서 [장소/항목]을 추천합니다. (+ 누구나 쉽게 즐길 수 있습니다.)"
+  },
+  "17": {
+    "frameBefore": "Last weekend, I ",
+    "slot": "[과거동사]",
+    "frameAfter": " at ",
+    "slot2": "[장소]",
+    "frameEnd": ".",
+    "plus": "I had a great time there.",
+    "exampleCore": "Last weekend, I went to a cafe near my house.",
+    "examplePlus": "I had a great time there.",
+    "ko": "지난 주말에 [장소]에서 [~했습니다]. (+ 거기서 좋은 시간을 보냈습니다.)"
+  },
+  "18": {
+    "frameBefore": "I plan to ",
+    "slot": "[동사]",
+    "frameAfter": " next ",
+    "slot2": "[weekend / month]",
+    "frameEnd": ".",
+    "plus": "I am really looking forward to it.",
+    "exampleCore": "I plan to take a short trip next month.",
+    "examplePlus": "I am really looking forward to it.",
+    "ko": "다음 [주말/달]에 [~할] 계획입니다. (+ 정말 기대됩니다.)"
+  }
+};
+    window.q18SixCardsCollapsed = false;
+
+    function buildQ18EasyFormulaHtml(f) {
+      if (!f) return "";
+      const red = (t) => `<span class="text-red-400 font-black bg-red-500/20 px-1 rounded">${t}</span>`;
+      const cyan = (t) => `<span class="text-cyan-300 font-extrabold bg-cyan-500/15 border border-cyan-400/35 px-1 rounded">${t}</span>`;
+      const mainPart = f.slot2
+        ? `${red(f.frameBefore)}${cyan(f.slot)}${red(f.frameAfter)}${cyan(f.slot2)}${red(f.frameEnd || '')}`
+        : `${red(f.frameBefore)}${cyan(f.slot)}${red(f.frameAfter || '')}`;
+      const plusPart = f.plus
+        ? ` <span class="px-1 rounded border border-dashed border-white/25 text-slate-300">${f.plus}</span>`
+        : "";
+      return mainPart + plusPart;
+    }
+
+    function toggleQ18SixCards() {
+      window.q18SixCardsCollapsed = !window.q18SixCardsCollapsed;
+      document.querySelectorAll('.q18-six-grid').forEach(el => {
+        el.classList.toggle('hidden', window.q18SixCardsCollapsed);
+      });
+      document.querySelectorAll('.q18-six-toggle-label').forEach(el => {
+        el.innerText = window.q18SixCardsCollapsed ? '6종 대체 문장 펼치기' : '6종 접기';
+      });
+    }
+
+    function renderQ18Easy18SheetUI() {
+      const grid = document.getElementById('p3Easy18Grid');
+      if (!grid) return;
+
+      grid.innerHTML = Q18_TYPES.map(t => {
+        const f = Q18_EASY_FORMULAS[t.code];
+        if (!f) return '';
+        const fullEx = f.examplePlus ? `${f.exampleCore} ${f.examplePlus}` : f.exampleCore;
+        return `
+          <div class="tpl-card p-3.5 rounded-2xl space-y-2 hover:border-amber-400/50 transition cursor-pointer" data-tts="${escapeHtmlAttr(fullEx)}" onclick="speakSentence(null, this.dataset.tts)">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 font-mono text-[10px] font-black">${t.code}</span>
+                <span class="text-xs font-extrabold text-white">${t.labelKo}</span>
+                <span class="text-[11px] text-amber-300 font-semibold">(${t.triggerEn})</span>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="event.stopPropagation(); switchP3HubTab('classifier'); selectQ18TypeManually('${t.code}');" class="px-2 py-0.5 rounded bg-white/[0.06] hover:bg-indigo-500/30 border border-white/10 text-[10px] font-bold text-slate-200 transition">6종 보기</button>
+                <span class="px-1.5 py-0.5 rounded bg-white/[0.06] text-indigo-200 text-[10px]"><i class="fa-solid fa-volume-high text-[9px]"></i></span>
+              </div>
+            </div>
+            <div class="text-xs sm:text-sm text-white leading-relaxed">${buildQ18EasyFormulaHtml(f)}</div>
+            <div class="text-[11px] text-slate-300 bg-slate-950/70 border border-white/10 rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
+              <span class="truncate"><span class="text-amber-300 font-bold mr-1">예문:</span>${fullEx}</span>
+            </div>
+            <div class="text-[11px] text-slate-400 leading-snug">${f.ko}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderQ18AltCardsBlock(code, headerText, alts) {
+      const f = Q18_EASY_FORMULAS[code];
+      const easyFullEx = f ? (f.examplePlus ? `${f.exampleCore} ${f.examplePlus}` : f.exampleCore) : "";
+      const easyCardHtml = f ? `
+        <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/35 hover:border-amber-300/60 transition cursor-pointer space-y-1.5" data-tts="${escapeHtmlAttr(easyFullEx)}" onclick="speakSentence(null, this.dataset.tts)">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded bg-amber-500/25 border border-amber-400/50 text-amber-200 text-[10px] font-black">1초 쉬운 공식 (이것만 외워도 OK)</span>
+              <span class="text-[11px] text-slate-300 font-semibold">${f.ko}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-tts="${escapeHtmlAttr(f.exampleCore)}" onclick="event.stopPropagation(); speakSentence(null, this.dataset.tts)" class="px-2 py-0.5 rounded bg-red-500/20 hover:bg-red-500/35 border border-red-400/40 text-red-200 text-[10px] font-bold transition">핵심 예문</button>
+              <span class="px-2 py-0.5 rounded bg-brand-600/80 text-white text-[10px] font-bold flex items-center gap-1"><i class="fa-solid fa-volume-high text-[9px]"></i>예문 듣기</span>
+            </div>
+          </div>
+          <div class="text-xs sm:text-sm text-white leading-relaxed">${buildQ18EasyFormulaHtml(f)}</div>
+          <div class="text-[11px] text-slate-300"><span class="text-amber-300 font-bold mr-1">쉬운 예문:</span>${easyFullEx}</div>
+        </div>
+      ` : '';
+
       const cards = alts.map((alt, idx) => {
-        const safeFull = alt.full.replace(/'/g, "\\'");
-        const safeCore = alt.core.replace(/'/g, "\\'");
         const hasCoreDiff = alt.core !== alt.full;
         const isFast = idx === 0 && alt.tag.includes('초스피드');
         const tagCls = isFast
@@ -18082,11 +20072,11 @@ Return ONLY valid JSON:
           ? 'ring-1 ring-emerald-400/40 hover:ring-emerald-300/70'
           : 'hover:border-indigo-400/50';
         return `
-          <div onclick="speakSentence(null, '${safeFull}')" class="tpl-card p-3 rounded-xl transition cursor-pointer ${cardBorder} flex flex-col justify-between gap-2 group">
+          <div data-tts="${escapeHtmlAttr(alt.full)}" onclick="speakSentence(null, this.dataset.tts)" class="tpl-card p-3 rounded-xl transition cursor-pointer ${cardBorder} flex flex-col justify-between gap-2 group">
             <div class="flex items-center justify-between gap-1.5">
               <span class="text-[10px] px-2 py-0.5 rounded border ${tagCls}">${alt.tag}</span>
               <div class="flex items-center gap-1">
-                ${hasCoreDiff ? `<button type="button" onclick="event.stopPropagation(); speakSentence(null, '${safeCore}')" class="px-1.5 py-0.5 rounded bg-red-500/20 hover:bg-red-500/35 border border-red-400/40 text-red-200 text-[10px] font-bold transition">핵심만</button>` : ''}
+                ${hasCoreDiff ? `<button type="button" data-tts="${escapeHtmlAttr(alt.core)}" onclick="event.stopPropagation(); speakSentence(null, this.dataset.tts)" class="px-1.5 py-0.5 rounded bg-red-500/20 hover:bg-red-500/35 border border-red-400/40 text-red-200 text-[10px] font-bold transition">핵심만</button>` : ''}
                 <span class="px-1.5 py-0.5 rounded bg-white/[0.06] group-hover:bg-indigo-500/30 text-indigo-200 text-[10px] font-bold"><i class="fa-solid fa-volume-high text-[9px]"></i></span>
               </div>
             </div>
@@ -18099,13 +20089,20 @@ Return ONLY valid JSON:
         `;
       }).join('');
 
+      const isCollapsed = Boolean(window.q18SixCardsCollapsed);
       return `
-        <div class="space-y-2">
-          <div class="flex items-center gap-2 text-xs font-extrabold text-indigo-300">
-            <span class="px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/40 font-mono">${code}</span>
-            <span>${headerText}</span>
+        <div class="space-y-2.5">
+          ${easyCardHtml}
+          <div class="flex items-center justify-between gap-2 text-xs font-extrabold text-indigo-300 pt-0.5">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/40 font-mono">${code}</span>
+              <span>${headerText}</span>
+            </div>
+            <button type="button" onclick="toggleQ18SixCards()" class="q18-six-toggle-label px-2.5 py-0.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-[11px] text-slate-300 hover:text-white font-bold transition">
+              ${isCollapsed ? '6종 대체 문장 펼치기' : '6종 접기'}
+            </button>
           </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          <div class="q18-six-grid ${isCollapsed ? 'hidden' : ''} grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
             ${cards}
           </div>
         </div>
@@ -18345,6 +20342,453 @@ Return ONLY valid JSON:
     ];
 
 
+
+    const P3_REAL_EXAM_SETS = [
+  {
+    "id": "sports",
+    "title": "실전 세트 1 · 스포츠 용품",
+    "scenario": "Imagine that a sporting goods company is conducting a survey about people's shopping habits for sports equipment.",
+    "scenarioKo": "스포츠 용품 회사에서 사람들의 스포츠 용품 구매 습관에 대해 설문조사를 진행하고 있습니다.",
+    "items": [
+      {
+        "qNum": "Q5 (15초)",
+        "qEn": "When was the last time you bought sports equipment, and where did you buy it?",
+        "qKo": "최근에 스포츠 용품을 언제 샀고, 어디서 샀나요?",
+        "core": "The last time I bought sports equipment was last month at a sports store near my house.",
+        "extra": "I bought a new pair of running shoes and tried them on before paying.",
+        "ko": "지난달 집 근처 스포츠 매장에서 마지막으로 샀습니다. (추가: 새 러닝화를 신어 보고 샀습니다.)"
+      },
+      {
+        "qNum": "Q6 (15초)",
+        "qEn": "If someone gave you a coupon for a sports store, would you use it right away? Why or why not?",
+        "qKo": "스포츠 용품점 쿠폰을 준다면 바로 쓰겠나요? 이유는 무엇인가요?",
+        "core": "Yes, I would use it right away because I need new workout clothes.",
+        "extra": "Using it early also keeps me from forgetting the expiration date.",
+        "ko": "네, 새 운동복이 필요해서 바로 쓰겠습니다. (추가: 일찍 쓰면 유효기간을 잊지 않아 좋습니다.)"
+      },
+      {
+        "qNum": "Q7 (30초)",
+        "qEn": "What is the most important factor you consider when buying sports equipment?",
+        "qKo": "스포츠 용품을 살 때 가장 중요하게 보는 요소는 무엇인가요?",
+        "core": "The most important factor to me is quality and safety because good gear lasts longer and prevents injuries.",
+        "extra": "I also check customer reviews online to make sure the product is comfortable and worth the price.",
+        "ko": "오래가고 부상을 막아주는 품질과 안전이 가장 중요합니다. (추가: 편안함과 가성비를 위해 온라인 후기도 확인합니다.)"
+      }
+    ]
+  },
+  {
+    "id": "schedule",
+    "title": "실전 세트 2 · 스케줄 관리",
+    "scenario": "Imagine that a productivity magazine is conducting a telephone interview about how people organize their daily schedules.",
+    "scenarioKo": "생산성 잡지사에서 사람들이 일상 스케줄을 어떻게 관리하는지 전화 인터뷰를 진행하고 있습니다.",
+    "items": [
+      {
+        "qNum": "Q5 (15초)",
+        "qEn": "Do you prefer managing your schedule on paper or on a smartphone?",
+        "qKo": "종이나 스마트폰 중 어느 쪽으로 스케줄을 짜는 걸 선호하나요?",
+        "core": "I prefer managing my schedule on a smartphone because I carry it everywhere.",
+        "extra": "It sends me automatic reminders, so I never miss important appointments.",
+        "ko": "어디든 들고 다녀서 스마트폰으로 일정을 관리하는 걸 선호합니다. (추가: 자동 알림 덕분에 중요한 약속을 안 놓칩니다.)"
+      },
+      {
+        "qNum": "Q6 (15초)",
+        "qEn": "Do you usually check the next day's schedule the night before?",
+        "qKo": "전날 밤에 다음 날 스케줄을 한 번 보고 자나요?",
+        "core": "Yes, I usually check my schedule the night before so I can prepare calmly.",
+        "extra": "It only takes two minutes and helps me set my alarm for the right time.",
+        "ko": "네, 차분하게 준비하기 위해 보통 전날 밤에 확인합니다. (추가: 2분이면 되고 알람을 정확히 맞추는 데 도움이 됩니다.)"
+      },
+      {
+        "qNum": "Q7 (30초)",
+        "qEn": "Which work schedule do you prefer: starting early in the morning, starting later in the day, or taking a long break in the middle of the day? Why?",
+        "qKo": "아침 일찍 시작하기, 늦게 시작하기, 중간에 긴 휴식 갖기 중 어느 것을 선호하며 이유는 무엇인가요?",
+        "core": "I prefer starting early in the morning because I focus best early in the day and can finish work early.",
+        "extra": "That gives me more free time in the evening to exercise, rest, and spend time with my family.",
+        "ko": "오전에 집중이 잘 되고 일을 일찍 마칠 수 있어 아침 일찍 시작하는 걸 선호합니다. (추가: 저녁에 운동·휴식·가족 시간이 늘어납니다.)"
+      }
+    ]
+  },
+  {
+    "id": "movie",
+    "title": "실전 세트 3 · 영화 관람",
+    "scenario": "Imagine that a film club is conducting a survey about people's movie-watching habits.",
+    "scenarioKo": "영화 동호회에서 사람들의 영화 관람 습관에 대해 설문조사를 진행하고 있습니다.",
+    "items": [
+      {
+        "qNum": "Q5 (15초)",
+        "qEn": "When was the last time you watched a movie, and where did you watch it?",
+        "qKo": "마지막으로 영화를 본 게 언제였고, 어디서 봤나요?",
+        "core": "The last time I watched a movie was last weekend at a movie theater near my house.",
+        "extra": "I watched an action movie, and the big screen and sound were amazing.",
+        "ko": "지난 주말 집 근처 영화관에서 마지막으로 영화를 봤습니다. (추가: 액션 영화였는데 큰 화면과 사운드가 멋졌습니다.)"
+      },
+      {
+        "qNum": "Q6 (15초)",
+        "qEn": "Do you prefer watching movies with friends or with family, and why?",
+        "qKo": "친구와 가족 중 누구와 영화 보는 걸 선호하나요? 이유는 무엇인가요?",
+        "core": "I prefer watching movies with my friends because we like the same genres.",
+        "extra": "After the movie, we always talk about the scenes over coffee or dinner.",
+        "ko": "좋아하는 장르가 같아서 친구들과 보는 걸 선호합니다. (추가: 끝난 뒤 커피나 저녁을 먹으며 영화 얘기를 나눕니다.)"
+      },
+      {
+        "qNum": "Q7 (30초)",
+        "qEn": "When choosing a movie to watch, which is the most important to you: the storyline, the director, or the actors? Why?",
+        "qKo": "영화를 고를 때 스토리라인, 감독, 배우 중 무엇이 가장 중요하며 이유는 무엇인가요?",
+        "core": "The storyline is the most important to me because a strong plot keeps me interested from start to finish.",
+        "extra": "Even famous actors or a great director cannot save a movie if the story is boring or confusing.",
+        "ko": "탄탄한 줄거리가 처음부터 끝까지 흥미를 유지해 줘서 스토리라인이 가장 중요합니다. (추가: 스토리가 지루하면 유명 배우나 감독도 살릴 수 없습니다.)"
+      }
+    ]
+  },
+  {
+    "id": "coffee",
+    "title": "실전 세트 4 · 커피 & 카페",
+    "scenario": "Imagine that a cafe franchise is conducting a telephone survey about people's coffee-drinking habits.",
+    "scenarioKo": "카페 프랜차이즈에서 사람들의 커피 음용 습관에 대해 전화 설문조사를 진행하고 있습니다.",
+    "items": [
+      {
+        "qNum": "Q5 (15초)",
+        "qEn": "When was the last time you drank coffee, and where were you?",
+        "qKo": "최근에 커피를 언제 마셨고, 어디에 있었나요?",
+        "core": "The last time I drank coffee was this morning at a cafe near my office.",
+        "extra": "I ordered an iced Americano to wake up before starting work.",
+        "ko": "오늘 아침 회사 근처 카페에서 마지막으로 커피를 마셨습니다. (추가: 업무 전 잠을 깨려 아이스 아메리카노를 주문했습니다.)"
+      },
+      {
+        "qNum": "Q6 (15초)",
+        "qEn": "How often do you drink coffee, and do you think you drink too much?",
+        "qKo": "커피를 얼마나 자주 마시며, 너무 많이 마신다고 생각하나요?",
+        "core": "I drink one cup of coffee every morning, so I don't think I drink too much.",
+        "extra": "One cup gives me energy without affecting my sleep at night.",
+        "ko": "매일 아침 한 잔씩 마셔서 너무 많이 마신다고 생각하지 않습니다. (추가: 밤잠을 방해하지 않으면서 활력을 줍니다.)"
+      },
+      {
+        "qNum": "Q7 (30초)",
+        "qEn": "Do you like going to new coffee shops, or do you prefer visiting your usual one? Why?",
+        "qKo": "새로운 커피숍에 가는 걸 좋아하나요? 이유는 무엇인가요?",
+        "core": "I prefer going to new cafes because I enjoy trying different drinks and exploring unique interiors.",
+        "extra": "Discovering a cozy new cafe with my friends on weekends is a fun way to relieve stress.",
+        "ko": "다양한 음료를 마셔 보고 독특한 인테리어를 구경하는 게 즐거워서 새 카페 가는 걸 선호합니다. (추가: 주말에 친구와 새 카페를 찾는 게 스트레스 해소가 됩니다.)"
+      }
+    ]
+  },
+  {
+    "id": "travel",
+    "title": "실전 세트 5 · 여행 이동",
+    "scenario": "Imagine that a travel agency is conducting a survey about people's recent trips and travel transportation.",
+    "scenarioKo": "여행사에서 사람들의 최근 여행과 이동 수단에 대해 설문조사를 진행하고 있습니다.",
+    "items": [
+      {
+        "qNum": "Q5 (15초)",
+        "qEn": "When did you last go on a trip, and how long did it take to get there?",
+        "qKo": "마지막 여행은 언제 갔고, 가는 데 몇 분(얼마나) 걸렸나요?",
+        "core": "I last went on a trip two weeks ago, and it took about forty minutes by car.",
+        "extra": "Because the trip was short, I wasn't tired and had plenty of time to look around.",
+        "ko": "2주 전에 마지막 여행을 갔고 차로 약 40분 걸렸습니다. (추가: 이동이 짧아 피곤하지 않고 둘러볼 시간이 충분했습니다.)"
+      },
+      {
+        "qNum": "Q6 (15초)",
+        "qEn": "When you travel around a destination, do you prefer driving a car or walking?",
+        "qKo": "여행지를 다닐 때 자동차 운전과 걷기 중 어느 쪽을 선호하나요?",
+        "core": "I prefer walking because I can enjoy the local streets closely without worrying about parking.",
+        "extra": "It is also easy to stop at nice cafes and take photos along the way.",
+        "ko": "주차 걱정 없이 현지 거리를 가까이 즐길 수 있어 걷는 걸 선호합니다. (추가: 걷다가 좋은 카페에 들르고 사진 찍기도 쉽습니다.)"
+      }
+    ]
+  }
+];
+    window.p3ActiveRealSetId = "sports";
+
+    function switchP3HubTab(tabKey) {
+      document.querySelectorAll('.p3hub-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById(`p3hub-panel-${tabKey}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.p3hub-tab-btn').forEach(btn => {
+        btn.classList.remove('bg-brand-600', 'text-white');
+        btn.classList.add('bg-slate-800', 'text-slate-300');
+      });
+      const activeBtn = document.getElementById(`p3hub-tab-${tabKey}`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-brand-600', 'text-white');
+        activeBtn.classList.remove('bg-slate-800', 'text-slate-300');
+      }
+      if (tabKey === 'easy18') renderQ18Easy18SheetUI();
+      if (tabKey === 'realsets') renderP3RealSetsUI();
+    }
+
+    function selectP3RealSet(setId) {
+      window.p3ActiveRealSetId = setId;
+      renderP3RealSetsUI();
+    }
+
+    function renderP3RealSetsUI() {
+      const pillsEl = document.getElementById('p3RealSetPills');
+      const bodyEl = document.getElementById('p3RealSetContent');
+      if (!pillsEl || !bodyEl) return;
+
+      const activeSet = P3_REAL_EXAM_SETS.find(s => s.id === window.p3ActiveRealSetId) || P3_REAL_EXAM_SETS[0];
+      pillsEl.innerHTML = P3_REAL_EXAM_SETS.map(s => {
+        const active = s.id === activeSet.id;
+        return `
+          <button type="button" onclick="selectP3RealSet('${s.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+            active ? 'bg-amber-500/25 border-amber-400/60 text-amber-200' : 'bg-slate-800 border-white/10 text-slate-300 hover:text-white'
+          }">${s.title}</button>
+        `;
+      }).join('');
+
+      const itemsHtml = activeSet.items.map(it => {
+        const fullSpoken = `${it.core} ${it.extra}`;
+        return `
+          <div class="tpl-card p-4 rounded-2xl space-y-2.5">
+            <div class="flex items-start justify-between gap-2 cursor-pointer" data-tts="${escapeHtmlAttr(it.qEn)}" onclick="speakSentence(null, this.dataset.tts)">
+              <div class="space-y-0.5">
+                <span class="inline-block px-2 py-0.5 rounded bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 font-black text-[10px] mb-1">${it.qNum} · 질문 클릭 시 듣기</span>
+                <div class="text-sm font-bold text-white leading-snug">${it.qEn}</div>
+                <div class="text-xs text-slate-400">${it.qKo}</div>
+              </div>
+              <i class="fa-solid fa-volume-high text-xs text-indigo-300 mt-1 shrink-0"></i>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-950/90 border border-white/10 space-y-2">
+              <div class="text-xs sm:text-sm text-white leading-relaxed">
+                <span class="text-red-400 font-black bg-red-500/20 px-1 rounded">${it.core}</span>
+                <span class="px-1 rounded border border-dashed border-white/25 text-slate-300 ml-1">${it.extra}</span>
+              </div>
+              <div class="flex items-center justify-between flex-wrap gap-2 pt-1 border-t border-white/10">
+                <span class="text-[11px] text-slate-400">${it.ko}</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-tts="${escapeHtmlAttr(it.core)}" onclick="speakSentence(null, this.dataset.tts)" class="px-2 py-0.5 rounded bg-red-500/20 hover:bg-red-500/35 border border-red-400/40 text-red-200 text-[10px] font-bold transition">핵심만 듣기</button>
+                  <button type="button" data-tts="${escapeHtmlAttr(fullSpoken)}" onclick="speakSentence(null, this.dataset.tts)" class="px-2 py-0.5 rounded bg-brand-600/80 hover:bg-brand-500 text-white text-[10px] font-bold transition">전체 듣기</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      bodyEl.innerHTML = `
+        <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-amber-400/25 space-y-1 cursor-pointer" data-tts="${escapeHtmlAttr(activeSet.scenario)}" onclick="speakSentence(null, this.dataset.tts)">
+          <div class="flex items-center justify-between text-[11px] font-bold text-amber-300">
+            <span>상황 시나리오 (클릭 시 듣기)</span>
+            <i class="fa-solid fa-volume-high text-[10px]"></i>
+          </div>
+          <div class="text-xs text-white italic">${activeSet.scenario}</div>
+          <div class="text-[11px] text-slate-400">${activeSet.scenarioKo}</div>
+        </div>
+        <div class="space-y-3">${itemsHtml}</div>
+      `;
+    }
+
+    const P4_REAL_EXAM_SETS = [
+  {
+    "id": "p4_set1",
+    "title": "실전 세트 1 · 컨퍼런스 & 워크숍 & 동일 발표자",
+    "tableTitle": "Annual Design Conference",
+    "tableMeta": "May 14 - May 16 | City Convention Center (Room 204)",
+    "rows": [
+      [
+        "10:00 AM - 11:00 AM",
+        "UX Design Trends — Ms. Hannah Park"
+      ],
+      [
+        "11:30 AM - 12:30 PM",
+        "Brand Storytelling — Mr. David Lee"
+      ],
+      [
+        "02:00 PM - 03:30 PM",
+        "Hands-on Design Workshop — Ms. Hannah Park"
+      ],
+      [
+        "04:00 PM - 05:00 PM",
+        "Portfolio Review — Mr. Kevin Cho"
+      ]
+    ],
+    "items": [
+      {
+        "qNum": "Q8 (15초)",
+        "qEn": "Could you tell me what date the conference starts and where it will be held?",
+        "qKo": "날짜가 언제 시작하고 어디서 열리나요?",
+        "core": "It starts on May 14 at the City Convention Center.",
+        "extra": "The conference runs for three days until May 16 in Room 204.",
+        "ko": "5월 14일에 시티 컨벤션 센터에서 시작합니다. (추가: 204호에서 5월 16일까지 3일간 열립니다.)"
+      },
+      {
+        "qNum": "Q9 (15초 · 정정)",
+        "qEn": "I'd like to join the workshop, and I heard it takes place in the morning. Is that right?",
+        "qKo": "워크숍에 참가하고 싶은데 오전으로 알고 있었거든요. 맞나요?",
+        "core": "No, that's not correct. Actually, the workshop takes place in the afternoon from 2:00 p.m. to 3:30 p.m.",
+        "extra": "It will be led by Ms. Hannah Park in Room 204.",
+        "ko": "아니요, 틀립니다. 사실 워크숍은 오후 2시부터 3시 30분까지 오후에 열립니다. (추가: 204호에서 해나 박 강사가 진행합니다.)"
+      },
+      {
+        "qNum": "Q10 (30초 · 2회 청취)",
+        "qEn": "Could you tell me all the sessions led by Ms. Hannah Park?",
+        "qKo": "해나 박 발표자가 진행하는 모든 세션을 알려주시겠어요?",
+        "core": "Sure, Ms. Hannah Park is leading two sessions. First, UX Design Trends is from 10:00 a.m. to 11:00 a.m. Second, the Hands-on Design Workshop is from 2:00 p.m. to 3:30 p.m.",
+        "extra": "Both sessions will be held in Room 204.",
+        "ko": "네, 해나 박 강사는 두 세션을 진행합니다. 첫째 오전 10~11시 UX 디자인 트렌드, 둘째 오후 2시~3시 30분 실습 워크숍입니다."
+      }
+    ]
+  },
+  {
+    "id": "p4_set2",
+    "title": "실전 세트 2 · 강의 등록 마감 & 등록비 $200 정정 & 5시 이후",
+    "tableTitle": "Business Writing Course",
+    "tableMeta": "Registration Deadline: June 5 | Starts: June 12 | Fee: $150 (Early Bird: $120)",
+    "rows": [
+      [
+        "02:00 PM - 03:30 PM",
+        "Business Grammar Basics — Room 301"
+      ],
+      [
+        "05:30 PM - 06:30 PM",
+        "Professional Email Writing — Room 301"
+      ],
+      [
+        "07:00 PM - 08:00 PM",
+        "Presentation Skills — Room 301"
+      ]
+    ],
+    "items": [
+      {
+        "qNum": "Q8 (15초)",
+        "qEn": "What is the registration deadline, and when does the course begin?",
+        "qKo": "등록 마감일이 언제이고, 강의는 언제 시작되나요?",
+        "core": "The registration deadline is June 5, and the course begins on June 12.",
+        "extra": "Please make sure to sign up before the deadline.",
+        "ko": "등록 마감일은 6월 5일이고, 강의는 6월 12일에 시작합니다."
+      },
+      {
+        "qNum": "Q9 (15초 · 정정)",
+        "qEn": "I heard the registration fee is 200 dollars. Is that correct?",
+        "qKo": "등록비가 200달러로 알고 있는데 맞나요?",
+        "core": "No, that's not correct. Actually, the regular registration fee is 150 dollars.",
+        "extra": "If you register early, the fee is only 120 dollars.",
+        "ko": "아니요, 틀립니다. 사실 일반 등록비는 150달러입니다. (추가: 조기 등록하면 120달러입니다.)"
+      },
+      {
+        "qNum": "Q10 (30초 · 2회 청취)",
+        "qEn": "Are there any lectures I can attend after 5:00 p.m.?",
+        "qKo": "오후 5시 이후에 들을 수 있는 강의가 있나요?",
+        "core": "Yes, there are two lectures after 5:00 p.m. First, Professional Email Writing is from 5:30 p.m. to 6:30 p.m. Second, Presentation Skills is from 7:00 p.m. to 8:00 p.m.",
+        "extra": "Both evening lectures will take place in Room 301.",
+        "ko": "네, 오후 5시 이후 두 강의가 있습니다. 첫째 5시 30분~6시 30분 이메일 작성, 둘째 7시~8시 프레젠테이션 스킬입니다."
+      }
+    ]
+  },
+  {
+    "id": "p4_set3",
+    "title": "실전 세트 3 · 행사 일시·장소 & 11시 도착 시 놓치는 일정",
+    "tableTitle": "Tech Innovation Fair",
+    "tableMeta": "Friday, July 18 | Grand Hall, West Building",
+    "rows": [
+      [
+        "09:30 AM - 10:00 AM",
+        "Opening Remarks — CEO Mark Kim"
+      ],
+      [
+        "10:15 AM - 11:00 AM",
+        "New Product Demo — Tech Team"
+      ],
+      [
+        "11:15 AM - 12:15 PM",
+        "AI Industry Panel Talk — Guest Speakers"
+      ],
+      [
+        "02:00 PM - 03:30 PM",
+        "Networking Session — Main Lobby"
+      ]
+    ],
+    "items": [
+      {
+        "qNum": "Q8 (4-1 · 15초)",
+        "qEn": "When and where will the event take place?",
+        "qKo": "행사가 언제, 어디서 열리나요?",
+        "core": "It will take place on Friday, July 18 in the Grand Hall of the West Building.",
+        "extra": "The first session begins at 9:30 a.m.",
+        "ko": "7월 18일 금요일 웨스트 빌딩 그랜드 홀에서 열립니다. (추가: 첫 세션은 오전 9시 30분 시작입니다.)"
+      },
+      {
+        "qNum": "Q9 (4-2 · 15초)",
+        "qEn": "I won't be able to arrive until 11:00 a.m. Will I miss anything?",
+        "qKo": "오전 11시까지 도착하면 놓치는 게 있나요?",
+        "core": "Yes, you will miss two morning sessions: Opening Remarks at 9:30 a.m. and the New Product Demo at 10:15 a.m.",
+        "extra": "However, you will be right on time for the AI Industry Panel Talk at 11:15 a.m.",
+        "ko": "네, 9시 30분 개회사와 10시 15분 신제품 시연 두 세션을 놓치게 됩니다. (추가: 하지만 11시 15분 패널 토크는 제시간에 들으실 수 있습니다.)"
+      }
+    ]
+  }
+];
+    window.p4ActiveRealSetId = "p4_set1";
+
+    function selectP4RealSet(setId) {
+      window.p4ActiveRealSetId = setId;
+      renderP4RealSetsUI();
+    }
+
+    function renderP4RealSetsUI() {
+      const pillsEl = document.getElementById('p4RealSetPills');
+      const bodyEl = document.getElementById('p4RealSetContent');
+      if (!pillsEl || !bodyEl) return;
+
+      const activeSet = P4_REAL_EXAM_SETS.find(s => s.id === window.p4ActiveRealSetId) || P4_REAL_EXAM_SETS[0];
+      pillsEl.innerHTML = P4_REAL_EXAM_SETS.map(s => {
+        const active = s.id === activeSet.id;
+        return `
+          <button type="button" onclick="selectP4RealSet('${s.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+            active ? 'bg-emerald-500/25 border-emerald-400/60 text-emerald-200' : 'bg-slate-800 border-white/10 text-slate-300 hover:text-white'
+          }">${s.title}</button>
+        `;
+      }).join('');
+
+      const tableRowsHtml = activeSet.rows.map(r => `
+        <div class="flex justify-between gap-3 py-1 border-b border-white/10 last:border-0 text-[11px] font-mono">
+          <span class="text-emerald-300 shrink-0">${r[0]}</span>
+          <span class="text-slate-200 text-right">${r[1]}</span>
+        </div>
+      `).join('');
+
+      const itemsHtml = activeSet.items.map(it => {
+        const fullSpoken = `${it.core} ${it.extra}`;
+        return `
+          <div class="tpl-card p-4 rounded-2xl space-y-2.5">
+            <div class="flex items-start justify-between gap-2 cursor-pointer" data-tts="${escapeHtmlAttr(it.qEn)}" onclick="speakSentence(null, this.dataset.tts)">
+              <div class="space-y-0.5">
+                <span class="inline-block px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 font-black text-[10px] mb-1">${it.qNum} · 질문 클릭 시 듣기</span>
+                <div class="text-sm font-bold text-white leading-snug">${it.qEn}</div>
+                <div class="text-xs text-slate-400">${it.qKo}</div>
+              </div>
+              <i class="fa-solid fa-volume-high text-xs text-emerald-300 mt-1 shrink-0"></i>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-950/90 border border-white/10 space-y-2">
+              <div class="text-xs sm:text-sm text-white leading-relaxed">
+                <span class="text-red-400 font-black bg-red-500/20 px-1 rounded">${it.core}</span>
+                <span class="px-1 rounded border border-dashed border-white/25 text-slate-300 ml-1">${it.extra}</span>
+              </div>
+              <div class="flex items-center justify-between flex-wrap gap-2 pt-1 border-t border-white/10">
+                <span class="text-[11px] text-slate-400">${it.ko}</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-tts="${escapeHtmlAttr(it.core)}" onclick="speakSentence(null, this.dataset.tts)" class="px-2 py-0.5 rounded bg-red-500/20 hover:bg-red-500/35 border border-red-400/40 text-red-200 text-[10px] font-bold transition">핵심만 듣기</button>
+                  <button type="button" data-tts="${escapeHtmlAttr(fullSpoken)}" onclick="speakSentence(null, this.dataset.tts)" class="px-2 py-0.5 rounded bg-brand-600/80 hover:bg-brand-500 text-white text-[10px] font-bold transition">전체 듣기</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      bodyEl.innerHTML = `
+        <div class="p-4 rounded-2xl bg-slate-950/90 border border-emerald-400/30 space-y-2">
+          <div class="flex items-center justify-between flex-wrap gap-1 border-b border-white/10 pb-1.5">
+            <span class="text-sm font-black text-white">${activeSet.tableTitle}</span>
+            <span class="text-[11px] font-mono text-amber-300">${activeSet.tableMeta}</span>
+          </div>
+          <div>${tableRowsHtml}</div>
+        </div>
+        <div class="space-y-3">${itemsHtml}</div>
+      `;
+    }
+
     function switchP4HubTab(tabKey) {
       document.querySelectorAll('.p4hub-panel').forEach(p => p.classList.add('hidden'));
       const target = document.getElementById(`p4hub-panel-${tabKey}`);
@@ -18359,6 +20803,7 @@ Return ONLY valid JSON:
         activeBtn.classList.add('bg-brand-600', 'text-white');
         activeBtn.classList.remove('bg-slate-800', 'text-slate-300');
       }
+      if (tabKey === 'realsets') renderP4RealSetsUI();
     }
 
 
@@ -18649,6 +21094,50 @@ Return ONLY valid JSON:
           "네, 정오 전에 9시 체크인이 시작되고 이어서 10시 리더십 강연이 진행됩니다."
         ]
       ]
+    },
+    {
+      "topic": "실전·5시이후강의",
+      "fact": "표 데이터: 5:30 PM (Email Writing) & 7:00 PM (Presentation Skills)",
+      "q": "Are there any lectures I can attend after 5:00 p.m.?",
+      "ko": "오후 5시 이후에 들을 수 있는 강의가 있나요?",
+      "alts": [
+        [
+          "표 보고 초스피드",
+          "Yes, two lectures: at 5:30 p.m. and 7:00 p.m.",
+          "",
+          "Yes + 개수 + 시간 2개로 1초 즉답!"
+        ],
+        [
+          "Q10 기본 공식",
+          "Yes, there are two lectures after 5:00 p.m.",
+          "First, Email Writing at 5:30 p.m. Second, Presentation Skills at 7:00 p.m.",
+          "네, 5시 이후에 두 강의가 있습니다. 첫째 5시 30분 이메일 작성, 둘째 7시 프레젠테이션 스킬입니다."
+        ],
+        [
+          "시간 상세",
+          "Yes, you can attend two evening lectures:",
+          "one from 5:30 p.m. to 6:30 p.m., and another at 7:00 p.m.",
+          "네, 저녁 강의 두 개를 들을 수 있습니다. 5시 30분~6시 30분과 7시 강의입니다."
+        ],
+        [
+          "장소 포함",
+          "Sure, there are two classes after 5:00 p.m.,",
+          "and both take place in Room 301.",
+          "네, 오후 5시 이후에 두 수업이 있으며 둘 다 301호에서 열립니다."
+        ],
+        [
+          "직장인 맞춤",
+          "Yes, we offer two evening lectures after 5:00 p.m.",
+          "for people who work during the day.",
+          "네, 낮에 일하는 분들을 위해 오후 5시 이후 저녁 강의 두 개를 제공합니다."
+        ],
+        [
+          "고득점 종합형",
+          "Yes, there are two lectures scheduled after 5:00 p.m.: first, Email Writing from 5:30 p.m. to 6:30 p.m., and second, Presentation Skills from 7:00 p.m. to 8:00 p.m.",
+          "",
+          "네, 오후 5시 이후에 두 강의가 예정되어 있습니다. 첫째 5시 30분~6시 30분 이메일 작성, 둘째 7시~8시 프레젠테이션 스킬입니다."
+        ]
+      ]
     }
   ],
   "02": [
@@ -18825,6 +21314,94 @@ Return ONLY valid JSON:
           "Please keep in mind that the registration deadline is May 20, and all forms must be submitted by 5:00 p.m.",
           "",
           "등록 마감일은 5월 20일이며 오후 5시까지 모든 신청서를 제출하셔야 한다는 점을 유의해 주세요."
+        ]
+      ]
+    },
+    {
+      "topic": "실전·시작일·장소",
+      "fact": "표 데이터: Annual Design Conference | May 14 - May 16 | City Convention Center",
+      "q": "Could you tell me what date the conference starts and where it will be held?",
+      "ko": "컨퍼런스가 몇 월 며칠에 시작하고 어디에서 열리는지 알려주시겠어요?",
+      "alts": [
+        [
+          "표 보고 초스피드",
+          "On May 14, at the City Convention Center.",
+          "",
+          "날짜 앞 on + 장소 앞 at만 붙여 1초 직독!"
+        ],
+        [
+          "기본 안내",
+          "It starts on May 14",
+          "at the City Convention Center.",
+          "5월 14일에 시티 컨벤션 센터에서 시작합니다."
+        ],
+        [
+          "기간 포함",
+          "The conference begins on May 14 and runs until May 16",
+          "at the City Convention Center.",
+          "5월 14일부터 16일까지 시티 컨벤션 센터에서 열립니다."
+        ],
+        [
+          "장소 강조",
+          "It will be held at the City Convention Center,",
+          "starting on May 14.",
+          "5월 14일부터 시티 컨벤션 센터에서 개최됩니다."
+        ],
+        [
+          "응대형",
+          "Sure, the conference starts on May 14,",
+          "and the venue is the City Convention Center.",
+          "네, 5월 14일에 시작하고 장소는 시티 컨벤션 센터입니다."
+        ],
+        [
+          "고득점 응대형",
+          "Certainly, the Annual Design Conference begins on May 14 and will take place at the City Convention Center.",
+          "",
+          "네, 연례 디자인 컨퍼런스는 5월 14일에 시작해 시티 컨벤션 센터에서 열릴 예정입니다."
+        ]
+      ]
+    },
+    {
+      "topic": "실전·마감일·개강",
+      "fact": "표 데이터: Business Writing Course | Registration Deadline: June 5 | Starts: June 12",
+      "q": "What is the registration deadline, and when does the course begin?",
+      "ko": "등록 마감일이 언제이고, 강의는 언제 시작하나요?",
+      "alts": [
+        [
+          "표 보고 초스피드",
+          "Deadline is June 5, and it starts on June 12.",
+          "",
+          "마감일과 개강일 날짜 2개만 바로 읽기!"
+        ],
+        [
+          "기본 안내",
+          "The registration deadline is June 5,",
+          "and the course begins on June 12.",
+          "등록 마감일은 6월 5일이고 강의는 6월 12일에 시작합니다."
+        ],
+        [
+          "마감 강조",
+          "You must register by June 5,",
+          "before the course starts on June 12.",
+          "6월 12일 개강 전인 6월 5일까지 등록하셔야 합니다."
+        ],
+        [
+          "질문 순서대로",
+          "First, the registration deadline is June 5.",
+          "Second, the first class begins on June 12.",
+          "첫째로 등록 마감일은 6월 5일이고, 둘째로 첫 강의는 6월 12일에 시작합니다."
+        ],
+        [
+          "응대형",
+          "According to the schedule, registration closes on June 5,",
+          "and the course kicks off on June 12.",
+          "일정표에 따르면 6월 5일에 등록이 마감되고 6월 12일에 개강합니다."
+        ],
+        [
+          "고득점 응대형",
+          "Sure, the deadline to register is June 5, and the Business Writing Course officially begins one week later on June 12.",
+          "",
+          "네, 등록 마감일은 6월 5일이며 비즈니스 글쓰기 과정은 일주일 뒤인 6월 12일에 공식 개강합니다."
         ]
       ]
     }
@@ -19005,6 +21582,50 @@ Return ONLY valid JSON:
           "네, 교육 센터는 시내 중심가 메인 스트리트 450번지에 편리하게 위치해 있습니다."
         ]
       ]
+    },
+    {
+      "topic": "실전·언제·어디서",
+      "fact": "표 데이터: Tech Innovation Fair | Friday, July 18 | Grand Hall, West Building",
+      "q": "When and where will the event take place?",
+      "ko": "행사가 언제, 어디서 열리나요?",
+      "alts": [
+        [
+          "표 보고 초스피드",
+          "On July 18, at the Grand Hall.",
+          "",
+          "날짜(on) + 장소(at)만 1초 직독!"
+        ],
+        [
+          "기본 안내",
+          "It will take place on Friday, July 18",
+          "in the Grand Hall of the West Building.",
+          "7월 18일 금요일 웨스트 빌딩 그랜드 홀에서 열립니다."
+        ],
+        [
+          "분리 안내",
+          "The event will be held on July 18.",
+          "The location is the Grand Hall in the West Building.",
+          "행사는 7월 18일에 열리며 장소는 웨스트 빌딩 그랜드 홀입니다."
+        ],
+        [
+          "시간 추가",
+          "It takes place on Friday, July 18 from 9:30 a.m.",
+          "at the Grand Hall.",
+          "7월 18일 금요일 오전 9시 30분부터 그랜드 홀에서 열립니다."
+        ],
+        [
+          "응대형",
+          "Sure, it is scheduled for Friday, July 18",
+          "at the West Building Grand Hall.",
+          "네, 7월 18일 금요일 웨스트 빌딩 그랜드 홀로 예정되어 있습니다."
+        ],
+        [
+          "고득점 응대형",
+          "Certainly, the Tech Innovation Fair will take place on Friday, July 18, in the Grand Hall of the West Building.",
+          "",
+          "네, 테크 이노베이션 박람회는 7월 18일 금요일 웨스트 빌딩 그랜드 홀에서 개최됩니다."
+        ]
+      ]
     }
   ],
   "04": [
@@ -19181,6 +21802,50 @@ Return ONLY valid JSON:
           "According to the orientation notice, both new hires and team leaders are expected to attend this workshop.",
           "",
           "오리엔테이션 공지에 따르면 신입 사원과 팀장 모두 이 워크숍에 참석할 예정입니다."
+        ]
+      ]
+    },
+    {
+      "topic": "실전·동일발표자",
+      "fact": "표 데이터: Ms. Hannah Park — 10:00 AM (UX Trends) & 2:00 PM (Hands-on Workshop)",
+      "q": "Could you tell me all the sessions led by Ms. Hannah Park?",
+      "ko": "해나 박 강사님이 진행하는 모든 세션을 알려주시겠어요?",
+      "alts": [
+        [
+          "표 보고 초스피드",
+          "Two sessions: 10:00 a.m. and 2:00 p.m.",
+          "",
+          "총 개수 + 시간 2개부터 먼저 던져 점수 확보!"
+        ],
+        [
+          "Q10 기본 공식",
+          "Sure, Ms. Hannah Park leads two sessions.",
+          "First, UX Trends at 10:00 a.m. Second, the workshop at 2:00 p.m.",
+          "네, 해나 박 강사님은 두 세션을 진행합니다. 첫째 오전 10시 UX 트렌드, 둘째 오후 2시 워크숍입니다."
+        ],
+        [
+          "오전·오후 구분",
+          "She is leading two sessions today:",
+          "one in the morning at 10:00 a.m. and another at 2:00 p.m.",
+          "오늘 두 세션을 진행합니다. 오전 10시와 오후 2시에 하나씩 있습니다."
+        ],
+        [
+          "시간·제목 나열",
+          "First, at 10:00 a.m., she talks about UX Trends.",
+          "Second, from 2:00 p.m. to 3:30 p.m., she leads the Design Workshop.",
+          "첫째 오전 10시에 UX 트렌드 강연, 둘째 오후 2시부터 3시 30분까지 디자인 워크숍을 진행합니다."
+        ],
+        [
+          "장소 추가",
+          "There are two sessions by Ms. Hannah Park,",
+          "and both will be held in Room 204.",
+          "해나 박 강사님의 세션이 두 개 있으며 둘 다 204호에서 열립니다."
+        ],
+        [
+          "고득점 종합형",
+          "I'd be happy to help. Ms. Hannah Park is leading two sessions: first, UX Trends from 10:00 a.m. to 11:00 a.m., and second, the Hands-on Design Workshop from 2:00 p.m. to 3:30 p.m.",
+          "",
+          "기꺼이 안내해 드리겠습니다. 해나 박 강사님은 오전 10시~11시 UX 트렌드와 오후 2시~3시 30분 디자인 실습 워크숍 두 세션을 진행합니다."
         ]
       ]
     }
@@ -20341,6 +23006,50 @@ Return ONLY valid JSON:
           "유감이지만 틀렸습니다. 오후 클리닉은 1시부터 2시 30분까지 90분간 진행됩니다."
         ]
       ]
+    },
+    {
+      "topic": "실전·오전오류",
+      "fact": "표 데이터: Hands-on Design Workshop | 2:00 PM - 3:30 PM (Afternoon)",
+      "q": "I'd like to join the workshop, and I heard it takes place in the morning. Is that right?",
+      "ko": "워크숍에 참가하고 싶은데 오전으로 알고 있었거든요. 맞나요?",
+      "alts": [
+        [
+          "표 보고 초스피드",
+          "No, it's in the afternoon at 2:00 p.m.",
+          "",
+          "오전 착각을 No로 꺾고 실제 오후 시간 직독!"
+        ],
+        [
+          "기본 정정",
+          "No, that's not correct. It takes place in the afternoon,",
+          "from 2:00 p.m. to 3:30 p.m.",
+          "아니요, 틀립니다. 오후 2시부터 3시 30분까지 오후에 열립니다."
+        ],
+        [
+          "정중한 정정",
+          "Actually, you have the wrong time.",
+          "The workshop is scheduled in the afternoon at 2:00 p.m.",
+          "사실 시간을 잘못 알고 계십니다. 워크숍은 오후 2시에 예정되어 있습니다."
+        ],
+        [
+          "오전 부정",
+          "It is not in the morning.",
+          "Instead, it starts at 2:00 p.m. in Room 204.",
+          "오전이 아닙니다. 대신 오후 2시에 204호에서 시작합니다."
+        ],
+        [
+          "안내 추가",
+          "I'm sorry, it's actually an afternoon workshop,",
+          "running for 90 minutes from 2:00 p.m.",
+          "죄송하지만 사실 오후 워크숍으로 오후 2시부터 90분간 진행됩니다."
+        ],
+        [
+          "고득점 정정형",
+          "Actually, I'm afraid that information is incorrect; the Hands-on Design Workshop is held in the afternoon from 2:00 p.m. to 3:30 p.m.",
+          "",
+          "사실 그 정보는 잘못되었습니다. 디자인 실습 워크숍은 오후 2시부터 3시 30분까지 오후에 열립니다."
+        ]
+      ]
     }
   ],
   "12": [
@@ -20877,6 +23586,50 @@ Return ONLY valid JSON:
           "죄송하지만 객실 요금에 조식이 포함되어 있지 않습니다. 15달러를 추가로 내셔야 합니다."
         ]
       ]
+    },
+    {
+      "topic": "실전·등록비200달러",
+      "fact": "표 데이터: Registration Fee: $150 (Early Bird by May 25: $120)",
+      "q": "I heard the registration fee is 200 dollars. Is that correct?",
+      "ko": "등록비가 200달러로 알고 있는데 맞나요?",
+      "alts": [
+        [
+          "표 보고 초스피드",
+          "No, it's only 150 dollars.",
+          "",
+          "200달러 착각을 No로 꺾고 실제 금액 직독!"
+        ],
+        [
+          "기본 정정",
+          "No, that's not correct. The registration fee is 150 dollars,",
+          "not 200 dollars.",
+          "아니요, 틀립니다. 등록비는 200달러가 아니라 150달러입니다."
+        ],
+        [
+          "할인 안내 추가",
+          "Actually, it is cheaper than that.",
+          "The standard fee is 150 dollars, or 120 dollars for early registration.",
+          "사실 그보다 저렴합니다. 일반 등록비는 150달러이고 조기 등록 시 120달러입니다."
+        ],
+        [
+          "안심 정정",
+          "Good news! It does not cost 200 dollars.",
+          "You only need to pay 150 dollars per person.",
+          "좋은 소식입니다! 200달러가 아니라 1인당 150달러만 내시면 됩니다."
+        ],
+        [
+          "마감일 연계",
+          "No, it is 150 dollars,",
+          "and if you register early, you can get it for 120 dollars.",
+          "아니요, 150달러이고 일찍 등록하면 120달러에 들을 수 있습니다."
+        ],
+        [
+          "고득점 정정형",
+          "Actually, the registration fee is lower than 200 dollars; the regular fee is 150 dollars, and early registrants pay only 120 dollars.",
+          "",
+          "사실 등록비는 200달러보다 저렴합니다. 일반 요금은 150달러이며 조기 등록자는 단 120달러만 내면 됩니다."
+        ]
+      ]
     }
   ],
   "16": [
@@ -21011,6 +23764,50 @@ Return ONLY valid JSON:
           "죄송하지만 디럭스 오션 룸은 매진되어 이용 불가합니다. 대신 스탠다드 룸으로 도와드릴까요?"
         ]
       ]
+    },
+    {
+      "topic": "실전·11시도착누락",
+      "fact": "표 데이터: 9:30 AM (Opening) | 10:15 AM (Product Demo) | 11:15 AM (Panel Talk)",
+      "q": "I won't be able to arrive until 11:00 a.m. Will I miss anything?",
+      "ko": "오전 11시까지 도착하지 못할 것 같은데, 놓치는 일정이 있나요?",
+      "alts": [
+        [
+          "표 보고 초스피드",
+          "Yes, you will miss two morning sessions.",
+          "",
+          "11시 이전 일정이 있는지 확인 후 Yes/No 즉답!"
+        ],
+        [
+          "놓치는 일정 나열",
+          "Yes, I'm afraid you will miss two sessions:",
+          "the Opening at 9:30 a.m. and the Product Demo at 10:15 a.m.",
+          "네, 유감이지만 9시 30분 개회식과 10시 15분 제품 시연 두 세션을 놓치게 됩니다."
+        ],
+        [
+          "다음 일정 안내",
+          "Yes, you will miss the first two sessions,",
+          "but you can still join the Panel Talk at 11:15 a.m.",
+          "네, 처음 두 세션은 놓치지만 11시 15분 패널 토크는 여전히 들으실 수 있습니다."
+        ],
+        [
+          "안심형(안 놓칠 때)",
+          "No, you won't miss anything important",
+          "because the main session starts at 11:15 a.m.",
+          "(11시 이전 일정이 없을 때) 아니요, 메인 세션이 11시 15분 시작이라 놓치는 건 없습니다."
+        ],
+        [
+          "시간 명시",
+          "If you arrive at 11:00 a.m., you will miss the 9:30 a.m. Opening",
+          "and the 10:15 a.m. Product Demo.",
+          "11시에 도착하시면 9시 30분 개회식과 10시 15분 제품 시연을 놓치게 됩니다."
+        ],
+        [
+          "고득점 종합형",
+          "I'm afraid you will miss two morning sessions—the 9:30 a.m. Opening and the 10:15 a.m. Product Demo—but you will be right on time for the 11:15 a.m. Panel Talk.",
+          "",
+          "유감스럽게도 9시 30분 개회식과 10시 15분 제품 시연 두 개를 놓치시지만, 11시 15분 패널 토크에는 제시간에 참석하실 수 있습니다."
+        ]
+      ]
     }
   ]
 };
@@ -21047,18 +23844,18 @@ Return ONLY valid JSON:
       // 1. Detect verification intent first (excluding pure seat-quantity questions)
       const isQtySeats = /\b(are\s+there\s+(still\s+)?(any\s+)?seats?\s+(available|left)|how\s+many\s+seats?)\b/i.test(q);
       const isVerify = !isQtySeats && (
-        /\bi\s+heard\b|\bis\s+that\s+(correct|right|true)\b|\bisn't\s+(it|that|the)\b|\bright\?|\bcorrect\?|\btrue\?|\bconfirm\b|\bstill\s+(taking\s+place|available|open|on|scheduled|starting|running|offered|free|valid)\b|\bwill\s+it\s+still\b|\bdoes\s+it\s+still\b|\bis\s+it\s+(available|still|open|free)\b|\bshould\s+i\s+send\b.+\bto\s+[A-Z][a-z]+/i.test(q) ||
+        /\bi\s+heard\b|\bis\s+that\s+(correct|right|true)\b|\bisn't\s+(it|that|the)\b|\bright\?|\bcorrect\?|\btrue\?|\bconfirm\b|\bstill\s+(taking\s+place|available|open|on|scheduled|starting|running|offered|free|valid)\b|\bwill\s+it\s+still\b|\bdoes\s+it\s+still\b|\bis\s+it\s+(available|still|open|free)\b|\bshould\s+i\s+send\b.+\bto\s+[A-Z][a-z]+|\bwill\s+i\s+miss\b/i.test(q) ||
         /^(is|are|does|do|will|can)\b.+\b(right|correct|true)\b/i.test(q)
       );
 
       if (isVerify) {
         const vScores = { "11": 0, "12": 0, "13": 0, "14": 0, "15": 0, "16": 0 };
-        if (/\b(cancel|postpon|delay|reschedul|sold\s+out|full|as\s+planned|still\s+(taking\s+place|available|open|on|scheduled|starting|running|offered)|is\s+it\s+available)\b/i.test(q)) vScores["16"] += 11;
+        if (/\b(cancel|postpon|delay|reschedul|sold\s+out|full|as\s+planned|still\s+(taking\s+place|available|open|on|scheduled|starting|running|offered)|is\s+it\s+available|will\s+i\s+miss)\b/i.test(q)) vScores["16"] += 11;
         if (/(\$\d+|\bdollars?\b|\bfree\b|\bfee\b|\bcost\b|\bprice\b|\bdiscounts?\b|\bpay\b|\bcharge\b|\binclud(ed|e)\b|\blunch\b|\bmeal\b)/i.test(q)) vScores["15"] += 10;
         if (/\b(mr\.|ms\.|mrs\.|dr\.|professor|speaker|presenter|instructor|manager|host(ed\s+by)?|led\s+by|taught\s+by|given\s+by|leading|teaching|send\b.+\bto\s+[A-Z][a-z]+)\b/i.test(q)) vScores["14"] += 10;
         if (/\b(room|floor|building|online|virtual|hotel|center|auditorium|lobby|studio|branch|venue|location|located|held\s+(in|at))\b/i.test(q) || (/\bhall\b/i.test(q) && !/\bhosted\s+by\b/i.test(q))) vScores["13"] += 9;
         if (/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|deadline|date|day\s+of|weekend|weekday)\b/i.test(q)) vScores["12"] += 9;
-        if (/(\d{1,2}(:\d{2})?\s*(a\.?m\.?|p\.?m\.?)|\bo'clock\b|\bwhat\s+time\b|\bstarts?\s+at\b|\bends?\s+at\b|\bfinish(es)?\s+at\b|\bhours?\b|\bminutes?\b|\bnoon\b|\bmidnight\b)/i.test(q)) vScores["11"] += 8;
+        if (/(\d{1,2}(:\d{2})?\s*(a\.?m\.?|p\.?m\.?)|\bo'clock\b|\bwhat\s+time\b|\bstarts?\s+at\b|\bends?\s+at\b|\bfinish(es)?\s+at\b|\bhours?\b|\bminutes?\b|\bnoon\b|\bmidnight\b|\bin\s+the\s+(morning|afternoon|evening)\b)/i.test(q)) vScores["11"] += 8;
 
         const rankedV = Object.entries(vScores)
           .filter(([, sc]) => sc > 0)
