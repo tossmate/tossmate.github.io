@@ -404,6 +404,18 @@
       border-color: rgba(255, 255, 255, 0.16) !important;
       box-shadow: none !important;
     }
+
+    /* Mobile rendering optimization (prevent scroll jank & flicker on mobile Safari/Chrome) */
+    @media (max-width: 768px) {
+      body {
+        background-attachment: scroll;
+      }
+      body::before {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background-color: rgba(12, 20, 32, 0.35);
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col text-slate-100 antialiased selection:bg-brand-500 selection:text-white">
@@ -440,10 +452,10 @@
           </button>
         </div>
 
-        <!-- Separated Right Action Button 1: 구글 3.1 AI 문제 생성기 -->
+        <!-- Separated Right Action Button 1: 구글 3.5 AI 문제 생성기 -->
         <div class="ios-glass-dock p-0.5 sm:p-1 shrink-0">
           <button type="button" id="btnBatchGenerate" onclick="generateFullMockExamBatch()" class="ios-dock-item px-3 sm:px-3.5 py-1.5 flex items-center justify-center gap-1.5 text-white disabled:opacity-50 disabled:cursor-not-allowed active:scale-95">
-            <span id="batchGenerateText" class="text-xs font-bold tracking-tight whitespace-nowrap">구글 3.1 AI 문제 생성기</span>
+            <span id="batchGenerateText" class="text-xs font-bold tracking-tight whitespace-nowrap">구글 3.5 AI 문제 생성기</span>
             <span id="batchCooldownBadge" class="hidden px-1.5 py-0.5 rounded-full bg-white/[0.06] border border-amber-400/40 text-amber-300 font-mono text-[10px] font-bold">
               <span id="batchCooldownTimerText">02:00</span>
             </span>
@@ -592,7 +604,7 @@
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div class="flex items-center space-x-2">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span class="text-xs font-bold text-white uppercase tracking-wider">🎙️ 내 실시간 발화 텍스트 (Live Speech Recognition)</span>
+              <span class="text-xs font-bold text-white uppercase tracking-wider">내 실시간 발화 텍스트 (Live Speech Recognition)</span>
             </div>
             <div class="flex items-center space-x-3 text-xs">
               <span class="text-slate-300">발화 단어 수: <b id="liveLiveWords" class="text-indigo-300 font-mono text-sm">0</b>단어</span>
@@ -640,10 +652,10 @@
             </span>
             <div class="flex items-center gap-1 bg-slate-900 p-0.5 rounded-xl border border-slate-700">
               <button type="button" onclick="switchPart2AnswerTab('il')" id="tab-p2-il" class="px-2.5 py-1 rounded-lg text-xs font-bold text-white bg-slate-800 transition">
-                🌱 초보자 쉬운 문장 (IL 탈출)
+                초보자 쉬운 문장 (IL 탈출)
               </button>
               <button type="button" onclick="switchPart2AnswerTab('al')" id="tab-p2-al" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
-                🏆 고득점 완성형 (AL/AM)
+                고득점 완성형 (AL/AM)
               </button>
             </div>
           </div>
@@ -651,7 +663,7 @@
           <!-- IL Level Beginner Friendly Answer -->
           <div id="part2IlContent" class="space-y-2">
             <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200">
-              💡 <b>초보자(IL) 전략:</b> 어려운 어휘 욕심내지 말고, 중학교 기초 단어(I see, He is, She has)로 주어+동사 문장만 끝까지 완성해도 0점/침묵을 피할 수 있습니다!
+              <b>초보자(IL) 전략:</b> 어려운 어휘 욕심내지 말고, 중학교 기초 단어(I see, He is, She has)로 주어+동사 문장만 끝까지 완성해도 0점/침묵을 피할 수 있습니다!
             </div>
             <div id="part2IlAnswerList" class="space-y-1.5 text-xs text-slate-300">
               <!-- Dynamically populated -->
@@ -661,7 +673,7 @@
           <!-- AL/AM High Scorer Model Answer -->
           <div id="part2AlContent" class="hidden space-y-2">
             <div class="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs text-indigo-200">
-              🚀 <b>고득점(AL/AM) 전략:</b> 4단계 구조(장소/인원 → 중심 인물 착장/동작 → 주변/배경 → 느낌)와 복합 전치사구 및 묘사 어휘를 구사합니다.
+              <b>고득점(AL/AM) 전략:</b> 4단계 구조(장소/인원 → 중심 인물 착장/동작 → 주변/배경 → 느낌)와 복합 전치사구 및 묘사 어휘를 구사합니다.
             </div>
             <div id="part2AlAnswerList" class="space-y-1.5 text-xs text-slate-300">
               <!-- Dynamically populated -->
@@ -685,7 +697,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               <div id="p3SheetScenarioCard" class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-amber-500/40 transition cursor-pointer">
                 <div class="flex items-center justify-between text-[11px] font-bold text-amber-400 mb-1">
-                  <span>📞 전화 상황 시나리오 (Q5 시작 전 1회 방송)</span>
+                  <span>전화 상황 시나리오 (Q5 시작 전 1회 방송)</span>
                   <span class="text-[10px] text-slate-400"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
                 </div>
                 <p id="p3SheetScenarioEn" class="text-xs text-slate-200 font-medium leading-relaxed"></p>
@@ -693,7 +705,7 @@
               </div>
               <div id="p3SheetQuestionCard" class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-brand-500/40 transition cursor-pointer">
                 <div class="flex items-center justify-between text-[11px] font-bold text-brand-400 mb-1">
-                  <span id="p3SheetQuestionBadge">❓ Q5 질문 원문 & 한글 해석</span>
+                  <span id="p3SheetQuestionBadge">Q5 질문 원문 & 한글 해석</span>
                   <span class="text-[10px] text-slate-400"><i class="fa-solid fa-volume-high mr-1"></i>질문 듣기</span>
                 </div>
                 <p id="p3SheetQuestionEn" class="text-xs text-white font-bold leading-relaxed"></p>
@@ -738,24 +750,24 @@
             <div class="space-y-1.5">
               <div class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
                 <i class="fa-solid fa-puzzle-piece"></i>
-                <span>🧩 초보자를 위한 필수 품사 정리 (명사 · 동사 · 전치사만 알면 문장이 만들어집니다!)</span>
+                <span>초보자를 위한 필수 품사 정리 (명사 · 동사 · 전치사만 알면 문장이 만들어집니다!)</span>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
                 <!-- Nouns -->
                 <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
-                  <div class="font-bold text-sky-400 text-[11px]">📘 명사 (Noun: 사람·장소·사물 이름)</div>
+                  <div class="font-bold text-sky-400 text-[11px]">명사 (Noun: 사람·장소·사물 이름)</div>
                   <div class="text-[10px] text-slate-400">문장의 주인공(주어)이나 대상(목적어) 자리에 넣으세요.</div>
                   <div id="p3PosNouns" class="text-slate-200 space-y-1 pt-1 text-[11px]"></div>
                 </div>
                 <!-- Verbs -->
                 <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
-                  <div class="font-bold text-emerald-400 text-[11px]">📗 동사 (Verb: ~하다 동작·상태)</div>
+                  <div class="font-bold text-emerald-400 text-[11px]">동사 (Verb: ~하다 동작·상태)</div>
                   <div class="text-[10px] text-slate-400">주어(I / They / It) 바로 뒤에 붙여 행동을 말하세요.</div>
                   <div id="p3PosVerbs" class="text-slate-200 space-y-1 pt-1 text-[11px]"></div>
                 </div>
                 <!-- Prepositions -->
                 <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
-                  <div class="font-bold text-purple-400 text-[11px]">📙 전치사 (Preposition: 장소·시간·동반 연결어)</div>
+                  <div class="font-bold text-purple-400 text-[11px]">전치사 (Preposition: 장소·시간·동반 연결어)</div>
                   <div class="text-[10px] text-slate-400">명사 앞에 붙여서 '어디에서/언제/누구와'를 이어주세요.</div>
                   <div id="p3PosPreps" class="text-slate-200 space-y-1 pt-1 text-[11px]"></div>
                 </div>
@@ -770,10 +782,10 @@
             </span>
             <div class="flex items-center gap-1 bg-slate-900 p-0.5 rounded-xl border border-slate-700">
               <button type="button" onclick="switchPart3AnswerTab('il')" id="tab-p3-il" class="px-2.5 py-1 rounded-lg text-xs font-bold text-white bg-slate-800 transition">
-                🌱 초보자 쉬운 문장 (IL 탈출)
+                초보자 쉬운 문장 (IL 탈출)
               </button>
               <button type="button" onclick="switchPart3AnswerTab('al')" id="tab-p3-al" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
-                🏆 고득점 완성형 (AL/AM)
+                고득점 완성형 (AL/AM)
               </button>
             </div>
           </div>
@@ -781,7 +793,7 @@
           <!-- IL Level Content -->
           <div id="part3IlContent" class="space-y-2">
             <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200">
-              💡 <b>🌱 초보자(IL) 전용 (짧고 쉬운 중학 영단어):</b> 한 문장에 5~7단어만 사용하여 문법 실수와 침묵(0점)을 막는 초간단 답변입니다!
+              <b>초보자(IL) 전용 (짧고 쉬운 중학 영단어):</b> 한 문장에 5~7단어만 사용하여 문법 실수와 침묵(0점)을 막는 초간단 답변입니다!
             </div>
             <div id="part3IlAnswerList" class="space-y-1.5 text-xs text-slate-300">
               <!-- Dynamically populated -->
@@ -791,7 +803,7 @@
           <!-- AL/AM Level Content -->
           <div id="part3AlContent" class="hidden space-y-2">
             <div class="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs text-indigo-200">
-              🚀 <b>🏆 고득점(AL/AM) 전용 (고급 어휘 & 복문 구조):</b> 접속사, 분사구문, 비즈니스/일상 고급 표현을 구사하여 만점(160~200점)을 노리는 답변입니다!
+              <b>고득점(AL/AM) 전용 (고급 어휘 & 복문 구조):</b> 접속사, 분사구문, 비즈니스/일상 고급 표현을 구사하여 만점(160~200점)을 노리는 답변입니다!
             </div>
             <div id="part3AlAnswerList" class="space-y-1.5 text-xs text-slate-300">
               <!-- Dynamically populated -->
@@ -816,7 +828,7 @@
               <!-- Situation Narration -->
               <div id="p4SheetNarrationCard" class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-amber-500/40 transition cursor-pointer">
                 <div class="flex items-center justify-between text-[11px] font-bold text-amber-400 mb-0.5">
-                  <span>🎙️ 상황 나레이션 (Q8 시작 전 방송)</span>
+                  <span>상황 나레이션 (Q8 시작 전 방송)</span>
                   <span class="text-[10px] text-slate-400"><i class="fa-solid fa-volume-high mr-1"></i>나레이션 듣기</span>
                 </div>
                 <p id="p4SheetNarrationEn" class="text-xs text-slate-100 font-medium leading-relaxed"></p>
@@ -825,7 +837,7 @@
               <!-- Current Question Script -->
               <div id="p4SheetQuestionCard" class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-brand-500/40 transition cursor-pointer">
                 <div class="flex items-center justify-between text-[11px] font-bold text-brand-400 mb-0.5">
-                  <span id="p4SheetQuestionBadge">❓ Q8 질문 원문 (Question Script)</span>
+                  <span id="p4SheetQuestionBadge">Q8 질문 원문 (Question Script)</span>
                   <span class="text-[10px] text-slate-400"><i class="fa-solid fa-volume-high mr-1"></i>질문 듣기</span>
                 </div>
                 <p id="p4SheetQuestionEn" class="text-xs text-white font-bold leading-relaxed"></p>
@@ -871,24 +883,24 @@
             <div class="space-y-1.5">
               <div class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
                 <i class="fa-solid fa-puzzle-piece"></i>
-                <span>🧩 초보자를 위한 필수 품사 정리 (명사 · 동사 · 전치사만 알면 표 읽기 문장이 완성됩니다!)</span>
+                <span>초보자를 위한 필수 품사 정리 (명사 · 동사 · 전치사만 알면 표 읽기 문장이 완성됩니다!)</span>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
                 <!-- Nouns -->
                 <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
-                  <div class="font-bold text-sky-400 text-[11px]">📘 명사 (Noun: 표에 적힌 일정·장소·강사명)</div>
+                  <div class="font-bold text-sky-400 text-[11px]">명사 (Noun: 표에 적힌 일정·장소·강사명)</div>
                   <div class="text-[10px] text-slate-400">표에 써 있는 고유명사를 주어(It / The session) 뒤에 넣으세요.</div>
                   <div id="p4PosNouns" class="text-slate-200 space-y-1 pt-1 text-[11px]"></div>
                 </div>
                 <!-- Verbs -->
                 <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
-                  <div class="font-bold text-emerald-400 text-[11px]">📗 동사 (Verb: 시작하다·취소되다·열리다)</div>
+                  <div class="font-bold text-emerald-400 text-[11px]">동사 (Verb: 시작하다·취소되다·열리다)</div>
                   <div class="text-[10px] text-slate-400">일정 안내에 무조건 쓰이는 핵심 동사 4개입니다.</div>
                   <div id="p4PosVerbs" class="text-slate-200 space-y-1 pt-1 text-[11px]"></div>
                 </div>
                 <!-- Prepositions -->
                 <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
-                  <div class="font-bold text-purple-400 text-[11px]">📙 전치사 (Preposition: 시간·날짜·장소 연결어)</div>
+                  <div class="font-bold text-purple-400 text-[11px]">전치사 (Preposition: 시간·날짜·장소 연결어)</div>
                   <div class="text-[10px] text-slate-400">표의 숫자/장소 앞에 이 전치사만 붙여서 읽으면 문장이 됩니다!</div>
                   <div id="p4PosPreps" class="text-slate-200 space-y-1 pt-1 text-[11px]"></div>
                 </div>
@@ -903,22 +915,22 @@
             </span>
             <div class="flex items-center gap-1 bg-slate-900 p-0.5 rounded-xl border border-slate-700">
               <button type="button" onclick="switchPart4AnswerTab('il')" id="tab-p4-il" class="px-2.5 py-1 rounded-lg text-xs font-bold text-white bg-slate-800 transition">
-                🌱 초보자 쉬운 문장 (IL 탈출)
+                초보자 쉬운 문장 (IL 탈출)
               </button>
               <button type="button" onclick="switchPart4AnswerTab('al')" id="tab-p4-al" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
-                🏆 고득점 완성형 (AL/AM)
+                고득점 완성형 (AL/AM)
               </button>
             </div>
           </div>
           <div id="part4IlContent" class="space-y-2">
             <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200">
-              💡 <b>초보자(IL) 전략:</b> 표에 적힌 시간 앞에 <b>at</b>, 장소 앞에 <b>in</b>만 붙여 읽어도 점수가 나옵니다!
+              <b>초보자(IL) 전략:</b> 표에 적힌 시간 앞에 <b>at</b>, 장소 앞에 <b>in</b>만 붙여 읽어도 점수가 나옵니다!
             </div>
             <div id="part4IlAnswerList" class="space-y-1.5 text-xs text-slate-300"></div>
           </div>
           <div id="part4AlContent" class="hidden space-y-2">
             <div class="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs text-indigo-200">
-              🚀 <b>고득점(AL/AM) 전략:</b> 'According to the schedule', 'I'm sorry, but...' 등 자연스러운 비즈니스 응대 표현으로 연결하세요.
+              <b>고득점(AL/AM) 전략:</b> 'According to the schedule', 'I'm sorry, but...' 등 자연스러운 비즈니스 응대 표현으로 연결하세요.
             </div>
             <div id="part4AlAnswerList" class="space-y-1.5 text-xs text-slate-300"></div>
           </div>
@@ -939,7 +951,7 @@
             <!-- 1. Prompt & Korean Translation -->
             <div id="p5SheetQuestionCard" class="p-3 rounded-lg bg-slate-950 border border-slate-800 hover:border-brand-500/40 transition cursor-pointer">
               <div class="flex items-center justify-between text-[11px] font-bold text-brand-400 mb-1">
-                <span id="p5SheetQuestionTypeBadge">❓ Q11 지문 원문 & 한글 해석 (양자택일형)</span>
+                <span id="p5SheetQuestionTypeBadge">Q11 지문 원문 & 한글 해석 (양자택일형)</span>
                 <span class="text-[10px] text-slate-400"><i class="fa-solid fa-volume-high mr-1"></i>지문 전체 듣기</span>
               </div>
               <p id="p5SheetQuestionEn" class="text-xs text-white font-semibold leading-relaxed"></p>
@@ -971,6 +983,10 @@
                   <div id="p5ChoiceSwitcher" class="inline-flex items-center gap-1">
                     <!-- Dynamically populated: 선택 1 / 선택 2 (/ 선택 3) -->
                   </div>
+                  <button type="button" id="btnP5AiGenerateChoice" onclick="generatePart5AiForCurrentChoice()" class="text-[10px] px-2.5 py-0.5 rounded bg-indigo-600/85 hover:bg-indigo-500 border border-indigo-400/60 text-white font-bold transition flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95" title="현재 선택한 입장에 맞춰 AI 3.5 맞춤 근거를 생성합니다">
+                    <i id="iconP5AiChoice" class="fa-solid fa-wand-magic-sparkles text-[9px]"></i>
+                    <span id="textP5AiChoice">AI 3.5 근거 생성</span>
+                  </button>
                   <span id="p5AiChoiceStatusBadge" class="hidden text-[10px] px-2 py-0.5 rounded bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 font-bold"></span>
                   <span class="text-[10px] px-2.5 py-0.5 rounded bg-red-500/25 border border-red-400/50 text-red-200 font-black">침묵 0점 방지 치트키</span>
                 </div>
@@ -993,24 +1009,24 @@
             <div class="space-y-1.5">
               <div class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
                 <i class="fa-solid fa-puzzle-piece"></i>
-                <span>🧩 초보자를 위한 필수 품사 정리 (명사 · 동사 · 전치사만 알면 문장이 만들어집니다!)</span>
+                <span>초보자를 위한 필수 품사 정리 (명사 · 동사 · 전치사만 알면 문장이 만들어집니다!)</span>
               </div>
               <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
                 <!-- Nouns -->
                 <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
-                  <div class="font-bold text-sky-400 text-[11px]">📘 명사 (Noun: 사람·사물·개념 이름)</div>
+                  <div class="font-bold text-sky-400 text-[11px]">명사 (Noun: 사람·사물·개념 이름)</div>
                   <div class="text-[10px] text-slate-400">문장의 주인공(주어)이나 대상(목적어) 자리에 넣으세요.</div>
                   <div id="p5PosNouns" class="text-slate-200 space-y-1 pt-1 text-[11px]"></div>
                 </div>
                 <!-- Verbs -->
                 <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
-                  <div class="font-bold text-emerald-400 text-[11px]">📗 동사 (Verb: ~하다 동작·상태)</div>
+                  <div class="font-bold text-emerald-400 text-[11px]">동사 (Verb: ~하다 동작·상태)</div>
                   <div class="text-[10px] text-slate-400">주어(I / Workers / It) 바로 뒤에 붙여 행동을 말하세요.</div>
                   <div id="p5PosVerbs" class="text-slate-200 space-y-1 pt-1 text-[11px]"></div>
                 </div>
                 <!-- Prepositions -->
                 <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
-                  <div class="font-bold text-purple-400 text-[11px]">📙 전치사 (Preposition: 장소·시간·목적 연결어)</div>
+                  <div class="font-bold text-purple-400 text-[11px]">전치사 (Preposition: 장소·시간·목적 연결어)</div>
                   <div class="text-[10px] text-slate-400">명사 앞에 붙여서 '어디에서/누구를 위해'를 이어주세요.</div>
                   <div id="p5PosPreps" class="text-slate-200 space-y-1 pt-1 text-[11px]"></div>
                 </div>
@@ -1025,22 +1041,22 @@
             </span>
             <div class="flex items-center gap-1 bg-slate-900 p-0.5 rounded-xl border border-slate-700">
               <button type="button" onclick="switchPart5AnswerTab('il')" id="tab-p5-il" class="px-2.5 py-1 rounded-lg text-xs font-bold text-white bg-slate-800 transition">
-                🌱 초보자 쉬운 문장 (IL 탈출)
+                초보자 쉬운 문장 (IL 탈출)
               </button>
               <button type="button" onclick="switchPart5AnswerTab('al')" id="tab-p5-al" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
-                🏆 고득점 완성형 (AL/AM)
+                고득점 완성형 (AL/AM)
               </button>
             </div>
           </div>
           <div id="part5IlContent" class="space-y-2">
             <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200">
-              💡 <b>초보자(IL) 전략:</b> 위 지문에서 고른 선택지 1개를 첫 문장으로 말하고, 짧은 이유 2가지만 쉽게 말해도 큰 점수를 받습니다.
+              <b>초보자(IL) 전략:</b> 위 지문에서 고른 선택지 1개를 첫 문장으로 말하고, 짧은 이유 2가지만 쉽게 말해도 큰 점수를 받습니다.
             </div>
             <div id="part5IlAnswerList" class="space-y-1.5 text-xs text-slate-300"></div>
           </div>
           <div id="part5AlContent" class="hidden space-y-2">
             <div class="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs text-indigo-200">
-              🚀 <b>고득점(AL/AM) 전략:</b> 선택지 명시 → 근거 1 → 구체적 예시 → 근거 2 → 결론 요약의 구조로 60초를 채우세요.
+              <b>고득점(AL/AM) 전략:</b> 선택지 명시 → 근거 1 → 구체적 예시 → 근거 2 → 결론 요약의 구조로 60초를 채우세요.
             </div>
             <div id="part5AlAnswerList" class="space-y-1.5 text-xs text-slate-300"></div>
           </div>
@@ -1129,11 +1145,11 @@
                 </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px]">
                   <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
-                    <span class="font-bold text-rose-400 block">⚠️ 누락/발음 불인식된 주요 단어:</span>
+                    <span class="font-bold text-rose-400 block">누락/발음 불인식된 주요 단어:</span>
                     <p id="p1MissedWords" class="text-slate-300 font-mono leading-relaxed">없음</p>
                   </div>
                   <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
-                    <span class="font-bold text-amber-400 block">🎵 나열 억양 (A↗, B↗, and C↘) 진단:</span>
+                    <span class="font-bold text-amber-400 block">나열 억양 (A↗, B↗, and C↘) 진단:</span>
                     <p id="p1IntonationAdvice" class="text-slate-300 leading-relaxed">3번째 문장의 나열 어휘 억양을 확인하세요.</p>
                   </div>
                 </div>
@@ -1173,7 +1189,7 @@
                 <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 space-y-1.5 text-[11px]">
                   <div class="font-bold text-amber-300 flex items-center gap-1.5">
                     <i class="fa-solid fa-link"></i>
-                    <span>🔗 Q5(3-1) ↔ Q6(3-2) ↔ Q7(3-3) 스토리가 모순 없이 이어졌나요?</span>
+                    <span>Q5(3-1) ↔ Q6(3-2) ↔ Q7(3-3) 스토리가 모순 없이 이어졌나요?</span>
                   </div>
                   <p id="p3ConsistencyDetailText" class="text-slate-300 leading-relaxed">
                     Q5(3-1)에서 좋아한다고 답했다가 Q6(3-2)에서 싫어한다거나 안 간다고 말하면 <b>일관성(Coherence & Consistency) 위배로 감점</b>됩니다.
@@ -1317,7 +1333,7 @@
                   <div class="text-[11px] text-amber-400 font-normal">(지문 읽는 시간 45초)</div>
                 </td>
                 <td class="py-4 px-4 text-center font-mono text-emerald-400 font-semibold">15초 ~ 30초<div class="text-[10px] text-slate-400">(Q8·9: 15초 / Q10: 30초)</div></td>
-                <td class="py-4 px-4 sm:px-6 rowspan-2 align-middle">
+                <td class="py-4 px-4 sm:px-6 align-middle">
                   <span class="px-2 py-1 rounded bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 text-xs font-semibold">
                     위 모든 항목 종합 평가
                   </span>
@@ -1452,14 +1468,14 @@
             <span>구글 공식 페이지에서 10초 만에 발급받기</span>
           </span>
           <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-black border border-emerald-400/40">
-            💰 결제/카드등록 없는 평생 [무료]
+            결제/카드등록 없는 평생 [무료]
           </span>
         </div>
 
         <!-- Giant Prominent Link Button -->
         <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-indigo-600 hover:from-amber-400 hover:to-indigo-500 text-white font-black text-sm flex items-center justify-center gap-2.5 shadow-xl shadow-amber-500/20 transition transform hover:scale-[1.01] active:scale-95">
           <i class="fa-solid fa-up-right-from-square text-base"></i>
-          <span>👉 여기를 눌러 Google AI Studio 발급 페이지 열기</span>
+          <span>여기를 눌러 Google AI Studio 발급 페이지 열기</span>
         </a>
 
         <!-- Highlighted Instruction about Top-Right Button & Free -->
@@ -1477,7 +1493,7 @@
 
       <div class="space-y-2">
         <div class="flex items-center justify-between">
-          <label for="customApiKeyInput" class="block text-xs font-bold text-slate-200">👇 발급받은 무료 API Key 붙여넣기:</label>
+          <label for="customApiKeyInput" class="block text-xs font-bold text-slate-200">발급받은 무료 API Key 붙여넣기:</label>
           <span id="modalKeyActiveBadge" class="text-[11px] font-bold text-slate-400">현재: 기본 내장 키 사용 중</span>
         </div>
         <div class="relative">
@@ -1505,7 +1521,7 @@
             닫기
           </button>
           <button type="button" onclick="saveApiKey()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-brand-600 hover:from-emerald-500 hover:to-brand-500 text-xs font-black text-white shadow-lg shadow-brand-600/30">
-            ✅ 저장 및 즉시 적용
+            저장 및 즉시 적용
           </button>
         </div>
       </div>
@@ -1561,14 +1577,14 @@
         if (headerStatus) headerStatus.innerText = "내 API키 인증됨";
         if (headerBtn) headerBtn.className = "ios-dock-item px-3 sm:px-3.5 py-1.5 flex items-center justify-center text-emerald-300 active:scale-95";
         if (modalBadge) {
-          modalBadge.innerText = "✅ 현재: 내 무료 API 키 정상 인증 및 적용 중";
+          modalBadge.innerText = "현재: 내 무료 API 키 정상 인증 및 적용 중";
           modalBadge.className = "text-[11px] font-bold text-emerald-400";
         }
       } else {
         if (headerStatus) headerStatus.innerText = "무료 API키 설정";
         if (headerBtn) headerBtn.className = "ios-dock-item px-3 sm:px-3.5 py-1.5 flex items-center justify-center text-white active:scale-95";
         if (modalBadge) {
-          modalBadge.innerText = "⚠️ 현재: 등록된 API 키 없음 (키 입력 및 인증 필요)";
+          modalBadge.innerText = "현재: 등록된 API 키 없음 (키 입력 및 인증 필요)";
           modalBadge.className = "text-[11px] font-bold text-amber-400";
         }
       }
@@ -1583,7 +1599,7 @@
         return;
       }
 
-      showToast("🔍 입력하신 Google Gemini API Key의 유효성을 확인하고 있습니다...");
+      showToast("입력하신 Google Gemini API Key의 유효성을 확인하고 있습니다...");
       try {
         const verifyUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(rawKey)}`;
         const res = await fetch(verifyUrl);
@@ -1603,7 +1619,7 @@
         } catch (e) {}
         updateApiKeyStatusUI();
         closeApiKeyModal();
-        showToast("✅ API 키가 정상 인증되었습니다! 이제 [구글 3.1 AI 문제 생성기]를 사용할 수 있습니다.");
+        showToast("API 키가 정상 인증되었습니다! 이제 [구글 3.5 AI 문제 생성기]를 사용할 수 있습니다.");
       } catch (err) {
         userCustomApiKey = "";
         isCustomApiKeyVerified = false;
@@ -1612,7 +1628,7 @@
           localStorage.removeItem('TOSSMATE_USER_GEMINI_KEY_VERIFIED');
         } catch (e) {}
         updateApiKeyStatusUI();
-        showToast("❌ 유효하지 않은 API 키입니다. Google AI Studio에서 발급받은 정확한 키를 다시 입력해 주세요.");
+        showToast("유효하지 않은 API 키입니다. Google AI Studio에서 발급받은 정확한 키를 다시 입력해 주세요.");
       }
     }
 
@@ -1627,7 +1643,7 @@
       if (input) input.value = "";
       updateApiKeyStatusUI();
       closeApiKeyModal();
-      showToast("🗑️ 저장된 API 키가 모두 삭제되었습니다. AI 생성기를 쓰려면 새 키를 등록해 주세요.");
+      showToast("저장된 API 키가 모두 삭제되었습니다. AI 생성기를 쓰려면 새 키를 등록해 주세요.");
     }
 
     function getActiveApiKey() {
@@ -1865,7 +1881,7 @@
           { step: "8. 전체 분위기", text: "Overall, the performance looks very artistic, emotional, and peaceful.", ko: "전반적으로 공연이 매우 예술적이고 감성적이며 평화로워 보입니다." }
         ],
         stepAnswers: [
-          { step: "1. 장소/전경 도입", text: "This picture captures a solo musician giving an live acoustic performance.", ko: "이 사진은 라이브 어쿠스틱 공연을 펼치고 있는 솔로 음악가의 모습을 담고 있습니다." },
+          { step: "1. 장소/전경 도입", text: "This picture captures a solo musician giving a live acoustic performance.", ko: "이 사진은 라이브 어쿠스틱 공연을 펼치고 있는 솔로 음악가의 모습을 담고 있습니다." },
           { step: "2. 중심 인물 소개", text: "In the foreground, a male guitarist is standing right in front of a microphone stand.", ko: "전경에는 한 남성 기타리스트가 마이크 스탠드 바로 앞에 서 있습니다." },
           { step: "3. 중심 인물 착장", text: "He is dressed in comfortable casual attire, giving him a relaxed and artistic look.", ko: "그는 편안한 캐주얼 복장을 입고 있어 여유롭고 예술적인 느낌을 줍니다." },
           { step: "4. 세부 동작 1 (기타 연주)", text: "He is holding a wooden acoustic guitar and strumming the strings with his right hand.", ko: "그는 원목 통기타를 안고 오른손으로 현을 튕기며 연주하고 있습니다." },
@@ -1931,7 +1947,7 @@
         tipsTitle: "Part 3 8대 채점기준 & 문항 간 일관성(Q5↔Q6↔Q7) 주의사항",
         tipsContent: `
           <p>• <b>8대 평가 요소:</b> 발음, 억양, 강세, 문법, 어휘, <b>일관성</b>, <b>내용의 관련성</b>, <b>완성도</b>가 모두 채점됩니다.</p>
-          <p>• <b>🚨 문항 간 일관성 감점 주의:</b> Q5(3-1)에서 "나는 이걸 좋아한다/자주 간다"라고 답했다가, 이어지는 Q6(3-2)에서 "사실 안 좋아한다/거의 안 간다"라고 <b>앞뒤가 다르게 말하면 일관성 결여로 감점</b>됩니다! Q5~Q7은 한 통의 전화 인터뷰이므로 끝까지 같은 입장을 유지하세요.</p>
+          <p>• <b>문항 간 일관성 감점 주의:</b> Q5(3-1)에서 "나는 이걸 좋아한다/자주 간다"라고 답했다가, 이어지는 Q6(3-2)에서 "사실 안 좋아한다/거의 안 간다"라고 <b>앞뒤가 다르게 말하면 일관성 결여로 감점</b>됩니다! Q5~Q7은 한 통의 전화 인터뷰이므로 끝까지 같은 입장을 유지하세요.</p>
           <p>• <b>내용의 관련성 & 완성도:</b> 질문에서 물어본 의문사(What/How often/Why)에 동문서답하지 않고 끝까지 문장을 완성해야 합니다.</p>
         `
       },
@@ -2011,7 +2027,7 @@
               <div class="flex items-center gap-1.5">
                 <button type="button" id="btnPart2AiGenerate" onclick="generateAiPart2Content()" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-brand-600 to-indigo-600 hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold shadow-sm transition flex items-center space-x-1">
                   <i id="iconPart2Ai" class="fa-solid fa-wand-magic-sparkles text-[10px]"></i>
-                  <span id="textPart2Ai">Part 2 전용 Gemini 3.1 생성기</span>
+                  <span id="textPart2Ai">Part 2 전용 Gemini 3.5 생성기</span>
                 </button>
                 <button type="button" onclick="nextPart2Photo()" class="px-2.5 py-1 rounded-lg bg-indigo-600/30 hover:bg-indigo-600 text-indigo-200 text-xs font-semibold transition flex items-center space-x-1">
                   <i class="fa-solid fa-images text-[10px]"></i>
@@ -2026,8 +2042,8 @@
               <!-- AI Photo Generating Overlay (Hides old built-in photo while generating) -->
               <div id="part2AiLoadingOverlay" class="hidden absolute inset-0 z-20 bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-center gap-2.5 p-4 text-center">
                 <i class="fa-solid fa-camera-rotate fa-spin text-2xl text-brand-400"></i>
-                <div class="text-xs sm:text-sm font-extrabold text-white">LoremFlickr에서 새 실전 사진을 불러오고 Gemini 3.1이 텍스트로 해석 중입니다...</div>
-                <div class="text-[11px] text-slate-400">사진은 LoremFlickr에서 생성하고, Gemini 3.1이 사진에 맞춘 8단계 IL/AL 해설지를 작성합니다</div>
+                <div class="text-xs sm:text-sm font-extrabold text-white">LoremFlickr에서 새 실전 사진을 불러오고 Gemini 3.5이 텍스트로 해석 중입니다...</div>
+                <div class="text-[11px] text-slate-400">사진은 LoremFlickr에서 생성하고, Gemini 3.5이 사진에 맞춘 8단계 IL/AL 해설지를 작성합니다</div>
               </div>
               <div id="part2TagsContainer" class="absolute bottom-2.5 left-2.5 z-10 flex flex-wrap gap-1.5 pointer-events-none">
                 <!-- Dynamically injected keyword tags -->
@@ -2706,7 +2722,7 @@
 
     async function generateNewAiPassage() {
       if (!getActiveApiKey()) {
-        showToast("🔑 먼저 상단의 [무료 API키 설정]에서 본인의 Google Gemini API 키를 입력·인증해 주세요!");
+        showToast("먼저 상단의 [무료 API키 설정]에서 본인의 Google Gemini API 키를 입력·인증해 주세요!");
         openApiKeyModal();
         return;
       }
@@ -2715,11 +2731,11 @@
       const icon = document.getElementById('iconPart1Ai');
       const text = document.getElementById('textPart1Ai');
       if (icon) icon.className = "fa-solid fa-circle-notch fa-spin text-[10px]";
-      if (text) text.innerText = "Gemini 3.1 생성 중...";
+      if (text) text.innerText = "Gemini 3.5 생성 중...";
       if (btn) btn.disabled = true;
 
       const qLabel = currentQuestionIndex === 0 ? "Q1" : "Q2";
-      showToast(`🤖 Part 1 전용 Gemini 3.1이 ${qLabel}의 새로운 실전 지문을 생성하고 있습니다...`);
+      showToast(`Part 1 전용 Gemini 3.5이 ${qLabel}의 새로운 실전 지문을 생성하고 있습니다...`);
 
       const prompt = `Act as an ETS TOEIC Speaking test writer. Create a brand-new Part 1 reading passage for ${qLabel} (4 sentences, public announcement, broadcast, tour guide, or commercial). Sentence 3 MUST include an "A, B, and C" parallel listing structure.
 Return ONLY valid JSON:
@@ -2734,7 +2750,7 @@ Return ONLY valid JSON:
         const parsed = await fetchPart2Gemini31Json(prompt);
         PART1_QUESTIONS_DATA[currentQuestionIndex] = parsed;
         renderPart1CurrentPassage();
-        showToast(`✨ [Part 1 Gemini 3.1 생성 완료] ${qLabel} 새 지문(${parsed.topic})이 적용되었습니다!`);
+        showToast(`[Part 1 Gemini 3.5 생성 완료] ${qLabel} 새 지문(${parsed.topic})이 적용되었습니다!`);
       } catch (e) {
         console.warn("Part 1 AI error:", e);
         aiPresetIndex = (aiPresetIndex + 1) % AI_PASSAGE_PRESETS.length;
@@ -2747,10 +2763,10 @@ Return ONLY valid JSON:
           sentence4: p.sentences[3]
         };
         renderPart1CurrentPassage();
-        showToast(`✨ ${qLabel} 새 지문(${p.topic})이 적용되었습니다!`);
+        showToast(`${qLabel} 새 지문(${p.topic})이 적용되었습니다!`);
       } finally {
         if (icon) icon.className = "fa-solid fa-wand-magic-sparkles text-[10px]";
-        if (text) text.innerText = "Part 1 전용 Gemini 3.1 생성기";
+        if (text) text.innerText = "Part 1 전용 Gemini 3.5 생성기";
         if (btn) btn.disabled = false;
       }
     }
@@ -2764,7 +2780,7 @@ Return ONLY valid JSON:
         questionEn: "What is your favorite restaurant in your town, and what kind of food do they serve there?",
         questionKo: "당신의 동네에서 가장 좋아하는 식당은 어디이며, 그곳에서는 어떤 종류의 음식을 제공하나요?",
         keyPoint: "질문에서 의문사 <b>'What is'</b>만 빼고 <b>'your favorite restaurant in your town'</b>을 <b>'My favorite restaurant in my town is [식당이름]'</b>으로 그대로 받아치세요! 뒷부분도 질문의 <b>'they serve ~ there'</b>를 그대로 이끌어 내면 됩니다.",
-        keyFormula: "👉 첫 문장 공식: My favorite restaurant in my town is [Star Burger], and they serve [burgers and fries] there.",
+        keyFormula: "첫 문장 공식: My favorite restaurant in my town is [Star Burger], and they serve [burgers and fries] there.",
         copyPaste: [
           {
             badge: `<span class="text-amber-300 font-extrabold">복붙 1단계</span> (서론 5초 벌기): 질문 앞부분 그대로 읽고 <span class="text-red-400 font-black">핵심 동사·식당명</span> 강조`,
@@ -2837,7 +2853,7 @@ Return ONLY valid JSON:
         questionEn: "How often do you visit local parks or community centers in your neighborhood, and what do you do there?",
         questionKo: "동네에 있는 지역 공원이나 커뮤니티 센터에 얼마나 자주 방문하며, 그곳에서 무엇을 하나요?",
         keyPoint: "<b>'How often do you(얼마나 자주 ~하나요)'</b> 질문은 뒤에 있는 <b>'visit local parks in your neighborhood'</b>를 그대로 가져와 <b>'I visit local parks in my neighborhood + [횟수: once a week]'</b>로 말하면 가장 쉽고 정확합니다!",
-        keyFormula: "👉 첫 문장 공식: I visit local parks in my neighborhood [once a week], and I [walk with my dog] there.",
+        keyFormula: "첫 문장 공식: I visit local parks in my neighborhood [once a week], and I [walk with my dog] there.",
         copyPaste: [
           {
             badge: `<span class="text-amber-300 font-extrabold">복붙 1단계</span> (<span class="text-red-400 font-black">방문 횟수</span> 답하기): 질문 그대로 읽고 끝에 횟수 붙이기`,
@@ -2910,7 +2926,7 @@ Return ONLY valid JSON:
         questionEn: "If your new colleague has only one day to explore your town, which local attraction or activity would you recommend the most, and why?",
         questionKo: "만약 새 직장 동료에게 당신의 동네를 둘러볼 시간이 단 하루뿐이라면, 어떤 지역 명소나 활동을 가장 추천하겠습니까? 그리고 그 이유는 무엇인가요?",
         keyPoint: "30초 문제라고 겁먹지 마세요! 화면에 적힌 긴 조건절 <b>'If your new colleague has only one day to explore your town'</b>과 <b>'recommend ~ the most'</b>를 그대로 따라 읽는 것만으로도 <b>첫 10초를 거저 벌 수 있습니다!</b>",
-        keyFormula: "👉 첫 문장 공식: If my new colleague has only one day to explore my town, I would recommend [City Zoo] the most.",
+        keyFormula: "첫 문장 공식: If my new colleague has only one day to explore my town, I would recommend [City Zoo] the most.",
         copyPaste: [
           {
             badge: `<span class="text-amber-300 font-extrabold">복붙 1단계</span> (서론 10초 벌기): 화면 질문 그대로 읽고 <span class="text-red-400 font-black">I would recommend</span> 강조`,
@@ -3083,7 +3099,7 @@ Return ONLY valid JSON:
       ],
       questionKo: "직원들에게 있어 다음 중 어떤 근무 방식이 생산성에 가장 유익합니까? 아래 선택지 중 하나를 선택하고 구체적인 이유나 예시를 들어 의견을 뒷받침하세요. [선택 1: 재택근무 (Working from home) / 선택 2: 전통적인 사무실 근무 (Working in a traditional office)]",
       keyPoint: "지문에서 <b>'For employees(직원들에게)'</b>와 <b>'is the most beneficial for their productivity(생산성에 가장 유익하다)'</b>가 가장 중요합니다! 의문사 구간(which of the following~)만 빼고 그 자리에 내가 고른 선택지 <b>'Working from home'</b>을 그대로 넣어서 첫 문장으로 이끌어 내세요!",
-      keyFormula: "👉 첫 문장 필승 공식: For employees, I think [Working from home] is the most beneficial for their productivity.",
+      keyFormula: "첫 문장 필승 공식: For employees, I think [Working from home] is the most beneficial for their productivity.",
       posGuide: {
         nouns: [
           "<b>employees / workers</b> (직원들, 직장인들)",
@@ -3443,7 +3459,7 @@ Return ONLY valid JSON:
           options: [],
           questionKo: "다음 진술에 동의하십니까, 아니면 반대하십니까? '기업은 직원의 직무 만족도와 생산성을 높이기 위해 유연한 주 4일 근무제를 도입해야 한다.' 구체적인 이유와 예시를 들어 의견을 뒷받침하세요.",
           keyPoint: "<b>동의·비동의형(Agree / Disagree)</b>은 선택지 없이 질문 문장 하나만 제시됩니다! 첫 문장에서 <b>'I strongly agree with the statement that ~'</b>(또는 disagree) 뒤에 화면의 진술을 그대로 읽어 주면 10초가 자연스럽게 채워집니다!",
-          keyFormula: "👉 동의형 필승 공식: I strongly agree with the statement that [companies should adopt a flexible four-day workweek].",
+          keyFormula: "동의형 필승 공식: I strongly agree with the statement that [companies should adopt a flexible four-day workweek].",
           posGuide: {
             nouns: [
               "<b>statement / opinion</b> (진술, 의견)",
@@ -3717,7 +3733,7 @@ Return ONLY valid JSON:
           ],
           questionKo: "대학생들에게 있어 다음 중 어떤 학습 방법이 공부에 가장 효과적입니까? 아래 선택지 중 하나를 고르고 구체적인 이유나 예시를 들어 의견을 뒷받침하세요. [선택 1: 인공지능(AI) 도구 활용하기 / 선택 2: 전통적인 전공 서적으로만 공부하기]",
           keyPoint: "지문에서 <b>'For university students(대학생들에게)'</b>와 <b>'is the most effective for learning(학습에 가장 효과적이다)'</b>이 핵심 뼈대입니다! 가운데에 선택지 <b>'Using AI tools'</b>만 끼워 넣어서 첫 문장을 시작하세요.",
-          keyFormula: "👉 공식: For university students, I think [using AI tools] is the most effective for learning.",
+          keyFormula: "공식: For university students, I think [using AI tools] is the most effective for learning.",
           posGuide: {
             nouns: [
               "<b>university students</b> (대학생들)",
@@ -3967,7 +3983,7 @@ Return ONLY valid JSON:
           options: [],
           questionKo: "대도시 통근자들에게 개인 승용차를 운전하는 것보다 대중교통을 이용하는 것이 더 좋다고 생각하십니까? 구체적인 이유와 예시를 들어 의견을 뒷받침하세요.",
           keyPoint: "<b>'Do you think ~?' 찬반 의견형</b>입니다! 질문의 <b>'Do you think'</b>만 빼고 <b>'Yes, I strongly think that'</b>(또는 No, I don't think that) 뒤에 화면 문장을 그대로 따라 읽으면 완벽한 첫 문장이 완성됩니다!",
-          keyFormula: "👉 Do you think 필승 공식: Yes, I strongly think that [it is better for commuters in big cities to use public transportation].",
+          keyFormula: "Do you think 필승 공식: Yes, I strongly think that [it is better for commuters in big cities to use public transportation].",
           posGuide: {
             nouns: [
               "<b>commuters / big cities</b> (통근자들, 대도시)",
@@ -4079,7 +4095,7 @@ Return ONLY valid JSON:
               { step: "3. 인물 착장 묘사", text: "They are dressed in neat culinary uniforms and dark aprons for hygiene.", ko: "그들은 위생을 위해 단정한 조리복과 어두운 색 앞치마를 착용하고 있습니다." },
               { step: "4. 세부 동작 1", text: "One chef is carefully garnishing a dish on a ceramic plate with fresh herbs.", ko: "한 셰프는 도자기 접시 위의 요리에 신선한 허브를 조심스럽게 얹어 장식하고 있습니다." },
               { step: "5. 세부 동작 2", text: "Beside him, another cook is chopping ingredients on a wooden cutting board.", ko: "그 옆에서는 다른 요리사가 나무 도마 위에서 식재료를 썰고 있습니다." },
-              { step: "6. 주변 조리 도구", text: "Various kitchen utensils, bowls, and调味 bottles are neatly arranged on the counter.", ko: "다양한 주방 집기들과 볼, 양념통들이 조리대 위에 정돈되어 있습니다." },
+              { step: "6. 주변 조리 도구", text: "Various kitchen utensils, bowls, and seasoning bottles are neatly arranged on the counter.", ko: "다양한 주방 집기들과 볼, 양념통들이 조리대 위에 정돈되어 있습니다." },
               { step: "7. 배경 및 조명", text: "Bright overhead lights reflect off the clean metal surfaces in the background.", ko: "밝은 천장 조명이 배경의 깨끗한 금속 표면에 반사되어 빛납니다." },
               { step: "8. 전체 분위기 요약", text: "Overall, the kitchen scene looks busy, sanitary, and highly professional.", ko: "전반적으로 주방 풍경이 분주하고 위생적이며 매우 전문적으로 보입니다." }
             ]
@@ -4271,7 +4287,7 @@ Return ONLY valid JSON:
           ],
           questionKo: "의류나 생필품을 구매할 때 다음 중 어떤 쇼핑 습관이 소비자들에게 가장 도움이 됩니까? 아래 3가지 선택지 중 하나를 고르고 구체적인 이유나 예시를 들어 의견을 뒷받침하세요.",
           keyPoint: "<b>3지선다형(3 Options)</b> 문제입니다! 3개 중 내가 영어로 말하기 가장 쉬운 1개(예: <b>Comparing prices and shopping online</b>)만 골라 첫 문장에 꽂아 넣고, 2가지 이유를 이어 말하면 됩니다!",
-          keyFormula: "👉 3지선다 필승 공식: When buying clothes or daily items, I think [comparing prices and shopping online] is the most helpful for consumers.",
+          keyFormula: "3지선다 필승 공식: When buying clothes or daily items, I think [comparing prices and shopping online] is the most helpful for consumers.",
           posGuide: {
             nouns: [
               "<b>consumers / shoppers</b> (소비자들, 쇼핑객들)",
@@ -4571,7 +4587,7 @@ Return ONLY valid JSON:
           options: [],
           questionKo: "일부 청년들은 대기업에서 경력을 시작하는 것을 선호하는 반면, 다른 이들은 소규모 스타트업에서 일하는 것을 선호합니다. 당신은 어느 쪽이 더 좋다고 생각하며, 그 이유는 무엇인가요? 구체적인 이유나 예시를 들어 의견을 뒷받침하세요.",
           keyPoint: "<b>A vs B 선호 비교형(Some people prefer A, while others prefer B)</b>입니다! 선택지 박스가 없어도 지문 속 <b>'starting their careers at a large corporation'</b>을 그대로 뽑아 <b>'I think working at a large corporation is better.'</b>로 시작하면 아주 자연스럽습니다!",
-          keyFormula: "👉 선호 비교형 공식: Between the two, I strongly think [working at a large corporation] is much better.",
+          keyFormula: "선호 비교형 공식: Between the two, I strongly think [working at a large corporation] is much better.",
           posGuide: {
             nouns: [
               "<b>young adults / careers</b> (청년들, 경력)",
@@ -4673,7 +4689,7 @@ Return ONLY valid JSON:
       return `https://loremflickr.com/800/500/${cleanTag}?lock=${lockId}`;
     }
 
-    /* 이미지 URL을 CORS 허용 프록시(wsrv.nl)를 통해 실제 Base64 픽셀로 변환하여 Gemini 3.1에 전달 */
+    /* 이미지 URL을 CORS 허용 프록시(wsrv.nl)를 통해 실제 Base64 픽셀로 변환하여 Gemini 3.5에 전달 */
     async function fetchImageAsBase64ForVision(targetUrl) {
       const proxyUrls = [
         `https://wsrv.nl/?url=${encodeURIComponent(targetUrl)}&w=512&output=jpg`,
@@ -4699,7 +4715,7 @@ Return ONLY valid JSON:
       return null;
     }
 
-    /* 화면에는 엑박 없이 원본을 띄우고, Gemini 3.1에게는 실제 사진의 Base64 데이터를 추출해 전달 */
+    /* 화면에는 엑박 없이 원본을 띄우고, Gemini 3.5에게는 실제 사진의 Base64 데이터를 추출해 전달 */
     function loadVerifiedLoremFlickrImage(themeObj) {
       return new Promise((resolve) => {
         const lockId = Math.floor(Math.random() * 9999) + 1;
@@ -4732,9 +4748,9 @@ Return ONLY valid JSON:
       });
     }
 
-    /* Part 2 전용 Gemini 3.1 텍스트(LoremFlickr 사진을 해석하여 8단계 IL/AL 해설지 JSON 작성) 생성기 */
+    /* Part 2 전용 Gemini 3.5 텍스트(LoremFlickr 사진을 해석하여 8단계 IL/AL 해설지 JSON 작성) 생성기 */
     async function fetchPart2Gemini31Json(promptText, base64Image = null) {
-      const urlBase = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite-preview:generateContent`;
+      const urlBase = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent`;
       const parts = [{ text: promptText }];
       if (base64Image) {
         parts.unshift({
@@ -4754,7 +4770,7 @@ Return ONLY valid JSON:
       };
       const data = await fetchGeminiWithRetry(urlBase, payload);
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!rawText) throw new Error("Empty Gemini 3.1 response");
+      if (!rawText) throw new Error("Empty Gemini 3.5 response");
       return safeParseGeminiJson(rawText);
     }
 
@@ -4906,12 +4922,12 @@ Return ONLY valid JSON:
       return JSON.parse(cleaned);
     }
 
-    /* Multi-Model Gemini 3.1 Text JSON Generator (Automatically tries gemini-3.1-flash-lite-preview -> gemini-3-flash-preview -> gemini-2.5-flash) */
+    /* Multi-Model Gemini 3.5 Text JSON Generator (Automatically tries gemini-3.5-flash-lite -> gemini-3.8-flash -> gemini-3.1-flash-lite) */
     async function fetchGeminiTextJson(promptText) {
       const textModels = [
-        "gemini-3.1-flash-lite-preview",
-        "gemini-3-flash-preview",
-        "gemini-2.5-flash"
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash",
+        "gemini-3.1-flash-lite"
       ];
       let lastErr = null;
 
@@ -4941,7 +4957,7 @@ Return ONLY valid JSON:
 
     async function generateAiPart2Content() {
       if (!getActiveApiKey()) {
-        showToast("🔑 먼저 상단의 [무료 API키 설정]에서 본인의 Google Gemini API 키를 입력·인증해 주세요!");
+        showToast("먼저 상단의 [무료 API키 설정]에서 본인의 Google Gemini API 키를 입력·인증해 주세요!");
         openApiKeyModal();
         return;
       }
@@ -4953,7 +4969,7 @@ Return ONLY valid JSON:
       const imgEl = document.getElementById('part2ExamImage');
 
       if (icon) icon.className = "fa-solid fa-circle-notch fa-spin text-[10px]";
-      if (text) text.innerText = "LoremFlickr 사진 + 3.1 해석 중...";
+      if (text) text.innerText = "LoremFlickr 사진 + 3.5 해석 중...";
       if (btn) btn.disabled = true;
 
       // 즉시 기존 사진을 비우고 로딩 오버레이 표시
@@ -4967,7 +4983,7 @@ Return ONLY valid JSON:
       const qLabel = currentQuestionIndex === 0 ? "Q3" : "Q4";
       const theme = LOREM_FLICKR_THEMES[Math.floor(Math.random() * LOREM_FLICKR_THEMES.length)];
 
-      showToast(`📸 1단계: LoremFlickr에서 ${qLabel} 실전 사진을 불러오고 있습니다...`);
+      showToast(`1단계: LoremFlickr에서 ${qLabel} 실전 사진을 불러오고 있습니다...`);
 
       try {
         // 1단계: LoremFlickr에서 먼저 사진을 불러오고 엑박 여부를 검증 (crossOrigin 제거로 즉시 표시)
@@ -4976,7 +4992,7 @@ Return ONLY valid JSON:
           imgEl.src = photoResult.url;
         }
 
-        showToast(`🤖 2단계: 불러온 실제 사진을 Gemini 3.1이 눈으로 보고 8단계 답안지를 작성 중입니다...`);
+        showToast(`2단계: 불러온 실제 사진을 Gemini 3.5이 눈으로 보고 8단계 답안지를 작성 중입니다...`);
 
         const prompt = `Act as an expert ETS TOEIC Speaking test rater and writer.
 CRITICAL VISION RULE:
@@ -5017,7 +5033,7 @@ Return ONLY a valid JSON object matching this schema:
   ]
 }`;
 
-        // 2단계: Gemini 3.1이 LoremFlickr 사진을 해석하여 텍스트 해설지(JSON) 생성
+        // 2단계: Gemini 3.5이 LoremFlickr 사진을 해석하여 텍스트 해설지(JSON) 생성
         const parsed = await fetchPart2Gemini31Json(prompt, photoResult.base64Data);
 
         const newAiPhotoObj = {
@@ -5025,7 +5041,7 @@ Return ONLY a valid JSON object matching this schema:
           title: `${qLabel}: ${parsed.title}`,
           imageUrl: photoResult.url,
           loremKeywords: theme.keywords,
-          tags: parsed.tags || ["# LoremFlickr 실사", "# Gemini 3.1 텍스트해석"],
+          tags: parsed.tags || ["# LoremFlickr 실사", "# Gemini 3.5 텍스트해석"],
           ilAnswers: ensureExactlyEightSteps(parsed.ilAnswers, 2, currentQuestionIndex, 'il'),
           stepAnswers: ensureExactlyEightSteps(parsed.alAnswers || parsed.stepAnswers, 2, currentQuestionIndex, 'al')
         };
@@ -5055,22 +5071,22 @@ Return ONLY a valid JSON object matching this schema:
           });
         }
 
-        showToast(`✨ [완료] LoremFlickr 사진 로드 + Gemini 3.1의 텍스트 해석(8단계 답안지)이 적용되었습니다!`);
+        showToast(`[완료] LoremFlickr 사진 로드 + Gemini 3.5의 텍스트 해석(8단계 답안지)이 적용되었습니다!`);
       } catch (err) {
-        console.warn("Part 2 Gemini 3.1 generation error:", err);
+        console.warn("Part 2 Gemini 3.5 generation error:", err);
         renderPart2CurrentPhoto();
-        showToast(`⚠️ Gemini 3.1 호출 중 일시적 지연이 발생했습니다. 다시 한 번 눌러주세요.`);
+        showToast(`Gemini 3.5 호출 중 일시적 지연이 발생했습니다. 다시 한 번 눌러주세요.`);
       } finally {
         if (loadingOverlay) loadingOverlay.classList.add('hidden');
         if (icon) icon.className = "fa-solid fa-wand-magic-sparkles text-[10px]";
-        if (text) text.innerText = "Part 2 전용 Gemini 3.1 생성기";
+        if (text) text.innerText = "Part 2 전용 Gemini 3.5 생성기";
         if (btn) btn.disabled = false;
       }
     }
 
     async function generateAiPart3Content() {
       if (!getActiveApiKey()) {
-        showToast("🔑 먼저 상단의 [무료 API키 설정]에서 본인의 Google Gemini API 키를 입력·인증해 주세요!");
+        showToast("먼저 상단의 [무료 API키 설정]에서 본인의 Google Gemini API 키를 입력·인증해 주세요!");
         openApiKeyModal();
         return;
       }
@@ -5079,10 +5095,10 @@ Return ONLY a valid JSON object matching this schema:
       const icon = document.getElementById('iconPart3Ai');
       const text = document.getElementById('textPart3Ai');
       if (icon) icon.className = "fa-solid fa-circle-notch fa-spin text-[10px]";
-      if (text) text.innerText = "Gemini 3.1 생성 중...";
+      if (text) text.innerText = "Gemini 3.5 생성 중...";
       if (btn) btn.disabled = true;
 
-      showToast("🤖 Part 3 전용 Gemini 3.1이 새로운 전화 시나리오와 Q5~Q7 8단계 해설지·답지를 생성 중입니다...");
+      showToast("Part 3 전용 Gemini 3.5이 새로운 전화 시나리오와 Q5~Q7 8단계 해설지·답지를 생성 중입니다...");
 
       const prompt = `Generate a brand-new, authentic ETS TOEIC Speaking Part 3 scenario and 3 questions (Q5: 15s basic, Q6: 15s frequency/activity, Q7: 30s in-depth recommendation/preference).
 CRITICAL REQUIREMENT:
@@ -5118,21 +5134,21 @@ Return ONLY valid JSON matching this schema:
         if (scEl) scEl.innerText = `"${parsed.scenario}"`;
 
         PART3_ANSWER_GUIDES[0] = {
-          qLabel: parsed.q5_label || "Q5 가이드 (Gemini 3.1 맞춤 - 8문장)",
+          qLabel: parsed.q5_label || "Q5 가이드 (Gemini 3.5 맞춤 - 8문장)",
           questionEn: parsed.q5,
           questionKo: parsed.q5_ko,
           ilAnswers: ensureExactlyEightSteps(parsed.q5_il, 3, 0, 'il'),
           alAnswers: ensureExactlyEightSteps(parsed.q5_al, 3, 0, 'al')
         };
         PART3_ANSWER_GUIDES[1] = {
-          qLabel: parsed.q6_label || "Q6 가이드 (Gemini 3.1 맞춤 - 8문장)",
+          qLabel: parsed.q6_label || "Q6 가이드 (Gemini 3.5 맞춤 - 8문장)",
           questionEn: parsed.q6,
           questionKo: parsed.q6_ko,
           ilAnswers: ensureExactlyEightSteps(parsed.q6_il, 3, 1, 'il'),
           alAnswers: ensureExactlyEightSteps(parsed.q6_al, 3, 1, 'al')
         };
         PART3_ANSWER_GUIDES[2] = {
-          qLabel: parsed.q7_label || "Q7 심화 가이드 (Gemini 3.1 맞춤 - 8문장)",
+          qLabel: parsed.q7_label || "Q7 심화 가이드 (Gemini 3.5 맞춤 - 8문장)",
           questionEn: parsed.q7,
           questionKo: parsed.q7_ko,
           ilAnswers: ensureExactlyEightSteps(parsed.q7_il, 3, 2, 'il'),
@@ -5148,20 +5164,20 @@ Return ONLY valid JSON matching this schema:
           syncAnswerSheetDockUI(3, true);
         }
         renderPart3Guide();
-        showToast("✨ [Part 3 Gemini 3.1 생성 완료] 새로운 전화 시나리오와 상황별 맞춤 복붙·8단계 답안지가 적용되었습니다!");
+        showToast("[Part 3 Gemini 3.5 생성 완료] 새로운 전화 시나리오와 상황별 맞춤 복붙·8단계 답안지가 적용되었습니다!");
       } catch (err) {
         console.warn("AI Part 3 failed:", err);
-        showToast("⚠️ 일시적 통신 지연이 발생했습니다. 다시 한 번 눌러주세요.");
+        showToast("일시적 통신 지연이 발생했습니다. 다시 한 번 눌러주세요.");
       } finally {
         if (icon) icon.className = "fa-solid fa-wand-magic-sparkles text-[10px]";
-        if (text) text.innerText = "Part 3 전용 Gemini 3.1 생성기";
+        if (text) text.innerText = "Part 3 전용 Gemini 3.5 생성기";
         if (btn) btn.disabled = false;
       }
     }
 
     async function generateAiPart4Content() {
       if (!getActiveApiKey()) {
-        showToast("🔑 먼저 상단의 [무료 API키 설정]에서 본인의 Google Gemini API 키를 입력·인증해 주세요!");
+        showToast("먼저 상단의 [무료 API키 설정]에서 본인의 Google Gemini API 키를 입력·인증해 주세요!");
         openApiKeyModal();
         return;
       }
@@ -5170,10 +5186,10 @@ Return ONLY valid JSON matching this schema:
       const icon = document.getElementById('iconPart4Ai');
       const text = document.getElementById('textPart4Ai');
       if (icon) icon.className = "fa-solid fa-circle-notch fa-spin text-[10px]";
-      if (text) text.innerText = "Gemini 3.1 생성 중...";
+      if (text) text.innerText = "Gemini 3.5 생성 중...";
       if (btn) btn.disabled = true;
 
-      showToast("🤖 Part 4 전용 Gemini 3.1이 최신 실전 기출 유형을 반영한 일정표와 Q8~Q10 해설지·답지를 생성 중입니다...");
+      showToast("Part 4 전용 Gemini 3.5이 최신 실전 기출 유형을 반영한 일정표와 Q8~Q10 해설지·답지를 생성 중입니다...");
 
       const promptP4 = buildPart4Gemini31Prompt(`Part 4 최신 기출 랜덤 테마 (시드:${Date.now() % 100000})`);
 
@@ -5201,20 +5217,20 @@ Return ONLY valid JSON matching this schema:
           syncAnswerSheetDockUI(4, true);
         }
         renderPart4Guide();
-        showToast(`✨ [Part 4 Gemini 3.1 생성 완료] ${parsed.tableTitle} 일정표와 Q8~Q10 해설지·답지가 적용되었습니다!`);
+        showToast(`[Part 4 Gemini 3.5 생성 완료] ${parsed.tableTitle} 일정표와 Q8~Q10 해설지·답지가 적용되었습니다!`);
       } catch (err) {
         console.warn("AI Part 4 failed:", err);
-        showToast("⚠️ 일시적 통신 지연이 발생했습니다. 다시 한 번 눌러주세요.");
+        showToast("일시적 통신 지연이 발생했습니다. 다시 한 번 눌러주세요.");
       } finally {
         if (icon) icon.className = "fa-solid fa-wand-magic-sparkles text-[10px]";
-        if (text) text.innerText = "Part 4 전용 Gemini 3.1 생성기";
+        if (text) text.innerText = "Part 4 전용 Gemini 3.5 생성기";
         if (btn) btn.disabled = false;
       }
     }
 
     async function generateAiPart5Content() {
       if (!getActiveApiKey()) {
-        showToast("🔑 먼저 상단의 [무료 API키 설정]에서 본인의 Google Gemini API 키를 입력·인증해 주세요!");
+        showToast("먼저 상단의 [무료 API키 설정]에서 본인의 Google Gemini API 키를 입력·인증해 주세요!");
         openApiKeyModal();
         return;
       }
@@ -5223,10 +5239,10 @@ Return ONLY valid JSON matching this schema:
       const icon = document.getElementById('iconPart5Ai');
       const text = document.getElementById('textPart5Ai');
       if (icon) icon.className = "fa-solid fa-circle-notch fa-spin text-[10px]";
-      if (text) text.innerText = "Gemini 3.1 생성 중...";
+      if (text) text.innerText = "Gemini 3.5 생성 중...";
       if (btn) btn.disabled = true;
 
-      showToast("Part 5 전용 Gemini 3.1이 새로운 Q11 최신 기출 유형(동의·비동의 / Do you think / 다지선다) 지문과 8단계 해설지를 생성 중입니다...");
+      showToast("Part 5 전용 Gemini 3.5이 새로운 Q11 최신 기출 유형(동의·비동의 / Do you think / 다지선다) 지문과 8단계 해설지를 생성 중입니다...");
 
       const promptP5 = buildPart5Gemini31Prompt(`Part 5 최신 기출 랜덤 테마 (시드:${Date.now() % 100000})`);
 
@@ -5258,13 +5274,13 @@ Return ONLY valid JSON matching this schema:
           syncAnswerSheetDockUI(5, true);
         }
         renderPart5Guide();
-        showToast("[Part 5 Gemini 3.1 생성 완료] 새로운 Q11 의견 제시 지문과 맞춤 복붙·8단계 해설지가 적용되었습니다!");
+        showToast("[Part 5 Gemini 3.5 생성 완료] 새로운 Q11 의견 제시 지문과 맞춤 복붙·8단계 해설지가 적용되었습니다!");
       } catch (err) {
         console.warn("AI Part 5 failed:", err);
         showToast("일시적 통신 지연이 발생했습니다. 다시 한 번 눌러주세요.");
       } finally {
         if (icon) icon.className = "fa-solid fa-wand-magic-sparkles text-[10px]";
-        if (text) text.innerText = "Part 5 전용 Gemini 3.1 생성기";
+        if (text) text.innerText = "Part 5 전용 Gemini 3.5 생성기";
         if (btn) btn.disabled = false;
       }
     }
@@ -5392,7 +5408,7 @@ Return ONLY valid JSON matching this schema:
       if (qIdx === 2) {
         // Q7 심화 (30초) 전용 상황 맞춤형 복붙 가이드
         keyPoint = `이번 Q7 질문(<b>"${cleanQ}"</b>)에서는 화면의 질문 어구를 눈으로 보면서 <b class="text-red-400 font-black">'${s1}'</b>으로 첫 문장을 바로 여세요! 이어서 이 문제 상황에 딱 맞는 <b class="text-amber-300 font-bold">첫째 이유(${s2})</b>와 <b class="text-emerald-300 font-bold">둘째 이유(${s5})</b>만 연결하면 30초를 완벽히 채울 수 있습니다.`;
-        keyFormula = `👉 이 문제 맞춤 첫 문장 공식: ${s1} + ${s2}`;
+        keyFormula = `이 문제 맞춤 첫 문장 공식: ${s1} + ${s2}`;
         copyPaste = [
           {
             badge: `<span class="text-amber-300 font-extrabold">복붙 1단계</span> (서론 8초 벌기): 화면 질문의 핵심 단어를 그대로 받아 <span class="text-red-400 font-black">내 선택</span> 말하기`,
@@ -5428,7 +5444,7 @@ Return ONLY valid JSON matching this schema:
       } else {
         // Q5, Q6 (15초) 전용 상황 맞춤형 복붙 가이드
         keyPoint = `질문(<b>"${cleanQ}"</b>)에서 의문사만 빼고 <b class="text-amber-300 font-bold">질문 속 단어를 그대로 끌어와</b> <b class="text-red-400 font-black">'${s1}'</b>으로 시작하세요! 15초 문제이므로 뒤이어 <b class="text-emerald-300 font-bold">'${s2}'</b>, <b class="text-cyan-300 font-bold">'${s3}'</b>까지만 말해도 만점 분량이 됩니다.`;
-        keyFormula = `👉 이 문제 맞춤 첫 문장 공식: ${s1} ${s2}`;
+        keyFormula = `이 문제 맞춤 첫 문장 공식: ${s1} ${s2}`;
         copyPaste = [
           {
             badge: `<span class="text-amber-300 font-extrabold">복붙 1단계</span> (서론 5초 벌기): 화면 질문 단어를 그대로 받아 <span class="text-red-400 font-black">핵심 첫 문장</span> 읽기`,
@@ -5518,7 +5534,7 @@ Return ONLY valid JSON matching this schema:
       const qEnBox = document.getElementById('p3SheetQuestionEn');
       const qKoBox = document.getElementById('p3SheetQuestionKo');
       const qCard = document.getElementById('p3SheetQuestionCard');
-      if (qBadgeBox) qBadgeBox.innerText = `❓ Q${qNum} 질문 원문 & 한글 해석 (3초 준비 / ${respSec}초 답변)`;
+      if (qBadgeBox) qBadgeBox.innerText = `Q${qNum} 질문 원문 & 한글 해석 (3초 준비 / ${respSec}초 답변)`;
       if (qEnBox) qEnBox.innerText = `"${curQEn}"`;
       const firstIlKo = guideData.ilAnswers?.[0]?.ko || "";
       if (qKoBox) {
@@ -5582,7 +5598,7 @@ Return ONLY valid JSON matching this schema:
           return `
           <div class="p-2.5 rounded-lg bg-slate-900 border border-amber-500/20 hover:border-amber-500/60 transition cursor-pointer" onclick="speakSentence(null, '${verifiedText.replace(/'/g, "\\'")}')">
             <div class="flex items-center justify-between text-amber-400 font-bold text-[11px] mb-0.5">
-              <span>🌱 ${item.step}</span>
+              <span>${item.step}</span>
               <span class="text-[10px] text-slate-400"><i class="fa-solid fa-volume-high mr-1"></i>원어민 발음 듣기</span>
             </div>
             <div class="font-sans text-white font-semibold text-sm">${verifiedText}</div>
@@ -5602,7 +5618,7 @@ Return ONLY valid JSON matching this schema:
           return `
           <div class="p-2.5 rounded-lg bg-slate-900 border border-indigo-500/30 hover:border-indigo-400 transition cursor-pointer" onclick="speakSentence(null, '${verifiedText.replace(/'/g, "\\'")}')">
             <div class="flex items-center justify-between text-indigo-400 font-bold text-[11px] mb-0.5">
-              <span>🏆 ${item.step}</span>
+              <span>${item.step}</span>
               <span class="text-[10px] text-slate-400"><i class="fa-solid fa-volume-high mr-1"></i>원어민 발음 듣기</span>
             </div>
             <div class="font-sans text-white font-semibold text-sm">${verifiedText}</div>
@@ -5701,7 +5717,7 @@ Return ONLY valid JSON matching this schema:
           ? `이번 <b>Q8(첫 번째 질문)</b>의 핵심 타겟은 <b class="text-red-400 font-black">${fc.q8HintKo}</b>입니다! 표 상단 헤더(<b>${tDate}</b>)와 첫 번째 줄(<b>${rows[0].time} · ${row0Title}</b>)을 눈으로 보고 그대로 읽으면 점수가 나옵니다!`
           : `<b>Q8(첫 번째 질문)</b>은 표의 <b>상단 헤더(${tDate})</b> 또는 <b>맨 위쪽(1번째·2번째 줄)</b>에 적힌 <b class="text-red-400 font-black">시간·장소·가격·예약기한·첫 세션 주제(또는 발표자)</b>를 묻습니다!`;
         keyPoint = q8Hint;
-        keyFormula = `👉 Q8 필승 공식: Sure, I can check the schedule for you. + [${f0.text}] + [${f1.text}]`;
+        keyFormula = `Q8 필승 공식: Sure, I can check the schedule for you. + [${f0.text}] + [${f1.text}]`;
         copyPaste = [
           {
             badge: `<span class="text-amber-300 font-extrabold">복붙 1단계</span> (서론 + <span class="text-red-400 font-black">첫 번째 핵심 정답</span> 바로 읽기)`,
@@ -5734,7 +5750,7 @@ Return ONLY valid JSON matching this schema:
 
         if (q9Type === "cancelled") {
           keyPoint = `<b>Q9(두 번째 질문)</b>은 <b>표에서 취소선(*CANCELLED*)이 그어진 줄(${cancelledRow.time})</b>을 정정하는 문제입니다! <b class="text-red-400 font-black">"I am sorry, but ~ has been cancelled."</b>를 먼저 말하고 <b class="text-emerald-300 font-extrabold">대안 일정(${altRow.time})</b>을 이어서 읽어주면 만점입니다!`;
-          keyFormula = `👉 Q9 필승 공식: I'm sorry, but [${cancelledTitle}] at [${cancelledRow.time}] has been cancelled. Instead, there is [${altTitle}] at [${altRow.time}].`;
+          keyFormula = `Q9 필승 공식: I'm sorry, but [${cancelledTitle}] at [${cancelledRow.time}] has been cancelled. Instead, there is [${altTitle}] at [${altRow.time}].`;
           copyPaste = [
             {
               badge: `<span class="text-red-400 font-black">만능 사과 오프닝</span> (Q9 시작하자마자 무조건 뱉는 <span class="text-red-400 font-black">3초 핵심 문장</span>)`,
@@ -5779,7 +5795,7 @@ Return ONLY valid JSON matching this schema:
 
           const correctionSummary = (fc && fc.q9CorrectionSummaryKo) || "상대방이 잘못 알고 있는 조건(비용/날짜/장소/유형/연기/시간 충돌)을 표의 실제 내용으로 정정하기";
           keyPoint = `<b>Q9(두 번째 질문 · 최신 기출 정정형)</b>은 상대방이 잘못 알고 있거나 헷갈려 하는 내용을 바로잡는 문제입니다! 핵심 포인트: <b class="text-red-400 font-black">${correctionSummary}</b>`;
-          keyFormula = `👉 Q9 최신 기출 정정 공식: [${c0.text}] + [${c1.text}]`;
+          keyFormula = `Q9 최신 기출 정정 공식: [${c0.text}] + [${c1.text}]`;
           copyPaste = [
             {
               badge: `<span class="text-red-400 font-black">복붙 1단계 (핵심 정정 오프닝)</span>: 질문의 함정·착각을 첫 문장에서 바로잡기`,
@@ -5844,7 +5860,7 @@ Return ONLY valid JSON matching this schema:
           : `<b>오전/오후 일정 2개</b>, <b>특정 강사·주제(클라이밍/포토그래피/워크숍/사이트) 2개</b>, 또는 <b>티칭 경력 지원자 2명</b>을 모두 말해달라는 문제입니다!`;
 
         keyPoint = `<b>Q10(세 번째 질문 · 2회 반복 방송)</b> — ${q10Hint} <b class="text-red-400 font-black">"Sure, there are two items. First, ~ Second, ~"</b> 틀에 맞춰 표의 두 줄을 천천히 그대로 읽으면 30초가 꽉 찹니다!`;
-        keyFormula = `👉 Q10 필승 공식: Sure, there are two options/sessions. + First, [${rA.time} / ${rATitle}]. + Second, [${rB.time} / ${rBTitle}].`;
+        keyFormula = `Q10 필승 공식: Sure, there are two options/sessions. + First, [${rA.time} / ${rATitle}]. + Second, [${rB.time} / ${rBTitle}].`;
         copyPaste = [
           {
             badge: `<span class="text-amber-300 font-extrabold">복붙 1단계</span> (서론 5초 벌기): <span class="text-red-400 font-black">총 개수·개요</span> 먼저 말하기`,
@@ -5935,8 +5951,8 @@ Return ONLY valid JSON matching this schema:
       const qCard = document.getElementById('p4SheetQuestionCard');
       if (qBadgeEl) {
         qBadgeEl.innerText = qNum === 10
-          ? `❓ Q10 질문 원문 (실전 2회 반복 방송 / 30초 답변)`
-          : `❓ Q${qNum} 질문 원문 (15초 답변)`;
+          ? `Q10 질문 원문 (실전 2회 반복 방송 / 30초 답변)`
+          : `Q${qNum} 질문 원문 (15초 답변)`;
       }
       if (qEnEl) qEnEl.innerText = `"${curQEn}"`;
       if (qKoEl) qKoEl.innerText = `해석: ${curQKo}`;
@@ -6105,7 +6121,7 @@ Return ONLY valid JSON matching this schema:
         console.warn("Google Translate fallback:", e);
       }
 
-      // 2순위: API 키가 인증되어 있으면 Gemini 3.1로 자연스러운 한국어 번역
+      // 2순위: API 키가 인증되어 있으면 Gemini 3.5로 자연스러운 한국어 번역
       if (typeof getActiveApiKey === "function" && getActiveApiKey()) {
         try {
           const parsed = await fetchPart2Gemini31Json(
@@ -6206,26 +6222,98 @@ Return ONLY valid JSON matching this schema:
       }));
     }
 
-    function highlightPart5ReasonHtml(sentence, fallbackKeywords = []) {
-      if (!sentence) return "";
-      const keyPattern = /\b(First,|Second,|save a lot of time and money|waste a lot of time and money|focus better|get good results|less stressed|more stressed|more comfortable|serious problems|hard to focus|face-to-face communication|teamwork|real experience|build trust|reduce costs|stay healthy|save money|save time|productivity|efficiency|practical|convenient|expensive|difficult|distracted)\b/gi;
-      const parts = sentence.split(keyPattern);
-      return parts.map((part) => {
-        if (!part) return "";
-        if (keyPattern.test(part)) {
-          keyPattern.lastIndex = 0;
-          return `<span class="text-red-400 font-black bg-red-500/20 px-1.5 py-0.5 rounded">${part}</span>`;
-        }
-        return `<span class="text-emerald-300 font-extrabold">${part}</span>`;
-      }).join("");
+    function escapeRegExpStr(str) {
+      return (str || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     }
 
-    async function selectPart5CopyPasteChoice(choiceIdx) {
+    function highlightPart5ReasonHtml(sentence, aiKeywords = [], targetEn = "") {
+      if (!sentence) return "";
+      const text = sentence.trim();
+      const spans = []; // { start, end, type: 'red' | 'cyan' }
+
+      const addMatchRanges = (regex, type) => {
+        let m;
+        while ((m = regex.exec(text)) !== null) {
+          const start = m.index;
+          const end = start + m[0].length;
+          const overlaps = spans.some(s => start < s.end && end > s.start);
+          if (!overlaps && end > start) {
+            spans.push({ start, end, type });
+          }
+          if (!regex.global) break;
+        }
+      };
+
+      // 1) 문두 연결어 (First, / Second, 등)는 무조건 빨간 굵은 핵심 배지로 강조
+      addMatchRanges(/^(First of all,|First,|Second,|Furthermore,|Moreover,|In addition,)/i, 'red');
+
+      // 2) AI가 뽑아준 핵심 키워드 구문 (최우선 빨간 굵은 핵심 배지)
+      const cleanedAiKeys = (Array.isArray(aiKeywords) ? aiKeywords : [])
+        .map(k => (k || "").trim())
+        .filter(k => k.length >= 3 && !/^(first|second),?$/i.test(k))
+        .sort((a, b) => b.length - a.length);
+
+      cleanedAiKeys.forEach((kw) => {
+        addMatchRanges(new RegExp(escapeRegExpStr(kw), 'gi'), 'red');
+      });
+
+      // 3) 선택한 옵션 표현(targetEn)이 문장에 포함되어 있으면 하늘색(선택지 강조)으로 표시
+      const cleanTarget = (targetEn || "").trim();
+      if (cleanTarget.length >= 3) {
+        const targetVariants = [cleanTarget];
+        if (!/s$/i.test(cleanTarget)) targetVariants.push(cleanTarget + 's');
+        targetVariants.sort((a, b) => b.length - a.length).forEach((tv) => {
+          addMatchRanges(new RegExp(escapeRegExpStr(tv), 'gi'), 'cyan');
+        });
+      }
+
+      // 4) AI 키워드가 없거나 매칭이 부족할 경우 기존 고득점 핵심 표현 + 자동 서술 핵심구 보강
+      const redBodyCount = spans.filter(s => s.type === 'red' && s.start > 0).length;
+      if (redBodyCount === 0) {
+        const fallbackPattern = /(save a lot of time and money|waste a lot of time and money|focus better|get good results|less stressed|more stressed|more comfortable|serious problems|hard to focus|face-to-face communication|job promotion opportunities|career growth|expert knowledge|official qualifications|practical skills|real experience|build trust|reduce costs|stay healthy|save money|save time|higher productivity|productivity|efficiency|teamwork|convenient|expensive|difficult|distracted)/gi;
+        addMatchRanges(fallbackPattern, 'red');
+      }
+
+      // 그래도 본문에 빨간 핵심어가 하나도 안 잡히면 핵심 동사+목적어 구간(4~6단어)을 자동 강조
+      if (spans.filter(s => s.type === 'red' && s.start > 0).length === 0) {
+        addMatchRanges(/\b(helps?|makes?|allows?|proves?|gives?|offers?|provides?|improves?|increases?|reduces?|saves?|wastes?|causes?|builds?|supports?|creates?|ensures?)\s+(?:[a-zA-Z'’-]+\s+){1,4}[a-zA-Z'’-]+/i, 'red');
+      }
+
+      spans.sort((a, b) => a.start - b.start);
+
+      let result = "";
+      let cursor = 0;
+      for (const sp of spans) {
+        if (sp.start > cursor) {
+          result += `<span class="text-emerald-300 font-extrabold">${text.slice(cursor, sp.start)}</span>`;
+        }
+        const chunk = text.slice(sp.start, sp.end);
+        if (sp.type === 'red') {
+          result += `<span class="text-red-400 font-black bg-red-500/20 px-1.5 py-0.5 rounded">${chunk}</span>`;
+        } else {
+          result += `<span class="text-cyan-300 font-extrabold">${chunk}</span>`;
+        }
+        cursor = sp.end;
+      }
+      if (cursor < text.length) {
+        result += `<span class="text-emerald-300 font-extrabold">${text.slice(cursor)}</span>`;
+      }
+      return result;
+    }
+
+    // 선택 1 / 2 / 3 버튼 클릭 시: AI를 자동 호출하지 않고 선택 입장만 즉시 전환
+    function selectPart5CopyPasteChoice(choiceIdx) {
       currentPart5ChoiceIndex = choiceIdx;
+      renderPart5Guide();
+    }
+
+    // 옆의 [AI 3.5 근거 생성] 버튼을 눌렀을 때만 현재 선택된 입장에 대해 AI 호출
+    async function generatePart5AiForCurrentChoice() {
+      const choiceIdx = currentPart5ChoiceIndex;
 
       if (typeof getActiveApiKey !== "function" || !getActiveApiKey()) {
-        renderPart5Guide();
-        showToast("🔑 선택 입장을 재생성하려면 상단의 [무료 API키 설정]에서 API 키를 먼저 인증해 주세요.");
+        showToast("AI 맞춤 근거를 생성하려면 상단의 [무료 API키 설정]에서 API 키를 먼저 인증해 주세요.");
+        if (typeof openApiKeyModal === "function") openApiKeyModal();
         return;
       }
 
@@ -6247,13 +6335,19 @@ Return ONLY valid JSON matching this schema:
       const cacheKey = `${qMain}||${qOpts.join('|')}||${promptType}||${choiceIdx}`;
 
       const myReqId = ++p5AiChoiceRequestId;
+      const aiBtn = document.getElementById('btnP5AiGenerateChoice');
+      const aiIcon = document.getElementById('iconP5AiChoice');
+      const aiBtnText = document.getElementById('textP5AiChoice');
       const statusBadge = document.getElementById('p5AiChoiceStatusBadge');
+
+      if (aiBtn) aiBtn.disabled = true;
+      if (aiIcon) aiIcon.className = "fa-solid fa-circle-notch fa-spin text-[9px]";
+      if (aiBtnText) aiBtnText.innerText = `${selectedChoice.btnLabel} 생성 중...`;
       if (statusBadge) {
         statusBadge.classList.remove('hidden');
-        statusBadge.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin mr-1 text-[9px]"></i>AI 3.1 ${selectedChoice.btnLabel} 재생성 중...`;
+        statusBadge.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin mr-1 text-[9px]"></i>AI 3.5 ${selectedChoice.btnLabel} 생성 중...`;
       }
-      renderPart5Guide();
-      showToast(`🤖 Gemini 3.1이 [${selectedChoice.btnLabel}] 입장으로 답안과 복붙 근거를 새로 생성 중입니다...`);
+      showToast(`Gemini 3.5이 [${selectedChoice.btnLabel}] 입장으로 답안과 복붙 근거를 생성 중입니다...`);
 
       const aiPrompt = `You are an expert ETS TOEIC Speaking Part 5 (Q11) instructor.
 Question: "${qMain}"
@@ -6262,22 +6356,26 @@ MANDATORY STANCE TO WRITE FOR: ${selectedChoice.stanceDesc}
 
 Create a fresh, natural emergency copy-paste guide + 8-step IL & AL answer sheets specifically for THIS EXACT STANCE (${selectedChoice.btnLabel}):
 1. "reason1En": 1 short, easy-to-speak English sentence starting with "First," giving a clear reason for THIS stance (12-18 words).
-2. "reason1KoTip": Short Korean speaking tip explaining why this reason works.
-3. "reason1Trans": Natural Korean literal translation of reason1En.
-4. "reason2En": 1 short, easy-to-speak English sentence starting with "Second," giving a second clear reason for THIS stance (12-18 words).
-5. "reason2KoTip": Short Korean speaking tip explaining this second reason.
-6. "reason2Trans": Natural Korean literal translation of reason2En.
-7. "step1Trans": Natural Korean translation for the opening stance sentence of ${selectedChoice.btnLabel}.
-8. "step5Trans": Natural Korean translation for the conclusion sentence ("For these reasons, ...") of ${selectedChoice.btnLabel}.
-9. "ilAnswers": MANDATORY EXACTLY 8 short beginner sentences (with "step", "text", "ko") supporting ONLY THIS STANCE.
-10. "alAnswers": MANDATORY EXACTLY 8 advanced sentences (with "step", "text", "ko") supporting ONLY THIS STANCE.
+2. "reason1Keywords": Array of 1 to 2 exact core English key phrases copied verbatim from reason1En (2-5 words each, excluding "First,") that should be highlighted in red as essential scoring keywords.
+3. "reason1KoTip": Short Korean speaking tip explaining why this reason works.
+4. "reason1Trans": Natural Korean literal translation of reason1En.
+5. "reason2En": 1 short, easy-to-speak English sentence starting with "Second," giving a second clear reason for THIS stance (12-18 words).
+6. "reason2Keywords": Array of 1 to 2 exact core English key phrases copied verbatim from reason2En (2-5 words each, excluding "Second,") that should be highlighted in red as essential scoring keywords.
+7. "reason2KoTip": Short Korean speaking tip explaining this second reason.
+8. "reason2Trans": Natural Korean literal translation of reason2En.
+9. "step1Trans": Natural Korean translation for the opening stance sentence of ${selectedChoice.btnLabel}.
+10. "step5Trans": Natural Korean translation for the conclusion sentence ("For these reasons, ...") of ${selectedChoice.btnLabel}.
+11. "ilAnswers": MANDATORY EXACTLY 8 short beginner sentences (with "step", "text", "ko") supporting ONLY THIS STANCE.
+12. "alAnswers": MANDATORY EXACTLY 8 advanced sentences (with "step", "text", "ko") supporting ONLY THIS STANCE.
 
 Return ONLY valid JSON:
 {
   "reason1En": "First, ...",
+  "reason1Keywords": ["...", "..."],
   "reason1KoTip": "해석: ...",
   "reason1Trans": "...",
   "reason2En": "Second, ...",
+  "reason2Keywords": ["...", "..."],
   "reason2KoTip": "해석: ...",
   "reason2Trans": "...",
   "step1Trans": "...",
@@ -6314,19 +6412,25 @@ Return ONLY valid JSON:
           });
           if (myReqId === p5AiChoiceRequestId && currentPart === 5 && currentPart5ChoiceIndex === choiceIdx) {
             renderPart5Guide();
-            showToast(`✨ [${selectedChoice.btnLabel}] 입장으로 AI 3.1이 새로 생성했습니다!`);
+            showToast(`[${selectedChoice.btnLabel}] 입장으로 AI 3.5 맞춤 근거를 생성했습니다!`);
           }
         }
       } catch (err) {
         console.warn("Part 5 choice AI regeneration failed:", err);
-        showToast("⚠️ 재생성 중 일시적 오류가 발생했습니다. 다시 한 번 눌러주세요.");
+        showToast("AI 생성 중 일시적 오류가 발생했습니다. 다시 한 번 눌러주세요.");
       } finally {
         if (myReqId === p5AiChoiceRequestId) {
+          const btnEl = document.getElementById('btnP5AiGenerateChoice');
+          const iconEl = document.getElementById('iconP5AiChoice');
+          const txtEl = document.getElementById('textP5AiChoice');
+          if (btnEl) btnEl.disabled = false;
+          if (iconEl) iconEl.className = "fa-solid fa-wand-magic-sparkles text-[9px]";
+          if (txtEl) txtEl.innerText = `AI 3.5 (${selectedChoice.btnLabel}) 생성`;
           const badge = document.getElementById('p5AiChoiceStatusBadge');
           if (badge) {
             if (p5ChoiceAiCache.has(cacheKey)) {
               badge.classList.remove('hidden');
-              badge.innerText = `AI 3.1 ${selectedChoice.btnLabel} 재생성됨`;
+              badge.innerText = `AI 3.5 ${selectedChoice.btnLabel} 적용됨`;
             } else {
               badge.classList.add('hidden');
             }
@@ -6371,25 +6475,32 @@ Return ONLY valid JSON:
         }).join('');
       }
 
+      const aiBtnTextEl = document.getElementById('textP5AiChoice');
+      if (aiBtnTextEl) {
+        aiBtnTextEl.innerText = aiChoiceData
+          ? `AI 3.5 (${activeChoice.btnLabel}) 다시 생성`
+          : `AI 3.5 (${activeChoice.btnLabel}) 생성`;
+      }
+
       const aiStatusBadge = document.getElementById('p5AiChoiceStatusBadge');
       if (aiStatusBadge) {
         if (aiChoiceData) {
           aiStatusBadge.classList.remove('hidden');
-          aiStatusBadge.innerText = `AI 3.1 ${activeChoice.btnLabel} 적용됨`;
+          aiStatusBadge.innerText = `AI 3.5 ${activeChoice.btnLabel} 적용됨`;
         } else {
           aiStatusBadge.classList.add('hidden');
         }
       }
 
       const typeBadgeMap = {
-        agree_disagree: "❓ Q11 지문 원문 & 한글 해석 (동의·비동의형)",
-        do_you_think: "❓ Q11 지문 원문 & 한글 해석 (Do you think 찬반형)",
-        preference_ab: "❓ Q11 지문 원문 & 한글 해석 (A vs B 선호 비교형)",
-        three_options: "❓ Q11 지문 원문 & 한글 해석 (3지선다형)",
-        two_options: "❓ Q11 지문 원문 & 한글 해석 (양자택일형)"
+        agree_disagree: "Q11 지문 원문 & 한글 해석 (동의·비동의형)",
+        do_you_think: "Q11 지문 원문 & 한글 해석 (Do you think 찬반형)",
+        preference_ab: "Q11 지문 원문 & 한글 해석 (A vs B 선호 비교형)",
+        three_options: "Q11 지문 원문 & 한글 해석 (3지선다형)",
+        two_options: "Q11 지문 원문 & 한글 해석 (양자택일형)"
       };
       const typeBadgeEl = document.getElementById('p5SheetQuestionTypeBadge');
-      if (typeBadgeEl) typeBadgeEl.innerText = typeBadgeMap[promptType] || "❓ Q11 지문 원문 & 한글 해석";
+      if (typeBadgeEl) typeBadgeEl.innerText = typeBadgeMap[promptType] || "Q11 지문 원문 & 한글 해석";
 
       const fullQText = qOpts.length >= 2 ? `${qMain} • ${qOpts.join(' • ')}` : qMain;
       const speechText = qOpts.length >= 2
@@ -6477,8 +6588,8 @@ Return ONLY valid JSON:
 
         const reason1Step = (aiChoiceData && aiChoiceData.reason1En)
           ? {
-              badge: `<span class="text-red-400 font-black">AI 3.1 맞춤 근거 1 (${activeChoice.btnLabel})</span> (이 주제·입장에 맞춘 핵심 이유)`,
-              html: highlightPart5ReasonHtml(aiChoiceData.reason1En),
+              badge: `<span class="text-red-400 font-black">AI 3.5 맞춤 근거 1 (${activeChoice.btnLabel})</span> (이 주제·입장에 맞춘 핵심 이유)`,
+              html: highlightPart5ReasonHtml(aiChoiceData.reason1En, aiChoiceData.reason1Keywords, activeChoice.targetEn),
               spoken: aiChoiceData.reason1En,
               ko: aiChoiceData.reason1KoTip && aiChoiceData.reason1KoTip.startsWith("해석:") ? aiChoiceData.reason1KoTip : `해석: ${aiChoiceData.reason1KoTip || "선택한 입장을 가장 설득력 있게 뒷받침하는 첫 번째 핵심 근거입니다."}`,
               translation: aiChoiceData.reason1Trans || aiChoiceData.reason1En,
@@ -6488,8 +6599,8 @@ Return ONLY valid JSON:
 
         const reason2Step = (aiChoiceData && aiChoiceData.reason2En)
           ? {
-              badge: `<span class="text-emerald-300 font-extrabold">AI 3.1 맞춤 근거 2 (${activeChoice.btnLabel})</span> (이 주제·입장에 맞춘 두 번째 이유)`,
-              html: highlightPart5ReasonHtml(aiChoiceData.reason2En),
+              badge: `<span class="text-emerald-300 font-extrabold">AI 3.5 맞춤 근거 2 (${activeChoice.btnLabel})</span> (이 주제·입장에 맞춘 두 번째 이유)`,
+              html: highlightPart5ReasonHtml(aiChoiceData.reason2En, aiChoiceData.reason2Keywords, activeChoice.targetEn),
               spoken: aiChoiceData.reason2En,
               ko: aiChoiceData.reason2KoTip && aiChoiceData.reason2KoTip.startsWith("해석:") ? aiChoiceData.reason2KoTip : `해석: ${aiChoiceData.reason2KoTip || "선택한 입장에 구체적인 논리를 더해 주는 두 번째 핵심 근거입니다."}`,
               translation: aiChoiceData.reason2Trans || aiChoiceData.reason2En,
@@ -6735,7 +6846,7 @@ Return ONLY valid JSON:
           return `
           <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/40 transition cursor-pointer" onclick="speakSentence(null, '${verifiedText.replace(/'/g, "\\'")}')">
             <div class="flex items-center justify-between text-amber-400 font-semibold text-[11px] mb-0.5">
-              <span>🌱 ${item.step}</span>
+              <span>${item.step}</span>
               <span class="text-[10px] text-slate-500"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
             </div>
             <div class="font-sans text-slate-100 font-medium">${verifiedText}</div>
@@ -6755,7 +6866,7 @@ Return ONLY valid JSON:
           return `
           <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-indigo-500/40 transition cursor-pointer" onclick="speakSentence(null, '${verifiedText.replace(/'/g, "\\'")}')">
             <div class="flex items-center justify-between text-indigo-400 font-semibold text-[11px] mb-0.5">
-              <span>🏆 ${item.step}</span>
+              <span>${item.step}</span>
               <span class="text-[10px] text-slate-500"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
             </div>
             <div class="font-sans text-slate-100 font-medium">${verifiedText}</div>
@@ -6827,7 +6938,7 @@ Return ONLY valid JSON:
       currentPart2Index = (currentPart2Index + 1) % PART2_PHOTO_BANK.length;
       part2QuestionPhotoIndices[currentQuestionIndex] = currentPart2Index;
       renderPart2CurrentPhoto();
-      showToast(`📸 [${PART2_PHOTO_BANK[currentPart2Index].title}] 사진과 등급별 답안지가 반영되었습니다.`);
+      showToast(`[${PART2_PHOTO_BANK[currentPart2Index].title}] 사진과 등급별 답안지가 반영되었습니다.`);
     }
 
     function togglePart2Answers() {
@@ -6867,13 +6978,18 @@ Return ONLY valid JSON:
     /* =====================================================================
        4. TEST ENGINE CONTROLLER (Immediate Start & Recording)
        ===================================================================== */
+    let responseSessionToken = 0;
+
     function resetEngine() {
+      responseSessionToken++;
       clearInterval(timerInterval);
       timerInterval = null;
       stopAudioRecording();
       stopSpeechRecognition();
       stopTTS();
       engineState = 'idle';
+      const btnReset = document.getElementById('btnStartPhase');
+      if (btnReset) btnReset.disabled = false;
 
       const qMeta = TOS_EXAM_STRUCTURE[currentPart].questions[currentQuestionIndex];
       timeLeft = qMeta ? qMeta.respSec : 45;
@@ -6908,7 +7024,14 @@ Return ONLY valid JSON:
     }
 
     function toggleEngine() {
-      if (engineState === 'recording' || engineState === 'listening' || engineState === 'preparing') {
+      if (engineState === 'finalizing') {
+        return;
+      }
+      if (engineState === 'listening' || engineState === 'preparing') {
+        resetEngine();
+        return;
+      }
+      if (engineState === 'recording') {
         completeResponse();
       } else {
         if (currentPart === 3) {
@@ -7209,30 +7332,105 @@ Return ONLY valid JSON:
       }, 1000);
     }
 
-    function completeResponse() {
+    function flushSpeechRecognitionAndWait(tailMs = 350, maxWaitMs = 1100) {
+      return new Promise((resolve) => {
+        // 버튼 클릭 직후 마지막 음절까지 마이크·STT 버퍼에 들어오도록 짧은 여유(350ms) 확보
+        setTimeout(() => {
+          isSttActive = false;
+          const badge = document.getElementById('sttStatusBadge');
+          const resetBadge = () => {
+            if (badge) {
+              badge.innerText = "음성인식 대기";
+              badge.className = "px-2 py-0.5 rounded bg-slate-800 text-slate-400 text-[11px]";
+            }
+          };
+
+          if (!recognition) {
+            resetBadge();
+            resolve();
+            return;
+          }
+
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(safetyTimer);
+            resetBadge();
+            resolve();
+          };
+
+          const safetyTimer = setTimeout(finish, maxWaitMs);
+          const prevOnEnd = recognition.onend;
+          recognition.onend = () => {
+            if (typeof prevOnEnd === 'function') {
+              try { prevOnEnd(); } catch (e) {}
+            }
+            // 마지막 onresult 반영 직후 깔끔하게 마무리
+            setTimeout(finish, 80);
+          };
+
+          try {
+            recognition.stop();
+          } catch (e) {
+            finish();
+          }
+        }, tailMs);
+      });
+    }
+
+    async function completeResponse() {
+      if (engineState === 'finalizing') return;
+
       clearInterval(timerInterval);
       timerInterval = null;
 
-      // Save current question's transcript & duration into its own dedicated slot before switching or completing
+      const wasRecording = (engineState === 'recording');
+      const myToken = ++responseSessionToken;
       const completedPart = currentPart;
       const completedIdx = currentQuestionIndex;
+      const recordedDuration = totalRecordingSeconds;
+
+      const phaseDot = document.getElementById('phaseDot');
+      const phaseLabel = document.getElementById('phaseLabel');
+      const btnIcon = document.getElementById('btnStartIcon');
+      const btnText = document.getElementById('btnStartText');
+      const btn = document.getElementById('btnStartPhase');
+
+      if (wasRecording) {
+        engineState = 'finalizing';
+        if (phaseDot) phaseDot.className = "w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse";
+        if (phaseLabel) phaseLabel.innerText = "마지막 발화 정리 중...";
+        if (btnIcon) btnIcon.className = "fa-solid fa-circle-notch fa-spin";
+        if (btnText) btnText.innerText = "발화 마무리 중...";
+        if (btn) btn.disabled = true;
+
+        // STT 버퍼에 남은 마지막 ~1초 음성이 텍스트로 완전히 출력될 때까지 대기
+        await flushSpeechRecognitionAndWait(350, 1100);
+        if (myToken !== responseSessionToken) return;
+      } else {
+        stopSpeechRecognition();
+      }
+
+      if (btn) btn.disabled = false;
+
+      // STT 플러시가 끝난 뒤 최종 텍스트를 문항별 전용 슬롯에 저장
       const completedRec = getQuestionResponseRecord(completedPart, completedIdx);
       const finalSpokenText = liveTranscript.trim();
       completedRec.transcript = finalSpokenText;
-      completedRec.durationSec = totalRecordingSeconds;
+      completedRec.durationSec = recordedDuration;
       completedRec.hasResult = true;
 
       // Part 3 연속 시험 모드: Q5(15초) 또는 Q6(15초) 답변 완료 시 각 문항별 스크립트 저장 후 다음 문항으로 자동 전환
-      if (currentPart === 3 && currentQuestionIndex < 2 && engineState === 'recording') {
-        part3UserTranscripts[currentQuestionIndex] = finalSpokenText;
+      if (completedPart === 3 && completedIdx < 2 && wasRecording) {
+        part3UserTranscripts[completedIdx] = finalSpokenText;
         stopAudioRecording(completedPart, completedIdx);
-        stopSpeechRecognition();
         playBeep(440, 300);
 
-        const nextIdx = currentQuestionIndex + 1;
+        const nextIdx = completedIdx + 1;
         const nextQNum = nextIdx + 5;
         selectQuestion(nextIdx);
-        showToast(`🔔 Q${nextQNum - 1} 답변 스크립트 개별 저장 완료! Q${nextQNum} 질문으로 이어집니다.`);
+        showToast(`Q${nextQNum - 1} 답변 스크립트 개별 저장 완료! Q${nextQNum} 질문으로 이어집니다.`);
 
         setTimeout(() => {
           startPart3RealExamFlow();
@@ -7241,14 +7439,13 @@ Return ONLY valid JSON:
       }
 
       // Part 4 연속 시험 모드: Q8 완료 시 Q9로, Q9 완료 시 Q10으로 각 문항별 스크립트 저장 후 자동 연결
-      if (currentPart === 4 && currentQuestionIndex < 2 && engineState === 'recording') {
+      if (completedPart === 4 && completedIdx < 2 && wasRecording) {
         stopAudioRecording(completedPart, completedIdx);
-        stopSpeechRecognition();
         playBeep(440, 300);
 
-        const nextIdx = currentQuestionIndex + 1;
+        const nextIdx = completedIdx + 1;
         selectQuestion(nextIdx);
-        showToast(`🔔 Q${nextIdx + 7} 답변 스크립트 개별 저장 완료! Q${nextIdx + 8} 질문으로 이어집니다.`);
+        showToast(`Q${nextIdx + 7} 답변 스크립트 개별 저장 완료! Q${nextIdx + 8} 질문으로 이어집니다.`);
 
         setTimeout(() => {
           startPart4RealExamFlow();
@@ -7259,17 +7456,11 @@ Return ONLY valid JSON:
       engineState = 'idle';
 
       stopAudioRecording(completedPart, completedIdx);
-      stopSpeechRecognition();
       playBeep(440, 300);
 
-      const phaseDot = document.getElementById('phaseDot');
-      const phaseLabel = document.getElementById('phaseLabel');
       if (phaseDot) phaseDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400";
       if (phaseLabel) phaseLabel.innerText = "답변 완료 (COMPLETED)";
 
-      const btnIcon = document.getElementById('btnStartIcon');
-      const btnText = document.getElementById('btnStartText');
-      const btn = document.getElementById('btnStartPhase');
       if (btnIcon) btnIcon.className = "fa-solid fa-rotate-right";
       if (btnText) btnText.innerText = "다시 시도";
       if (btn) btn.className = "w-full sm:w-auto px-7 py-4 rounded-2xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-extrabold text-base shadow-xl shadow-brand-600/30 transition transform active:scale-95 flex items-center justify-center space-x-2";
@@ -7787,19 +7978,19 @@ Constraints for aiScores:
         badgeEl.innerText = "문법 감점: 0점 (정확함)";
         badgeEl.className = "px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-mono text-[11px] font-bold";
         summaryEl.innerHTML = isAiPowered
-          ? `<span class="text-emerald-300 font-bold">✅ 문법 및 문장 구조가 정확합니다!</span> (Google AI 3.1 전 영역 정밀 분석 완료) 감점 없이 발화량과 유창성 점수가 온전히 반영되었습니다.`
-          : `<span class="text-emerald-300 font-bold">지금 [Google AI 무료 재채점]을 누르고 Gemini 3.1의 심층 피드백을 확인해 보세요!</span>`;
+          ? `<span class="text-emerald-300 font-bold">문법 및 문장 구조가 정확합니다!</span> (Google AI 3.5 전 영역 정밀 분석 완료) 감점 없이 발화량과 유창성 점수가 온전히 반영되었습니다.`
+          : `<span class="text-emerald-300 font-bold">지금 [Google AI 무료 재채점]을 누르고 Gemini 3.5의 심층 피드백을 확인해 보세요!</span>`;
       } else {
         badgeEl.innerText = `문법·완성도 감점: -${penalty}점 (${errCount}건 감지)`;
         badgeEl.className = "px-2 py-0.5 rounded bg-rose-500/25 border border-rose-400/50 text-rose-200 font-mono text-[11px] font-bold";
-        summaryEl.innerHTML = `<span class="text-rose-300 font-bold">⚠️ 총 ${errCount}개의 문법/문장 오류가 감지되어 예상 등급에서 -${penalty}점 감점 반영되었습니다.</span> 아래 수정 포인트를 고친 뒤 <b>[구글 ai 전용 재채점 실행]</b>을 누르면 점수가 즉시 회복됩니다!`;
+        summaryEl.innerHTML = `<span class="text-rose-300 font-bold">총 ${errCount}개의 문법/문장 오류가 감지되어 예상 등급에서 -${penalty}점 감점 반영되었습니다.</span> 아래 수정 포인트를 고친 뒤 <b>[구글 ai 전용 재채점 실행]</b>을 누르면 점수가 즉시 회복됩니다!`;
       }
 
       const itemsHtml = (diag.errors || []).map((err, idx) => `
         <div class="p-2.5 rounded-lg bg-slate-950/90 border border-rose-500/25 space-y-1">
           <div class="flex items-center justify-between flex-wrap gap-1">
-            <span class="text-rose-300 font-bold">❌ 틀린 표현 ${idx + 1}: <span class="line-through text-rose-400 font-mono">${err.wrong}</span></span>
-            <span class="text-emerald-300 font-bold">✅ 올바른 교정: <span class="font-mono underline decoration-emerald-400/60">${err.fix}</span></span>
+            <span class="text-rose-300 font-bold">틀린 표현 ${idx + 1}: <span class="line-through text-rose-400 font-mono">${err.wrong}</span></span>
+            <span class="text-emerald-300 font-bold">올바른 교정: <span class="font-mono underline decoration-emerald-400/60">${err.fix}</span></span>
           </div>
           <div class="text-slate-300 leading-relaxed">${err.reason}</div>
         </div>
@@ -7809,7 +8000,7 @@ Constraints for aiScores:
       const aiMultiAreaHtml = (isAiPowered && af) ? `
         <div class="mt-2 pt-2.5 border-t border-white/10 space-y-2">
           <div class="font-extrabold text-amber-300 text-[11px] flex items-center justify-between">
-            <span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-200 font-black">[구글 AI 3.1 전 영역 심층 진단] 어디가 좋고 어디가 아쉬웠을까?</span>
+            <span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-200 font-black">[구글 AI 3.5 전 영역 심층 진단] 어디가 좋고 어디가 아쉬웠을까?</span>
             <span class="text-[10px] text-emerald-300 font-mono font-bold">AI 재산출 점수표 자동 반영됨</span>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px]">
@@ -7842,7 +8033,7 @@ Constraints for aiScores:
       const fullFixHtml = (diag.correctedFull && diag.correctedFull.trim() !== originalText.trim())
         ? `<div class="p-2.5 rounded-lg bg-emerald-950/40 border border-emerald-500/30 cursor-pointer hover:border-emerald-400 transition" onclick="speakSentence(null, '${diag.correctedFull.replace(/'/g, "\\'")}')">
             <div class="flex items-center justify-between text-emerald-300 font-bold mb-0.5">
-              <span>✨ 문법 교정 완성본 (클릭 시 원어민 발음 듣기)</span>
+              <span>문법 교정 완성본 (클릭 시 원어민 발음 듣기)</span>
               <span class="text-[10px] text-slate-400"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
             </div>
             <div class="text-white font-medium">${diag.correctedFull}</div>
@@ -7880,7 +8071,7 @@ Constraints for aiScores:
 
     async function runManualAnalysis() {
       if (manualRescoreCooldown > 0) {
-        showToast(`⏳ 재채점 쿨타임 중입니다. (${manualRescoreCooldown}초 후 가능)`);
+        showToast(`재채점 쿨타임 중입니다. (${manualRescoreCooldown}초 후 가능)`);
         return;
       }
       startManualRescoreCooldown(8);
@@ -7897,12 +8088,12 @@ Constraints for aiScores:
 
       evaluateTranscriptAndScore(true);
       if (getActiveApiKey() && txt.length >= 4) {
-        showToast("🔍 Google AI 3.1 + Harper v10.1이 문법 오류와 문맥 정확도를 정밀 첨삭 중입니다...");
+        showToast("Google AI 3.5 + Harper v10.1이 문법 오류와 문맥 정확도를 정밀 첨삭 중입니다...");
         await requestAiGrammarCorrectionIfVerified(txt);
         evaluateTranscriptAndScore(true);
-        showToast("✅ AI + Harper v10.1 문법 첨삭 및 점수 반영이 완료되었습니다!");
+        showToast("AI + Harper v10.1 문법 첨삭 및 점수 반영이 완료되었습니다!");
       } else {
-        showToast("✅ Harper v10.1 정밀 문법 검사 및 재채점 점수 반영이 완료되었습니다.");
+        showToast("Harper v10.1 정밀 문법 검사 및 재채점 점수 반영이 완료되었습니다.");
       }
     }
 
@@ -7984,24 +8175,24 @@ Constraints for aiScores:
         if (accuracy >= 88 && words >= 50) {
           levelBadge = "Advanced High (200 만점 수준)";
           levelColor = "text-emerald-400";
-          advice = "🎉 <b>지문 완독 & 정확도 최고!</b> 단어 누락이 거의 없고 억양 규칙을 훌륭히 준수했습니다.";
+          advice = "<b>지문 완독 & 정확도 최고!</b> 단어 누락이 거의 없고 억양 규칙을 훌륭히 준수했습니다.";
         } else if (accuracy >= 70) {
           levelBadge = "Advanced Low ~ Mid (160~180)";
           levelColor = "text-blue-400";
-          advice = "👍 <b>양호한 낭독입니다.</b> 다만 몇몇 고유명사나 연음 구간에서 단어가 스킵되었거나 억양이 평평했을 수 있습니다. 누락 단어 리스트를 확인해 보세요.";
+          advice = "<b>양호한 낭독입니다.</b> 다만 몇몇 고유명사나 연음 구간에서 단어가 스킵되었거나 억양이 평평했을 수 있습니다. 누락 단어 리스트를 확인해 보세요.";
         } else if (accuracy >= 45) {
           levelBadge = "Intermediate High (140~150)";
           levelColor = "text-amber-400";
-          advice = "⚠️ <b>발음 또는 속도 부족:</b> 지문 후반부 문장을 시간 내에 다 읽지 못했거나, 발음 불명확으로 인식되지 않은 단어가 많습니다. 45초 페이스 조절이 필요합니다.";
+          advice = "<b>발음 또는 속도 부족:</b> 지문 후반부 문장을 시간 내에 다 읽지 못했거나, 발음 불명확으로 인식되지 않은 단어가 많습니다. 45초 페이스 조절이 필요합니다.";
         } else {
           levelBadge = "Intermediate Mid / Low";
           levelColor = "text-rose-400";
-          advice = "🚨 <b>완독 실패 또는 마이크 인식 저조:</b> 지문의 절반 이상을 놓쳤습니다. 1번 문장부터 끊어 읽기 호흡을 정돈하고 자신감 있게 큰 소리로 다시 시도해보세요.";
+          advice = "<b>완독 실패 또는 마이크 인식 저조:</b> 지문의 절반 이상을 놓쳤습니다. 1번 문장부터 끊어 읽기 호흡을 정돈하고 자신감 있게 큰 소리로 다시 시도해보세요.";
         }
       } else if (currentPart === 3 && p3EvalResult && p3EvalResult.hasContradiction) {
         levelBadge = "Intermediate High 이하 (일관성 감점)";
         levelColor = "text-rose-400";
-        advice = `🚨 <b>[문항 간 일관성 감점 경고]</b> ${p3EvalResult.contradictionReason} Q5(3-1)와 Q6(3-2), Q7(3-3)은 같은 전화 인터뷰 상황이므로 앞에서 좋아한다고 한 대상을 뒤에서 부정하면 감점됩니다!`;
+        advice = `<b>[문항 간 일관성 감점 경고]</b> ${p3EvalResult.contradictionReason} Q5(3-1)와 Q6(3-2), Q7(3-3)은 같은 전화 인터뷰 상황이므로 앞에서 좋아한다고 한 대상을 뒤에서 부정하면 감점됩니다!`;
       } else {
         // Compute base score (0~200) and subtract grammar/context penalty points
         let rawScore = 80;
@@ -8017,31 +8208,31 @@ Constraints for aiScores:
         if (finalScore >= 195 && grammarPenalty === 0) {
           levelBadge = `Advanced High (${finalScore}점 / 200 만점)`;
           levelColor = "text-emerald-400";
-          advice = "🎉 문법 오류 0건 + 완벽한 담화 구성과 풍부한 발화량입니다! 침묵 없이 연결사와 정밀한 어휘를 훌륭히 구사하셨습니다.";
+          advice = "문법 오류 0건 + 완벽한 담화 구성과 풍부한 발화량입니다! 침묵 없이 연결사와 정밀한 어휘를 훌륭히 구사하셨습니다.";
         } else if (finalScore >= 180) {
           levelBadge = `Advanced Mid (${finalScore}점)`;
           levelColor = "text-indigo-400";
           advice = grammarPenalty > 0
-            ? `✨ 발화량은 매우 훌륭하지만 <b>문법 오류로 -${grammarPenalty}점 감점</b>되었습니다. 위 문법 첨삭 박스의 교정 내용을 고치면 200점 만점(AH)으로 올라갑니다!`
-            : "✨ 매우 우수한 응답입니다! 메시지 전달이 명료하며 일관성이 높습니다.";
+            ? `발화량은 매우 훌륭하지만 <b>문법 오류로 -${grammarPenalty}점 감점</b>되었습니다. 위 문법 첨삭 박스의 교정 내용을 고치면 200점 만점(AH)으로 올라갑니다!`
+            : "매우 우수한 응답입니다! 메시지 전달이 명료하며 일관성이 높습니다.";
         } else if (finalScore >= 160) {
           levelBadge = `Advanced Low (${finalScore}점)`;
           levelColor = "text-blue-400";
           advice = grammarPenalty > 0
-            ? `👍 AL 등급을 달성했으나 <b>문법·문맥 오류로 -${grammarPenalty}점 감점</b>되었습니다. 틀린 문법 표현을 수정하면 AM(180점+)으로 상승합니다.`
-            : "👍 AL 등급 기준을 충족했습니다. 어휘의 정밀성을 보완하면 AM으로 올라설 수 있습니다.";
+            ? `AL 등급을 달성했으나 <b>문법·문맥 오류로 -${grammarPenalty}점 감점</b>되었습니다. 틀린 문법 표현을 수정하면 AM(180점+)으로 상승합니다.`
+            : "AL 등급 기준을 충족했습니다. 어휘의 정밀성을 보완하면 AM으로 올라설 수 있습니다.";
         } else if (finalScore >= 140) {
           levelBadge = `Intermediate High (${finalScore}점)`;
           levelColor = "text-amber-400";
           advice = grammarPenalty > 0
-            ? `⚠️ <b>문법·문장 완성도 감점(-${grammarPenalty}점)</b>이 적용되어 IH 등급으로 내려갔습니다. 위 첨삭 박스의 교정 문장을 참고해 다시 말해 보세요!`
-            : "⚠️ 답변의 핵심 의도는 전달되었으나, 근거 설명의 분량이 다소 부족합니다. 아래 제공된 쉬운 문장 가이드(IL)를 참고하여 문장을 끝까지 맺어보세요.";
+            ? `<b>문법·문장 완성도 감점(-${grammarPenalty}점)</b>이 적용되어 IH 등급으로 내려갔습니다. 위 첨삭 박스의 교정 문장을 참고해 다시 말해 보세요!`
+            : "답변의 핵심 의도는 전달되었으나, 근거 설명의 분량이 다소 부족합니다. 아래 제공된 쉬운 문장 가이드(IL)를 참고하여 문장을 끝까지 맺어보세요.";
         } else {
           levelBadge = `Intermediate Mid / Low (${finalScore}점)`;
           levelColor = "text-rose-400";
           advice = grammarPenalty > 0
-            ? `🚨 발화량 부족 또는 <b>문법·문장 미완성 감점(-${grammarPenalty}점)</b>이 발생했습니다. 주어+동사를 갖춘 완전한 문장으로 고쳐서 재채점해 보세요.`
-            : "🚨 발화량이 부족하여 긴 침묵(Long pauses)으로 채점될 위험이 있습니다. 아래 제공된 [🌱 초보자 쉬운 문장 가이드]를 활용해 단문이라도 침묵 없이 말하는 연습을 추천합니다.";
+            ? `발화량 부족 또는 <b>문법·문장 미완성 감점(-${grammarPenalty}점)</b>이 발생했습니다. 주어+동사를 갖춘 완전한 문장으로 고쳐서 재채점해 보세요.`
+            : "발화량이 부족하여 긴 침묵(Long pauses)으로 채점될 위험이 있습니다. 아래 제공된 [초보자 쉬운 문장 가이드]를 활용해 단문이라도 침묵 없이 말하는 연습을 추천합니다.";
         }
       }
 
@@ -8149,7 +8340,7 @@ Constraints for aiScores:
 
       if (hasContradiction) {
         if (consBadge) {
-          consBadge.innerText = "🚨 일관성 감점 (모순 감지)";
+          consBadge.innerText = "일관성 감점 (모순 감지)";
           consBadge.className = "font-mono text-white text-xs bg-rose-600 px-2.5 py-0.5 rounded font-bold animate-pulse";
         }
         if (consScoreEl) {
@@ -8157,11 +8348,11 @@ Constraints for aiScores:
           consScoreEl.className = "font-bold text-rose-400 mt-0.5 block";
         }
         if (consDetailEl) {
-          consDetailEl.innerHTML = `<span class="text-rose-300 font-bold">⚠️ 감점 발생:</span> ${contradictionReason}`;
+          consDetailEl.innerHTML = `<span class="text-rose-300 font-bold">감점 발생:</span> ${contradictionReason}`;
         }
       } else {
         if (consBadge) {
-          consBadge.innerText = "✅ 일관성: 유지됨";
+          consBadge.innerText = "일관성: 유지됨";
           consBadge.className = "font-mono text-white text-xs bg-emerald-600 px-2.5 py-0.5 rounded font-bold";
         }
         if (consScoreEl) {
@@ -8177,7 +8368,7 @@ Constraints for aiScores:
         const formatHist = (idx, label) => {
           const txt = part3UserTranscripts[idx];
           if (!txt) return `<div>• <b>${label}:</b> (아직 녹음 전)</div>`;
-          const stanceTag = detectStance(txt) === "positive" ? "🟢긍정/선호" : detectStance(txt) === "negative" ? "🔴부정/비선호" : "⚪중립";
+          const stanceTag = detectStance(txt) === "positive" ? "긍정/선호" : detectStance(txt) === "negative" ? "부정/비선호" : "중립";
           return `<div>• <b>${label} [${stanceTag}]:</b> "${txt.slice(0, 65)}${txt.length > 65 ? '...' : ''}"</div>`;
         };
         historyEl.innerHTML = [
@@ -8227,7 +8418,7 @@ Constraints for aiScores:
       const missedEl = document.getElementById('p1MissedWords');
       if (missedEl) {
         if (missedWords.length === 0) {
-          missedEl.innerHTML = '<span class="text-emerald-400 font-bold">✨ 누락된 단어 없이 완벽하게 전 구간 낭독되었습니다!</span>';
+          missedEl.innerHTML = '<span class="text-emerald-400 font-bold">누락된 단어 없이 완벽하게 전 구간 낭독되었습니다!</span>';
         } else {
           missedEl.innerHTML = missedWords.slice(0, 10).map(w => `<span class="inline-block bg-rose-500/20 text-rose-300 border border-rose-500/30 px-1.5 py-0.5 rounded mr-1 mb-1 font-semibold">${w}</span>`).join('') + (missedWords.length > 10 ? `<span class="text-slate-500"> 외 ${missedWords.length - 10}단어</span>` : '');
         }
@@ -8460,7 +8651,7 @@ Constraints for aiScores:
           if (q10Badge) q10Badge.innerText = "⭐ Q10 규정: 질문 2회 방송 (해설지에서 번역 확인)";
           if (q10Btn) q10Btn.innerText = "Q10 질문 2회 듣기";
         } else if (idx === 0) {
-          if (q10Badge) q10Badge.innerText = "🎙️ Q8 시작 시 상황 나레이션 + 질문 연속 방송";
+          if (q10Badge) q10Badge.innerText = "Q8 시작 시 상황 나레이션 + 질문 연속 방송";
           if (q10Btn) q10Btn.innerText = "나레이션+Q8 듣기";
         } else {
           if (q10Badge) q10Badge.innerText = "해설지에서 나레이션·질문 번역 확인 가능";
@@ -8510,7 +8701,7 @@ Constraints for aiScores:
           const narText = (window.customPart4Data && window.customPart4Data.narration)
             ? window.customPart4Data.narration
             : PART4_DEFAULT_META.narration;
-          showToast("🔊 상황 나레이션 청취 후 Q8 질문이 이어집니다.");
+          showToast("상황 나레이션 청취 후 Q8 질문이 이어집니다.");
           speakSentence(null, narText, () => {
             setTimeout(() => {
               speakSentence(null, text);
@@ -8521,7 +8712,7 @@ Constraints for aiScores:
 
         // Q10 Official Rule: Read 2 times
         if (currentQuestionIndex === 2) {
-          showToast("🔊 Q10 공식 규정에 따라 질문을 2회 들려드립니다.");
+          showToast("Q10 공식 규정에 따라 질문을 2회 들려드립니다.");
           speakSentence(null, text, () => {
             setTimeout(() => {
               speakSentence(null, text);
@@ -8747,7 +8938,7 @@ Constraints for aiScores:
         part5: randomPart5 || baseSet.part5
       };
       applyVerifiedFullMockSet(selectedSet);
-      showToast(`📚 [${selectedSet.setName}] 기본 내장 문제(Part 5 랜덤 출제)가 적용되었습니다!`);
+      showToast(`[${selectedSet.setName}] 기본 내장 문제(Part 5 랜덤 출제)가 적용되었습니다!`);
     }
 
     let batchCooldownRemaining = 0;
@@ -8760,7 +8951,7 @@ Constraints for aiScores:
       const badge = document.getElementById('batchCooldownBadge');
       const timerText = document.getElementById('batchCooldownTimerText');
 
-      if (text) text.innerText = "구글 3.1 생성 중...";
+      if (text) text.innerText = "구글 3.5 생성 중...";
       if (btn) btn.disabled = true;
       if (badge) badge.classList.remove('hidden');
       if (timerText) timerText.innerText = formatTime(batchCooldownRemaining);
@@ -9014,8 +9205,8 @@ Return ONLY valid JSON:
   "question": "Full Q11 English prompt matching the archetype above",
   "options": ${archetype.id === "two_options" ? '["Option A", "Option B"]' : archetype.id === "three_options" ? '["Option A", "Option B", "Option C"]' : '[]'},
   "questionKo": "Q11 지문(및 선택지가 있는 경우 선택지 포함)의 자연스러운 한국어 번역",
-  "keyPoint": "이 문제 유형(${archetype.name})에서 첫 문장을 어떻게 이끌어 내야 하는지 초보자용 핵심 설명 (HTML <b> 강조 가능)",
-  "keyFormula": "👉 첫 문장 필승 공식: ...",
+  "keyPoint": "이 문제 유형(${archetype.name})에서 첫 문장을 어떻게 이끌어 내야 하는지 초보자용 핵심 설명 (HTML <b>강조 가능)",
+  "keyFormula": "첫 문장 필승 공식: ...",
   "posGuide": {
     "nouns": ["<b>명사1</b> (뜻)", "<b>명사2</b> (뜻)", "<b>명사3</b> (뜻)", "<b>명사4</b> (뜻)"],
     "verbs": ["<b>동사1</b> (뜻)", "<b>동사2</b> (뜻)", "<b>동사3</b> (뜻)", "<b>동사4</b> (뜻)"],
@@ -9045,13 +9236,13 @@ Return ONLY valid JSON:
       const text = document.getElementById('batchGenerateText');
 
       if (icon) icon.className = "fa-solid fa-circle-notch fa-spin text-amber-200";
-      if (text) text.innerText = "AI 3.1 생성 중...";
+      if (text) text.innerText = "AI 3.5 생성 중...";
       if (btn) btn.disabled = true;
 
       // 누르자마자 2분(120초) 쿨타임 시작 및 옆에 타이머 배지 표시
       startBatchCooldown(120);
 
-      showToast("구글 AI 3.1이 Part 1·3·4·5 전체 새 문제와 8단계 해설지를 실시간 생성 중입니다...");
+      showToast("구글 AI 3.5이 Part 1·3·4·5 전체 새 문제와 8단계 해설지를 실시간 생성 중입니다...");
 
       const randomTopics = [
         "공항 라운지/항공편, 온라인 쇼핑 습관, IT 컨퍼런스 일정, 대중교통 vs 자가용 출퇴근",
@@ -9129,7 +9320,7 @@ Return ONLY valid JSON:
         }
 
         const combinedAiSet = {
-          setName: "AI 3.1 실시간 생성 모의고사",
+          setName: "AI 3.5 실시간 생성 모의고사",
           part1: dataP1?.part1 || fallbackSet.part1,
           part2: fallbackSet.part2,
           part3: dataP3 || fallbackSet.part3,
@@ -9138,7 +9329,7 @@ Return ONLY valid JSON:
         };
 
         applyVerifiedFullMockSet(combinedAiSet);
-        showToast("[Google AI 3.1 생성 완료] Part 1·3·4·5 전체 지문·질문·표·8단계 해설지가 새롭게 생성되었습니다!");
+        showToast("[Google AI 3.5 생성 완료] Part 1·3·4·5 전체 지문·질문·표·8단계 해설지가 새롭게 생성되었습니다!");
       } catch (err) {
         console.error("AI Full Batch error:", err);
         const selectedMockSet = FULL_MOCK_SETS[currentFullSetIndex % FULL_MOCK_SETS.length];
@@ -9146,7 +9337,7 @@ Return ONLY valid JSON:
         applyVerifiedFullMockSet(selectedMockSet);
         showToast("일시적 통신 지연으로 예비 모의고사 세트가 적용되었습니다.");
       } finally {
-        if (text) text.innerText = "구글 3.1 AI 문제 생성기";
+        if (text) text.innerText = "구글 3.5 AI 문제 생성기";
         if (btn && batchCooldownRemaining <= 0) btn.disabled = false;
       }
     }
@@ -9703,9 +9894,9 @@ Return ONLY valid JSON:
       const ingScore = hasProgressiveVerb ? 15 : 0;
 
       if (hasProgressiveVerb) {
-        feedbackNotes.push(`✅ <b>현재진행형(-ing) 동작 묘사 달성 (+15점):</b> <code>${ingMatches.slice(0, 3).join(", ")}</code> 등 생동감 있는 동작 표현을 사용했습니다.`);
+        feedbackNotes.push(`<b>현재진행형(-ing) 동작 묘사 달성 (+15점):</b> <code>${ingMatches.slice(0, 3).join(", ")}</code> 등 생동감 있는 동작 표현을 사용했습니다.`);
       } else {
-        feedbackNotes.push(`❌ <b>현재진행형(-ing) 미사용 (0점 / -15점 손실):</b> 사진 속 인물의 동작이나 착장을 말할 때 <code>is wearing</code>, <code>are sitting</code>, <code>is holding</code> 등 <b>-ing 표현을 최소 1회 이상</b> 반드시 포함해야 합니다.`);
+        feedbackNotes.push(`<b>현재진행형(-ing) 미사용 (0점 / -15점 손실):</b> 사진 속 인물의 동작이나 착장을 말할 때 <code>is wearing</code>, <code>are sitting</code>, <code>is holding</code> 등 <b>-ing 표현을 최소 1회 이상</b> 반드시 포함해야 합니다.`);
       }
 
       const spatialPhrasesList = [
@@ -9720,13 +9911,13 @@ Return ONLY valid JSON:
 
       if (matchedSpatial.length >= 2) {
         spatialScore = 20;
-        feedbackNotes.push(`✅ <b>공간 전치사구 우수 (+20점 만점):</b> <code>${matchedSpatial.slice(0, 3).join(", ")}</code> 등 위치를 입체적으로 짚어주었습니다.`);
+        feedbackNotes.push(`<b>공간 전치사구 우수 (+20점 만점):</b> <code>${matchedSpatial.slice(0, 3).join(", ")}</code> 등 위치를 입체적으로 짚어주었습니다.`);
       } else if (matchedSpatial.length === 1) {
         spatialScore = 12;
-        feedbackNotes.push(`⚠️ <b>공간 전치사구 보통 (+12점 / 20점 만점):</b> <code>${matchedSpatial[0]}</code> 1개만 사용되었습니다. <code>in the background</code>, <code>next to</code>, <code>on the left</code> 등을 1개만 더 추가하면 +8점이 올라갑니다!`);
+        feedbackNotes.push(`<b>공간 전치사구 보통 (+12점 / 20점 만점):</b> <code>${matchedSpatial[0]}</code> 1개만 사용되었습니다. <code>in the background</code>, <code>next to</code>, <code>on the left</code> 등을 1개만 더 추가하면 +8점이 올라갑니다!`);
       } else {
         spatialScore = 4;
-        feedbackNotes.push(`❌ <b>공간 전치사구 부족 (+4점 / 고득점자와 16점 차이!):</b> <code>in front of</code>, <code>next to</code>, <code>on the table</code>, <code>in the background</code> 같은 위치 표현이 빠져 초보자(IL) 수준으로 채점되었습니다.`);
+        feedbackNotes.push(`<b>공간 전치사구 부족 (+4점 / 고득점자와 16점 차이!):</b> <code>in front of</code>, <code>next to</code>, <code>on the table</code>, <code>in the background</code> 같은 위치 표현이 빠져 초보자(IL) 수준으로 채점되었습니다.`);
       }
 
       const photoObj = (typeof PART2_PHOTO_BANK !== 'undefined' && PART2_PHOTO_BANK[currentPart2Index])
@@ -9751,13 +9942,13 @@ Return ONLY valid JSON:
       let keywordScore = 0;
       if (matchedPhotoWords.length >= 3) {
         keywordScore = 15;
-        feedbackNotes.push(`✅ <b>사진 속 실제 사물·배경 일치 (+15점):</b> <code>${matchedPhotoWords.slice(0, 5).join(", ")}</code> 등 사진의 핵심 요소를 정확히 묘사했습니다.`);
+        feedbackNotes.push(`<b>사진 속 실제 사물·배경 일치 (+15점):</b> <code>${matchedPhotoWords.slice(0, 5).join(", ")}</code> 등 사진의 핵심 요소를 정확히 묘사했습니다.`);
       } else if (matchedPhotoWords.length >= 1) {
         keywordScore = 8;
-        feedbackNotes.push(`⚠️ <b>사진 핵심 사물 언급 부족 (+8점 / 15점):</b> 사진 속 사물·배경 단어(<code>${photoKeyWords.slice(0, 5).join(", ")}</code> 등)를 3개 이상 구체적으로 말해 주세요.`);
+        feedbackNotes.push(`<b>사진 핵심 사물 언급 부족 (+8점 / 15점):</b> 사진 속 사물·배경 단어(<code>${photoKeyWords.slice(0, 5).join(", ")}</code> 등)를 3개 이상 구체적으로 말해 주세요.`);
       } else {
         keywordScore = 0;
-        feedbackNotes.push(`🚨 <b>사진 내용 불일치 경고 (0점):</b> 현재 화면의 사진 속 인물이나 사물 키워드가 전혀 언급되지 않았습니다. 암기한 만능 문장만 말하면 크게 감점됩니다!`);
+        feedbackNotes.push(`<b>사진 내용 불일치 경고 (0점):</b> 현재 화면의 사진 속 인물이나 사물 키워드가 전혀 언급되지 않았습니다. 암기한 만능 문장만 말하면 크게 감점됩니다!`);
       }
 
       return {
@@ -9840,13 +10031,13 @@ Return ONLY valid JSON:
           const ratio = matchedFc.length / Math.min(3, fc.q8Keywords.length);
           if (ratio >= 0.65 || matchedFc.length >= 2) {
             factScore = 25;
-            feedbackNotes.push(`✅ <b>[Q8 표 팩트체크 정확 (+25점)]</b> 핵심 정답 요소(<code>${matchedFc.join(", ")}</code>)를 정확히 말씀하셨습니다! (${fc.q8HintKo || "기본 정보 확인"})`);
+            feedbackNotes.push(`<b>[Q8 표 팩트체크 정확 (+25점)]</b> 핵심 정답 요소(<code>${matchedFc.join(", ")}</code>)를 정확히 말씀하셨습니다! (${fc.q8HintKo || "기본 정보 확인"})`);
           } else if (matchedFc.length === 1) {
             factScore = 13;
-            feedbackNotes.push(`⚠️ <b>[Q8 핵심 정보 일부 누락 (+13점 / 25점)]</b> <code>${matchedFc[0]}</code>은 확인되었으나, 나머지 핵심 정보(<b>${fc.q8HintKo || fc.q8Keywords.join(", ")}</b>)를 함께 말씀해 주세요.`);
+            feedbackNotes.push(`<b>[Q8 핵심 정보 일부 누락 (+13점 / 25점)]</b> <code>${matchedFc[0]}</code>은 확인되었으나, 나머지 핵심 정보(<b>${fc.q8HintKo || fc.q8Keywords.join(", ")}</b>)를 함께 말씀해 주세요.`);
           } else {
             factScore = 0;
-            feedbackNotes.push(`❌ <b>[Q8 핵심 정보 누락 감점 (0점)]</b> 표에서 묻는 핵심 정보(<b>${fc.q8HintKo || fc.q8Keywords.join(", ")}</b>)가 답변에서 확인되지 않았습니다.`);
+            feedbackNotes.push(`<b>[Q8 핵심 정보 누락 감점 (0점)]</b> 표에서 묻는 핵심 정보(<b>${fc.q8HintKo || fc.q8Keywords.join(", ")}</b>)가 답변에서 확인되지 않았습니다.`);
           }
         } else {
           let targetRow = rows[0];
@@ -9866,15 +10057,15 @@ Return ONLY valid JSON:
 
           if (timeOk && matchedKws.length >= 1 && speakerOk) {
             factScore = 25;
-            feedbackNotes.push(`✅ <b>[Q8 표 팩트체크 정확 (+25점)]</b> 표에 기재된 시간(<code>${targetRow.time}</code>)과 핵심 정보(<code>${targetRow.title}${targetRow.speaker ? ' / ' + targetRow.speaker : ''}</code>)를 정확히 말씀하셨습니다!`);
+            feedbackNotes.push(`<b>[Q8 표 팩트체크 정확 (+25점)]</b> 표에 기재된 시간(<code>${targetRow.time}</code>)과 핵심 정보(<code>${targetRow.title}${targetRow.speaker ? ' / ' + targetRow.speaker : ''}</code>)를 정확히 말씀하셨습니다!`);
           } else {
             if (!timeOk) {
-              feedbackNotes.push(`❌ <b>[Q8 시간 정보 누락·오류 감점]</b> 표에는 해당 세션 시간이 <b>${targetRow.time}</b>으로 적혀 있는데, 정확한 시작 시각 숫자를 말씀하지 않으셔서 감점되었습니다.`);
+              feedbackNotes.push(`<b>[Q8 시간 정보 누락·오류 감점]</b> 표에는 해당 세션 시간이 <b>${targetRow.time}</b>으로 적혀 있는데, 정확한 시작 시각 숫자를 말씀하지 않으셔서 감점되었습니다.`);
             } else {
               factScore += 12;
             }
             if (matchedKws.length === 0 || !speakerOk) {
-              feedbackNotes.push(`❌ <b>[Q8 주제/발표자 누락 감점]</b> 표에 적힌 핵심 정보(<b>${targetRow.title}${targetRow.speaker ? ', 발표자: ' + targetRow.speaker : ''}</b>)가 답변에서 확인되지 않아 감점되었습니다.`);
+              feedbackNotes.push(`<b>[Q8 주제/발표자 누락 감점]</b> 표에 적힌 핵심 정보(<b>${targetRow.title}${targetRow.speaker ? ', 발표자: ' + targetRow.speaker : ''}</b>)가 답변에서 확인되지 않아 감점되었습니다.`);
             } else {
               factScore += 10;
             }
@@ -9900,21 +10091,21 @@ Return ONLY valid JSON:
 
           if (mentionedCancelWord) {
             factScore = 25;
-            feedbackNotes.push(`✅ <b>[Q9 취소 일정 팩트체크 통과 (+25점)]</b> 표의 <b>${cancelledRow.time} (${cleanCancelledTitle})</b> 일정이 취소(<code>cancelled</code>)되었다는 핵심 사실을 정확히 짚어주셨습니다!`);
+            feedbackNotes.push(`<b>[Q9 취소 일정 팩트체크 통과 (+25점)]</b> 표의 <b>${cancelledRow.time} (${cleanCancelledTitle})</b> 일정이 취소(<code>cancelled</code>)되었다는 핵심 사실을 정확히 짚어주셨습니다!`);
           } else {
             factScore = 0;
-            feedbackNotes.push(`🚨 <b>[Q9 치명적 오답 감점 (-25점)]</b> 표에는 <b>${cancelledRow.time} '${cleanCancelledTitle}'</b> 세션에 <b>*CANCELLED*(취소됨)</b> 표시가 되어 있는데, 답변에서 취소되었다(<code>cancelled</code> / <code>cannot attend</code>)는 말을 하지 않거나 정상 진행된다고 답하셔서 크게 감점되었습니다!`);
+            feedbackNotes.push(`<b>[Q9 치명적 오답 감점 (-25점)]</b> 표에는 <b>${cancelledRow.time} '${cleanCancelledTitle}'</b> 세션에 <b>*CANCELLED*(취소됨)</b> 표시가 되어 있는데, 답변에서 취소되었다(<code>cancelled</code> / <code>cannot attend</code>)는 말을 하지 않거나 정상 진행된다고 답하셔서 크게 감점되었습니다!`);
           }
 
           if (mentionedApology && mentionedAlternative) {
             responseScore = 15;
-            feedbackNotes.push(`✅ <b>[Q9 사과 오프닝 & 대안 일정 안내 (+15점)]</b> 유감 표명(<code>sorry/unfortunately</code>)과 함께 대안 세션(<b>${altRow.time}</b>)까지 완벽히 안내하셨습니다.`);
+            feedbackNotes.push(`<b>[Q9 사과 오프닝 & 대안 일정 안내 (+15점)]</b> 유감 표명(<code>sorry/unfortunately</code>)과 함께 대안 세션(<b>${altRow.time}</b>)까지 완벽히 안내하셨습니다.`);
           } else if (mentionedApology || mentionedAlternative) {
             responseScore = 9;
-            feedbackNotes.push(`⚠️ <b>[Q9 대안 안내 보완 팁 (+9점 / 15점)]</b> 취소 사실 전달 후 <code>Instead, there is ~ at ${altRow.time}</code>으로 아랫줄 대안 일정을 함께 추천하면 만점을 받을 수 있습니다.`);
+            feedbackNotes.push(`<b>[Q9 대안 안내 보완 팁 (+9점 / 15점)]</b> 취소 사실 전달 후 <code>Instead, there is ~ at ${altRow.time}</code>으로 아랫줄 대안 일정을 함께 추천하면 만점을 받을 수 있습니다.`);
           } else {
             responseScore = 3;
-            feedbackNotes.push(`⚠️ <b>[Q9 비즈니스 사과 표현 누락]</b> Q9는 상대방의 예상을 정정하는 문제이므로 첫 문장을 <code>I'm sorry, but...</code>으로 시작하세요.`);
+            feedbackNotes.push(`<b>[Q9 비즈니스 사과 표현 누락]</b> Q9는 상대방의 예상을 정정하는 문제이므로 첫 문장을 <code>I'm sorry, but...</code>으로 시작하세요.`);
           }
         } else {
           const q9Kws = (fc && Array.isArray(fc.q9Keywords)) ? fc.q9Keywords : [];
@@ -9923,13 +10114,13 @@ Return ONLY valid JSON:
 
           if (matchedQ9.length >= 2 || (matchedQ9.length >= 1 && hasCorrectionOpening)) {
             factScore = 25;
-            feedbackNotes.push(`✅ <b>[Q9 최신 기출 함정 정정 통과 (+25점)]</b> 상대방의 착각/조건을 정확히 정정했습니다! (감지된 핵심어: <code>${matchedQ9.join(", ") || "정정 표현"}</code> · 정답 포인트: ${fc.q9CorrectionSummaryKo || "표의 실제 내용 정정"})`);
+            feedbackNotes.push(`<b>[Q9 최신 기출 함정 정정 통과 (+25점)]</b> 상대방의 착각/조건을 정확히 정정했습니다! (감지된 핵심어: <code>${matchedQ9.join(", ") || "정정 표현"}</code> · 정답 포인트: ${fc.q9CorrectionSummaryKo || "표의 실제 내용 정정"})`);
           } else if (matchedQ9.length === 1 || hasCorrectionOpening) {
             factScore = 12;
-            feedbackNotes.push(`⚠️ <b>[Q9 정정 디테일 부족 (+12점 / 25점)]</b> 정정 의도는 보였으나 핵심 팩트(<b>${fc.q9CorrectionSummaryKo || q9Kws.join(", ")}</b>)를 더 명확하게 언급해 주세요.`);
+            feedbackNotes.push(`<b>[Q9 정정 디테일 부족 (+12점 / 25점)]</b> 정정 의도는 보였으나 핵심 팩트(<b>${fc.q9CorrectionSummaryKo || q9Kws.join(", ")}</b>)를 더 명확하게 언급해 주세요.`);
           } else {
             factScore = 0;
-            feedbackNotes.push(`🚨 <b>[Q9 함정 정정 실패 (-25점)]</b> 질문의 함정을 놓쳤습니다! 핵심 정답: <b>${fc.q9CorrectionSummaryKo || q9Kws.join(", ")}</b> — <code>Actually, ...</code>로 정확히 바로잡아 주세요.`);
+            feedbackNotes.push(`<b>[Q9 함정 정정 실패 (-25점)]</b> 질문의 함정을 놓쳤습니다! 핵심 정답: <b>${fc.q9CorrectionSummaryKo || q9Kws.join(", ")}</b> — <code>Actually, ...</code>로 정확히 바로잡아 주세요.`);
           }
 
           responseScore = hasCorrectionOpening ? 15 : 6;
@@ -9961,16 +10152,16 @@ Return ONLY valid JSON:
 
         if (talkedAboutCancelledRow && !mentionedCancelWord) {
           factScore = 10;
-          feedbackNotes.push(`🚨 <b>[Q10 취소선 일정 혼동 감점]</b> 취소된 세션(<b>${cancelledRow.time}</b>)을 언급하실 때는 반드시 <code>was cancelled</code>라고 밝혀야 감점되지 않습니다!`);
+          feedbackNotes.push(`<b>[Q10 취소선 일정 혼동 감점]</b> 취소된 세션(<b>${cancelledRow.time}</b>)을 언급하실 때는 반드시 <code>was cancelled</code>라고 밝혀야 감점되지 않습니다!`);
         } else if (matchedRowCount >= 2) {
           factScore = 25;
-          feedbackNotes.push(`✅ <b>[Q10 조건 필터링 2개 항목 모두 팩트체크 완료 (+25점)]</b> 표에서 요구된 두 항목(${(fc && fc.q10HintKo) || "2개 세션/대상"})을 빠짐없이 정확하게 안내하셨습니다!`);
+          feedbackNotes.push(`<b>[Q10 조건 필터링 2개 항목 모두 팩트체크 완료 (+25점)]</b> 표에서 요구된 두 항목(${(fc && fc.q10HintKo) || "2개 세션/대상"})을 빠짐없이 정확하게 안내하셨습니다!`);
         } else if (matchedRowCount === 1) {
           factScore = 13;
-          feedbackNotes.push(`⚠️ <b>[Q10 항목 1개 누락 감점 (+13점 / 25점)]</b> Q10은 조건에 맞는 <b>2개 항목</b>(${(fc && fc.q10HintKo) || "표의 두 줄"})을 모두 말해야 만점인데, 1개만 확인되었습니다. <code>First, ~ Second, ~</code> 구조로 두 개를 모두 읽어주세요!`);
+          feedbackNotes.push(`<b>[Q10 항목 1개 누락 감점 (+13점 / 25점)]</b> Q10은 조건에 맞는 <b>2개 항목</b>(${(fc && fc.q10HintKo) || "표의 두 줄"})을 모두 말해야 만점인데, 1개만 확인되었습니다. <code>First, ~ Second, ~</code> 구조로 두 개를 모두 읽어주세요!`);
         } else {
           factScore = 0;
-          feedbackNotes.push(`❌ <b>[Q10 표 핵심 정보 미언급 (0점)]</b> 조건에 해당하는 항목(${(fc && fc.q10HintKo) || "표의 세션 시간과 제목"})이 답변에서 확인되지 않았습니다.`);
+          feedbackNotes.push(`<b>[Q10 표 핵심 정보 미언급 (0점)]</b> 조건에 해당하는 항목(${(fc && fc.q10HintKo) || "표의 세션 시간과 제목"})이 답변에서 확인되지 않았습니다.`);
         }
 
         const hasStructure = /\b(two|both|first|second|also|in addition|morning|afternoon|experience|candidate|session|class|workshop)\b/i.test(lower);
@@ -10227,8 +10418,8 @@ Return ONLY valid JSON:
         score6Task = Math.max(0, baseP1Task - missedPenalty);
         taskFeedbackHtmlList.push(
           missedCnt > 0
-            ? `📖 <b>Part 1 지문 원문 일치율 (${acc}%):</b> 기본 ${baseP1Task}점 - 누락/불인식 단어 ${missedCnt}개 감점(-${missedPenalty}점, 개당 -1점) = <b>${score6Task}점 / 40점</b>`
-            : `📖 <b>Part 1 지문 원문 일치율 (${acc}%):</b> 누락 단어 없음 (감점 0점) = <b>${score6Task}점 / 40점</b>`
+            ? `<b>Part 1 지문 원문 일치율 (${acc}%):</b> 기본 ${baseP1Task}점 - 누락/불인식 단어 ${missedCnt}개 감점(-${missedPenalty}점, 개당 -1점) = <b>${score6Task}점 / 40점</b>`
+            : `<b>Part 1 지문 원문 일치율 (${acc}%):</b> 누락 단어 없음 (감점 0점) = <b>${score6Task}점 / 40점</b>`
         );
       } else if (currentPart === 2) {
         const p2Task = evaluatePart2TaskFulfillment(sourceText);
@@ -10242,14 +10433,14 @@ Return ONLY valid JSON:
         if (hasConnector) p3TaskScore += 10;
         if (p3EvalResult && !p3EvalResult.hasContradiction) {
           p3TaskScore += 10;
-          taskFeedbackHtmlList.push(`✅ <b>Q5↔Q6↔Q7 답변 일관성 유지 (+10점):</b> 앞뒤 문항 간 입장 모순이 없습니다.`);
+          taskFeedbackHtmlList.push(`<b>Q5↔Q6↔Q7 답변 일관성 유지 (+10점):</b> 앞뒤 문항 간 입장 모순이 없습니다.`);
         } else if (p3EvalResult && p3EvalResult.hasContradiction) {
           p3TaskScore = Math.max(0, p3TaskScore - 15);
-          taskFeedbackHtmlList.push(`🚨 <b>문항 간 일관성 위배 감점 (-15점):</b> ${p3EvalResult.contradictionReason}`);
+          taskFeedbackHtmlList.push(`<b>문항 간 일관성 위배 감점 (-15점):</b> ${p3EvalResult.contradictionReason}`);
         }
         if (p3EvalResult && p3EvalResult.currentStance === "neutral" && words > 0) {
           p3TaskScore = Math.max(0, p3TaskScore - 10);
-          taskFeedbackHtmlList.push(`⚠️ <b>입장 표명 모호 (⚪중립 판정 -10점 감점):</b> 선호/비선호(like, prefer, enjoy 등) 입장이 명확하지 않아 -10점 감점되었습니다.`);
+          taskFeedbackHtmlList.push(`<b>입장 표명 모호 (중립 판정 -10점 감점):</b> 선호/비선호(like, prefer, enjoy 등) 입장이 명확하지 않아 -10점 감점되었습니다.`);
         }
         score6Task = Math.min(40, p3TaskScore);
       } else if (currentPart === 4) {
@@ -10271,13 +10462,13 @@ Return ONLY valid JSON:
         score6Task = (mentionedOption ? 15 : 4) + (hasTwoReasons ? 15 : 5) + (hasConclusion ? 10 : 2);
         taskFeedbackHtmlList.push(
           mentionedOption
-            ? `✅ <b>핵심 입장(동의/반대·선택) 명확히 제시 (+15점)</b>`
-            : `❌ <b>입장 표명 불분명 (+4점 / 15점):</b> 첫 문장에서 동의·반대(I agree/disagree) 또는 내 선택(I think/prefer)을 명확히 밝혀주세요.`
+            ? `<b>핵심 입장(동의/반대·선택) 명확히 제시 (+15점)</b>`
+            : `<b>입장 표명 불분명 (+4점 / 15점):</b> 첫 문장에서 동의·반대(I agree/disagree) 또는 내 선택(I think/prefer)을 명확히 밝혀주세요.`
         );
         taskFeedbackHtmlList.push(
           hasTwoReasons
-            ? `✅ <b>논리적 근거 연결어 사용 (+15점)</b>`
-            : `⚠️ <b>근거 연결어 부족 (+5점 / 15점):</b> <code>First, ~ Second, ~</code>로 두 가지 이유를 구분해 주세요.`
+            ? `<b>논리적 근거 연결어 사용 (+15점)</b>`
+            : `<b>근거 연결어 부족 (+5점 / 15점):</b> <code>First, ~ Second, ~</code>로 두 가지 이유를 구분해 주세요.`
         );
       }
 
@@ -10312,31 +10503,31 @@ Return ONLY valid JSON:
       if (finalScore >= 190) {
         levelBadge = `Advanced High (${finalScore}점)`;
         levelColor = "text-emerald-400";
-        advice = `🏆 <b>[최상위권 달성]</b> 문법·팩트체크를 모두 통과하고 <b>${finalScore}점(AH)</b>을 기록했습니다! 실전에서도 만점이 기대됩니다.`;
+        advice = `<b>[최상위권 달성]</b> 문법·팩트체크를 모두 통과하고 <b>${finalScore}점(AH)</b>을 기록했습니다! 실전에서도 만점이 기대됩니다.`;
       } else if (finalScore >= 175) {
         levelBadge = `Advanced Mid (${finalScore}점)`;
         levelColor = "text-indigo-400";
-        advice = `✨ <b>[고득점 AM 달성]</b> 문법 정확성과 파트 핵심 과업 수행이 매우 뛰어납니다. 아래 세부 감점 요인만 1개 보완하면 AH로 올라갑니다.`;
+        advice = `<b>[고득점 AM 달성]</b> 문법 정확성과 파트 핵심 과업 수행이 매우 뛰어납니다. 아래 세부 감점 요인만 1개 보완하면 AH로 올라갑니다.`;
       } else if (finalScore >= 160) {
         levelBadge = `Advanced Low (${finalScore}점)`;
         levelColor = "text-blue-400";
-        advice = `👍 <b>[목표 등급 AL 달성]</b> 대기업·공기업 가산점 최고 구간인 AL 등급입니다! 아래 6대 항목 채점표에서 감점된 영역을 확인해 보세요.`;
+        advice = `<b>[목표 등급 AL 달성]</b> 대기업·공기업 가산점 최고 구간인 AL 등급입니다! 아래 6대 항목 채점표에서 감점된 영역을 확인해 보세요.`;
       } else if (finalScore >= 140) {
         levelBadge = `Intermediate High (${finalScore}점)`;
         levelColor = "text-amber-300";
-        advice = `🌿 <b>[IH 등급 (${finalScore}점)]</b> 의사소통은 가능하나 <b>문법 오류(-${computedGrammarPenalty}점)</b> 또는 <b>복합 전치사·표 팩트 디테일</b>에서 점수가 깎였습니다.`;
+        advice = `<b>[IH 등급 (${finalScore}점)]</b> 의사소통은 가능하나 <b>문법 오류(-${computedGrammarPenalty}점)</b> 또는 <b>복합 전치사·표 팩트 디테일</b>에서 점수가 깎였습니다.`;
       } else if (finalScore >= 110) {
         levelBadge = `Intermediate Mid (${finalScore}점)`;
         levelColor = "text-amber-400";
-        advice = `⚠️ <b>[IM 등급 (${finalScore}점)]</b> 단어 수만 채우거나 단문 위주로 말하면 IM 구간(110~130점)에 머뭅니다. 아래 <b>파트 핵심 감점 사유</b>를 꼭 확인하세요!`;
+        advice = `<b>[IM 등급 (${finalScore}점)]</b> 단어 수만 채우거나 단문 위주로 말하면 IM 구간(110~130점)에 머뭅니다. 아래 <b>파트 핵심 감점 사유</b>를 꼭 확인하세요!`;
       } else if (finalScore >= 65) {
         levelBadge = `Intermediate Low (${finalScore}점)`;
         levelColor = "text-rose-400";
-        advice = `🚨 <b>[초보 IL 등급 (${finalScore}점)]</b> 문법 실수, 짧은 단문, 또는 핵심 필수 요소(-ing/공간전치사/표 정답) 누락으로 감점이 컸습니다.`;
+        advice = `<b>[초보 IL 등급 (${finalScore}점)]</b> 문법 실수, 짧은 단문, 또는 핵심 필수 요소(-ing/공간전치사/표 정답) 누락으로 감점이 컸습니다.`;
       } else {
         levelBadge = `Novice (${finalScore}점 / 최하위 구간)`;
         levelColor = "text-rose-500";
-        advice = `🚨 <b>[Novice 등급 (${finalScore}점)]</b> 침묵이 길었거나 동사 없는 단어 나열에 그쳤습니다. 아래 <b>[🌱 초보자 쉬운 문장 가이드]</b>의 1~3번 문장부터 소리 내어 읽어보세요!`;
+        advice = `<b>[Novice 등급 (${finalScore}점)]</b> 침묵이 길었거나 동사 없는 단어 나열에 그쳤습니다. 아래 <b>[초보자 쉬운 문장 가이드]</b>의 1~3번 문장부터 소리 내어 읽어보세요!`;
       }
 
       const levelEl = document.getElementById('metricPredictedLevel');
