@@ -11028,10 +11028,23 @@ Constraints for aiScores:
     ];
 
     function buildPart3Gemini31Prompt(chosenTheme) {
-      const p3Pool = PART3_REAL_EXAM_ARCHETYPES.filter(a => a.id !== window.lastPart3ArchetypeId);
-      const archetype = (p3Pool.length > 0 ? p3Pool : PART3_REAL_EXAM_ARCHETYPES)[
-        Math.floor(Math.random() * (p3Pool.length > 0 ? p3Pool.length : PART3_REAL_EXAM_ARCHETYPES.length))
-      ];
+      const isWildcard = Math.random() < 0.25;
+      let archetype;
+      if (isWildcard) {
+        archetype = {
+          id: "ai_wildcard_p3",
+          name: "AI 자율 창작 신유형 (25% 확률 · 최신 토익스피킹 예상 주제)",
+          instruction: `AI FREEFORM MODE: Invent a completely original, realistic 2025-2026 ETS TOEIC Speaking Part 3 telephone survey or interview topic that is NOT on the standard list (e.g., music concerts, home appliances, local libraries, pet care, weekend volunteering, online courses, public transit, museum visits, smartphone apps, etc.).
+- Q5 (15s): A clear basic question (when/where/what/who).
+- Q6 (15s): A frequency, preference, or short yes/no + reason question.
+- Q7 (30s): A deeper recommendation, 3-option choice, or most-important-factor question asking "Why?".`
+        };
+      } else {
+        const p3Pool = PART3_REAL_EXAM_ARCHETYPES.filter(a => a.id !== window.lastPart3ArchetypeId);
+        archetype = (p3Pool.length > 0 ? p3Pool : PART3_REAL_EXAM_ARCHETYPES)[
+          Math.floor(Math.random() * (p3Pool.length > 0 ? p3Pool.length : PART3_REAL_EXAM_ARCHETYPES.length))
+        ];
+      }
       window.lastPart3ArchetypeId = archetype.id;
 
       return `You are an ETS TOEIC Speaking Part 3 writer creating authentic 2025-2026 telephone survey questions.
@@ -11175,10 +11188,25 @@ Return ONLY valid JSON:
     ];
 
     function buildPart4Gemini31Prompt(chosenTheme) {
-      const p4Pool = PART4_REAL_EXAM_ARCHETYPES.filter(a => a.id !== window.lastPart4ArchetypeId);
-      const archetype = (p4Pool.length > 0 ? p4Pool : PART4_REAL_EXAM_ARCHETYPES)[
-        Math.floor(Math.random() * (p4Pool.length > 0 ? p4Pool.length : PART4_REAL_EXAM_ARCHETYPES.length))
-      ];
+      const isWildcard = Math.random() < 0.25;
+      let archetype;
+      if (isWildcard) {
+        archetype = {
+          id: "ai_wildcard_p4",
+          name: "AI 자율 창작 신유형 (25% 확률 · 최신 토익스피킹 예상 표/일정)",
+          q9Type: "wrong_time",
+          instruction: `AI FREEFORM MODE: Invent a completely original, realistic 2025-2026 ETS TOEIC Speaking Part 4 schedule/itinerary/event table (4 rows) on a fresh everyday or business topic (e.g., museum guided tour, hotel guest orientation, library community festival, volunteer orientation, university campus open house, company wellness day, flight/train tour itinerary).
+- Put date, venue, fee/deadline/special note neatly inside "tableDate".
+- Q8: Ask 2 direct facts from the table (e.g., date/venue/fee or first session time & speaker).
+- Q9: Caller has one realistic misconception (wrong time, wrong fee, wrong venue, cancelled/delayed item, or schedule conflict) -> must politely correct it using exact table facts.
+- Q10: Ask for ALL details about exactly 2 matching rows (by morning/afternoon, same speaker, or shared category).`
+        };
+      } else {
+        const p4Pool = PART4_REAL_EXAM_ARCHETYPES.filter(a => a.id !== window.lastPart4ArchetypeId);
+        archetype = (p4Pool.length > 0 ? p4Pool : PART4_REAL_EXAM_ARCHETYPES)[
+          Math.floor(Math.random() * (p4Pool.length > 0 ? p4Pool.length : PART4_REAL_EXAM_ARCHETYPES.length))
+        ];
+      }
       window.lastPart4ArchetypeId = archetype.id;
       return `You are an ETS TOEIC Speaking Part 4 test writer creating authentic 2025-2026 exam questions.
 General Theme Context: ${chosenTheme}
@@ -11330,10 +11358,16 @@ Return ONLY valid JSON:
         "실전·좋아하는 과목 (실용 과목보다 자신이 좋아하는 과목을 공부하는 게 더 중요한지 찬반)",
         "실전·좋은 매니저 (한 번에 많은 일 처리하기 vs 팀원 간 의견 충돌 해결하기)"
       ];
-      const topicPool = freshTopicsPool.filter(t => t !== window.lastPart5SubTopic);
-      const freshSubTopic = (topicPool.length > 0 ? topicPool : freshTopicsPool)[
-        Math.floor(Math.random() * (topicPool.length > 0 ? topicPool.length : freshTopicsPool.length))
-      ];
+      const isWildcardTopic = Math.random() < 0.25;
+      let freshSubTopic;
+      if (isWildcardTopic) {
+        freshSubTopic = "AI 자율 창작 신유형 (25% 확률 — 2025-2026 토익스피킹 Q11에 실제 출제될 만한 참신한 직장·교육·일상·사회·기술 주제를 AI가 직접 창작)";
+      } else {
+        const topicPool = freshTopicsPool.filter(t => t !== window.lastPart5SubTopic);
+        freshSubTopic = (topicPool.length > 0 ? topicPool : freshTopicsPool)[
+          Math.floor(Math.random() * (topicPool.length > 0 ? topicPool.length : freshTopicsPool.length))
+        ];
+      }
       window.lastPart5SubTopic = freshSubTopic;
 
       return `You are an ETS TOEIC Speaking Part 5 (Q11) test writer creating fresh, non-repetitive 2025-2026 exam questions.
