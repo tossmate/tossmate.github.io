@@ -158,7 +158,8 @@
     }
 
     /* Unified Official-Directions-style single layer for Answer Sheet Dock & Sub-boxes */
-    #answerSheetDockBar > button {
+    #answerSheetDockBar > button,
+    #simAiAskDockBar > button {
       background: rgba(255, 255, 255, 0.04) !important;
       border: 1px solid rgba(255, 255, 255, 0.1) !important;
       box-shadow: none !important;
@@ -166,6 +167,11 @@
     #answerSheetDockBar > button:hover {
       background: rgba(255, 255, 255, 0.08) !important;
       border-color: rgba(251, 191, 36, 0.35) !important;
+      box-shadow: none !important;
+    }
+    #simAiAskDockBar > button:hover {
+      background: rgba(255, 255, 255, 0.08) !important;
+      border-color: rgba(129, 140, 248, 0.45) !important;
       box-shadow: none !important;
     }
     #aiReportCard .grid > div,
@@ -658,6 +664,33 @@
           <div id="liveTranscriptDisplay" class="mt-2 pt-2 border-t border-white/10 min-h-[64px] max-h-44 overflow-y-auto text-sm font-sans text-slate-100 leading-relaxed custom-scroll">
             <span class="text-slate-400/80 italic">답변이 시작되고 영어로 말씀하시면 이곳에 실시간으로 타이핑됩니다.</span>
           </div>
+        </div>
+
+        <!-- SIMULATOR-WIDE AI Q&A BAR (ALL PARTS 1~5, Q1~Q11) -->
+        <div id="simAiAskDockBar" class="mt-3 space-y-2.5 text-left">
+          <button type="button" onclick="toggleSimulatorAiTray()" id="btnSimAiAskDock" class="w-full px-4 py-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition-all duration-200 flex items-center justify-between gap-3 text-left group cursor-pointer active:scale-[0.99]">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-lg bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center text-indigo-300 shrink-0">
+                <i class="fa-solid fa-wand-magic-sparkles text-sm"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span id="simAiPartBadge" class="px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-200 border border-indigo-400/35 text-[11px] font-extrabold tracking-wide">PART 1 · Q1 AI 코치</span>
+                  <span id="simAiToggleTitle" class="text-xs sm:text-sm font-extrabold text-white group-hover:text-indigo-200 transition truncate">
+                    실전 AI 질문하기 (현재 문제·내 발화 자동 연동)
+                  </span>
+                </div>
+                <p id="simAiSubDesc" class="text-[11px] text-slate-400 mt-0.5 truncate">
+                  녹음 전후 언제든 물어보세요. 내 답변이 맞는지, 문법·표현·발음 팁을 바로 알려드립니다.
+                </p>
+              </div>
+            </div>
+            <div class="px-3 py-1.5 rounded-lg bg-indigo-500/20 group-hover:bg-indigo-500/30 border border-indigo-400/35 text-indigo-200 text-xs font-bold shrink-0 flex items-center gap-1.5 transition">
+              <span id="simAiTogglePillText">AI 질문 열기</span>
+              <i id="simAiToggleChevron" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i>
+            </div>
+          </button>
+          <div id="simAiAskTrayHost"></div>
         </div>
 
         <!-- DEDICATED EASY-TO-CLICK ANSWER SHEET & EXPLANATION BAR (BELOW LIVE SPEECH BOX) -->
@@ -1725,11 +1758,18 @@
                 <div id="p4DetectedBadges" class="flex flex-wrap items-center gap-1.5"></div>
                 <div id="p4TopicSelectorPills" class="flex flex-wrap items-center gap-1"></div>
               </div>
-              <span class="text-[10px] text-slate-400">세부 조건을 눌러 맞춤 답변 6종을 전환하세요</span>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] text-slate-400 hidden sm:inline">세부 조건을 눌러 맞춤 답변 6종을 전환하세요</span>
+                <button type="button" id="btnP4ClassifierAiToggle" onclick="toggleP4ClassifierAiTray()" class="px-2.5 py-1 rounded-lg border border-indigo-400/45 bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 text-[11px] font-bold transition flex items-center gap-1">
+                  <i class="fa-solid fa-wand-magic-sparkles text-[9px]"></i>
+                  <span>AI 질문하기</span>
+                </button>
+              </div>
             </div>
             <div id="p4ActiveFactBanner" class="text-[11px] font-mono text-emerald-300 bg-emerald-500/10 border border-emerald-400/25 px-2.5 py-1 rounded-lg"></div>
             <p id="p4ActiveQuestionText" class="text-sm sm:text-base font-bold text-white leading-snug cursor-pointer hover:text-indigo-200 transition" onclick="playCurrentP4ClassifierQuestion()"></p>
             <p id="p4ActiveQuestionKo" class="text-xs text-slate-400"></p>
+            <div id="p4ClassifierAiTrayHost"></div>
           </div>
 
           <!-- Matched 6-Sentence Alternative Cards -->
@@ -1758,7 +1798,10 @@
             </div>
             <p class="text-xs text-slate-400 mt-1">주제와 입장을 고르면 <span class="text-amber-300 font-bold">노란색 주제</span>와 그에 딱 맞는 <span class="text-emerald-300 font-bold">맞춤 이유 카드</span>가 자동으로 바뀝니다. (기타 주제는 <b>만능</b> 선택)</p>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
+          <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+            <button type="button" id="btnP5AssemblerAiToggle" onclick="toggleP5AssemblerAiTray()" class="px-3 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-400/45 text-indigo-200 text-xs font-bold transition flex items-center gap-1.5">
+              <i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i><span>AI 질문하기</span>
+            </button>
             <button type="button" onclick="playAssembledPart5Script(true)" class="px-3 py-1.5 rounded-xl bg-red-500/20 hover:bg-red-500/35 border border-red-400/40 text-red-200 text-xs font-bold transition flex items-center gap-1.5">
               <i class="fa-solid fa-bolt text-[10px]"></i><span>핵심만 듣기</span>
             </button>
@@ -1793,6 +1836,7 @@
 
         <!-- Output Preview -->
         <div id="tplAssemblerOutput" class="p-4 rounded-2xl bg-slate-950/90 border border-white/10 text-sm text-white leading-relaxed space-y-2"></div>
+        <div id="p5AssemblerAiTrayHost"></div>
       </div>
 
     </div>
@@ -2776,7 +2820,376 @@
           player.load();
         }
       }
+      if (typeof syncSimulatorAiDockUI === 'function') syncSimulatorAiDockUI();
     }
+
+    /* =====================================================================
+       SIMULATOR-WIDE AI 질문하기 엔진 (Part 1~5, Q1~Q11 전체 연동)
+       ===================================================================== */
+    window.simAiOpen = false;
+    window.simAiStateByKey = {};
+
+    function getSimulatorAiState(partNum = currentPart, qIdx = currentQuestionIndex) {
+      const key = getQuestionStoreKey(partNum, qIdx);
+      if (!window.simAiStateByKey[key]) {
+        window.simAiStateByKey[key] = {
+          loading: false,
+          draft: "",
+          lastPrompt: "",
+          checkedSnapshot: "",
+          result: null,
+          error: "",
+          model: ""
+        };
+      }
+      return window.simAiStateByKey[key];
+    }
+
+    function getSimulatorCurrentTranscriptText() {
+      const manualInput = document.getElementById('manualTranscriptInput');
+      const rec = getQuestionResponseRecord(currentPart, currentQuestionIndex);
+      const val = (manualInput && manualInput.value.trim())
+        || (rec && rec.transcript && rec.transcript.trim())
+        || (liveTranscript && liveTranscript.trim())
+        || "";
+      return val;
+    }
+
+    function getSimulatorAiPresetsForPart(partNum) {
+      if (partNum === 1) {
+        return [
+          { label: "끊어읽기·강세", q: "이 Part 1 지문에서 자연스러운 끊어읽기(/) 위치와 강세를 줘야 할 핵심 단어들을 알려줘." },
+          { label: "어려운 발음 팁", q: "이 지문에서 한국인이 자주 틀리거나 뭉개기 쉬운 단어 발음과 연음 포인트를 짚어줘." },
+          { label: "나열 억양 체크", q: "이 지문에서 억양을 올리고 내려야 하는 구간(특히 A, B, and C 나열 부분)을 표시해 줘." },
+          { label: "내 낭독 피드백", q: "내가 읽은 스크립트를 원문과 비교해서 누락·오인식된 부분과 개선 포인트를 알려줘." }
+        ];
+      }
+      if (partNum === 2) {
+        return [
+          { label: "내 답변 맞나요?", q: "현재 사진 장면에 맞춰 내 답변이 문법·어휘·묘사 흐름상 맞는지 채점하고 어색한 부분을 고쳐줘." },
+          { label: "30초 핵심 묘사", q: "이 사진을 30초 안에 막힘없이 묘사할 때 꼭 넣어야 할 핵심 문장 3~4개를 초보자용으로 정리해 줘." },
+          { label: "동작·위치 표현", q: "이 사진 장면에 딱 맞는 쉬운 현재진행형 동작 표현과 위치 전치사 표현을 추천해 줘." },
+          { label: "고득점 업그레이드", q: "내 답변(또는 이 사진 묘사)을 토익스피킹 AL/AM 수준의 자연스러운 표현으로 업그레이드해 줘." }
+        ];
+      }
+      if (partNum === 3) {
+        return [
+          { label: "내 답변 맞나요?", q: "현재 질문에 대한 내 답변이 질문 의도에 맞고 문법·표현이 자연스러운지 평가해 줘." },
+          { label: "틀린 곳 체크", q: "내 답변에서 문법 오류(시제·관사·전치사·수일치)나 부자연스러운 표현을 정확히 찾아 고쳐줘." },
+          { label: "Q5~Q7 일관성 체크", q: "현재 저장된 Q5·Q6·Q7 답변 흐름에 앞뒤 모순이 없는지, 일관성과 완성도 면에서 점검해 줘." },
+          { label: "더 자연스럽게", q: "이 질문에 대해 15초~30초 안에 바로 말할 수 있는 자연스러운 원어민 추천 답변을 알려줘." }
+        ];
+      }
+      if (partNum === 4) {
+        return [
+          { label: "내 답변 맞나요?", q: "표 정보와 질문을 기준으로 내 답변이 사실과 일치하고 문법·전치사가 맞는지 검증해 줘." },
+          { label: "표 핵심 정보", q: "이 질문에 답할 때 표에서 절대 빼먹으면 안 되는 핵심 정보(시간·장소·강사·비용 등)를 콕 집어줘." },
+          { label: "함정·정정 포인트", q: "이 질문에서 취소·지연·비용·시간 착각 같은 함정이 있는지, 어떻게 정중히 정정해야 하는지 알려줘." },
+          { label: "전치사·시제 체크", q: "이 표 정보를 영어로 읽을 때 헷갈리기 쉬운 전치사(at/on/in/from~to)와 시제 표현을 정리해 줘." }
+        ];
+      }
+      return [
+        { label: "내 답변 맞나요?", q: "현재 Q11 질문에 대한 내 답변이 입장·근거·문법·논리 일관성 면에서 적절한지 평가해 줘." },
+        { label: "논리·문법 체크", q: "내 답변에서 문법 오류나 논리가 약한 부분을 짚고 자연스럽게 교정해 줘." },
+        { label: "구체적 예시 추가", q: "이 주제에서 60초를 채우기 위해 바로 덧붙일 수 있는 쉬운 구체적 예시(For example, ...) 2문장을 만들어줘." },
+        { label: "AL/AM 업그레이드", q: "이 주제(또는 내 답변)를 토익스피킹 AL/AM 고득점 수준으로 다듬은 핵심 표현을 추천해 줘." }
+      ];
+    }
+
+    function collectSimulatorAiContext() {
+      const partMeta = TOS_EXAM_STRUCTURE[currentPart] || TOS_EXAM_STRUCTURE[1];
+      const qMeta = partMeta.questions?.[currentQuestionIndex] || { qId: `Q${currentQuestionIndex + 1}`, respSec: 30 };
+      const userTranscript = getSimulatorCurrentTranscriptText();
+      let contextLines = [
+        `Part: Part ${currentPart} (${qMeta.qId}, Response Time: ${qMeta.respSec}s)`
+      ];
+      let snapshotKey = `p${currentPart}_q${currentQuestionIndex}||${userTranscript}`;
+
+      if (currentPart === 1) {
+        const qData = PART1_QUESTIONS_DATA[currentQuestionIndex] || PART1_QUESTIONS_DATA[0];
+        const passage = qData ? `${qData.sentence1} ${qData.sentence2} ${qData.sentence3} ${qData.sentence4}` : "";
+        contextLines.push(`Topic: ${qData?.topic || ""}`);
+        contextLines.push(`Official Reading Passage: "${passage}"`);
+        snapshotKey += `||${passage.slice(0, 40)}`;
+      } else if (currentPart === 2) {
+        const photo = PART2_PHOTO_BANK[currentPart2Index] || PART2_PHOTO_BANK[0];
+        const sceneSummary = (photo?.stepAnswers || []).slice(0, 5).map(s => s.text).join(" ");
+        contextLines.push(`Photo Title: ${photo?.title || ""}`);
+        contextLines.push(`Scene Keywords: ${(photo?.tags || []).join(", ")}`);
+        contextLines.push(`Reference Scene Description: "${sceneSummary}"`);
+        snapshotKey += `||${photo?.title || ""}`;
+      } else if (currentPart === 3) {
+        const scenario = window.customPart3Scenario || partMeta.scenario || "";
+        const defaultP3Questions = [
+          "What is your favorite restaurant in your town, and what kind of food do they serve there?",
+          "How often do you visit local parks or community centers in your neighborhood, and what do you do there?",
+          "If your new colleague has only one day to explore your town, which local attraction or activity would you recommend the most, and why?"
+        ];
+        const p3Questions = window.customPart3Questions || defaultP3Questions;
+        const curQ = p3Questions[currentQuestionIndex] || "";
+        contextLines.push(`Telephone Scenario: "${scenario}"`);
+        contextLines.push(`Current Question (${qMeta.qId}): "${curQ}"`);
+        const hist = [0, 1, 2]
+          .map(i => {
+            const t = (getQuestionResponseRecord(3, i).transcript || part3UserTranscripts[i] || "").trim();
+            return t ? `Q${5 + i}: "${t}"` : "";
+          })
+          .filter(Boolean);
+        if (hist.length > 0) {
+          contextLines.push(`Saved Q5~Q7 Transcripts: ${hist.join(" | ")}`);
+        }
+        snapshotKey += `||${curQ.slice(0, 40)}`;
+      } else if (currentPart === 4) {
+        const p4Data = window.customPart4Data;
+        const title = p4Data?.tableTitle || document.getElementById('p4TableTitle')?.innerText || "Annual Marketing Conference";
+        const dateNote = p4Data?.tableDate || document.getElementById('p4TableDate')?.innerText || "October 15, Room 302";
+        const narration = p4Data?.narration || PART4_DEFAULT_META.narration;
+        const questions = p4Data?.questions || PART4_DEFAULT_META.questions;
+        const curQ = questions[currentQuestionIndex] || "";
+        let rowsText = "";
+        if (p4Data && Array.isArray(p4Data.tableRows)) {
+          rowsText = p4Data.tableRows.map(r => `- ${r.time} | ${r.title}${r.speaker ? ` (Speaker: ${r.speaker})` : ""}${r.isCancelled ? " [CANCELLED]" : ""}`).join("\n");
+        } else {
+          rowsText = Array.from(document.querySelectorAll('#p4TableRows > div')).map(d => `- ${d.innerText.replace(/\s+/g, ' ').trim()}`).join("\n");
+        }
+        contextLines.push(`Table Title: ${title}`);
+        contextLines.push(`Date / Venue / Notes: ${dateNote}`);
+        contextLines.push(`Table Rows:\n${rowsText}`);
+        contextLines.push(`Caller Narration: "${narration}"`);
+        contextLines.push(`Current Question (${qMeta.qId}): "${curQ}"`);
+        snapshotKey += `||${title}||${curQ.slice(0, 40)}`;
+      } else if (currentPart === 5) {
+        const rawQ = window.customPart5Question || PART5_ANSWER_GUIDE.question;
+        const rawOpts = window.customPart5Options !== undefined ? window.customPart5Options : (PART5_ANSWER_GUIDE.options || []);
+        const cleanP5 = sanitizePart5QuestionAndOptions(rawQ, rawOpts);
+        contextLines.push(`Opinion Question (Q11): "${cleanP5.question}"`);
+        if (cleanP5.options.length >= 2) {
+          contextLines.push(`Options: ${cleanP5.options.join(" / ")}`);
+        }
+        snapshotKey += `||${cleanP5.question.slice(0, 40)}`;
+      }
+
+      contextLines.push(`Learner's Spoken/Typed Answer Script: ${userTranscript ? `"${userTranscript}"` : "(아직 녹음·입력된 답변 없음)"}`);
+
+      return {
+        qId: qMeta.qId,
+        userTranscript,
+        contextText: contextLines.join("\n"),
+        snapshotKey
+      };
+    }
+
+    function syncSimulatorAiDockUI() {
+      const partMeta = TOS_EXAM_STRUCTURE[currentPart] || TOS_EXAM_STRUCTURE[1];
+      const qMeta = partMeta.questions?.[currentQuestionIndex] || { qId: `Q${currentQuestionIndex + 1}` };
+      const badgeEl = document.getElementById('simAiPartBadge');
+      const pillTextEl = document.getElementById('simAiTogglePillText');
+      const chevronEl = document.getElementById('simAiToggleChevron');
+      const subDescEl = document.getElementById('simAiSubDesc');
+
+      if (badgeEl) badgeEl.innerText = `PART ${currentPart} · ${qMeta.qId} AI 코치`;
+      if (pillTextEl) pillTextEl.innerText = window.simAiOpen ? "AI 질문 접기" : "AI 질문 열기";
+      if (chevronEl) {
+        if (window.simAiOpen) chevronEl.classList.add('rotate-180');
+        else chevronEl.classList.remove('rotate-180');
+      }
+      if (subDescEl) {
+        const hasScript = Boolean(getSimulatorCurrentTranscriptText());
+        subDescEl.innerText = hasScript
+          ? `${qMeta.qId} 내 발화 스크립트가 감지되었습니다. 클릭해서 문법·내용·개선점을 바로 물어보세요.`
+          : `녹음 전후 언제든 물어보세요. ${qMeta.qId} 문제에 맞춰 문법·표현·전략을 바로 알려드립니다.`;
+      }
+      renderSimulatorAiTray();
+    }
+
+    function toggleSimulatorAiTray() {
+      window.simAiOpen = !window.simAiOpen;
+      syncSimulatorAiDockUI();
+      if (window.simAiOpen) {
+        setTimeout(() => {
+          const inp = document.getElementById('sim-ai-input');
+          if (inp) inp.focus();
+        }, 30);
+      }
+    }
+
+    function closeSimulatorAiTray() {
+      window.simAiOpen = false;
+      syncSimulatorAiDockUI();
+    }
+
+    function saveSimulatorAiDraft(val) {
+      const st = getSimulatorAiState(currentPart, currentQuestionIndex);
+      st.draft = val;
+    }
+
+    function renderSimulatorAiTray() {
+      const host = document.getElementById('simAiAskTrayHost');
+      if (!host) return;
+      if (!window.simAiOpen) {
+        host.innerHTML = "";
+        return;
+      }
+
+      const st = getSimulatorAiState(currentPart, currentQuestionIndex);
+      const ctx = collectSimulatorAiContext();
+      const presets = getSimulatorAiPresetsForPart(currentPart);
+      const changed = Boolean(st.result && st.checkedSnapshot && st.checkedSnapshot !== ctx.snapshotKey);
+
+      let resultHtml = "";
+      if (st.loading) {
+        resultHtml = `
+          <div class="p-3 rounded-xl bg-white/[0.04] border border-indigo-400/30 flex items-center gap-2 text-xs text-indigo-200">
+            <i class="fa-solid fa-circle-notch fa-spin text-indigo-300"></i>
+            <span>Google AI가 Part ${currentPart} (${ctx.qId}) 문제와 내 답변을 분석 중입니다...</span>
+          </div>
+        `;
+      } else if (st.error) {
+        resultHtml = `
+          <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-400/35 text-xs text-rose-200">
+            답변 생성 실패: ${escapeHtmlAttr(st.error)}
+          </div>
+        `;
+      } else if (st.result) {
+        const r = st.result;
+        const vRaw = String(r.verdict || "답변").trim();
+        let vCls = "bg-indigo-500/20 border-indigo-400/40 text-indigo-200";
+        if (/맞|자연|좋음|정확|OK/i.test(vRaw) && !/어색|틀|수정|보완/.test(vRaw)) {
+          vCls = "bg-emerald-500/20 border-emerald-400/50 text-emerald-200";
+        } else if (/수정|보완|애매|주의/.test(vRaw)) {
+          vCls = "bg-amber-500/20 border-amber-400/50 text-amber-200";
+        } else if (/틀|어색|오류|부자연|X/.test(vRaw)) {
+          vCls = "bg-rose-500/20 border-rose-400/50 text-rose-200";
+        }
+        const betterEn = String(r.betterEn || "").trim();
+        const betterKo = String(r.betterKo || "").trim();
+        const tipKo = String(r.tipKo || "").trim();
+
+        resultHtml = `
+          <div class="p-3 rounded-xl bg-white/[0.04] border border-white/10 space-y-2 text-left">
+            <div class="flex items-center justify-between flex-wrap gap-1.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded border text-[10px] font-black ${vCls}">${escapeHtmlAttr(vRaw)}</span>
+                ${st.lastPrompt ? `<span class="text-[10px] text-slate-400">질문: ${escapeHtmlAttr(st.lastPrompt)}</span>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${changed ? `<span class="text-[10px] text-amber-300 font-bold">문제·답변이 변경됨 (다시 질문 가능)</span>` : ''}
+                ${st.model ? `<span class="text-[10px] font-mono text-slate-400">${escapeHtmlAttr(st.model)}</span>` : ''}
+              </div>
+            </div>
+            <div class="text-xs text-slate-100 leading-relaxed whitespace-pre-line">${escapeHtmlAttr(r.answerKo || "")}</div>
+            ${betterEn ? `
+              <div data-tts="${escapeHtmlAttr(betterEn)}" onclick="speakSentence(null, this.dataset.tts)" class="p-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-indigo-400/30 cursor-pointer transition space-y-0.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-bold text-indigo-300">추천 표현 (클릭 시 원어민 발음 듣기)</span>
+                  <i class="fa-solid fa-volume-high text-[10px] text-indigo-300"></i>
+                </div>
+                <div class="text-xs font-bold text-white leading-snug">${escapeHtmlAttr(betterEn)}</div>
+                ${betterKo ? `<div class="text-[11px] text-slate-300 leading-snug">${escapeHtmlAttr(betterKo)}</div>` : ''}
+              </div>
+            ` : ''}
+            ${tipKo ? `<div class="text-[11px] text-amber-200/90 leading-snug"><span class="font-bold text-amber-300">실전 팁:</span> ${escapeHtmlAttr(tipKo)}</div>` : ''}
+          </div>
+        `;
+      }
+
+      const presetButtons = presets.map(p => `
+        <button type="button" data-q="${escapeHtmlAttr(p.q)}" onclick="askSimulatorAi(this.dataset.q)" ${st.loading ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-indigo-500/25 border border-white/10 hover:border-indigo-400/50 text-[11px] font-bold text-slate-200 hover:text-white transition disabled:opacity-50">${p.label}</button>
+      `).join('');
+
+      const scriptPill = ctx.userTranscript
+        ? `<span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 text-[10px] font-bold">내 발화 연동됨 (${countWords(ctx.userTranscript)}단어)</span>`
+        : `<span class="px-2 py-0.5 rounded bg-white/[0.05] border border-white/10 text-slate-300 text-[10px] font-semibold">녹음 전 · 문제 기준 질문 모드</span>`;
+
+      host.innerHTML = `
+        <div class="inline-picker-tray space-y-2.5 border-indigo-400/35">
+          <div class="flex items-center justify-between flex-wrap gap-1.5">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded bg-indigo-500/25 border border-indigo-400/45 text-indigo-200 text-[10px] font-black">Part ${currentPart} (${ctx.qId}) · AI 3.8 질문하기</span>
+              ${scriptPill}
+            </div>
+            <button type="button" onclick="closeSimulatorAiTray()" class="px-2 py-0.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-[10px] font-bold text-slate-300 hover:text-white transition">닫기</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">${presetButtons}</div>
+          <div class="flex items-center gap-1.5">
+            <input type="text" id="sim-ai-input" value="${escapeHtmlAttr(st.draft || '')}" oninput="saveSimulatorAiDraft(this.value)" onkeydown="if (event.key === 'Enter') { event.preventDefault(); askSimulatorAi(); }" placeholder="궁금한 점을 자유롭게 입력하세요 (예: 이렇게 말해도 맞나요? / 이 표현 다른 말로 바꾸면?)" class="flex-1 bg-slate-950/90 border border-white/15 focus:border-indigo-400 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 focus:outline-none transition">
+            <button type="button" onclick="askSimulatorAi()" ${st.loading ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:brightness-110 disabled:opacity-50 text-white text-xs font-extrabold transition shrink-0">질문</button>
+          </div>
+          ${resultHtml}
+        </div>
+      `;
+    }
+
+    async function askSimulatorAi(presetQuestion = null) {
+      if (!getActiveApiKey()) {
+        showToast("먼저 상단의 [무료 API키 설정]에서 본인의 Google Gemini API 키를 입력·인증해 주세요!");
+        openApiKeyModal();
+        return;
+      }
+
+      const targetPart = currentPart;
+      const targetQIdx = currentQuestionIndex;
+      const st = getSimulatorAiState(targetPart, targetQIdx);
+      if (st.loading) return;
+
+      const inputEl = document.getElementById('sim-ai-input');
+      const userQuestion = (presetQuestion || (inputEl ? inputEl.value : st.draft) || "").trim();
+      if (!userQuestion) {
+        showToast("AI에게 물어볼 내용을 입력하거나 위 빠른 질문 버튼을 눌러주세요.");
+        if (inputEl) inputEl.focus();
+        return;
+      }
+
+      const ctx = collectSimulatorAiContext();
+      st.draft = presetQuestion ? st.draft : userQuestion;
+      st.lastPrompt = userQuestion;
+      st.checkedSnapshot = ctx.snapshotKey;
+      st.loading = true;
+      st.error = "";
+      renderSimulatorAiTray();
+
+      const prompt = `You are a sharp, friendly ETS TOEIC Speaking coach assisting a Korean learner inside a live mock test simulator.
+
+Current Exam Context:
+${ctx.contextText}
+
+Learner's Question (Korean or English):
+"${userQuestion}"
+
+Instructions:
+1. Directly and candidly answer the learner's question in clear, concise Korean ("answerKo", 2~5 short sentences).
+   - If the learner asks whether their spoken/typed answer is right or wrong, evaluate grammar (tense, articles, prepositions, subject-verb agreement), relevance to the prompt/table/photo, and naturalness honestly.
+   - If no spoken script is recorded yet and they asked about "내 답변", politely note that no answer is recorded yet and give the best strategy/example for this exact question instead.
+   - For Part 4, always verify facts strictly against the Table Rows and Date/Venue/Notes.
+   - For Part 1, focus on chunking, stress, pronunciation, and listing intonation.
+2. Set "verdict" to one of: "맞음", "보완 필요", "어색함·오류", or "설명".
+3. Provide "betterEn" (1~2 natural, ready-to-speak English sentences tailored to this exact question; for Part 1, you may mark stress/chunking or key tricky phrase) and "betterKo" (natural Korean translation or pronunciation guide).
+4. Provide "tipKo" (1 concise Korean sentence with a practical ETS TOEIC Speaking tip).
+
+Return ONLY valid JSON:
+{
+  "verdict": "맞음",
+  "answerKo": "...",
+  "betterEn": "...",
+  "betterKo": "...",
+  "tipKo": "..."
+}`;
+
+      try {
+        const res = await runGeminiJsonWithModelPriority(prompt, { temperature: 0.35 });
+        st.result = res;
+        st.model = window.lastUsedGeminiModel || GEMINI_TEXT_MODEL_PRIORITY[0];
+      } catch (err) {
+        console.warn("Simulator AI Q&A error:", err);
+        st.error = formatShortGeminiError(err);
+      } finally {
+        st.loading = false;
+        if (currentPart === targetPart && currentQuestionIndex === targetQIdx) {
+          renderSimulatorAiTray();
+        }
+      }
+    }
+
 
     /* =====================================================================
        2. AUDIO & TTS ENGINE (Zero-Latency Preloaded Neural US Female Voice)
@@ -13452,7 +13865,219 @@ Return ONLY valid JSON:
           ${c1 ? `• 이유 1 (${c1.label}): ${c1.ko}` : ''} ${c2 ? `<br>• 이유 2 (${c2.label}): ${c2.ko}` : ''}
         </div>
       `;
+      if (window.p5AssemblerAiOpen) renderP5AssemblerAiTray();
     }
+    /* =====================================================================
+       PART 5 (60초 조립기) AI 질문하기 엔진
+       ===================================================================== */
+    window.p5AssemblerAiOpen = false;
+    window.p5AssemblerAiState = {
+      loading: false,
+      draft: "",
+      lastPrompt: "",
+      checkedScript: "",
+      result: null,
+      error: "",
+      model: ""
+    };
+
+    function syncP5AssemblerAiButtonStyle() {
+      const btn = document.getElementById('btnP5AssemblerAiToggle');
+      if (!btn) return;
+      if (window.p5AssemblerAiOpen) {
+        btn.className = "px-3 py-1.5 rounded-xl bg-indigo-500/35 border border-indigo-300 text-white text-xs font-bold transition flex items-center gap-1.5";
+      } else {
+        btn.className = "px-3 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-400/45 text-indigo-200 text-xs font-bold transition flex items-center gap-1.5";
+      }
+    }
+
+    function toggleP5AssemblerAiTray() {
+      window.p5AssemblerAiOpen = !window.p5AssemblerAiOpen;
+      syncP5AssemblerAiButtonStyle();
+      renderP5AssemblerAiTray();
+      if (window.p5AssemblerAiOpen) {
+        setTimeout(() => {
+          const inp = document.getElementById('p5-assembler-ai-input');
+          if (inp) inp.focus();
+        }, 30);
+      }
+    }
+
+    function closeP5AssemblerAiTray() {
+      window.p5AssemblerAiOpen = false;
+      syncP5AssemblerAiButtonStyle();
+      renderP5AssemblerAiTray();
+    }
+
+    function saveP5AssemblerAiDraft(val) {
+      window.p5AssemblerAiState.draft = val;
+    }
+
+    function renderP5AssemblerAiTray() {
+      const host = document.getElementById('p5AssemblerAiTrayHost');
+      if (!host) return;
+      if (!window.p5AssemblerAiOpen) {
+        host.innerHTML = "";
+        return;
+      }
+
+      const st = window.p5AssemblerAiState;
+      const curScript = getAssembledPart5Text(false);
+      const scriptChanged = Boolean(st.result && st.checkedScript && st.checkedScript !== curScript);
+
+      let resultHtml = "";
+      if (st.loading) {
+        resultHtml = `
+          <div class="p-3 rounded-xl bg-white/[0.04] border border-indigo-400/30 flex items-center gap-2 text-xs text-indigo-200">
+            <i class="fa-solid fa-circle-notch fa-spin text-indigo-300"></i>
+            <span>Google AI가 현재 조립된 60초 대본을 분석하고 답변을 작성 중입니다...</span>
+          </div>
+        `;
+      } else if (st.error) {
+        resultHtml = `
+          <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-400/35 text-xs text-rose-200">
+            답변 생성 실패: ${escapeHtmlAttr(st.error)}
+          </div>
+        `;
+      } else if (st.result) {
+        const r = st.result;
+        const vRaw = String(r.verdict || "답변").trim();
+        let vCls = "bg-indigo-500/20 border-indigo-400/40 text-indigo-200";
+        if (/맞|자연|좋음|정확|OK/i.test(vRaw) && !/어색|틀|수정|보완/.test(vRaw)) {
+          vCls = "bg-emerald-500/20 border-emerald-400/50 text-emerald-200";
+        } else if (/수정|보완|애매|주의/.test(vRaw)) {
+          vCls = "bg-amber-500/20 border-amber-400/50 text-amber-200";
+        } else if (/틀|어색|오류|부자연|X/.test(vRaw)) {
+          vCls = "bg-rose-500/20 border-rose-400/50 text-rose-200";
+        }
+        const betterEn = String(r.betterEn || "").trim();
+        const betterKo = String(r.betterKo || "").trim();
+        const tipKo = String(r.tipKo || "").trim();
+
+        resultHtml = `
+          <div class="p-3 rounded-xl bg-white/[0.04] border border-white/10 space-y-2 text-left">
+            <div class="flex items-center justify-between flex-wrap gap-1.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded border text-[10px] font-black ${vCls}">${escapeHtmlAttr(vRaw)}</span>
+                ${st.lastPrompt ? `<span class="text-[10px] text-slate-400">질문: ${escapeHtmlAttr(st.lastPrompt)}</span>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${scriptChanged ? `<span class="text-[10px] text-amber-300 font-bold">대본이 변경됨 (다시 질문 가능)</span>` : ''}
+                ${st.model ? `<span class="text-[10px] font-mono text-slate-400">${escapeHtmlAttr(st.model)}</span>` : ''}
+              </div>
+            </div>
+            <div class="text-xs text-slate-100 leading-relaxed whitespace-pre-line">${escapeHtmlAttr(r.answerKo || "")}</div>
+            ${betterEn ? `
+              <div data-tts="${escapeHtmlAttr(betterEn)}" onclick="speakSentence(null, this.dataset.tts)" class="p-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-indigo-400/30 cursor-pointer transition space-y-0.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-bold text-indigo-300">추천 표현 / 예시 (클릭 시 발음 듣기)</span>
+                  <i class="fa-solid fa-volume-high text-[10px] text-indigo-300"></i>
+                </div>
+                <div class="text-xs font-bold text-white leading-snug">${escapeHtmlAttr(betterEn)}</div>
+                ${betterKo ? `<div class="text-[11px] text-slate-300 leading-snug">${escapeHtmlAttr(betterKo)}</div>` : ''}
+              </div>
+            ` : ''}
+            ${tipKo ? `<div class="text-[11px] text-amber-200/90 leading-snug"><span class="font-bold text-amber-300">실전 팁:</span> ${escapeHtmlAttr(tipKo)}</div>` : ''}
+          </div>
+        `;
+      }
+
+      const presets = [
+        { label: "이 조합 맞나요?", q: "현재 선택한 주제·입장과 2개 이유 카드 조합이 논리적으로 맞고 자연스러운지 판단해 줘." },
+        { label: "어색한 곳 체크", q: "현재 조립된 60초 대본에서 주제와 안 어울리거나 문법·표현이 어색한 부분을 짚어줘." },
+        { label: "고득점 업그레이드", q: "현재 대본의 핵심 논리를 살려서 토익스피킹 AL/AM 고득점 수준으로 다듬은 자연스러운 문장을 추천해 줘." },
+        { label: "구체적 예시 추가", q: "현재 대본의 이유 카드에 바로 덧붙여 60초를 채울 수 있는 쉬운 구체적 예시(For example, ...) 1~2문장을 만들어줘." }
+      ];
+
+      const presetButtons = presets.map(p => `
+        <button type="button" data-q="${escapeHtmlAttr(p.q)}" onclick="askP5AssemblerAi(this.dataset.q)" ${st.loading ? 'disabled' : ''} class="px-2 py-1 rounded-lg bg-white/[0.05] hover:bg-indigo-500/25 border border-white/10 hover:border-indigo-400/50 text-[10px] font-bold text-slate-200 hover:text-white transition disabled:opacity-50">${p.label}</button>
+      `).join('');
+
+      host.innerHTML = `
+        <div class="inline-picker-tray space-y-2.5 border-indigo-400/35">
+          <div class="flex items-center justify-between flex-wrap gap-1.5">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded bg-indigo-500/25 border border-indigo-400/45 text-indigo-200 text-[10px] font-black">Part 5 · AI 3.8 질문하기</span>
+              <span class="text-[10px] text-slate-300">현재 조립한 60초 대본이 주제에 맞는지, 내 문장이 맞는지 자유롭게 물어보세요</span>
+            </div>
+            <button type="button" onclick="closeP5AssemblerAiTray()" class="px-2 py-0.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-[10px] font-bold text-slate-300 hover:text-white transition">닫기</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">${presetButtons}</div>
+          <div class="flex items-center gap-1.5">
+            <input type="text" id="p5-assembler-ai-input" value="${escapeHtmlAttr(st.draft || '')}" oninput="saveP5AssemblerAiDraft(this.value)" onkeydown="if (event.key === 'Enter') { event.preventDefault(); askP5AssemblerAi(); }" placeholder="직접 질문 입력 (예: 이 이유 카드가 질문에 맞나요? / 내가 만든 문장 체크해줘)" class="flex-1 bg-slate-950/90 border border-white/15 focus:border-indigo-400 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 focus:outline-none transition">
+            <button type="button" onclick="askP5AssemblerAi()" ${st.loading ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:brightness-110 disabled:opacity-50 text-white text-xs font-extrabold transition shrink-0">질문</button>
+          </div>
+          ${resultHtml}
+        </div>
+      `;
+    }
+
+    async function askP5AssemblerAi(presetQuestion = null) {
+      if (!getActiveApiKey()) {
+        showToast("먼저 상단의 [무료 API키 설정]에서 본인의 Google Gemini API 키를 입력·인증해 주세요!");
+        openApiKeyModal();
+        return;
+      }
+
+      const st = window.p5AssemblerAiState;
+      if (st.loading) return;
+
+      const inputEl = document.getElementById('p5-assembler-ai-input');
+      const userQuestion = (presetQuestion || (inputEl ? inputEl.value : st.draft) || "").trim();
+      if (!userQuestion) {
+        showToast("AI에게 물어볼 내용을 입력하거나 위 빠른 질문 버튼을 눌러주세요.");
+        if (inputEl) inputEl.focus();
+        return;
+      }
+
+      const activeTopic = getActiveTplAssemblerTopic();
+      const fullScript = getAssembledPart5Text(false);
+      const stanceMap = { agree: "동의 (Agree)", disagree: "반대 (Disagree)", choice: "선택형 (Choice)" };
+
+      st.draft = presetQuestion ? st.draft : userQuestion;
+      st.lastPrompt = userQuestion;
+      st.checkedScript = fullScript;
+      st.loading = true;
+      st.error = "";
+      renderP5AssemblerAiTray();
+
+      const prompt = `You are a friendly, sharp ETS TOEIC Speaking Part 5 (Q11, 60-second opinion) coach answering a Korean learner's question.
+
+Context:
+- Topic Label: ${activeTopic.label}
+- Official Prompt (if any): "${activeTopic.qEn || activeTopic.topicEn || activeTopic.label}"
+- Chosen Stance: ${stanceMap[window.tplAssemblerStance] || window.tplAssemblerStance}
+- Learner's Assembled 60-Second Script: "${fullScript}"
+- Learner's Question (Korean): "${userQuestion}"
+
+Instructions:
+1. Directly answer the learner's question in clear, concise Korean ("answerKo", 2~4 short sentences). Be candid: check whether the chosen reason cards actually fit the topic & stance logically, and catch any awkward grammar/collocations or off-topic risk.
+2. Set "verdict" to one of: "맞음", "보완 필요", "어색함·오류", or "설명".
+3. Provide "betterEn" (1~2 natural, ready-to-speak English sentences — e.g. an upgraded version, concrete example, or corrected phrasing directly relevant to the user's question) and "betterKo" (natural Korean translation).
+4. Provide "tipKo" (1 concise Korean sentence with a practical Part 5 60-second speaking tip).
+
+Return ONLY valid JSON:
+{
+  "verdict": "맞음",
+  "answerKo": "...",
+  "betterEn": "...",
+  "betterKo": "...",
+  "tipKo": "..."
+}`;
+
+      try {
+        const res = await runGeminiJsonWithModelPriority(prompt, { temperature: 0.35 });
+        st.result = res;
+        st.model = window.lastUsedGeminiModel || GEMINI_TEXT_MODEL_PRIORITY[0];
+      } catch (err) {
+        console.warn("Part 5 Assembler AI Q&A error:", err);
+        st.error = formatShortGeminiError(err);
+      } finally {
+        st.loading = false;
+        renderP5AssemblerAiTray();
+      }
+    }
+
 
     function filterTemplatePart(partKey) {
       window.currentTemplateFilter = partKey;
@@ -15086,6 +15711,229 @@ Return ONLY valid JSON:
       });
     }
 
+    window.q18EasyAiOpen = { cls: null, sheet: null };
+    window.q18EasyAiState = {};
+
+    function getQ18EasyAiState(scope, code) {
+      const key = `${scope}_${code}`;
+      if (!window.q18EasyAiState[key]) {
+        window.q18EasyAiState[key] = {
+          loading: false,
+          draft: "",
+          lastPrompt: "",
+          checkedSentence: "",
+          result: null,
+          error: "",
+          model: ""
+        };
+      }
+      return window.q18EasyAiState[key];
+    }
+
+    function saveQ18EasyAiDraft(scope, code, val) {
+      const st = getQ18EasyAiState(scope, code);
+      st.draft = val;
+    }
+
+    function toggleQ18EasyAiTray(scope, code) {
+      if (window.q18EasyAiOpen[scope] === code) {
+        window.q18EasyAiOpen[scope] = null;
+      } else {
+        window.q18EasyAiOpen[scope] = code;
+      }
+      if (scope === 'cls') {
+        rerenderClassifierEasyCard(code);
+      } else {
+        renderQ18Easy18SheetUI();
+      }
+      if (window.q18EasyAiOpen[scope] === code) {
+        setTimeout(() => {
+          const inp = document.getElementById(`q18-ai-input-${scope}-${code}`);
+          if (inp) inp.focus();
+        }, 30);
+      }
+    }
+
+    function closeQ18EasyAiTray(scope, code) {
+      window.q18EasyAiOpen[scope] = null;
+      if (scope === 'cls') {
+        rerenderClassifierEasyCard(code);
+      } else {
+        renderQ18Easy18SheetUI();
+      }
+    }
+
+    function buildQ18EasyAiTrayHtml(scope, code) {
+      if (window.q18EasyAiOpen[scope] !== code) return "";
+      const st = getQ18EasyAiState(scope, code);
+      const active = getQ18ActiveSlotWords(code);
+      const curSentence = active ? active.fullText : "";
+      const sentenceChanged = Boolean(st.result && st.checkedSentence && st.checkedSentence !== curSentence);
+
+      let resultHtml = "";
+      if (st.loading) {
+        resultHtml = `
+          <div class="p-3 rounded-xl bg-white/[0.04] border border-indigo-400/30 flex items-center gap-2 text-xs text-indigo-200">
+            <i class="fa-solid fa-circle-notch fa-spin text-indigo-300"></i>
+            <span>Google AI가 현재 문장을 분석하고 답변을 작성 중입니다...</span>
+          </div>
+        `;
+      } else if (st.error) {
+        resultHtml = `
+          <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-400/35 text-xs text-rose-200">
+            답변 생성 실패: ${escapeHtmlAttr(st.error)}
+          </div>
+        `;
+      } else if (st.result) {
+        const r = st.result;
+        const vRaw = String(r.verdict || "답변").trim();
+        let vCls = "bg-indigo-500/20 border-indigo-400/40 text-indigo-200";
+        if (/맞|자연|좋음|정확|OK/i.test(vRaw) && !/어색|틀|수정|보완/.test(vRaw)) {
+          vCls = "bg-emerald-500/20 border-emerald-400/50 text-emerald-200";
+        } else if (/수정|보완|애매|주의/.test(vRaw)) {
+          vCls = "bg-amber-500/20 border-amber-400/50 text-amber-200";
+        } else if (/틀|어색|오류|부자연|X/.test(vRaw)) {
+          vCls = "bg-rose-500/20 border-rose-400/50 text-rose-200";
+        }
+        const betterEn = String(r.betterEn || "").trim();
+        const betterKo = String(r.betterKo || "").trim();
+        const tipKo = String(r.tipKo || "").trim();
+
+        resultHtml = `
+          <div class="p-3 rounded-xl bg-white/[0.04] border border-white/10 space-y-2 text-left">
+            <div class="flex items-center justify-between flex-wrap gap-1.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded border text-[10px] font-black ${vCls}">${escapeHtmlAttr(vRaw)}</span>
+                ${st.lastPrompt ? `<span class="text-[10px] text-slate-400">질문: ${escapeHtmlAttr(st.lastPrompt)}</span>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${sentenceChanged ? `<span class="text-[10px] text-amber-300 font-bold">문장이 변경됨 (다시 질문 가능)</span>` : ''}
+                ${st.model ? `<span class="text-[10px] font-mono text-slate-400">${escapeHtmlAttr(st.model)}</span>` : ''}
+              </div>
+            </div>
+            <div class="text-xs text-slate-100 leading-relaxed whitespace-pre-line">${escapeHtmlAttr(r.answerKo || "")}</div>
+            ${betterEn ? `
+              <div data-tts="${escapeHtmlAttr(betterEn)}" onclick="event.stopPropagation(); speakSentence(null, this.dataset.tts)" class="p-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-indigo-400/30 cursor-pointer transition space-y-0.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-bold text-indigo-300">추천 표현 (클릭 시 발음 듣기)</span>
+                  <i class="fa-solid fa-volume-high text-[10px] text-indigo-300"></i>
+                </div>
+                <div class="text-xs font-bold text-white leading-snug">${escapeHtmlAttr(betterEn)}</div>
+                ${betterKo ? `<div class="text-[11px] text-slate-300 leading-snug">${escapeHtmlAttr(betterKo)}</div>` : ''}
+              </div>
+            ` : ''}
+            ${tipKo ? `<div class="text-[11px] text-amber-200/90 leading-snug"><span class="font-bold text-amber-300">실전 팁:</span> ${escapeHtmlAttr(tipKo)}</div>` : ''}
+          </div>
+        `;
+      }
+
+      const presets = [
+        { label: "이 조합 맞나요?", q: "현재 질문에 이 조합 문장이 문법·문맥상 맞고 자연스러운지 판단해 주고, 어색하면 고쳐줘." },
+        { label: "틀린 곳 체크", q: "이 문장에서 문법 오류나 부자연스러운 단어 조합이 있는지 짚어줘." },
+        { label: "더 자연스럽게", q: "이 문장의 뜻을 살리면서 토익스피킹 고득점(AL)으로 더 자연스럽게 바꾼 표현을 알려줘." },
+        { label: "왜 이렇게 써요?", q: "이 문장의 문법 구조와 핵심 표현(시제·전치사·어순)을 초보자 눈높이로 쉽게 설명해줘." }
+      ];
+
+      const presetButtons = presets.map(p => `
+        <button type="button" data-q="${escapeHtmlAttr(p.q)}" onclick="event.stopPropagation(); askQ18EasyFormulaAi('${scope}', '${code}', this.dataset.q)" ${st.loading ? 'disabled' : ''} class="px-2 py-1 rounded-lg bg-white/[0.05] hover:bg-indigo-500/25 border border-white/10 hover:border-indigo-400/50 text-[10px] font-bold text-slate-200 hover:text-white transition disabled:opacity-50">${p.label}</button>
+      `).join('');
+
+      return `
+        <div onclick="event.stopPropagation()" class="inline-picker-tray mt-2 space-y-2.5 border-indigo-400/35">
+          <div class="flex items-center justify-between flex-wrap gap-1.5">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded bg-indigo-500/25 border border-indigo-400/45 text-indigo-200 text-[10px] font-black">AI 3.8 질문하기</span>
+              <span class="text-[10px] text-slate-300">현재 조합 문장이 맞는지, 다른 표현은 어떤지 자유롭게 물어보세요</span>
+            </div>
+            <button type="button" onclick="event.stopPropagation(); closeQ18EasyAiTray('${scope}', '${code}')" class="px-2 py-0.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-[10px] font-bold text-slate-300 hover:text-white transition">닫기</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">${presetButtons}</div>
+          <div class="flex items-center gap-1.5">
+            <input type="text" id="q18-ai-input-${scope}-${code}" value="${escapeHtmlAttr(st.draft || '')}" oninput="saveQ18EasyAiDraft('${scope}', '${code}', this.value)" onkeydown="event.stopPropagation(); if (event.key === 'Enter') { event.preventDefault(); askQ18EasyFormulaAi('${scope}', '${code}'); }" placeholder="직접 질문 입력 (예: 이거 질문에 맞나요? / go there 대신 visit 써도 되나요?)" class="flex-1 bg-slate-950/90 border border-white/15 focus:border-indigo-400 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 focus:outline-none transition">
+            <button type="button" onclick="event.stopPropagation(); askQ18EasyFormulaAi('${scope}', '${code}')" ${st.loading ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:brightness-110 disabled:opacity-50 text-white text-xs font-extrabold transition shrink-0">질문</button>
+          </div>
+          ${resultHtml}
+        </div>
+      `;
+    }
+
+    async function askQ18EasyFormulaAi(scope, code, presetQuestion = null) {
+      if (!getActiveApiKey()) {
+        showToast("먼저 상단의 [무료 API키 설정]에서 본인의 Google Gemini API 키를 입력·인증해 주세요!");
+        openApiKeyModal();
+        return;
+      }
+
+      const st = getQ18EasyAiState(scope, code);
+      if (st.loading) return;
+
+      const inputEl = document.getElementById(`q18-ai-input-${scope}-${code}`);
+      const userQuestion = (presetQuestion || (inputEl ? inputEl.value : st.draft) || "").trim();
+      if (!userQuestion) {
+        showToast("AI에게 물어볼 내용을 입력하거나 위 빠른 질문 버튼을 눌러주세요.");
+        if (inputEl) inputEl.focus();
+        return;
+      }
+
+      const active = getQ18ActiveSlotWords(code);
+      const tMeta = Q18_TYPES.find(t => t.code === code);
+      const typeLabel = tMeta ? `${tMeta.code} ${tMeta.labelKo} (${tMeta.triggerEn})` : code;
+      const activeExamQ = scope === 'cls'
+        ? (window.q18CurrentQuestion || "")
+        : (Q18_TOPIC_PRESETS[code]?.[0]?.q || "");
+
+      st.draft = presetQuestion ? st.draft : userQuestion;
+      st.lastPrompt = userQuestion;
+      st.checkedSentence = active.fullText;
+      st.loading = true;
+      st.error = "";
+
+      if (scope === 'cls') {
+        rerenderClassifierEasyCard(code);
+      } else {
+        renderQ18Easy18SheetUI();
+      }
+
+      const prompt = `You are a friendly, sharp ETS TOEIC Speaking coach answering a Korean learner's quick question about a Part 3 response sentence.
+
+Context:
+- Question Type: ${typeLabel}
+- TOEIC Speaking Question: "${activeExamQ}"
+- Learner's Assembled Answer Sentence: "${active.fullText}" (Core part: "${active.coreText}")
+- Learner's Question (Korean): "${userQuestion}"
+
+Instructions:
+1. Directly answer the learner's question in clear, concise Korean ("answerKo", 2~4 short sentences). Be candid: if the slot combination is awkward, mismatched with the question, or has a grammar error (e.g. tense mismatch, missing article/preposition, unnatural verb+noun collocation), say so clearly! If it works well for TOEIC Speaking, confirm it clearly.
+2. Set "verdict" to one of: "맞음", "보완 필요", "어색함·오류", or "설명" (use "설명" if they only asked for grammar/nuance explanation rather than right/wrong check).
+3. Provide "betterEn" (one natural, ready-to-speak English sentence suitable for this question; if the learner's sentence is already great, provide an upgraded AL-level version or keep it clean) and "betterKo" (natural Korean translation).
+4. Provide "tipKo" (1 concise Korean sentence with a practical TOEIC Speaking tip).
+
+Return ONLY valid JSON:
+{
+  "verdict": "맞음",
+  "answerKo": "...",
+  "betterEn": "...",
+  "betterKo": "...",
+  "tipKo": "..."
+}`;
+
+      try {
+        const res = await runGeminiJsonWithModelPriority(prompt, { temperature: 0.35 });
+        st.result = res;
+        st.model = window.lastUsedGeminiModel || GEMINI_TEXT_MODEL_PRIORITY[0];
+      } catch (err) {
+        console.warn("Q18 Easy Formula AI Q&A error:", err);
+        st.error = formatShortGeminiError(err);
+      } finally {
+        st.loading = false;
+        if (scope === 'cls') {
+          rerenderClassifierEasyCard(code);
+        } else {
+          renderQ18Easy18SheetUI();
+        }
+      }
+    }
+
     function buildQ18ClassifierEasyCardHtml(code) {
       const f = Q18_EASY_FORMULAS[code];
       const active = f ? getQ18ActiveSlotWords(code) : null;
@@ -15093,6 +15941,7 @@ Return ONLY valid JSON:
       loadLocalKoCacheOnce();
       const cachedKo = p5TranslationCache.get(active.fullText) || '번역 불러오는 중...';
       const openSlot = getOpenPickerSlot('cls', code);
+      const isAiOpen = window.q18EasyAiOpen.cls === code;
       return `
         <div id="q18-easy-card-cls-${code}" class="tpl-card p-3.5 rounded-2xl bg-slate-950/90 border border-white/10 hover:bg-white/[0.08] transition cursor-pointer space-y-2" data-tts="${escapeHtmlAttr(active.fullText)}" onclick="speakSentence(null, this.dataset.tts)">
           <div class="flex items-center justify-between flex-wrap gap-2">
@@ -15101,6 +15950,7 @@ Return ONLY valid JSON:
               <span class="text-[11px] text-cyan-200/90 font-semibold">하늘색 단어·점선 문장을 누르면 바로 선택지 표시</span>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="event.stopPropagation(); toggleQ18EasyAiTray('cls', '${code}')" class="px-2 py-0.5 rounded border text-[10px] font-bold transition flex items-center gap-1 ${isAiOpen ? 'bg-indigo-500/35 border-indigo-300 text-white' : 'bg-indigo-500/20 hover:bg-indigo-500/35 border-indigo-400/45 text-indigo-200'}"><i class="fa-solid fa-wand-magic-sparkles text-[9px]"></i>AI 질문하기</button>
               <button type="button" data-tts="${escapeHtmlAttr(active.coreText)}" onclick="event.stopPropagation(); speakSentence(null, this.dataset.tts)" class="px-2 py-0.5 rounded bg-red-500/20 hover:bg-red-500/35 border border-red-400/40 text-red-200 text-[10px] font-bold transition">핵심만</button>
               <span class="px-2 py-0.5 rounded bg-brand-600/80 text-white text-[10px] font-bold flex items-center gap-1"><i class="fa-solid fa-volume-high text-[9px]"></i>전체 듣기</span>
             </div>
@@ -15108,6 +15958,7 @@ Return ONLY valid JSON:
           <div class="text-xs sm:text-sm text-white leading-relaxed">${buildQ18EasyFormulaHtml(code, 'cls')}</div>
           <div class="text-[11px] text-slate-300"><span data-q18-easy-ko="${code}">${cachedKo}</span>${f.tip ? ` <span class="text-amber-300/90">(${f.tip})</span>` : ''}</div>
           ${openSlot ? buildInlineSlotTrayHtml('cls', code, openSlot) : ''}
+          ${isAiOpen ? buildQ18EasyAiTrayHtml('cls', code) : ''}
         </div>
       `;
     }
@@ -15122,9 +15973,10 @@ Return ONLY valid JSON:
         if (!f) return '';
         const active = getQ18ActiveSlotWords(t.code);
         const openSlot = getOpenPickerSlot('sheet', t.code);
+        const isAiOpen = window.q18EasyAiOpen.sheet === t.code;
         const cachedKo = p5TranslationCache.get(active.fullText) || '번역 불러오는 중...';
         return `
-          <div id="q18-easy-card-sheet-${t.code}" class="tpl-card p-3.5 rounded-2xl space-y-2 ${openSlot ? 'border-cyan-400/55 ring-1 ring-cyan-400/30' : 'hover:border-amber-400/50'} transition cursor-pointer" data-tts="${escapeHtmlAttr(active.fullText)}" onclick="speakSentence(null, this.dataset.tts)">
+          <div id="q18-easy-card-sheet-${t.code}" class="tpl-card p-3.5 rounded-2xl space-y-2 ${openSlot || isAiOpen ? 'border-cyan-400/55 ring-1 ring-cyan-400/30' : 'hover:border-amber-400/50'} transition cursor-pointer" data-tts="${escapeHtmlAttr(active.fullText)}" onclick="speakSentence(null, this.dataset.tts)">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 font-mono text-[10px] font-black">${t.code}</span>
@@ -15132,6 +15984,7 @@ Return ONLY valid JSON:
                 <span class="text-[11px] text-amber-300 font-semibold">(${t.triggerEn})</span>
               </div>
               <div class="flex items-center gap-1 shrink-0">
+                <button type="button" onclick="event.stopPropagation(); toggleQ18EasyAiTray('sheet', '${t.code}')" class="px-2 py-0.5 rounded border text-[10px] font-bold transition flex items-center gap-1 ${isAiOpen ? 'bg-indigo-500/35 border-indigo-300 text-white' : 'bg-indigo-500/20 hover:bg-indigo-500/35 border-indigo-400/45 text-indigo-200'}"><i class="fa-solid fa-wand-magic-sparkles text-[9px]"></i>AI 질문</button>
                 <button type="button" onclick="event.stopPropagation(); switchP3HubTab('classifier'); selectQ18TypeManually('${t.code}');" class="px-2 py-0.5 rounded bg-white/[0.06] hover:bg-indigo-500/30 border border-white/10 text-[10px] font-bold text-slate-200 transition">6종 보기</button>
                 <span class="px-1.5 py-0.5 rounded bg-white/[0.06] text-indigo-200 text-[10px]"><i class="fa-solid fa-volume-high text-[9px]"></i></span>
               </div>
@@ -15139,6 +15992,7 @@ Return ONLY valid JSON:
             <div class="text-xs sm:text-sm text-white leading-relaxed">${buildQ18EasyFormulaHtml(t.code, 'sheet')}</div>
             <div class="text-[11px] text-slate-400 leading-snug"><span data-q18-easy-ko="${t.code}">${cachedKo}</span>${f.tip ? ` <span class="text-amber-300/90">(${f.tip})</span>` : ''}</div>
             ${openSlot ? buildInlineSlotTrayHtml('sheet', t.code, openSlot) : ''}
+            ${isAiOpen ? buildQ18EasyAiTrayHtml('sheet', t.code) : ''}
           </div>
         `;
       }).join('');
@@ -15882,11 +16736,19 @@ Return ONLY valid JSON:
 
       if (altAreaEl && fallbackPreset) {
         const altsFormatted = fallbackPreset.alts.map(formatP4AltObj);
+        window.p4CurrentContextMeta = {
+          typeLabel: `${primaryType.code} ${primaryType.labelKo} (${primaryType.triggerEn})`,
+          group: primaryType.group || "search",
+          topic: (matchedPreset || fallbackPreset).topic || "",
+          fact: (matchedPreset && matchedPreset.fact) ? matchedPreset.fact : (fallbackPreset.fact || ""),
+          fastAnswer: altsFormatted[0]?.full || ""
+        };
         const headerLabel = matchedPreset
           ? `${primaryType.labelKo} · [${matchedPreset.topic}] 맞춤 답변 템플릿 (6종)`
           : `${primaryType.labelKo} · 대표 [${fallbackPreset.topic}] 답변 템플릿 (6종)`;
         altAreaEl.innerHTML = renderP4AltCardsBlock(primaryType.code, headerLabel, altsFormatted, primaryType.group === "verify");
       }
+      if (window.p4ClassifierAiOpen) renderP4ClassifierAiTray();
 
       const activeCodes = new Set(types.map(t => t.code));
       document.querySelectorAll('.p4-type-pill').forEach(btn => {
@@ -15900,6 +16762,220 @@ Return ONLY valid JSON:
           btn.classList.add('bg-slate-800', 'text-slate-300', 'border-white/10');
         }
       });
+    }
+
+
+    /* =====================================================================
+       PART 4 (16유형 검색·검증) AI 질문하기 엔진
+       ===================================================================== */
+    window.p4ClassifierAiOpen = false;
+    window.p4CurrentContextMeta = { typeLabel: "", group: "search", topic: "", fact: "", fastAnswer: "" };
+    window.p4ClassifierAiState = {
+      loading: false,
+      draft: "",
+      lastPrompt: "",
+      checkedKey: "",
+      result: null,
+      error: "",
+      model: ""
+    };
+
+    function syncP4ClassifierAiButtonStyle() {
+      const btn = document.getElementById('btnP4ClassifierAiToggle');
+      if (!btn) return;
+      if (window.p4ClassifierAiOpen) {
+        btn.className = "px-2.5 py-1 rounded-lg border border-indigo-300 bg-indigo-500/35 text-white text-[11px] font-bold transition flex items-center gap-1";
+      } else {
+        btn.className = "px-2.5 py-1 rounded-lg border border-indigo-400/45 bg-indigo-500/20 hover:bg-indigo-500/35 text-indigo-200 text-[11px] font-bold transition flex items-center gap-1";
+      }
+    }
+
+    function toggleP4ClassifierAiTray() {
+      window.p4ClassifierAiOpen = !window.p4ClassifierAiOpen;
+      syncP4ClassifierAiButtonStyle();
+      renderP4ClassifierAiTray();
+      if (window.p4ClassifierAiOpen) {
+        setTimeout(() => {
+          const inp = document.getElementById('p4-classifier-ai-input');
+          if (inp) inp.focus();
+        }, 30);
+      }
+    }
+
+    function closeP4ClassifierAiTray() {
+      window.p4ClassifierAiOpen = false;
+      syncP4ClassifierAiButtonStyle();
+      renderP4ClassifierAiTray();
+    }
+
+    function saveP4ClassifierAiDraft(val) {
+      window.p4ClassifierAiState.draft = val;
+    }
+
+    function renderP4ClassifierAiTray() {
+      const host = document.getElementById('p4ClassifierAiTrayHost');
+      if (!host) return;
+      if (!window.p4ClassifierAiOpen) {
+        host.innerHTML = "";
+        return;
+      }
+
+      const st = window.p4ClassifierAiState;
+      const curKey = `${window.p4CurrentQuestion || ""}||${window.p4CurrentContextMeta.fact || ""}`;
+      const contextChanged = Boolean(st.result && st.checkedKey && st.checkedKey !== curKey);
+
+      let resultHtml = "";
+      if (st.loading) {
+        resultHtml = `
+          <div class="p-3 rounded-xl bg-white/[0.04] border border-indigo-400/30 flex items-center gap-2 text-xs text-indigo-200">
+            <i class="fa-solid fa-circle-notch fa-spin text-indigo-300"></i>
+            <span>Google AI가 현재 표 정보와 질문을 분석해 답변을 작성 중입니다...</span>
+          </div>
+        `;
+      } else if (st.error) {
+        resultHtml = `
+          <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-400/35 text-xs text-rose-200">
+            답변 생성 실패: ${escapeHtmlAttr(st.error)}
+          </div>
+        `;
+      } else if (st.result) {
+        const r = st.result;
+        const vRaw = String(r.verdict || "답변").trim();
+        let vCls = "bg-indigo-500/20 border-indigo-400/40 text-indigo-200";
+        if (/맞|자연|좋음|정확|OK/i.test(vRaw) && !/어색|틀|수정|보완/.test(vRaw)) {
+          vCls = "bg-emerald-500/20 border-emerald-400/50 text-emerald-200";
+        } else if (/수정|보완|애매|주의/.test(vRaw)) {
+          vCls = "bg-amber-500/20 border-amber-400/50 text-amber-200";
+        } else if (/틀|어색|오류|부자연|X/.test(vRaw)) {
+          vCls = "bg-rose-500/20 border-rose-400/50 text-rose-200";
+        }
+        const betterEn = String(r.betterEn || "").trim();
+        const betterKo = String(r.betterKo || "").trim();
+        const tipKo = String(r.tipKo || "").trim();
+
+        resultHtml = `
+          <div class="p-3 rounded-xl bg-white/[0.04] border border-white/10 space-y-2 text-left">
+            <div class="flex items-center justify-between flex-wrap gap-1.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded border text-[10px] font-black ${vCls}">${escapeHtmlAttr(vRaw)}</span>
+                ${st.lastPrompt ? `<span class="text-[10px] text-slate-400">질문: ${escapeHtmlAttr(st.lastPrompt)}</span>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${contextChanged ? `<span class="text-[10px] text-amber-300 font-bold">질문·조건이 변경됨 (다시 질문 가능)</span>` : ''}
+                ${st.model ? `<span class="text-[10px] font-mono text-slate-400">${escapeHtmlAttr(st.model)}</span>` : ''}
+              </div>
+            </div>
+            <div class="text-xs text-slate-100 leading-relaxed whitespace-pre-line">${escapeHtmlAttr(r.answerKo || "")}</div>
+            ${betterEn ? `
+              <div data-tts="${escapeHtmlAttr(betterEn)}" onclick="speakSentence(null, this.dataset.tts)" class="p-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-indigo-400/30 cursor-pointer transition space-y-0.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-bold text-indigo-300">추천 표현 (클릭 시 발음 듣기)</span>
+                  <i class="fa-solid fa-volume-high text-[10px] text-indigo-300"></i>
+                </div>
+                <div class="text-xs font-bold text-white leading-snug">${escapeHtmlAttr(betterEn)}</div>
+                ${betterKo ? `<div class="text-[11px] text-slate-300 leading-snug">${escapeHtmlAttr(betterKo)}</div>` : ''}
+              </div>
+            ` : ''}
+            ${tipKo ? `<div class="text-[11px] text-amber-200/90 leading-snug"><span class="font-bold text-amber-300">실전 팁:</span> ${escapeHtmlAttr(tipKo)}</div>` : ''}
+          </div>
+        `;
+      }
+
+      const presets = [
+        { label: "핵심 포인트?", q: "이 표 정보와 질문에 답할 때 절대 빠뜨리면 안 되는 핵심 정보와 전치사·시제를 알려줘." },
+        { label: "자주 틀리는 함정", q: "이 유형에서 수험생들이 자주 틀리는 문법·전치사·오류 정정 실수를 짚어줘." },
+        { label: "초간단 1초 답", q: "머리가 하얘졌을 때 표만 보고 1초 만에 말할 수 있는 가장 짧고 정확한 문장을 알려줘." },
+        { label: "고득점 표현", q: "이 표 정보와 질문에 대해 토익스피킹 AL/AM 수준의 자연스러운 비즈니스 응대 답변을 만들어줘." }
+      ];
+
+      const presetButtons = presets.map(p => `
+        <button type="button" data-q="${escapeHtmlAttr(p.q)}" onclick="askP4ClassifierAi(this.dataset.q)" ${st.loading ? 'disabled' : ''} class="px-2 py-1 rounded-lg bg-white/[0.05] hover:bg-indigo-500/25 border border-white/10 hover:border-indigo-400/50 text-[10px] font-bold text-slate-200 hover:text-white transition disabled:opacity-50">${p.label}</button>
+      `).join('');
+
+      host.innerHTML = `
+        <div class="inline-picker-tray mt-2 space-y-2.5 border-indigo-400/35">
+          <div class="flex items-center justify-between flex-wrap gap-1.5">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 rounded bg-indigo-500/25 border border-indigo-400/45 text-indigo-200 text-[10px] font-black">Part 4 · AI 3.8 질문하기</span>
+              <span class="text-[10px] text-slate-300">내 영어 답안이 맞는지, 전치사·정정 표현이 헷갈릴 때 바로 물어보세요</span>
+            </div>
+            <button type="button" onclick="closeP4ClassifierAiTray()" class="px-2 py-0.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-[10px] font-bold text-slate-300 hover:text-white transition">닫기</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">${presetButtons}</div>
+          <div class="flex items-center gap-1.5">
+            <input type="text" id="p4-classifier-ai-input" value="${escapeHtmlAttr(st.draft || '')}" oninput="saveP4ClassifierAiDraft(this.value)" onkeydown="if (event.key === 'Enter') { event.preventDefault(); askP4ClassifierAi(); }" placeholder="직접 질문 입력 (예: It starts on 9 AM 맞나요? / Actually 대신 No 써도 되나요?)" class="flex-1 bg-slate-950/90 border border-white/15 focus:border-indigo-400 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 focus:outline-none transition">
+            <button type="button" onclick="askP4ClassifierAi()" ${st.loading ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:brightness-110 disabled:opacity-50 text-white text-xs font-extrabold transition shrink-0">질문</button>
+          </div>
+          ${resultHtml}
+        </div>
+      `;
+    }
+
+    async function askP4ClassifierAi(presetQuestion = null) {
+      if (!getActiveApiKey()) {
+        showToast("먼저 상단의 [무료 API키 설정]에서 본인의 Google Gemini API 키를 입력·인증해 주세요!");
+        openApiKeyModal();
+        return;
+      }
+
+      const st = window.p4ClassifierAiState;
+      if (st.loading) return;
+
+      const inputEl = document.getElementById('p4-classifier-ai-input');
+      const userQuestion = (presetQuestion || (inputEl ? inputEl.value : st.draft) || "").trim();
+      if (!userQuestion) {
+        showToast("AI에게 물어볼 내용을 입력하거나 위 빠른 질문 버튼을 눌러주세요.");
+        if (inputEl) inputEl.focus();
+        return;
+      }
+
+      const meta = window.p4CurrentContextMeta || {};
+      const curQ = window.p4CurrentQuestion || "";
+      const curKey = `${curQ}||${meta.fact || ""}`;
+
+      st.draft = presetQuestion ? st.draft : userQuestion;
+      st.lastPrompt = userQuestion;
+      st.checkedKey = curKey;
+      st.loading = true;
+      st.error = "";
+      renderP4ClassifierAiTray();
+
+      const prompt = `You are a friendly, sharp ETS TOEIC Speaking Part 4 (Q8-Q10, Respond using information provided) coach answering a Korean learner's quick question.
+
+Context:
+- Part 4 Category: ${meta.typeLabel || "Part 4"} (${meta.group === "verify" ? "정보 검증/오류 정정 Q9" : "정보 검색 Q8/Q10"})
+- Sub-topic: ${meta.topic || ""}
+- Table Fact Provided: "${meta.fact || "표 정보 참고"}"
+- Caller's Question: "${curQ}"
+- Reference Fast Answer: "${meta.fastAnswer || ""}"
+- Learner's Question / Answer Attempt (Korean or English): "${userQuestion}"
+
+Instructions:
+1. Directly answer the learner's question in clear, concise Korean ("answerKo", 2~4 short sentences). If the learner typed an English sentence to check, judge its grammar (prepositions at/on/in/from~to, tense, singular/plural) and factual accuracy against the Table Fact candidly!
+2. Set "verdict" to one of: "맞음", "보완 필요", "어색함·오류", or "설명".
+3. Provide "betterEn" (1~2 natural, accurate, ready-to-speak English sentences using the exact Table Fact) and "betterKo" (natural Korean translation).
+4. Provide "tipKo" (1 concise Korean sentence with a practical Part 4 exam tip).
+
+Return ONLY valid JSON:
+{
+  "verdict": "맞음",
+  "answerKo": "...",
+  "betterEn": "...",
+  "betterKo": "...",
+  "tipKo": "..."
+}`;
+
+      try {
+        const res = await runGeminiJsonWithModelPriority(prompt, { temperature: 0.35 });
+        st.result = res;
+        st.model = window.lastUsedGeminiModel || GEMINI_TEXT_MODEL_PRIORITY[0];
+      } catch (err) {
+        console.warn("Part 4 Classifier AI Q&A error:", err);
+        st.error = formatShortGeminiError(err);
+      } finally {
+        st.loading = false;
+        renderP4ClassifierAiTray();
+      }
     }
 
     function pickRandomQuestionP4(autoPlay = false) {
