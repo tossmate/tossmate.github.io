@@ -2861,13 +2861,14 @@
     }
 
     function getSimulatorCurrentTranscriptText() {
-      const manualInput = document.getElementById('manualTranscriptInput');
       const rec = getQuestionResponseRecord(currentPart, currentQuestionIndex);
-      const val = (manualInput && manualInput.value.trim())
-        || (rec && rec.transcript && rec.transcript.trim())
-        || (liveTranscript && liveTranscript.trim())
-        || "";
-      return val;
+      if (rec && rec.transcript && rec.transcript.trim()) {
+        return rec.transcript.trim();
+      }
+      if (engineState === 'recording' && liveTranscript && liveTranscript.trim()) {
+        return liveTranscript.trim();
+      }
+      return "";
     }
 
     function getSimulatorAiPresetsForPart(partNum) {
@@ -9379,6 +9380,7 @@ Return ONLY valid JSON:
     let responseSessionToken = 0;
 
     function resetEngine() {
+      liveTranscript = "";
       responseSessionToken++;
       clearInterval(timerInterval);
       timerInterval = null;
