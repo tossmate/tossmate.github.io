@@ -494,11 +494,12 @@
           </button>
         </div>
 
-        <!-- Separated Right Action Button 1: 구글 3.5 AI 문제 생성기 -->
+        <!-- Separated Right Action Button 1: 구글 3.8 AI 문제 생성기 -->
         <div class="ios-glass-dock p-0.5 sm:p-1 shrink-0">
-          <button type="button" id="btnBatchGenerate" onclick="generateFullMockExamBatch()" class="ios-dock-item px-3 sm:px-3.5 py-1.5 flex items-center justify-center gap-1.5 text-white disabled:opacity-50 disabled:cursor-not-allowed active:scale-95">
-            <span id="batchGenerateText" class="text-xs font-bold tracking-tight whitespace-nowrap">구글 3.5 AI 문제 생성기</span>
-            <span id="batchCooldownBadge" class="hidden px-1.5 py-0.5 rounded-full bg-white/[0.06] border border-amber-400/40 text-amber-300 font-mono text-[10px] font-bold">
+          <button type="button" id="btnBatchGenerate" onclick="generateFullMockExamBatch()" class="ios-dock-item relative overflow-hidden px-3 sm:px-3.5 py-1.5 flex items-center justify-center gap-1.5 text-white disabled:opacity-80 disabled:cursor-not-allowed active:scale-95">
+            <span id="batchProgressFill" class="pointer-events-none absolute inset-y-0 left-0 bg-indigo-500/35 transition-all duration-300" style="width: 0%;"></span>
+            <span id="batchGenerateText" class="relative z-10 text-xs font-bold tracking-tight whitespace-nowrap">구글 3.8 AI 문제 생성기</span>
+            <span id="batchCooldownBadge" class="relative z-10 hidden px-1.5 py-0.5 rounded-full bg-white/[0.06] border border-amber-400/40 text-amber-300 font-mono text-[10px] font-bold">
               <span id="batchCooldownTimerText">02:00</span>
             </span>
           </button>
@@ -1037,9 +1038,9 @@
                   <div id="p5ChoiceSwitcher" class="inline-flex items-center gap-1">
                     <!-- Dynamically populated: 선택 1 / 선택 2 (/ 선택 3) -->
                   </div>
-                  <button type="button" id="btnP5AiGenerateChoice" onclick="generatePart5AiForCurrentChoice()" class="text-[10px] px-2.5 py-0.5 rounded bg-indigo-600/85 hover:bg-indigo-500 border border-indigo-400/60 text-white font-bold transition flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95" title="현재 선택한 입장에 맞춰 AI 3.5 맞춤 근거를 생성합니다">
+                  <button type="button" id="btnP5AiGenerateChoice" onclick="generatePart5AiForCurrentChoice()" class="text-[10px] px-2.5 py-0.5 rounded bg-indigo-600/85 hover:bg-indigo-500 border border-indigo-400/60 text-white font-bold transition flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95" title="현재 선택한 입장에 맞춰 AI 3.8 맞춤 근거를 생성합니다">
                     <i id="iconP5AiChoice" class="fa-solid fa-wand-magic-sparkles text-[9px]"></i>
-                    <span id="textP5AiChoice">AI 3.5 근거 생성</span>
+                    <span id="textP5AiChoice">AI 3.8 근거 생성</span>
                   </button>
                   <span id="p5AiChoiceStatusBadge" class="hidden text-[10px] px-2 py-0.5 rounded bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 font-bold"></span>
                   <span class="text-[10px] px-2.5 py-0.5 rounded bg-red-500/25 border border-red-400/50 text-red-200 font-black">침묵 0점 방지 치트키</span>
@@ -1913,17 +1914,98 @@
     // API Key Configuration (No built-in keys; requires user's own verified Gemini API key)
     const apiKey = "";
     const PROVIDED_API_KEYS = [];
+    const GEMINI_TEXT_MODEL_PRIORITY = [
+      "gemini-3.8-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-4-hydrogen",
+      "gemini-3.1-flash-lite"
+    ];
     let currentKeyIndex = 0;
     let isCustomApiKeyVerified = false;
     let userCustomApiKey = "";
+    let availableGeminiModels = [];
+    let hasRefreshedGeminiModelsThisSession = false;
+    window.lastUsedGeminiModel = "";
     try {
       const savedLocalKey = localStorage.getItem('TOSSMATE_USER_GEMINI_API_KEY');
       const savedVerified = localStorage.getItem('TOSSMATE_USER_GEMINI_KEY_VERIFIED');
+      const savedModels = localStorage.getItem('TOSSMATE_AVAILABLE_GEMINI_MODELS');
       if (savedLocalKey && savedLocalKey.trim()) {
         userCustomApiKey = savedLocalKey.trim();
         isCustomApiKeyVerified = savedVerified === 'true';
       }
+      if (savedModels) {
+        const parsedModels = JSON.parse(savedModels);
+        if (Array.isArray(parsedModels)) availableGeminiModels = parsedModels;
+      }
     } catch (e) {}
+
+    function extractSupportedGeminiModels(apiModelsList) {
+      if (!Array.isArray(apiModelsList)) return [];
+      return apiModelsList
+        .filter(m => !Array.isArray(m.supportedGenerationMethods) || m.supportedGenerationMethods.includes('generateContent'))
+        .map(m => String(m.name || '').replace(/^models\//, '').trim())
+        .filter(Boolean);
+    }
+
+    function resolveGeminiModelCandidates() {
+      const candidates = [];
+      const addUnique = (name) => {
+        if (name && !candidates.includes(name)) candidates.push(name);
+      };
+      const isTextModelVariant = (id) => !/(tts|image|imagen|embedding|aqa|veo|lyria|audio)/i.test(id);
+
+      for (const baseName of GEMINI_TEXT_MODEL_PRIORITY) {
+        if (availableGeminiModels.length > 0) {
+          if (availableGeminiModels.includes(baseName)) {
+            addUnique(baseName);
+          } else {
+            const variants = availableGeminiModels.filter(m =>
+              (m === baseName || m.startsWith(baseName + "-")) && isTextModelVariant(m)
+            );
+            if (variants.length > 0) {
+              variants.forEach(addUnique);
+            } else {
+              addUnique(baseName);
+            }
+          }
+        } else {
+          addUnique(baseName);
+        }
+      }
+      return candidates;
+    }
+
+    async function refreshAvailableGeminiModelsOnce() {
+      const activeKey = getActiveApiKey();
+      if (!activeKey || hasRefreshedGeminiModelsThisSession) return false;
+      hasRefreshedGeminiModelsThisSession = true;
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(activeKey)}`);
+        if (!res.ok) return false;
+        const data = await res.json();
+        const found = extractSupportedGeminiModels(data?.models);
+        if (found.length > 0) {
+          availableGeminiModels = found;
+          try {
+            localStorage.setItem('TOSSMATE_AVAILABLE_GEMINI_MODELS', JSON.stringify(found));
+          } catch (e) {}
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function formatShortGeminiError(err) {
+      const msg = String(err?.message || err || "");
+      if (/NO_VERIFIED_API_KEY/i.test(msg)) return "인증된 API 키 없음";
+      if (/HTTP 429|RESOURCE_EXHAUSTED|quota/i.test(msg)) return "HTTP 429 (분당/일일 호출 한도 초과)";
+      if (/HTTP 404|NOT_FOUND/i.test(msg)) return "HTTP 404 (지원되지 않는 모델 ID)";
+      if (/HTTP 403|PERMISSION_DENIED/i.test(msg)) return "HTTP 403 (API 키 권한 오류)";
+      if (/HTTP 400|INVALID_ARGUMENT/i.test(msg)) return "HTTP 400 (요청 형식 오류)";
+      if (/HTTP 5\d\d|UNAVAILABLE|OVERLOADED/i.test(msg)) return "Google AI 서버 일시 과부하";
+      return msg.slice(0, 70) || "네트워크 응답 실패";
+    }
 
     function updateApiKeyStatusUI() {
       const headerStatus = document.getElementById('headerApiKeyStatusText');
@@ -1970,13 +2052,16 @@
 
         userCustomApiKey = rawKey;
         isCustomApiKeyVerified = true;
+        availableGeminiModels = extractSupportedGeminiModels(data.models);
+        hasRefreshedGeminiModelsThisSession = true;
         try {
           localStorage.setItem('TOSSMATE_USER_GEMINI_API_KEY', userCustomApiKey);
           localStorage.setItem('TOSSMATE_USER_GEMINI_KEY_VERIFIED', 'true');
+          localStorage.setItem('TOSSMATE_AVAILABLE_GEMINI_MODELS', JSON.stringify(availableGeminiModels));
         } catch (e) {}
         updateApiKeyStatusUI();
         closeApiKeyModal();
-        showToast("API 키가 정상 인증되었습니다! 이제 [구글 3.5 AI 문제 생성기]를 사용할 수 있습니다.");
+        showToast("API 키가 정상 인증되었습니다! 이제 [구글 3.8 AI 문제 생성기]를 사용할 수 있습니다.");
       } catch (err) {
         userCustomApiKey = "";
         isCustomApiKeyVerified = false;
@@ -1992,9 +2077,12 @@
     function clearApiKey() {
       userCustomApiKey = "";
       isCustomApiKeyVerified = false;
+      availableGeminiModels = [];
+      hasRefreshedGeminiModelsThisSession = false;
       try {
         localStorage.removeItem('TOSSMATE_USER_GEMINI_API_KEY');
         localStorage.removeItem('TOSSMATE_USER_GEMINI_KEY_VERIFIED');
+        localStorage.removeItem('TOSSMATE_AVAILABLE_GEMINI_MODELS');
       } catch (e) {}
       const input = document.getElementById('customApiKeyInput');
       if (input) input.value = "";
@@ -2384,7 +2472,7 @@
               <div class="flex items-center gap-1.5">
                 <button type="button" id="btnPart2AiGenerate" onclick="generateAiPart2Content()" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-brand-600 to-indigo-600 hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold shadow-sm transition flex items-center space-x-1">
                   <i id="iconPart2Ai" class="fa-solid fa-wand-magic-sparkles text-[10px]"></i>
-                  <span id="textPart2Ai">Part 2 전용 Gemini 3.5 생성기</span>
+                  <span id="textPart2Ai">Part 2 전용 Gemini 3.8 생성기</span>
                 </button>
                 <button type="button" onclick="nextPart2Photo()" class="px-2.5 py-1 rounded-lg bg-indigo-600/30 hover:bg-indigo-600 text-indigo-200 text-xs font-semibold transition flex items-center space-x-1">
                   <i class="fa-solid fa-images text-[10px]"></i>
@@ -2399,8 +2487,8 @@
               <!-- AI Photo Generating Overlay (Hides old built-in photo while generating) -->
               <div id="part2AiLoadingOverlay" class="hidden absolute inset-0 z-20 bg-slate-950/95 backdrop-blur-md flex flex-col items-center justify-center gap-2.5 p-4 text-center">
                 <i class="fa-solid fa-camera-rotate fa-spin text-2xl text-brand-400"></i>
-                <div class="text-xs sm:text-sm font-extrabold text-white">LoremFlickr에서 새 실전 사진을 불러오고 Gemini 3.5이 텍스트로 해석 중입니다...</div>
-                <div class="text-[11px] text-slate-400">사진은 LoremFlickr에서 생성하고, Gemini 3.5이 사진에 맞춘 8단계 IL/AL 해설지를 작성합니다</div>
+                <div class="text-xs sm:text-sm font-extrabold text-white">LoremFlickr에서 새 실전 사진을 불러오고 Gemini 3.8이 텍스트로 해석 중입니다...</div>
+                <div class="text-[11px] text-slate-400">사진은 LoremFlickr에서 생성하고, Gemini 3.8이 사진에 맞춘 8단계 IL/AL 해설지를 작성합니다</div>
               </div>
               <div id="part2TagsContainer" class="absolute bottom-2.5 left-2.5 z-10 flex flex-wrap gap-1.5 pointer-events-none">
                 <!-- Dynamically injected keyword tags -->
@@ -3165,11 +3253,11 @@
       const icon = document.getElementById('iconPart1Ai');
       const text = document.getElementById('textPart1Ai');
       if (icon) icon.className = "fa-solid fa-circle-notch fa-spin text-[10px]";
-      if (text) text.innerText = "Gemini 3.5 생성 중...";
+      if (text) text.innerText = "Gemini 3.8 생성 중...";
       if (btn) btn.disabled = true;
 
       const qLabel = currentQuestionIndex === 0 ? "Q1" : "Q2";
-      showToast(`Part 1 전용 Gemini 3.5이 ${qLabel}의 새로운 실전 지문을 생성하고 있습니다...`);
+      showToast(`Part 1 전용 Gemini 3.8이 ${qLabel}의 새로운 실전 지문을 생성하고 있습니다...`);
 
       const prompt = `Act as an ETS TOEIC Speaking test writer. Create a brand-new Part 1 reading passage for ${qLabel} (4 sentences, public announcement, broadcast, tour guide, or commercial). Sentence 3 MUST include an "A, B, and C" parallel listing structure.
 Return ONLY valid JSON:
@@ -3184,7 +3272,7 @@ Return ONLY valid JSON:
         const parsed = await fetchPart2Gemini31Json(prompt);
         PART1_QUESTIONS_DATA[currentQuestionIndex] = parsed;
         renderPart1CurrentPassage();
-        showToast(`[Part 1 Gemini 3.5 생성 완료] ${qLabel} 새 지문(${parsed.topic})이 적용되었습니다!`);
+        showToast(`[Part 1 Gemini 3.8 생성 완료] ${qLabel} 새 지문(${parsed.topic})이 적용되었습니다!`);
       } catch (e) {
         console.warn("Part 1 AI error:", e);
         aiPresetIndex = (aiPresetIndex + 1) % AI_PASSAGE_PRESETS.length;
@@ -3200,7 +3288,7 @@ Return ONLY valid JSON:
         showToast(`${qLabel} 새 지문(${p.topic})이 적용되었습니다!`);
       } finally {
         if (icon) icon.className = "fa-solid fa-wand-magic-sparkles text-[10px]";
-        if (text) text.innerText = "Part 1 전용 Gemini 3.5 생성기";
+        if (text) text.innerText = "Part 1 전용 Gemini 3.8 생성기";
         if (btn) btn.disabled = false;
       }
     }
@@ -5710,7 +5798,7 @@ Return ONLY valid JSON:
       return `https://loremflickr.com/800/500/${cleanTag}?lock=${lockId}`;
     }
 
-    /* 이미지 URL을 CORS 허용 프록시(wsrv.nl)를 통해 실제 Base64 픽셀로 변환하여 Gemini 3.5에 전달 */
+    /* 이미지 URL을 CORS 허용 프록시(wsrv.nl)를 통해 실제 Base64 픽셀로 변환하여 Gemini 3.8에 전달 */
     async function fetchImageAsBase64ForVision(targetUrl) {
       const proxyUrls = [
         `https://wsrv.nl/?url=${encodeURIComponent(targetUrl)}&w=512&output=jpg`,
@@ -5736,7 +5824,7 @@ Return ONLY valid JSON:
       return null;
     }
 
-    /* 화면에는 엑박 없이 원본을 띄우고, Gemini 3.5에게는 실제 사진의 Base64 데이터를 추출해 전달 */
+    /* 화면에는 엑박 없이 원본을 띄우고, Gemini 3.8에게는 실제 사진의 Base64 데이터를 추출해 전달 */
     function loadVerifiedLoremFlickrImage(themeObj) {
       return new Promise((resolve) => {
         const lockId = Math.floor(Math.random() * 9999) + 1;
@@ -5769,9 +5857,8 @@ Return ONLY valid JSON:
       });
     }
 
-    /* Part 2 전용 Gemini 3.5 텍스트(LoremFlickr 사진을 해석하여 8단계 IL/AL 해설지 JSON 작성) 생성기 */
-    async function fetchPart2Gemini31Json(promptText, base64Image = null) {
-      const urlBase = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent`;
+    /* 공통 Gemini JSON 생성 엔진 (우선순위: gemini-3.8-flash -> gemini-3.5-flash-lite -> gemini-4-hydrogen -> gemini-3.1-flash-lite) */
+    async function runGeminiJsonWithModelPriority(promptText, { base64Image = null, temperature = 0.75 } = {}) {
       const parts = [{ text: promptText }];
       if (base64Image) {
         parts.unshift({
@@ -5785,14 +5872,53 @@ Return ONLY valid JSON:
         contents: [{ parts }],
         generationConfig: {
           responseMimeType: "application/json",
-          temperature: 0.75,
+          temperature,
           maxOutputTokens: 8192
         }
       };
-      const data = await fetchGeminiWithRetry(urlBase, payload);
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!rawText) throw new Error("Empty Gemini 3.5 response");
-      return safeParseGeminiJson(rawText);
+
+      const tryCandidateList = async (models) => {
+        let lastErr = null;
+        for (const modelName of models) {
+          try {
+            const urlBase = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
+            const data = await fetchGeminiWithRetry(urlBase, payload);
+            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (rawText) {
+              window.lastUsedGeminiModel = modelName;
+              return { ok: true, value: safeParseGeminiJson(rawText) };
+            }
+          } catch (err) {
+            console.warn(`Gemini model ${modelName} failed, trying next model:`, err.message);
+            lastErr = err;
+          }
+        }
+        return { ok: false, error: lastErr || new Error("All Gemini models failed") };
+      };
+
+      const baseCandidates = resolveGeminiModelCandidates();
+      const firstCandidates = (window.lastUsedGeminiModel && baseCandidates.includes(window.lastUsedGeminiModel))
+        ? [window.lastUsedGeminiModel, ...baseCandidates.filter(m => m !== window.lastUsedGeminiModel)]
+        : baseCandidates;
+      const firstRun = await tryCandidateList(firstCandidates);
+      if (firstRun.ok) return firstRun.value;
+
+      // 404 등 모델 ID 불일치로 전부 실패했다면 /v1beta/models를 1회 갱신해 preview/버전 접미사 모델을 재시도
+      const refreshed = await refreshAvailableGeminiModelsOnce();
+      if (refreshed) {
+        const refreshedCandidates = resolveGeminiModelCandidates().filter(m => !firstCandidates.includes(m));
+        if (refreshedCandidates.length > 0) {
+          const secondRun = await tryCandidateList(refreshedCandidates);
+          if (secondRun.ok) return secondRun.value;
+          throw secondRun.error;
+        }
+      }
+      throw firstRun.error;
+    }
+
+    /* Part 2·개별 파트 전용 Gemini 텍스트/비전 JSON 생성기 (4단계 우선순위 자동 폴백) */
+    async function fetchPart2Gemini31Json(promptText, base64Image = null) {
+      return runGeminiJsonWithModelPriority(promptText, { base64Image, temperature: 0.75 });
     }
 
     /**
@@ -5943,37 +6069,9 @@ Return ONLY valid JSON:
       return JSON.parse(cleaned);
     }
 
-    /* Multi-Model Gemini 3.5 Text JSON Generator (Automatically tries gemini-3.5-flash-lite -> gemini-3.8-flash -> gemini-3.1-flash-lite) */
+    /* Multi-Model Gemini Text JSON Generator (1. gemini-3.8-flash -> 2. gemini-3.5-flash-lite -> 3. gemini-4-hydrogen -> 4. gemini-3.1-flash-lite) */
     async function fetchGeminiTextJson(promptText) {
-      const textModels = [
-        "gemini-3.5-flash-lite",
-        "gemini-3.8-flash",
-        "gemini-3.1-flash-lite"
-      ];
-      let lastErr = null;
-
-      for (const modelName of textModels) {
-        try {
-          const urlBase = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
-          const payload = {
-            contents: [{ parts: [{ text: promptText }] }],
-            generationConfig: {
-              responseMimeType: "application/json",
-              temperature: 0.85,
-              maxOutputTokens: 8192
-            }
-          };
-          const data = await fetchGeminiWithRetry(urlBase, payload);
-          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (rawText) {
-            return safeParseGeminiJson(rawText);
-          }
-        } catch (err) {
-          console.warn(`Text model ${modelName} failed, trying fallback model:`, err.message);
-          lastErr = err;
-        }
-      }
-      throw lastErr || new Error("All Gemini text models failed");
+      return runGeminiJsonWithModelPriority(promptText, { temperature: 0.85 });
     }
 
     async function generateAiPart2Content() {
@@ -5990,7 +6088,7 @@ Return ONLY valid JSON:
       const imgEl = document.getElementById('part2ExamImage');
 
       if (icon) icon.className = "fa-solid fa-circle-notch fa-spin text-[10px]";
-      if (text) text.innerText = "LoremFlickr 사진 + 3.5 해석 중...";
+      if (text) text.innerText = "LoremFlickr 사진 + 3.8 해석 중...";
       if (btn) btn.disabled = true;
 
       // 즉시 기존 사진을 비우고 로딩 오버레이 표시
@@ -6013,7 +6111,7 @@ Return ONLY valid JSON:
           imgEl.src = photoResult.url;
         }
 
-        showToast(`2단계: 불러온 실제 사진을 Gemini 3.5이 눈으로 보고 8단계 답안지를 작성 중입니다...`);
+        showToast(`2단계: 불러온 실제 사진을 Gemini 3.8이 눈으로 보고 8단계 답안지를 작성 중입니다...`);
 
         const prompt = `Act as an expert ETS TOEIC Speaking test rater and writer.
 CRITICAL VISION RULE:
@@ -6054,7 +6152,7 @@ Return ONLY a valid JSON object matching this schema:
   ]
 }`;
 
-        // 2단계: Gemini 3.5이 LoremFlickr 사진을 해석하여 텍스트 해설지(JSON) 생성
+        // 2단계: Gemini 3.8이 LoremFlickr 사진을 해석하여 텍스트 해설지(JSON) 생성
         const parsed = await fetchPart2Gemini31Json(prompt, photoResult.base64Data);
 
         const newAiPhotoObj = {
@@ -6062,7 +6160,7 @@ Return ONLY a valid JSON object matching this schema:
           title: `${qLabel}: ${parsed.title}`,
           imageUrl: photoResult.url,
           loremKeywords: theme.keywords,
-          tags: parsed.tags || ["# LoremFlickr 실사", "# Gemini 3.5 텍스트해석"],
+          tags: parsed.tags || ["# LoremFlickr 실사", "# Gemini 3.8 텍스트해석"],
           ilAnswers: ensureExactlyEightSteps(parsed.ilAnswers, 2, currentQuestionIndex, 'il'),
           stepAnswers: ensureExactlyEightSteps(parsed.alAnswers || parsed.stepAnswers, 2, currentQuestionIndex, 'al')
         };
@@ -6092,15 +6190,15 @@ Return ONLY a valid JSON object matching this schema:
           });
         }
 
-        showToast(`[완료] LoremFlickr 사진 로드 + Gemini 3.5의 텍스트 해석(8단계 답안지)이 적용되었습니다!`);
+        showToast(`[완료] LoremFlickr 사진 로드 + Gemini 3.8의 텍스트 해석(8단계 답안지)이 적용되었습니다!`);
       } catch (err) {
-        console.warn("Part 2 Gemini 3.5 generation error:", err);
+        console.warn("Part 2 Gemini 3.8 generation error:", err);
         renderPart2CurrentPhoto();
-        showToast(`Gemini 3.5 호출 중 일시적 지연이 발생했습니다. 다시 한 번 눌러주세요.`);
+        showToast(`Part 2 AI 호출 실패 (${formatShortGeminiError(err)}). 잠시 후 다시 시도해 주세요.`);
       } finally {
         if (loadingOverlay) loadingOverlay.classList.add('hidden');
         if (icon) icon.className = "fa-solid fa-wand-magic-sparkles text-[10px]";
-        if (text) text.innerText = "Part 2 전용 Gemini 3.5 생성기";
+        if (text) text.innerText = "Part 2 전용 Gemini 3.8 생성기";
         if (btn) btn.disabled = false;
       }
     }
@@ -6116,10 +6214,10 @@ Return ONLY a valid JSON object matching this schema:
       const icon = document.getElementById('iconPart3Ai');
       const text = document.getElementById('textPart3Ai');
       if (icon) icon.className = "fa-solid fa-circle-notch fa-spin text-[10px]";
-      if (text) text.innerText = "Gemini 3.5 생성 중...";
+      if (text) text.innerText = "Gemini 3.8 생성 중...";
       if (btn) btn.disabled = true;
 
-      showToast("Part 3 전용 Gemini 3.5이 새로운 전화 시나리오와 Q5~Q7 8단계 해설지·답지를 생성 중입니다...");
+      showToast("Part 3 전용 Gemini 3.8이 새로운 전화 시나리오와 Q5~Q7 8단계 해설지·답지를 생성 중입니다...");
 
       const prompt = `Generate a brand-new, authentic ETS TOEIC Speaking Part 3 scenario and 3 questions (Q5: 15s basic, Q6: 15s frequency/activity, Q7: 30s in-depth recommendation/preference).
 CRITICAL REQUIREMENT:
@@ -6155,21 +6253,21 @@ Return ONLY valid JSON matching this schema:
         if (scEl) scEl.innerText = `"${parsed.scenario}"`;
 
         PART3_ANSWER_GUIDES[0] = {
-          qLabel: parsed.q5_label || "Q5 가이드 (Gemini 3.5 맞춤 - 8문장)",
+          qLabel: parsed.q5_label || "Q5 가이드 (Gemini 3.8 맞춤 - 8문장)",
           questionEn: parsed.q5,
           questionKo: parsed.q5_ko,
           ilAnswers: ensureExactlyEightSteps(parsed.q5_il, 3, 0, 'il'),
           alAnswers: ensureExactlyEightSteps(parsed.q5_al, 3, 0, 'al')
         };
         PART3_ANSWER_GUIDES[1] = {
-          qLabel: parsed.q6_label || "Q6 가이드 (Gemini 3.5 맞춤 - 8문장)",
+          qLabel: parsed.q6_label || "Q6 가이드 (Gemini 3.8 맞춤 - 8문장)",
           questionEn: parsed.q6,
           questionKo: parsed.q6_ko,
           ilAnswers: ensureExactlyEightSteps(parsed.q6_il, 3, 1, 'il'),
           alAnswers: ensureExactlyEightSteps(parsed.q6_al, 3, 1, 'al')
         };
         PART3_ANSWER_GUIDES[2] = {
-          qLabel: parsed.q7_label || "Q7 심화 가이드 (Gemini 3.5 맞춤 - 8문장)",
+          qLabel: parsed.q7_label || "Q7 심화 가이드 (Gemini 3.8 맞춤 - 8문장)",
           questionEn: parsed.q7,
           questionKo: parsed.q7_ko,
           ilAnswers: ensureExactlyEightSteps(parsed.q7_il, 3, 2, 'il'),
@@ -6185,13 +6283,13 @@ Return ONLY valid JSON matching this schema:
           syncAnswerSheetDockUI(3, true);
         }
         renderPart3Guide();
-        showToast("[Part 3 Gemini 3.5 생성 완료] 새로운 전화 시나리오와 상황별 맞춤 복붙·8단계 답안지가 적용되었습니다!");
+        showToast("[Part 3 Gemini 3.8 생성 완료] 새로운 전화 시나리오와 상황별 맞춤 복붙·8단계 답안지가 적용되었습니다!");
       } catch (err) {
         console.warn("AI Part 3 failed:", err);
         showToast("일시적 통신 지연이 발생했습니다. 다시 한 번 눌러주세요.");
       } finally {
         if (icon) icon.className = "fa-solid fa-wand-magic-sparkles text-[10px]";
-        if (text) text.innerText = "Part 3 전용 Gemini 3.5 생성기";
+        if (text) text.innerText = "Part 3 전용 Gemini 3.8 생성기";
         if (btn) btn.disabled = false;
       }
     }
@@ -6207,10 +6305,10 @@ Return ONLY valid JSON matching this schema:
       const icon = document.getElementById('iconPart4Ai');
       const text = document.getElementById('textPart4Ai');
       if (icon) icon.className = "fa-solid fa-circle-notch fa-spin text-[10px]";
-      if (text) text.innerText = "Gemini 3.5 생성 중...";
+      if (text) text.innerText = "Gemini 3.8 생성 중...";
       if (btn) btn.disabled = true;
 
-      showToast("Part 4 전용 Gemini 3.5이 최신 실전 기출 유형을 반영한 일정표와 Q8~Q10 해설지·답지를 생성 중입니다...");
+      showToast("Part 4 전용 Gemini 3.8이 최신 실전 기출 유형을 반영한 일정표와 Q8~Q10 해설지·답지를 생성 중입니다...");
 
       const promptP4 = buildPart4Gemini31Prompt(`Part 4 최신 기출 랜덤 테마 (시드:${Date.now() % 100000})`);
 
@@ -6238,13 +6336,13 @@ Return ONLY valid JSON matching this schema:
           syncAnswerSheetDockUI(4, true);
         }
         renderPart4Guide();
-        showToast(`[Part 4 Gemini 3.5 생성 완료] ${parsed.tableTitle} 일정표와 Q8~Q10 해설지·답지가 적용되었습니다!`);
+        showToast(`[Part 4 Gemini 3.8 생성 완료] ${parsed.tableTitle} 일정표와 Q8~Q10 해설지·답지가 적용되었습니다!`);
       } catch (err) {
         console.warn("AI Part 4 failed:", err);
         showToast("일시적 통신 지연이 발생했습니다. 다시 한 번 눌러주세요.");
       } finally {
         if (icon) icon.className = "fa-solid fa-wand-magic-sparkles text-[10px]";
-        if (text) text.innerText = "Part 4 전용 Gemini 3.5 생성기";
+        if (text) text.innerText = "Part 4 전용 Gemini 3.8 생성기";
         if (btn) btn.disabled = false;
       }
     }
@@ -6260,10 +6358,10 @@ Return ONLY valid JSON matching this schema:
       const icon = document.getElementById('iconPart5Ai');
       const text = document.getElementById('textPart5Ai');
       if (icon) icon.className = "fa-solid fa-circle-notch fa-spin text-[10px]";
-      if (text) text.innerText = "Gemini 3.5 생성 중...";
+      if (text) text.innerText = "Gemini 3.8 생성 중...";
       if (btn) btn.disabled = true;
 
-      showToast("Part 5 전용 Gemini 3.5이 새로운 Q11 최신 기출 유형(동의·비동의 / Do you think / 다지선다) 지문과 8단계 해설지를 생성 중입니다...");
+      showToast("Part 5 전용 Gemini 3.8이 새로운 Q11 최신 기출 유형(동의·비동의 / Do you think / 다지선다) 지문과 8단계 해설지를 생성 중입니다...");
 
       const promptP5 = buildPart5Gemini31Prompt(`Part 5 최신 기출 랜덤 테마 (시드:${Date.now() % 100000})`);
 
@@ -6296,13 +6394,13 @@ Return ONLY valid JSON matching this schema:
           syncAnswerSheetDockUI(5, true);
         }
         renderPart5Guide();
-        showToast("[Part 5 Gemini 3.5 생성 완료] 새로운 Q11 의견 제시 지문과 맞춤 복붙·8단계 해설지가 적용되었습니다!");
+        showToast("[Part 5 Gemini 3.8 생성 완료] 새로운 Q11 의견 제시 지문과 맞춤 복붙·8단계 해설지가 적용되었습니다!");
       } catch (err) {
         console.warn("AI Part 5 failed:", err);
         showToast("일시적 통신 지연이 발생했습니다. 다시 한 번 눌러주세요.");
       } finally {
         if (icon) icon.className = "fa-solid fa-wand-magic-sparkles text-[10px]";
-        if (text) text.innerText = "Part 5 전용 Gemini 3.5 생성기";
+        if (text) text.innerText = "Part 5 전용 Gemini 3.8 생성기";
         if (btn) btn.disabled = false;
       }
     }
@@ -7206,7 +7304,7 @@ Return ONLY valid JSON matching this schema:
         console.warn("Google Translate fallback:", e);
       }
 
-      // 2순위: API 키가 인증되어 있으면 Gemini 3.5로 자연스러운 한국어 번역
+      // 2순위: API 키가 인증되어 있으면 Gemini 3.8로 자연스러운 한국어 번역
       if (typeof getActiveApiKey === "function" && getActiveApiKey()) {
         try {
           const parsed = await fetchPart2Gemini31Json(
@@ -7392,7 +7490,7 @@ Return ONLY valid JSON matching this schema:
       renderPart5Guide();
     }
 
-    // 옆의 [AI 3.5 근거 생성] 버튼을 눌렀을 때만 현재 선택된 입장에 대해 AI 호출
+    // 옆의 [AI 3.8 근거 생성] 버튼을 눌렀을 때만 현재 선택된 입장에 대해 AI 호출
     async function generatePart5AiForCurrentChoice() {
       const choiceIdx = currentPart5ChoiceIndex;
 
@@ -7430,9 +7528,9 @@ Return ONLY valid JSON matching this schema:
       if (aiBtnText) aiBtnText.innerText = `${selectedChoice.btnLabel} 생성 중...`;
       if (statusBadge) {
         statusBadge.classList.remove('hidden');
-        statusBadge.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin mr-1 text-[9px]"></i>AI 3.5 ${selectedChoice.btnLabel} 생성 중...`;
+        statusBadge.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin mr-1 text-[9px]"></i>AI 3.8 ${selectedChoice.btnLabel} 생성 중...`;
       }
-      showToast(`Gemini 3.5이 [${selectedChoice.btnLabel}] 입장으로 답안과 복붙 근거를 생성 중입니다...`);
+      showToast(`Gemini 3.8이 [${selectedChoice.btnLabel}] 입장으로 답안과 복붙 근거를 생성 중입니다...`);
 
       const aiPrompt = `You are a strict ETS TOEIC Speaking Part 5 (Q11) instructor and English proofreader.
 Question: "${qMain}"
@@ -7511,7 +7609,7 @@ Return ONLY valid JSON:
           });
           if (myReqId === p5AiChoiceRequestId && currentPart === 5 && currentPart5ChoiceIndex === choiceIdx) {
             renderPart5Guide();
-            showToast(`[${selectedChoice.btnLabel}] 입장으로 AI 3.5 맞춤 근거를 생성했습니다!`);
+            showToast(`[${selectedChoice.btnLabel}] 입장으로 AI 3.8 맞춤 근거를 생성했습니다!`);
           }
         }
       } catch (err) {
@@ -7524,12 +7622,12 @@ Return ONLY valid JSON:
           const txtEl = document.getElementById('textP5AiChoice');
           if (btnEl) btnEl.disabled = false;
           if (iconEl) iconEl.className = "fa-solid fa-wand-magic-sparkles text-[9px]";
-          if (txtEl) txtEl.innerText = `AI 3.5 (${selectedChoice.btnLabel}) 생성`;
+          if (txtEl) txtEl.innerText = `AI 3.8 (${selectedChoice.btnLabel}) 생성`;
           const badge = document.getElementById('p5AiChoiceStatusBadge');
           if (badge) {
             if (p5ChoiceAiCache.has(cacheKey)) {
               badge.classList.remove('hidden');
-              badge.innerText = `AI 3.5 ${selectedChoice.btnLabel} 적용됨`;
+              badge.innerText = `AI 3.8 ${selectedChoice.btnLabel} 적용됨`;
             } else {
               badge.classList.add('hidden');
             }
@@ -8257,15 +8355,15 @@ Return ONLY valid JSON:
       const aiBtnTextEl = document.getElementById('textP5AiChoice');
       if (aiBtnTextEl) {
         aiBtnTextEl.innerText = aiChoiceData
-          ? `AI 3.5 (${activeChoice.btnLabel}) 다시 생성`
-          : `AI 3.5 (${activeChoice.btnLabel}) 생성`;
+          ? `AI 3.8 (${activeChoice.btnLabel}) 다시 생성`
+          : `AI 3.8 (${activeChoice.btnLabel}) 생성`;
       }
 
       const aiStatusBadge = document.getElementById('p5AiChoiceStatusBadge');
       if (aiStatusBadge) {
         if (aiChoiceData) {
           aiStatusBadge.classList.remove('hidden');
-          aiStatusBadge.innerText = `AI 3.5 ${activeChoice.btnLabel} 적용됨`;
+          aiStatusBadge.innerText = `AI 3.8 ${activeChoice.btnLabel} 적용됨`;
         } else {
           aiStatusBadge.classList.add('hidden');
         }
@@ -8340,7 +8438,7 @@ Return ONLY valid JSON:
 
         const reason1Step = (aiChoiceData && aiChoiceData.reason1En)
           ? {
-              badge: `<span class="text-red-400 font-black">AI 3.5 맞춤 근거 1 (${activeChoice.btnLabel})</span> (이 주제·입장에 맞춘 핵심 이유)`,
+              badge: `<span class="text-red-400 font-black">AI 3.8 맞춤 근거 1 (${activeChoice.btnLabel})</span> (이 주제·입장에 맞춘 핵심 이유)`,
               html: highlightPart5ReasonHtml(aiChoiceData.reason1En, aiChoiceData.reason1Keywords, activeChoice.targetEn),
               spoken: aiChoiceData.reason1En,
               ko: aiChoiceData.reason1KoTip && aiChoiceData.reason1KoTip.startsWith("해석:") ? aiChoiceData.reason1KoTip : `해석: ${aiChoiceData.reason1KoTip || "선택한 입장을 가장 설득력 있게 뒷받침하는 첫 번째 핵심 근거입니다."}`,
@@ -8351,7 +8449,7 @@ Return ONLY valid JSON:
 
         const reason2Step = (aiChoiceData && aiChoiceData.reason2En)
           ? {
-              badge: `<span class="text-emerald-300 font-extrabold">AI 3.5 맞춤 근거 2 (${activeChoice.btnLabel})</span> (이 주제·입장에 맞춘 두 번째 이유)`,
+              badge: `<span class="text-emerald-300 font-extrabold">AI 3.8 맞춤 근거 2 (${activeChoice.btnLabel})</span> (이 주제·입장에 맞춘 두 번째 이유)`,
               html: highlightPart5ReasonHtml(aiChoiceData.reason2En, aiChoiceData.reason2Keywords, activeChoice.targetEn),
               spoken: aiChoiceData.reason2En,
               ko: aiChoiceData.reason2KoTip && aiChoiceData.reason2KoTip.startsWith("해석:") ? aiChoiceData.reason2KoTip : `해석: ${aiChoiceData.reason2KoTip || "선택한 입장에 구체적인 논리를 더해 주는 두 번째 핵심 근거입니다."}`,
@@ -8521,7 +8619,7 @@ Return ONLY valid JSON:
 
           cheatSteps = [
             {
-              badge: `<span class="text-amber-300 font-extrabold">복붙 1단계 [${activeChoice.btnLabel}]</span> (서론 10초 벌기): ${aiChoiceData && aiChoiceData.step1En ? '<span class="text-indigo-300 font-bold">AI 3.5 교정본</span>' : '중복 없는 깔끔한 서론 + <span class="text-red-400 font-black">내 선택지·핵심 서술어</span>'}`,
+              badge: `<span class="text-amber-300 font-extrabold">복붙 1단계 [${activeChoice.btnLabel}]</span> (서론 10초 벌기): ${aiChoiceData && aiChoiceData.step1En ? '<span class="text-indigo-300 font-bold">AI 3.8 교정본</span>' : '중복 없는 깔끔한 서론 + <span class="text-red-400 font-black">내 선택지·핵심 서술어</span>'}`,
               html: step1Html,
               spoken: step1Spoken,
               ko: `해석: '${hasPromptPrefix ? prefixPhrase + ', I think' : 'In my opinion,'}' 뒤에 선택지 '<b class="text-cyan-300 font-bold">${chosenOptInline}</b>' + '<b class="text-red-400 font-black">${predicatePhrase}</b>'를 자연스럽게 이어 읽으세요!`,
@@ -9647,12 +9745,14 @@ Return ONLY valid JSON:
       };
     }
 
-    async function requestAiGrammarCorrectionIfVerified(sourceText) {
-      if (!getActiveApiKey() || !sourceText || sourceText.trim().length < 4) return;
+    async function requestAiGrammarCorrectionIfVerified(sourceText, forceRefresh = false) {
+      if (!getActiveApiKey() || !sourceText || sourceText.trim().length < 4) {
+        return { ok: false, error: "API 키 미등록 또는 발화 길이 부족" };
+      }
       const rec = getQuestionResponseRecord(currentPart, currentQuestionIndex);
-      if (rec.aiGrammarCacheText === sourceText.trim() && rec.aiGrammarResult) {
+      if (!forceRefresh && rec.aiGrammarCacheText === sourceText.trim() && rec.aiGrammarResult) {
         renderGrammarDiagnosisUI(rec.aiGrammarResult, sourceText, true);
-        return;
+        return { ok: true, model: window.lastUsedGeminiModel || "캐시", cached: true };
       }
 
       const contextStr = getCurrentQuestionPromptContext();
@@ -9758,9 +9858,12 @@ Constraints for aiScores:
           rec.aiGrammarCacheText = sourceText.trim();
           rec.aiGrammarResult = aiRes;
           renderGrammarDiagnosisUI(aiRes, sourceText, true);
+          return { ok: true, model: window.lastUsedGeminiModel || GEMINI_TEXT_MODEL_PRIORITY[0] };
         }
+        return { ok: false, error: "AI 응답 형식 불일치" };
       } catch (e) {
-        // Fallback to local grammar analyzer silently
+        console.warn("AI grammar grading failed:", e);
+        return { ok: false, error: formatShortGeminiError(e) };
       }
     }
 
@@ -9785,8 +9888,8 @@ Constraints for aiScores:
         badgeEl.innerText = "문법 감점: 0점 (정확함)";
         badgeEl.className = "px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-mono text-[11px] font-bold";
         summaryEl.innerHTML = isAiPowered
-          ? `<span class="text-emerald-300 font-bold">문법 및 문장 구조가 정확합니다!</span> (Google AI 3.5 전 영역 정밀 분석 완료) 감점 없이 발화량과 유창성 점수가 온전히 반영되었습니다.`
-          : `<span class="text-emerald-300 font-bold">지금 [Google AI 무료 재채점]을 누르고 Gemini 3.5의 심층 피드백을 확인해 보세요!</span>`;
+          ? `<span class="text-emerald-300 font-bold">문법 및 문장 구조가 정확합니다!</span> (Google AI 3.8 전 영역 정밀 분석 완료) 감점 없이 발화량과 유창성 점수가 온전히 반영되었습니다.`
+          : `<span class="text-emerald-300 font-bold">지금 [Google AI 무료 재채점]을 누르고 Gemini 3.8의 심층 피드백을 확인해 보세요!</span>`;
       } else {
         badgeEl.innerText = `문법·완성도 감점: -${penalty}점 (${errCount}건 감지)`;
         badgeEl.className = "px-2 py-0.5 rounded bg-rose-500/25 border border-rose-400/50 text-rose-200 font-mono text-[11px] font-bold";
@@ -9824,7 +9927,7 @@ Constraints for aiScores:
       const aiMultiAreaHtml = (isAiPowered && af) ? `
         <div class="mt-2 pt-2.5 border-t border-white/10 space-y-2">
           <div class="font-extrabold text-amber-300 text-[11px] flex items-center justify-between flex-wrap gap-1">
-            <span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-200 font-black">[구글 AI 3.5 전 영역 심층 진단] 어디가 좋고 어디가 아쉬웠을까?</span>
+            <span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-200 font-black">[구글 AI 3.8 전 영역 심층 진단] 어디가 좋고 어디가 아쉬웠을까?</span>
             <span class="text-[10px] text-emerald-300 font-mono font-bold">AI 재산출 점수표 자동 반영됨</span>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px]">
@@ -9931,10 +10034,14 @@ Constraints for aiScores:
 
       evaluateTranscriptAndScore(true);
       if (getActiveApiKey() && txt.length >= 4) {
-        showToast("Google AI 3.5 + Harper v10.1이 문법 오류와 문맥 정확도를 정밀 첨삭 중입니다...");
-        await requestAiGrammarCorrectionIfVerified(txt);
+        showToast("Google AI (3.8/3.5/4) + Harper v10.1이 문법 오류와 문맥 정확도를 정밀 첨삭 중입니다...");
+        const aiOutcome = await requestAiGrammarCorrectionIfVerified(txt, true);
         evaluateTranscriptAndScore(true);
-        showToast("AI + Harper v10.1 문법 첨삭 및 점수 반영이 완료되었습니다!");
+        if (aiOutcome && aiOutcome.ok) {
+          showToast(`[${aiOutcome.model}] AI + Harper v10.1 문법 첨삭 및 점수 반영이 완료되었습니다!`);
+        } else {
+          showToast(`AI 채점 실패 (${aiOutcome?.error || "연결 오류"}) — Harper v10.1 로컬 검사 결과만 반영되었습니다.`);
+        }
       } else {
         showToast("Harper v10.1 정밀 문법 검사 및 재채점 점수 반영이 완료되었습니다.");
       }
@@ -10807,7 +10914,7 @@ Constraints for aiScores:
       const badge = document.getElementById('batchCooldownBadge');
       const timerText = document.getElementById('batchCooldownTimerText');
 
-      if (text) text.innerText = "구글 3.5 생성 중...";
+      if (text) text.innerText = "구글 3.8 생성 중...";
       if (btn) btn.disabled = true;
       if (badge) badge.classList.remove('hidden');
       if (timerText) timerText.innerText = formatTime(batchCooldownRemaining);
@@ -10825,6 +10932,141 @@ Constraints for aiScores:
           if (timerText) timerText.innerText = formatTime(batchCooldownRemaining);
         }
       }, 1000);
+    }
+
+    function updateBatchProgressUI(percent, labelText) {
+      const textEl = document.getElementById('batchGenerateText');
+      const fillEl = document.getElementById('batchProgressFill');
+      const clamped = Math.max(0, Math.min(100, Math.round(percent || 0)));
+      if (fillEl) fillEl.style.width = `${clamped}%`;
+      if (textEl && labelText) textEl.innerText = labelText;
+    }
+
+    function cancelBatchCooldown() {
+      if (batchCooldownInterval) {
+        clearInterval(batchCooldownInterval);
+        batchCooldownInterval = null;
+      }
+      batchCooldownRemaining = 0;
+      const btn = document.getElementById('btnBatchGenerate');
+      const badge = document.getElementById('batchCooldownBadge');
+      if (badge) badge.classList.add('hidden');
+      if (btn) btn.disabled = false;
+      updateBatchProgressUI(0, "구글 3.8 AI 문제 생성기");
+    }
+
+    let lastAppliedFallbackIdx = -1;
+    function pickNextFallbackMockSet() {
+      if (FULL_MOCK_SETS.length <= 1) return FULL_MOCK_SETS[0];
+      let nextIdx = Math.floor(Math.random() * FULL_MOCK_SETS.length);
+      if (nextIdx === lastAppliedFallbackIdx) {
+        nextIdx = (nextIdx + 1) % FULL_MOCK_SETS.length;
+      }
+      lastAppliedFallbackIdx = nextIdx;
+      currentFullSetIndex = (nextIdx + 1) % FULL_MOCK_SETS.length;
+      return FULL_MOCK_SETS[nextIdx];
+    }
+
+    // 최신 토익스피킹 Part 3 실전 기출 시나리오 풀 (만능문장 템플릿 실전 5세트 + 핵심 인터뷰 유형 통합)
+    const PART3_REAL_EXAM_ARCHETYPES = [
+      {
+        id: "tpl_sports_equipment",
+        name: "실전·스포츠 용품 구매 (최근 구매 시기·장소 / 쿠폰 즉시 사용 / 구매 시 가장 중요한 요소)",
+        instruction: `Scenario: A sporting goods company conducting a telephone survey about people's sports equipment shopping habits.
+- Q5 (15s): Ask when they last bought sports equipment and where they bought it.
+- Q6 (15s): Ask if someone gave them a coupon for a sports store, whether they would use it right away and why or why not.
+- Q7 (30s): Ask what the most important factor they consider when buying sports equipment is (e.g., quality/safety, price, or brand) and why.`
+      },
+      {
+        id: "tpl_schedule_mgmt",
+        name: "실전·스케줄 관리 (종이 vs 스마트폰 / 전날 밤 확인 / 근무 시간표 3지선다)",
+        instruction: `Scenario: A productivity magazine conducting a telephone interview about how people organize their daily schedules.
+- Q5 (15s): Ask whether they prefer managing their schedule on paper or on a smartphone.
+- Q6 (15s): Ask whether they usually check the next day's schedule the night before.
+- Q7 (30s): Ask which work schedule they prefer among three options (starting early in the morning, starting later in the day, or taking a long midday break) and why.`
+      },
+      {
+        id: "tpl_movie_watching",
+        name: "실전·영화 관람 (최근 관람 시기·장소 / 친구 vs 가족 / 스토리·감독·배우 3지선다)",
+        instruction: `Scenario: A film club or theater chain conducting a telephone survey about people's movie-watching habits.
+- Q5 (15s): Ask when they last watched a movie and where they watched it.
+- Q6 (15s): Ask whether they prefer watching movies with friends or with family, and why.
+- Q7 (30s): Ask which factor is most important when choosing a movie (storyline, director, or actors) and why.`
+      },
+      {
+        id: "tpl_coffee_cafe",
+        name: "실전·커피 & 카페 (최근 마신 시기·장소 / 빈도·과다 여부 / 새 카페 vs 단골 카페)",
+        instruction: `Scenario: A cafe franchise conducting a telephone survey about people's coffee-drinking habits.
+- Q5 (15s): Ask when they last drank coffee and where they were.
+- Q6 (15s): Ask how often they drink coffee and whether they think they drink too much.
+- Q7 (30s): Ask whether they prefer trying new coffee shops or visiting their usual one, and why.`
+      },
+      {
+        id: "tpl_travel_transport",
+        name: "실전·여행 이동 (최근 여행 시기·소요시간 / 운전 vs 걷기 / 여행지 추천·요소)",
+        instruction: `Scenario: A travel agency conducting a telephone survey about people's recent trips and travel transportation.
+- Q5 (15s): Ask when they last went on a trip and how long it took to get there.
+- Q6 (15s): Ask whether they prefer driving a car or walking when exploring a travel destination.
+- Q7 (30s): Ask what the most important factor is when planning a short trip (transportation, accommodation, or local food) and why.`
+      },
+      {
+        id: "classic_local_shopping",
+        name: "일상·온라인/오프라인 쇼핑 습관 (최근 구매 / 배송 vs 매장 / 할인·리뷰 중요도)",
+        instruction: `Scenario: A retail research firm conducting a telephone survey about people's everyday shopping habits.
+- Q5 (15s): Ask when they last bought clothes or daily items and where they bought them.
+- Q6 (15s): Ask how often they shop online compared to visiting physical stores.
+- Q7 (30s): Ask what matters most when choosing an online store (fast delivery, low price, or customer reviews) and why.`
+      },
+      {
+        id: "classic_fitness_health",
+        name: "일상·운동 및 건강 관리 (운동 빈도·장소 / 선호 시간대 / 신규 프로그램 선택)",
+        instruction: `Scenario: A community fitness center conducting a telephone survey about residents' exercise habits.
+- Q5 (15s): Ask how often they exercise and where they usually work out.
+- Q6 (15s): Ask what time of day they prefer to exercise and why.
+- Q7 (30s): Ask which new gym service would be most helpful (extended evening hours, group classes, or personal coaching) and why.`
+      }
+    ];
+
+    function buildPart3Gemini31Prompt(chosenTheme) {
+      const p3Pool = PART3_REAL_EXAM_ARCHETYPES.filter(a => a.id !== window.lastPart3ArchetypeId);
+      const archetype = (p3Pool.length > 0 ? p3Pool : PART3_REAL_EXAM_ARCHETYPES)[
+        Math.floor(Math.random() * (p3Pool.length > 0 ? p3Pool.length : PART3_REAL_EXAM_ARCHETYPES.length))
+      ];
+      window.lastPart3ArchetypeId = archetype.id;
+
+      return `You are an ETS TOEIC Speaking Part 3 writer creating authentic 2025-2026 telephone survey questions.
+General Theme Context: ${chosenTheme}
+MANDATORY PART 3 ARCHETYPE FOR THIS TEST: [${archetype.name}]
+${archetype.instruction}
+
+Generate a fresh, natural Part 3 telephone survey scenario and 3 questions (Q5, Q6, Q7) following the archetype above (use natural variations so it feels like a real exam).
+For each question, provide a Korean topic label (qLabel), Korean translation (questionKo), 8 short beginner sentences (ilAnswers), and 8 advanced sentences (alAnswers).
+Return ONLY valid JSON:
+{
+  "scenario": "Imagine that ... You are answering their questions.",
+  "scenarioKo": "전화 상황 시나리오 한국어 해석",
+  "questions": ["Q5 question?", "Q6 question?", "Q7 question?"],
+  "guides": {
+    "0": {
+      "qLabel": "Q5 가이드 (구체적 주제 요약 - 8문장)",
+      "questionKo": "Q5 질문 한국어 해석",
+      "ilAnswers": [ { "step": "1. 핵심 답변", "text": "...", "ko": "..." }, { "step": "2. 세부 내용", "text": "...", "ko": "..." }, { "step": "3. 이유 1", "text": "...", "ko": "..." }, { "step": "4. 부연 1", "text": "...", "ko": "..." }, { "step": "5. 이유 2", "text": "...", "ko": "..." }, { "step": "6. 부연 2", "text": "...", "ko": "..." }, { "step": "7. 장점", "text": "...", "ko": "..." }, { "step": "8. 마무리", "text": "...", "ko": "..." } ],
+      "alAnswers": [ { "step": "1. 고득점 도입", "text": "...", "ko": "..." }, { "step": "2. 구체적 배경", "text": "...", "ko": "..." }, { "step": "3. 핵심 특징 1", "text": "...", "ko": "..." }, { "step": "4. 핵심 특징 2", "text": "...", "ko": "..." }, { "step": "5. 부가 장점", "text": "...", "ko": "..." }, { "step": "6. 개인 경험", "text": "...", "ko": "..." }, { "step": "7. 만족도", "text": "...", "ko": "..." }, { "step": "8. 결론 요약", "text": "...", "ko": "..." } ]
+    },
+    "1": {
+      "qLabel": "Q6 가이드 (구체적 주제 요약 - 8문장)",
+      "questionKo": "Q6 질문 한국어 해석",
+      "ilAnswers": [ { "step": "1. 빈도/선호", "text": "...", "ko": "..." }, { "step": "2. 시간/장소", "text": "...", "ko": "..." }, { "step": "3. 이유 1", "text": "...", "ko": "..." }, { "step": "4. 부연 1", "text": "...", "ko": "..." }, { "step": "5. 이유 2", "text": "...", "ko": "..." }, { "step": "6. 부연 2", "text": "...", "ko": "..." }, { "step": "7. 좋은 점", "text": "...", "ko": "..." }, { "step": "8. 마무리", "text": "...", "ko": "..." } ],
+      "alAnswers": [ { "step": "1. 고득점 도입", "text": "...", "ko": "..." }, { "step": "2. 상황 설명", "text": "...", "ko": "..." }, { "step": "3. 핵심 근거 1", "text": "...", "ko": "..." }, { "step": "4. 상술 1", "text": "...", "ko": "..." }, { "step": "5. 핵심 근거 2", "text": "...", "ko": "..." }, { "step": "6. 상술 2", "text": "...", "ko": "..." }, { "step": "7. 긍정적 효과", "text": "...", "ko": "..." }, { "step": "8. 결론 요약", "text": "...", "ko": "..." } ]
+    },
+    "2": {
+      "qLabel": "Q7 심화 가이드 (구체적 주제 요약 - 8문장)",
+      "questionKo": "Q7 질문 한국어 해석",
+      "ilAnswers": [ { "step": "1. 선택 밝히기", "text": "...", "ko": "..." }, { "step": "2. 첫째 이유", "text": "...", "ko": "..." }, { "step": "3. 쉬운 설명 1", "text": "...", "ko": "..." }, { "step": "4. 쉬운 예시", "text": "...", "ko": "..." }, { "step": "5. 둘째 이유", "text": "...", "ko": "..." }, { "step": "6. 쉬운 설명 2", "text": "...", "ko": "..." }, { "step": "7. 추가 이점", "text": "...", "ko": "..." }, { "step": "8. 마무리 결론", "text": "...", "ko": "..." } ],
+      "alAnswers": [ { "step": "1. 서론 선택 명시", "text": "...", "ko": "..." }, { "step": "2. 본론 1 핵심 근거", "text": "...", "ko": "..." }, { "step": "3. 본론 1 부연", "text": "...", "ko": "..." }, { "step": "4. 구체적 사례", "text": "...", "ko": "..." }, { "step": "5. 본론 2 추가 근거", "text": "...", "ko": "..." }, { "step": "6. 본론 2 부연", "text": "...", "ko": "..." }, { "step": "7. 비교 우위", "text": "...", "ko": "..." }, { "step": "8. 결론 요약", "text": "...", "ko": "..." } ]
+    }
+  }
+}`;
     }
 
     // 최신 토익스피킹 Part 4 실전 기출 8대 시나리오 풀 (기존 취소형 + 최신 기출 인터뷰·비용·딜레이·장소변경·일정충돌·유형착각·조건필터 통합)
@@ -10896,11 +11138,48 @@ Constraints for aiScores:
 - Q8: Ask when and where lunch is served today (OR what the first session/task is and who gives the welcome speech).
 - Q9: Caller asks a realistic schedule conflict question: e.g., "I'm a speaker at the morning session and have to leave at noon—will that be a problem?" OR "I have another appointment at 10:00 AM, will it interfere?" OR "Are there any sessions before 12:00 PM?" (when all sessions are in the afternoon) OR asks about the wrong topic for the final lecture -> answer accurately based on the table!
 - Q10: Ask for all details about the 2 morning sessions (before 12 PM) OR the 2 sessions after lunch (after 1 PM).`
+      },
+      {
+        id: "tpl_design_conf_morning_mistake",
+        name: "실전·컨퍼런스 시작일/장소 + 워크숍 오전/오후 착각 정정 + 동일 발표자 2세션",
+        q9Type: "wrong_time",
+        instruction: `Design an Annual Design / Creative Conference schedule table (4 rows, e.g., May 14-16, City Convention Center, Room 204).
+- Include 2 sessions led by the SAME speaker (one in the morning, one Hands-on Workshop in the afternoon).
+- Set "isCancelled": false for all 4 rows.
+- Q8: Ask what date the conference starts and where it will be held.
+- Q9: Caller mistakenly heard the Hands-on Workshop takes place in the morning ("I heard it takes place in the morning, is that right?") -> must correct that it takes place in the afternoon with exact start/end times.
+- Q10: Ask for all details about the 2 sessions led by that specific speaker.`
+      },
+      {
+        id: "tpl_course_deadline_fee_evening",
+        name: "실전·강의 등록 마감일/개강일 + 등록비 금액 정정(조기할인) + 오후 5시 이후 2개 강의",
+        q9Type: "wrong_fee",
+        instruction: `Design a Business Writing / Professional Course schedule table (4 rows, with 2 evening lectures starting after 5:00 PM).
+- Inside "tableDate", clearly state Registration Deadline, Course Start Date, Regular Fee, and Early Bird Fee (e.g., "Deadline: June 5 | Starts: June 12 | Fee: $150 (Early Bird: $120)").
+- Set "isCancelled": false for all 4 rows.
+- Q8: Ask what the registration deadline is and when the course begins.
+- Q9: Caller mistakenly thinks the registration fee is higher (e.g., "I heard the registration fee is $200, is that correct?") -> must correct with the actual regular fee and mention the early bird discount.
+- Q10: Ask for all details about the 2 evening lectures available after 5:00 PM.`
+      },
+      {
+        id: "tpl_late_arrival_missed_sessions",
+        name: "실전·행사 일시/장소 + 11시 도착 시 놓치는 일정 2개 확인 + 11시 이후 2개 세션",
+        q9Type: "schedule_conflict",
+        instruction: `Design a Tech Innovation Fair / Business Expo schedule table (4 rows: 2 sessions before 11:00 AM, and 2 sessions after 11:00 AM).
+- Inside "tableDate", clearly state the day, date, and exact hall/building (e.g., "Friday, July 18 | Grand Hall, West Building").
+- Set "isCancelled": false for all 4 rows.
+- Q8: Ask when and where the event will take place.
+- Q9: Caller says "I won't be able to arrive until 11:00 AM. Will I miss anything?" -> must confirm they will miss the 2 morning sessions (give titles and times) and reassure them about the next session right after 11:00 AM.
+- Q10: Ask for all details about the 2 sessions scheduled after 11:00 AM.`
       }
     ];
 
     function buildPart4Gemini31Prompt(chosenTheme) {
-      const archetype = PART4_REAL_EXAM_ARCHETYPES[Math.floor(Math.random() * PART4_REAL_EXAM_ARCHETYPES.length)];
+      const p4Pool = PART4_REAL_EXAM_ARCHETYPES.filter(a => a.id !== window.lastPart4ArchetypeId);
+      const archetype = (p4Pool.length > 0 ? p4Pool : PART4_REAL_EXAM_ARCHETYPES)[
+        Math.floor(Math.random() * (p4Pool.length > 0 ? p4Pool.length : PART4_REAL_EXAM_ARCHETYPES.length))
+      ];
+      window.lastPart4ArchetypeId = archetype.id;
       return `You are an ETS TOEIC Speaking Part 4 test writer creating authentic 2025-2026 exam questions.
 General Theme Context: ${chosenTheme}
 MANDATORY PART 4 ARCHETYPE FOR THIS TEST: [${archetype.name}]
@@ -11037,7 +11316,19 @@ Return ONLY valid JSON:
         "직장인 워라밸(퇴근 후 업무 연락 금지 정책)",
         "리더에게 가장 중요한 자질(소통 능력 vs 결단력 vs 전문성)",
         "소비자의 중고거래·구독경제 이용 확산",
-        "오픈 오피스(개방형 사무실) vs 개인 독립 사무 공간"
+        "오픈 오피스(개방형 사무실) vs 개인 독립 사무 공간",
+        "실전·유연근무제 (출근 시작 시간 선택 vs 근무 요일 선택)",
+        "실전·면접 질문 (지원자가 면접 중 고용주에게 질문을 많이 하는 것 찬반)",
+        "실전·역사 건물 보존 (도시가 오래된 건물·역사 기념물 보존에 예산 지출 찬반)",
+        "실전·스마트폰 육아 (스마트폰 때문에 부모가 아이 키우기 더 힘들어졌는지 찬반)",
+        "실전·친구 중요요소 (정직함 vs 유머 감각 vs 신뢰성 중 가장 중요한 자질)",
+        "실전·팀원 역량 (소통 능력 vs 책임감 vs 창의성 중 좋은 팀원의 핵심 역량)",
+        "실전·공개 성과인정 (기업이 직원의 성과를 공개적으로 칭찬·시상해야 하는지 찬반)",
+        "실전·직업 만족도 (개인적으로 만족하는 직업 vs 연봉·고용 안정성)",
+        "실전·기술과 교통비 (기술 발전이 사람들의 교통비를 실제로 줄였는지 찬반)",
+        "실전·아이 집안일 (아이들에게 집안일을 돕도록 요구해야 하는지 찬반)",
+        "실전·좋아하는 과목 (실용 과목보다 자신이 좋아하는 과목을 공부하는 게 더 중요한지 찬반)",
+        "실전·좋은 매니저 (한 번에 많은 일 처리하기 vs 팀원 간 의견 충돌 해결하기)"
       ];
       const topicPool = freshTopicsPool.filter(t => t !== window.lastPart5SubTopic);
       const freshSubTopic = (topicPool.length > 0 ? topicPool : freshTopicsPool)[
@@ -11094,13 +11385,13 @@ Return ONLY valid JSON:
       const text = document.getElementById('batchGenerateText');
 
       if (icon) icon.className = "fa-solid fa-circle-notch fa-spin text-amber-200";
-      if (text) text.innerText = "AI 3.5 생성 중...";
+      if (text) text.innerText = "AI 3.8 생성 중...";
       if (btn) btn.disabled = true;
 
       // 누르자마자 2분(120초) 쿨타임 시작 및 옆에 타이머 배지 표시
       startBatchCooldown(120);
 
-      showToast("구글 AI 3.5이 Part 1·3·4·5 전체 새 문제와 8단계 해설지를 실시간 생성 중입니다...");
+      showToast("구글 AI 3.8이 Part 1·3·4·5 전체 새 문제와 8단계 해설지를 실시간 생성 중입니다...");
 
       const randomTopics = [
         "공항 라운지/항공편, 온라인 쇼핑 습관, IT 컨퍼런스 일정, 대중교통 vs 자가용 출퇴근",
@@ -11123,62 +11414,69 @@ Return ONLY valid JSON:
   ]
 }`;
 
-      const promptP3 = `You are an ETS TOEIC Speaking writer. Theme: ${chosenTheme}.
-Generate a brand-new Part 3 telephone survey scenario and 3 questions (Q5, Q6, Q7).
-For each question, provide a Korean topic label (qLabel), Korean translation (questionKo), 8 short beginner sentences (ilAnswers), and 8 advanced sentences (alAnswers).
-Return ONLY valid JSON:
-{
-  "scenario": "Imagine that ... You are answering their questions.",
-  "scenarioKo": "전화 상황 시나리오 한국어 해석",
-  "questions": ["Q5 question?", "Q6 question?", "Q7 question?"],
-  "guides": {
-    "0": {
-      "qLabel": "Q5 가이드 (구체적 주제 요약 - 8문장)",
-      "questionKo": "Q5 질문 한국어 해석",
-      "ilAnswers": [ { "step": "1. 핵심 답변", "text": "...", "ko": "..." }, { "step": "2. 세부 내용", "text": "...", "ko": "..." }, { "step": "3. 이유 1", "text": "...", "ko": "..." }, { "step": "4. 부연 1", "text": "...", "ko": "..." }, { "step": "5. 이유 2", "text": "...", "ko": "..." }, { "step": "6. 부연 2", "text": "...", "ko": "..." }, { "step": "7. 장점", "text": "...", "ko": "..." }, { "step": "8. 마무리", "text": "...", "ko": "..." } ],
-      "alAnswers": [ { "step": "1. 고득점 도입", "text": "...", "ko": "..." }, { "step": "2. 구체적 배경", "text": "...", "ko": "..." }, { "step": "3. 핵심 특징 1", "text": "...", "ko": "..." }, { "step": "4. 핵심 특징 2", "text": "...", "ko": "..." }, { "step": "5. 부가 장점", "text": "...", "ko": "..." }, { "step": "6. 개인 경험", "text": "...", "ko": "..." }, { "step": "7. 만족도", "text": "...", "ko": "..." }, { "step": "8. 결론 요약", "text": "...", "ko": "..." } ]
-    },
-    "1": {
-      "qLabel": "Q6 가이드 (구체적 주제 요약 - 8문장)",
-      "questionKo": "Q6 질문 한국어 해석",
-      "ilAnswers": [ { "step": "1. 빈도/선호", "text": "...", "ko": "..." }, { "step": "2. 시간/장소", "text": "...", "ko": "..." }, { "step": "3. 이유 1", "text": "...", "ko": "..." }, { "step": "4. 부연 1", "text": "...", "ko": "..." }, { "step": "5. 이유 2", "text": "...", "ko": "..." }, { "step": "6. 부연 2", "text": "...", "ko": "..." }, { "step": "7. 좋은 점", "text": "...", "ko": "..." }, { "step": "8. 마무리", "text": "...", "ko": "..." } ],
-      "alAnswers": [ { "step": "1. 고득점 도입", "text": "...", "ko": "..." }, { "step": "2. 상황 설명", "text": "...", "ko": "..." }, { "step": "3. 핵심 근거 1", "text": "...", "ko": "..." }, { "step": "4. 상술 1", "text": "...", "ko": "..." }, { "step": "5. 핵심 근거 2", "text": "...", "ko": "..." }, { "step": "6. 상술 2", "text": "...", "ko": "..." }, { "step": "7. 긍정적 효과", "text": "...", "ko": "..." }, { "step": "8. 결론 요약", "text": "...", "ko": "..." } ]
-    },
-    "2": {
-      "qLabel": "Q7 심화 가이드 (구체적 주제 요약 - 8문장)",
-      "questionKo": "Q7 질문 한국어 해석",
-      "ilAnswers": [ { "step": "1. 선택 밝히기", "text": "...", "ko": "..." }, { "step": "2. 첫째 이유", "text": "...", "ko": "..." }, { "step": "3. 쉬운 설명 1", "text": "...", "ko": "..." }, { "step": "4. 쉬운 예시", "text": "...", "ko": "..." }, { "step": "5. 둘째 이유", "text": "...", "ko": "..." }, { "step": "6. 쉬운 설명 2", "text": "...", "ko": "..." }, { "step": "7. 추가 이점", "text": "...", "ko": "..." }, { "step": "8. 마무리 결론", "text": "...", "ko": "..." } ],
-      "alAnswers": [ { "step": "1. 서론 선택 명시", "text": "...", "ko": "..." }, { "step": "2. 본론 1 핵심 근거", "text": "...", "ko": "..." }, { "step": "3. 본론 1 부연", "text": "...", "ko": "..." }, { "step": "4. 구체적 사례", "text": "...", "ko": "..." }, { "step": "5. 본론 2 추가 근거", "text": "...", "ko": "..." }, { "step": "6. 본론 2 부연", "text": "...", "ko": "..." }, { "step": "7. 비교 우위", "text": "...", "ko": "..." }, { "step": "8. 결론 요약", "text": "...", "ko": "..." } ]
-    }
-  }
-}`;
+      const promptP3 = buildPart3Gemini31Prompt(chosenTheme);
 
       const promptP4 = buildPart4Gemini31Prompt(chosenTheme);
 
       const promptP5 = buildPart5Gemini31Prompt(chosenTheme);
 
+      let batchSucceeded = false;
       try {
-        const results = await Promise.allSettled([
-          fetchGeminiTextJson(promptP1),
-          fetchGeminiTextJson(promptP3),
-          fetchGeminiTextJson(promptP4),
-          fetchGeminiTextJson(promptP5)
+        let completedCount = 0;
+        const totalParts = 4;
+        const pendingParts = ["Part 1", "Part 3", "Part 4", "Part 5"];
+        const markPartDone = (partLabel) => {
+          completedCount++;
+          const idx = pendingParts.indexOf(partLabel);
+          if (idx !== -1) pendingParts.splice(idx, 1);
+          const pct = Math.round((completedCount / totalParts) * 100);
+          const nextLabel = pendingParts.length > 0
+            ? `${pendingParts.join('·')} 생성 중 (${pct}%)`
+            : `생성 완료 (100%)`;
+          updateBatchProgressUI(pct, nextLabel);
+        };
+
+        // 1단계: 가장 가벼운 Part 1 먼저 호출해 응답 가능한 모델을 1회만 확정 (불필요한 404/429 중복 탐색 차단)
+        updateBatchProgressUI(10, "Part 1 생성 중 (10%)");
+        let dataP1 = null;
+        let firstError = null;
+        try {
+          dataP1 = await fetchGeminiTextJson(promptP1);
+        } catch (e1) {
+          firstError = e1;
+        }
+        markPartDone("Part 1");
+
+        // 2단계: 확정된 모델로 나머지 Part 3·4·5 동시 병렬 생성 + 완료될 때마다 실시간 % 및 남은 파트 갱신
+        const runPartTask = (label, promptStr) =>
+          fetchGeminiTextJson(promptStr)
+            .then(val => { markPartDone(label); return { ok: true, value: val }; })
+            .catch(err => { markPartDone(label); return { ok: false, error: err }; });
+
+        const [resP3, resP4, resP5] = await Promise.all([
+          runPartTask("Part 3", promptP3),
+          runPartTask("Part 4", promptP4),
+          runPartTask("Part 5", promptP5)
         ]);
 
-        const fallbackSet = FULL_MOCK_SETS[currentFullSetIndex % FULL_MOCK_SETS.length];
-        currentFullSetIndex++;
-
-        const dataP1 = results[0].status === 'fulfilled' ? results[0].value : null;
-        const dataP3 = results[1].status === 'fulfilled' ? results[1].value : null;
-        const dataP4 = results[2].status === 'fulfilled' ? results[2].value : null;
-        const dataP5 = results[3].status === 'fulfilled' ? results[3].value : null;
+        const dataP3 = resP3.ok ? resP3.value : null;
+        const dataP4 = resP4.ok ? resP4.value : null;
+        const dataP5 = resP5.ok ? resP5.value : null;
 
         if (!dataP1 && !dataP3 && !dataP4 && !dataP5) {
-          throw new Error("All 4 part requests failed");
+          throw (firstError || resP3.error || resP4.error || resP5.error || new Error("All 4 part requests failed"));
         }
 
+        const fallbackSet = pickNextFallbackMockSet();
+        const generatedParts = [
+          dataP1 ? "1" : null,
+          dataP3 ? "3" : null,
+          dataP4 ? "4" : null,
+          dataP5 ? "5" : null
+        ].filter(Boolean);
+
         const combinedAiSet = {
-          setName: "AI 3.5 실시간 생성 모의고사",
+          setName: `AI 실시간 생성 (${window.lastUsedGeminiModel || GEMINI_TEXT_MODEL_PRIORITY[0]})`,
           part1: dataP1?.part1 || fallbackSet.part1,
           part2: fallbackSet.part2,
           part3: dataP3 || fallbackSet.part3,
@@ -11187,16 +11485,26 @@ Return ONLY valid JSON:
         };
 
         applyVerifiedFullMockSet(combinedAiSet);
-        showToast("[Google AI 3.5 생성 완료] Part 1·3·4·5 전체 지문·질문·표·8단계 해설지가 새롭게 생성되었습니다!");
+        batchSucceeded = true;
+        const usedModelLabel = window.lastUsedGeminiModel || GEMINI_TEXT_MODEL_PRIORITY[0];
+        updateBatchProgressUI(100, `생성 완료 (100%)`);
+        showToast(`[${usedModelLabel} 생성 완료] Part ${generatedParts.join('·')} 새 문제와 8단계 해설지가 생성되었습니다!`);
       } catch (err) {
         console.error("AI Full Batch error:", err);
-        const selectedMockSet = FULL_MOCK_SETS[currentFullSetIndex % FULL_MOCK_SETS.length];
-        currentFullSetIndex++;
+        cancelBatchCooldown();
+        const selectedMockSet = pickNextFallbackMockSet();
         applyVerifiedFullMockSet(selectedMockSet);
-        showToast("일시적 통신 지연으로 예비 모의고사 세트가 적용되었습니다.");
+        showToast(`AI 생성 실패 (${formatShortGeminiError(err)}) — 예비 모의고사 세트로 대체되었습니다.`);
       } finally {
-        if (text) text.innerText = "구글 3.5 AI 문제 생성기";
-        if (btn && batchCooldownRemaining <= 0) btn.disabled = false;
+        if (batchSucceeded) {
+          setTimeout(() => {
+            updateBatchProgressUI(0, "구글 3.8 AI 문제 생성기");
+            if (btn && batchCooldownRemaining <= 0) btn.disabled = false;
+          }, 1200);
+        } else {
+          updateBatchProgressUI(0, "구글 3.8 AI 문제 생성기");
+          if (btn && batchCooldownRemaining <= 0) btn.disabled = false;
+        }
       }
     }
 
