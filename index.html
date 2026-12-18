@@ -6654,7 +6654,7 @@ Keep natural punctuation and capitalization. Do NOT fix the speaker's grammar mi
 If there is only silence, background noise, or no intelligible English speech, return an empty string "".
 Return ONLY valid JSON:
 { "transcript": "..." }`;
-      const fastAudioPriority = ["gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"];
+      const fastAudioPriority = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
       const parsed = await runGeminiJsonWithModelPriority(promptText, {
         audioInlineData: { mimeType: cleanMime, data: base64Audio },
         temperature: 0.0,
@@ -11710,8 +11710,74 @@ Constraints for aiScores:
     /* =====================================================================
        10. FULL EXAM BATCH GENERATION (Part 2 UI Preserved, API Fetches Text Parts 1, 3, 4, 5)
        ===================================================================== */
+    function resetAllQuestionResponsesAndScores() {
+      // 기존 문항별 녹음 Blob URL 메모리 해제
+      Object.values(questionResponsesStore || {}).forEach(rec => {
+        if (rec && rec.audioUrl && String(rec.audioUrl).startsWith('blob:')) {
+          try { URL.revokeObjectURL(rec.audioUrl); } catch (e) {}
+        }
+      });
+      questionResponsesStore = {};
+      part3UserTranscripts = { 0: "", 1: "", 2: "" };
+      liveTranscript = "";
+      totalRecordingSeconds = 0;
+      window.lastP1Accuracy = 0;
+      window.lastP1MissedCount = 0;
+      if (typeof resetCalibrationMetrics === 'function') {
+        resetCalibrationMetrics();
+      }
+
+      const rubricBox = document.getElementById('strict200BreakdownBox');
+      if (rubricBox) rubricBox.remove();
+
+      const playArea = document.getElementById('playbackArea');
+      if (playArea) playArea.classList.add('hidden');
+
+      const player = document.getElementById('recordedAudioPlayer');
+      if (player) {
+        player.removeAttribute('src');
+        try { player.load(); } catch (e) {}
+      }
+
+      const manualInput = document.getElementById('manualTranscriptInput');
+      if (manualInput) manualInput.value = "";
+
+      const liveWordsEl = document.getElementById('liveLiveWords');
+      if (liveWordsEl) liveWordsEl.innerText = "0";
+
+      const p1Box = document.getElementById('part1FeedbackDetails');
+      if (p1Box) p1Box.classList.add('hidden');
+      const p3Box = document.getElementById('part3FeedbackDetails');
+      if (p3Box) p3Box.classList.add('hidden');
+
+      const gList = document.getElementById('grammarCorrectionList');
+      if (gList) gList.innerHTML = "";
+      const gSummary = document.getElementById('grammarStatusSummary');
+      if (gSummary) gSummary.innerText = "답변 녹음 완료 또는 [구글 ai 전용 재채점 실행]을 누르면 문법상 틀린 위치와 올바른 교정 문장을 진단해 드립니다.";
+      const gBadge = document.getElementById('grammarPenaltyBadge');
+      if (gBadge) {
+        gBadge.innerText = "문법 감점: 0점";
+        gBadge.className = "px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[11px] font-bold";
+      }
+
+      const mWord = document.getElementById('metricWordCount');
+      if (mWord) mWord.innerText = "0";
+      const mWpm = document.getElementById('metricWpm');
+      if (mWpm) mWpm.innerText = "0";
+      const mFiller = document.getElementById('metricFillerCount');
+      if (mFiller) mFiller.innerText = "0";
+      const mLevel = document.getElementById('metricPredictedLevel');
+      if (mLevel) {
+        mLevel.innerText = "진단 대기";
+        mLevel.className = "text-base font-black text-emerald-400 font-mono";
+      }
+      const adviceEl = document.getElementById('aiAdviceText');
+      if (adviceEl) adviceEl.innerText = "답변 녹음이 끝나면 파트별 적정 발화량과 개선 피드백이 여기에 제공됩니다.";
+    }
+
     function applyVerifiedFullMockSet(mockSet) {
       resetAllSimulatorAiChats();
+      resetAllQuestionResponsesAndScores();
       // 1. Part 1 (Q1 & Q2 distinct passages)
       if (Array.isArray(mockSet.part1) && mockSet.part1.length >= 2) {
         PART1_QUESTIONS_DATA[0] = mockSet.part1[0];
