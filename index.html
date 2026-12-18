@@ -3345,11 +3345,101 @@ Return ONLY valid JSON:
        2. AUDIO & TTS ENGINE (Instant Free Cloud US Voice — Zero Double-Play)
        ===================================================================== */
     let currentTtsAudio = null;
+    let safariSharedTtsAudio = null;
+    let isSafariAudioUnlocked = false;
+    let sharedBeepAudioCtx = null;
     let currentTtsRunId = 0;
     let ttsScheduledTimers = [];
     let workingFreeTtsServerIdx = 0;
     let lastTtsClickText = "";
     let lastTtsClickTime = 0;
+    const SILENT_WAV_DATA_URI = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+
+    function ensureSafariSharedAudio() {
+      if (!safariSharedTtsAudio) {
+        safariSharedTtsAudio = new Audio();
+        safariSharedTtsAudio.preload = "auto";
+        safariSharedTtsAudio.setAttribute("playsinline", "true");
+        safariSharedTtsAudio.setAttribute("webkit-playsinline", "true");
+      }
+      return safariSharedTtsAudio;
+    }
+
+    function unlockSafariSharedAudio() {
+      if (!isSafariOrIOSWebKit()) return;
+      try {
+        const audio = ensureSafariSharedAudio();
+        // 이미 재생 중인 음성이 없을 때만 무음 1프레임으로 Safari 자동재생 권한 잠금 해제
+        if (audio.paused) {
+          detachAudioHandlers(audio);
+          audio.src = SILENT_WAV_DATA_URI;
+          audio.muted = true;
+          const p = audio.play();
+          if (p && typeof p.then === "function") {
+            p.then(() => {
+              audio.pause();
+              audio.currentTime = 0;
+              audio.muted = false;
+              isSafariAudioUnlocked = true;
+            }).catch(() => {
+              audio.muted = false;
+            });
+          } else {
+            audio.muted = false;
+            isSafariAudioUnlocked = true;
+          }
+        }
+      } catch (e) {}
+      try {
+        if (!sharedBeepAudioCtx) {
+          sharedBeepAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (sharedBeepAudioCtx.state === 'suspended') {
+          sharedBeepAudioCtx.resume().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    // 사용자 첫 터치/클릭 시 Safari 오디오 잠금 해제
+    ['touchstart', 'pointerdown', 'click'].forEach(evtName => {
+      document.addEventListener(evtName, function onFirstSafariGesture() {
+        if (!isSafariAudioUnlocked && isSafariOrIOSWebKit()) {
+          unlockSafariSharedAudio();
+        }
+      }, { passive: true });
+    });
+
+    function speakChunkViaWebSpeechFallback(chunkText, myRunId, onDone) {
+      if (myRunId !== currentTtsRunId) return;
+      if (typeof window.speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') {
+        onDone();
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(chunkText);
+        utt.lang = 'en-US';
+        utt.rate = 0.96;
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const preferredVoice = voices.find(v => /en-US/i.test(v.lang) && /Samantha|Ava|Allison|Google US English|Aria/i.test(v.name))
+          || voices.find(v => /en-US/i.test(v.lang))
+          || voices.find(v => /^en/i.test(v.lang));
+        if (preferredVoice) utt.voice = preferredVoice;
+        let finished = false;
+        const done = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(guardTimer);
+          onDone();
+        };
+        const guardTimer = setTimeout(done, Math.max(3500, chunkText.length * 95));
+        utt.onend = done;
+        utt.onerror = done;
+        window.speechSynthesis.speak(utt);
+      } catch (e) {
+        onDone();
+      }
+    }
 
     function detachAudioHandlers(audio) {
       if (!audio) return;
@@ -3690,10 +3780,12 @@ Return ONLY valid JSON:
           serverOrder.push((workingFreeTtsServerIdx + k) % urls.length);
         }
 
-        const tryServerAttempt = (orderPos) => {
+        const useSafariShared = isSafariOrIOSWebKit();
+        const tryServerAttempt = (orderPos, routeRetryDone = false) => {
           if (myRunId !== currentTtsRunId) return;
           if (orderPos >= serverOrder.length) {
-            playNextChunk();
+            // 모든 클라우드 서버가 실패했을 때 대사가 무음으로 생략되지 않도록 Web Speech API 폴백 실행
+            speakChunkViaWebSpeechFallback(chunkText, myRunId, playNextChunk);
             return;
           }
 
@@ -3701,7 +3793,15 @@ Return ONLY valid JSON:
           let audio = null;
           let usingCachedAudio = false;
 
-          if (orderPos === 0 && cachedChunk && cachedChunk.audio && cachedChunk.preloadedServerIdx === serverIdx && !cachedChunk.audio.error) {
+          if (useSafariShared) {
+            // Safari에서는 사용자 클릭으로 잠금 해제된 단일 Audio 객체를 재사용해야 비동기(await/setTimeout) 후에도 자동재생이 차단되지 않음
+            audio = ensureSafariSharedAudio();
+            detachAudioHandlers(audio);
+            try { audio.pause(); } catch (e) {}
+            audio.muted = false;
+            audio.src = urls[serverIdx];
+            try { audio.load(); } catch (e) {}
+          } else if (orderPos === 0 && cachedChunk && cachedChunk.audio && cachedChunk.preloadedServerIdx === serverIdx && !cachedChunk.audio.error) {
             audio = cachedChunk.audio;
             usingCachedAudio = true;
             detachAudioHandlers(audio);
@@ -3756,10 +3856,16 @@ Return ONLY valid JSON:
               return;
             }
 
+            // Safari에서 녹음 종료 직후 오디오 라우트 전환 중 일시 실패한 경우 350ms 뒤 같은 서버로 1회 재시도
+            if (useSafariShared && orderPos === 0 && !routeRetryDone) {
+              scheduleTtsTimer(() => tryServerAttempt(0, true), 350, myRunId);
+              return;
+            }
+
             if (usingCachedAudio) {
               prebufferedAudioCache.delete(cleanText);
             }
-            tryServerAttempt(orderPos + 1);
+            tryServerAttempt(orderPos + 1, routeRetryDone);
           };
 
           audio.onerror = () => failAttempt(null);
@@ -3788,6 +3894,11 @@ Return ONLY valid JSON:
           prevAudio.currentTime = 0;
         } catch (e) {}
       }
+      try {
+        if (typeof window.speechSynthesis !== 'undefined') {
+          window.speechSynthesis.cancel();
+        }
+      } catch (e) {}
       document.querySelectorAll('.reading-highlight').forEach(el => el.classList.remove('tts-active'));
     }
 
@@ -3808,7 +3919,13 @@ Return ONLY valid JSON:
 
     function playBeep(freq = 880, duration = 350) {
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (!sharedBeepAudioCtx || sharedBeepAudioCtx.state === 'closed') {
+          sharedBeepAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        const ctx = sharedBeepAudioCtx;
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
@@ -6441,7 +6558,7 @@ Return ONLY valid JSON:
     }
 
     /* 공통 Gemini JSON 생성 엔진 (우선순위: gemini-3.8-flash -> gemini-3.5-flash-lite -> gemini-4-hydrogen -> gemini-3.1-flash-lite) */
-    async function runGeminiJsonWithModelPriority(promptText, { base64Image = null, audioInlineData = null, temperature = 0.75 } = {}) {
+    async function runGeminiJsonWithModelPriority(promptText, { base64Image = null, audioInlineData = null, temperature = 0.75, maxOutputTokens = 8192, modelPriorityOverride = null } = {}) {
       const parts = [{ text: promptText }];
       if (base64Image) {
         parts.unshift({
@@ -6464,7 +6581,7 @@ Return ONLY valid JSON:
         generationConfig: {
           responseMimeType: "application/json",
           temperature,
-          maxOutputTokens: 8192
+          maxOutputTokens
         }
       };
 
@@ -6487,8 +6604,10 @@ Return ONLY valid JSON:
         return { ok: false, error: lastErr || new Error("All Gemini models failed") };
       };
 
-      const baseCandidates = resolveGeminiModelCandidates();
-      const firstCandidates = (window.lastUsedGeminiModel && baseCandidates.includes(window.lastUsedGeminiModel))
+      const baseCandidates = Array.isArray(modelPriorityOverride) && modelPriorityOverride.length > 0
+        ? modelPriorityOverride
+        : resolveGeminiModelCandidates();
+      const firstCandidates = (!modelPriorityOverride && window.lastUsedGeminiModel && baseCandidates.includes(window.lastUsedGeminiModel))
         ? [window.lastUsedGeminiModel, ...baseCandidates.filter(m => m !== window.lastUsedGeminiModel)]
         : baseCandidates;
       const firstRun = await tryCandidateList(firstCandidates);
@@ -6535,9 +6654,12 @@ Keep natural punctuation and capitalization. Do NOT fix the speaker's grammar mi
 If there is only silence, background noise, or no intelligible English speech, return an empty string "".
 Return ONLY valid JSON:
 { "transcript": "..." }`;
+      const fastAudioPriority = ["gemini-4-hydrogen", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash"];
       const parsed = await runGeminiJsonWithModelPriority(promptText, {
         audioInlineData: { mimeType: cleanMime, data: base64Audio },
-        temperature: 0.0
+        temperature: 0.0,
+        maxOutputTokens: 1024,
+        modelPriorityOverride: fastAudioPriority
       });
       return String(parsed?.transcript || "").trim();
     }
@@ -9627,6 +9749,7 @@ Return ONLY valid JSON:
     }
 
     function toggleEngine() {
+      unlockSafariSharedAudio();
       if (engineState === 'finalizing') {
         return;
       }
@@ -10279,6 +10402,12 @@ Return ONLY valid JSON:
       }
       if (audioStream) {
         audioStream.getTracks().forEach(track => track.stop());
+        audioStream = null;
+      }
+      if (audioContext && audioContext.state !== 'closed') {
+        try { audioContext.close(); } catch (e) {}
+        audioContext = null;
+        analyser = null;
       }
       if (visualizerAnimationId) {
         cancelAnimationFrame(visualizerAnimationId);
