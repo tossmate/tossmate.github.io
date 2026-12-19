@@ -958,6 +958,14 @@
                   <span><span class="text-red-400 font-black underline decoration-red-400/70 underline-offset-4">머리가 하얘질 때!</span> 질문 화면 보고 그대로 <span class="text-amber-300 font-black">'복사+붙여넣기'</span> 말하기 꿀팁 <span class="text-sky-300 font-bold text-[11px]">(클릭 시 성우 재생)</span></span>
                 </div>
                 <div class="flex items-center flex-wrap gap-1.5">
+                  <button type="button" id="btnToggleP3CpBadge" onclick="togglePartCopyPasteBadges(3)" class="text-[10px] px-2.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 font-bold transition flex items-center gap-1">
+                    <i class="fa-solid fa-tag text-[10px]"></i>
+                    <span id="textToggleP3CpBadge">단계명 숨기기</span>
+                  </button>
+                  <button type="button" id="btnToggleP3CpCoach" onclick="togglePartCopyPasteCoaching(3)" class="text-[10px] px-2.5 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 font-bold transition flex items-center gap-1">
+                    <i class="fa-solid fa-chalkboard-user text-[10px]"></i>
+                    <span id="textToggleP3CpCoach">토메코칭 숨기기</span>
+                  </button>
                   <button type="button" id="btnToggleP3CpTrans" onclick="togglePart3CopyPasteTranslation()" class="text-[10px] px-2.5 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 font-bold transition flex items-center gap-1">
                     <i class="fa-solid fa-language text-[10px]"></i>
                     <span id="textToggleP3CpTrans">번역 숨기기</span>
@@ -1126,6 +1134,14 @@
                   <span><span class="text-red-400 font-black underline decoration-red-400/70 underline-offset-4">머리가 하얘질 때!</span> 표 화면 보고 그대로 <span class="text-amber-300 font-black">'복사+붙여넣기'</span> 말하기 꿀팁 <span class="text-sky-300 font-bold text-[11px]">(클릭 시 성우 재생)</span></span>
                 </div>
                 <div class="flex items-center flex-wrap gap-1.5">
+                  <button type="button" id="btnToggleP4CpBadge" onclick="togglePartCopyPasteBadges(4)" class="text-[10px] px-2.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 font-bold transition flex items-center gap-1">
+                    <i class="fa-solid fa-tag text-[10px]"></i>
+                    <span id="textToggleP4CpBadge">단계명 숨기기</span>
+                  </button>
+                  <button type="button" id="btnToggleP4CpCoach" onclick="togglePartCopyPasteCoaching(4)" class="text-[10px] px-2.5 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 font-bold transition flex items-center gap-1">
+                    <i class="fa-solid fa-chalkboard-user text-[10px]"></i>
+                    <span id="textToggleP4CpCoach">토메코칭 숨기기</span>
+                  </button>
                   <button type="button" id="btnToggleP4CpTrans" onclick="togglePart4CopyPasteTranslation()" class="text-[10px] px-2.5 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 font-bold transition flex items-center gap-1">
                     <i class="fa-solid fa-language text-[10px]"></i>
                     <span id="textToggleP4CpTrans">번역 숨기기</span>
@@ -1263,6 +1279,14 @@
                   <span><span class="text-red-400 font-black underline decoration-red-400/70 underline-offset-4">머리가 하얘질 때!</span> 화면 보고 그대로 <span class="text-amber-300 font-black">'복사+붙여넣기'</span> 말하기 꿀팁 <span class="text-sky-300 font-bold text-[11px]">(클릭 시 성우 재생)</span></span>
                 </div>
                 <div class="flex items-center flex-wrap gap-1.5">
+                  <button type="button" id="btnToggleP5CpBadge" onclick="togglePartCopyPasteBadges(5)" class="text-[10px] px-2.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 font-bold transition flex items-center gap-1">
+                    <i class="fa-solid fa-tag text-[10px]"></i>
+                    <span id="textToggleP5CpBadge">단계명 숨기기</span>
+                  </button>
+                  <button type="button" id="btnToggleP5CpCoach" onclick="togglePartCopyPasteCoaching(5)" class="text-[10px] px-2.5 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 font-bold transition flex items-center gap-1">
+                    <i class="fa-solid fa-chalkboard-user text-[10px]"></i>
+                    <span id="textToggleP5CpCoach">토메코칭 숨기기</span>
+                  </button>
                   <button type="button" id="btnToggleP5CpTrans" onclick="togglePart5CopyPasteTranslation()" class="text-[10px] px-2.5 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 font-bold transition flex items-center gap-1">
                     <i class="fa-solid fa-language text-[10px]"></i>
                     <span id="textToggleP5CpTrans">번역 숨기기</span>
@@ -2417,6 +2441,122 @@
         throw new Error(data.error.message || "API Error");
       }
       return data;
+    }
+
+    /* =====================================================================
+       PERSISTENT SHUFFLE BAG & CATEGORY-BALANCED RANDOM ENGINE
+       (고정 순서 순환 / 비슷한 주제 연속 출제 / 새로고침 시 반복 출제 원천 방지)
+       ===================================================================== */
+    const SHUFFLE_BAG_STORAGE_KEY = 'TOSSMATE_SHUFFLE_BAGS_V1';
+
+    function loadShuffleBagStore() {
+      try {
+        const raw = localStorage.getItem(SHUFFLE_BAG_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return (parsed && typeof parsed === 'object') ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveShuffleBagStore(store) {
+      try {
+        localStorage.setItem(SHUFFLE_BAG_STORAGE_KEY, JSON.stringify(store));
+      } catch (e) {}
+    }
+
+    function fisherYatesShuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = a[i];
+        a[i] = a[j];
+        a[j] = tmp;
+      }
+      return a;
+    }
+
+    function pickFromShuffleBag(bagKey, items, { getKey = null, getCategory = null, excludeKeys = [], categoryCooldown = 0 } = {}) {
+      if (!Array.isArray(items) || items.length === 0) return null;
+      if (items.length === 1) return items[0];
+
+      const keyFn = typeof getKey === 'function' ? getKey : (_item, idx) => String(idx);
+      const catFn = typeof getCategory === 'function' ? getCategory : null;
+
+      const entryMap = new Map();
+      const allKeys = [];
+      items.forEach((item, idx) => {
+        const k = String(keyFn(item, idx));
+        entryMap.set(k, { item, key: k, category: catFn ? String(catFn(item, idx) || "") : "" });
+        allKeys.push(k);
+      });
+
+      const store = loadShuffleBagStore();
+      const state = (store[bagKey] && typeof store[bagKey] === 'object')
+        ? store[bagKey]
+        : { queue: [], lastKey: "", recentCats: [] };
+
+      let queue = Array.isArray(state.queue) ? state.queue.filter(k => entryMap.has(k)) : [];
+      const excludedSet = new Set((excludeKeys || []).map(k => String(k)));
+      if (state.lastKey) excludedSet.add(String(state.lastKey));
+
+      if (queue.length === 0) {
+        queue = fisherYatesShuffle(allKeys);
+        if (queue.length > 1 && excludedSet.has(queue[0])) {
+          const swapIdx = queue.findIndex(k => !excludedSet.has(k));
+          if (swapIdx > 0) {
+            const tmp = queue[0];
+            queue[0] = queue[swapIdx];
+            queue[swapIdx] = tmp;
+          }
+        }
+      }
+
+      const recentCats = Array.isArray(state.recentCats) ? state.recentCats.slice(0, Math.max(0, categoryCooldown)) : [];
+      let pickPos = -1;
+      if (catFn && categoryCooldown > 0 && recentCats.length > 0) {
+        pickPos = queue.findIndex(k => !excludedSet.has(k) && !recentCats.includes(entryMap.get(k).category));
+      }
+      if (pickPos < 0) {
+        pickPos = queue.findIndex(k => !excludedSet.has(k));
+      }
+      if (pickPos < 0) pickPos = 0;
+
+      const chosenKey = queue.splice(pickPos, 1)[0];
+      const chosenEntry = entryMap.get(chosenKey) || entryMap.get(allKeys[0]);
+
+      const nextRecentCats = catFn && categoryCooldown > 0
+        ? [chosenEntry.category, ...recentCats.filter(c => c !== chosenEntry.category)].slice(0, categoryCooldown)
+        : [];
+
+      store[bagKey] = {
+        queue,
+        lastKey: chosenEntry.key,
+        recentCats: nextRecentCats
+      };
+      saveShuffleBagStore(store);
+
+      return chosenEntry.item;
+    }
+
+    function pickCategoryBalancedItem(bagKey, items, { getKey, getCategory, excludeKeys = [] }) {
+      if (!Array.isArray(items) || items.length === 0) return null;
+      const groups = new Map();
+      items.forEach((item, idx) => {
+        const cat = String(getCategory(item, idx) || "general");
+        if (!groups.has(cat)) groups.set(cat, []);
+        groups.get(cat).push(item);
+      });
+      const catList = Array.from(groups.keys());
+      const chosenCat = pickFromShuffleBag(`${bagKey}__cats`, catList, {
+        getKey: (c) => c,
+        categoryCooldown: 0
+      });
+      const subPool = groups.get(chosenCat) || items;
+      return pickFromShuffleBag(`${bagKey}__cat_${chosenCat}`, subPool, {
+        getKey,
+        excludeKeys
+      });
     }
 
     // Part 2 Photo Bank (High-Resolution Real Exam Scenarios) with 8-step IL and AL dual answers
@@ -4503,16 +4643,18 @@ Return ONLY valid JSON:
             ko: `해석: <b class="text-red-400 font-black">There are two reasons(두 가지 이유가 있습니다)</b>는 30초 문제의 필수 뼈대입니다!`
           },
           {
-            badge: `<span class="text-red-400 font-black">만능 치트키 이유 1</span> (모든 장소 추천에 100% 통하는 <span class="text-red-400 font-black">아름다운 경치·사진</span> 문장)`,
-            html: `<span class="text-emerald-300 font-extrabold">First,</span> the view <span class="text-purple-300 font-extrabold">is</span> <span class="text-red-400 font-black bg-red-500/20 px-1 py-0.5 rounded">very beautiful</span>, and we can <span class="text-emerald-300 font-extrabold">take many great pictures</span> <span class="text-cyan-300 font-bold">together.</span>`,
-            spoken: "First, the view is very beautiful, and we can take many great pictures together.",
-            ko: `해석: <b class="text-emerald-300 font-extrabold">First</b>로 첫째 이유를 열고 <b class="text-red-400 font-black">very beautiful</b>과 <b class="text-emerald-300 font-extrabold">take great pictures</b>를 이어 읽으세요.`
+            badge: `<span class="text-red-400 font-black">만능 치트키 이유 1</span> (2문장 · 9초: <span class="text-red-400 font-black">아름다운 경치·사진</span> + 추가 설명)`,
+            html: `<span class="text-emerald-300 font-extrabold">First,</span> the view <span class="text-purple-300 font-extrabold">is</span> <span class="text-red-400 font-black bg-red-500/20 px-1 py-0.5 rounded">very beautiful</span>, and we can <span class="text-emerald-300 font-extrabold">take many great pictures</span> <span class="text-cyan-300 font-bold">together.</span> <span class="text-emerald-300 font-extrabold">Also,</span> you can see <span class="text-cyan-300 font-extrabold">cute pandas and lions</span> up close.`,
+            spoken: "First, the view is very beautiful, and we can take many great pictures together. Also, you can see cute pandas and lions up close.",
+            ko: `해석: <b class="text-emerald-300 font-extrabold">First</b>로 첫째 이유를 열고 바로 <b class="text-cyan-300 font-bold">Also, ~</b>로 추가 이유를 붙여 30초 분량을 든든히 채우세요!`,
+            translation: "첫째, 경치가 매우 아름답고 함께 멋진 사진을 많이 찍을 수 있습니다. 또한 귀여운 판다와 사자도 가까이에서 볼 수 있습니다."
           },
           {
-            badge: `<span class="text-emerald-300 font-extrabold">만능 치트키 이유 2</span> (모든 장소 추천에 100% 통하는 <span class="text-red-400 font-black">저렴한 가격·맛집</span> 문장)`,
-            html: `<span class="text-emerald-300 font-extrabold">Second,</span> the ticket <span class="text-purple-300 font-extrabold">is</span> <span class="text-red-400 font-black bg-red-500/20 px-1 py-0.5 rounded">very cheap</span>, and there <span class="text-purple-300 font-extrabold">are</span> <span class="text-emerald-300 font-extrabold">many delicious restaurants</span> <span class="text-cyan-300 font-bold">nearby.</span>`,
-            spoken: "Second, the ticket is very cheap, and there are many delicious restaurants nearby.",
-            ko: `해석: <b class="text-emerald-300 font-extrabold">Second</b> + <b class="text-red-400 font-black">very cheap(매우 저렴함)</b> 조합은 어떤 명소 추천에도 100% 통합니다!`
+            badge: `<span class="text-emerald-300 font-extrabold">만능 치트키 이유 2</span> (2문장 · 9초: <span class="text-red-400 font-black">저렴한 가격·맛집</span> + 추가 설명)`,
+            html: `<span class="text-emerald-300 font-extrabold">Second,</span> the ticket <span class="text-purple-300 font-extrabold">is</span> <span class="text-red-400 font-black bg-red-500/20 px-1 py-0.5 rounded">very cheap</span>, and there <span class="text-purple-300 font-extrabold">are</span> <span class="text-emerald-300 font-extrabold">many delicious restaurants</span> <span class="text-cyan-300 font-bold">nearby.</span> It <span class="text-purple-300 font-extrabold">is</span> only <span class="text-cyan-300 font-extrabold">five dollars for adults</span>, so anyone can enjoy it easily.`,
+            spoken: "Second, the ticket is very cheap, and there are many delicious restaurants nearby. It is only five dollars for adults, so anyone can enjoy it easily.",
+            ko: `해석: <b class="text-emerald-300 font-extrabold">Second</b> 뒤에 구체적 금액(<b class="text-cyan-300 font-bold">five dollars</b>) 문장을 1개 더 붙이면 30초가 남지 않고 딱 맞습니다!`,
+            translation: "둘째, 입장권이 매우 저렴하고 근처에 맛있는 식당이 많습니다. 성인은 단 5달러라서 누구나 부담 없이 즐길 수 있습니다."
           },
           {
             badge: `<span class="text-amber-300 font-extrabold">복붙 3단계</span> (결론 5초 마무리): <span class="text-red-400 font-black">'Therefore ~ the best'</span>로 완벽 매듭짓기`,
@@ -7331,7 +7473,9 @@ Constraints for aiScores:
       }
 
       const qLabel = currentQuestionIndex === 0 ? "Q3" : "Q4";
-      const theme = LOREM_FLICKR_THEMES[Math.floor(Math.random() * LOREM_FLICKR_THEMES.length)];
+      const theme = pickFromShuffleBag('part2_ai_themes', LOREM_FLICKR_THEMES, {
+        getKey: (t) => t.keywords
+      }) || LOREM_FLICKR_THEMES[0];
 
       showToast(`1단계: LoremFlickr에서 ${qLabel} 실전 사진을 불러오고 있습니다...`);
 
@@ -7467,6 +7611,8 @@ Return ONLY a valid JSON object matching this schema:
 
         window.customPart3Scenario = parsed.scenario;
         window.customPart3ScenarioKo = parsed.scenarioKo || "AI가 생성한 새로운 전화 인터뷰 상황입니다.";
+        window.customPart3Step1Openings = (parsed.step1Openings && typeof parsed.step1Openings === 'object') ? parsed.step1Openings : null;
+        window.p3Step1OverrideByKey = {};
         const scEl = document.getElementById('part3ScenarioText');
         if (scEl) scEl.innerText = `"${parsed.scenario}"`;
 
@@ -8212,11 +8358,13 @@ Return ONLY a valid JSON object matching this schema:
 
     function ensureAtLeastOneRedSpan(spans, text) {
       if (spans.some(s => s.type === 'red')) return;
-      const overlapsGreen = (start, end) => spans.some(s => s.type === 'green' && start < s.end && end > s.start);
-      const placeRed = (start, end) => {
-        if (end <= start || overlapsGreen(start, end)) return false;
+      const overlapsProtected = (start, end) => spans.some(s => (s.type === 'green' || s.type === 'purple') && start < s.end && end > s.start);
+      const overlapsAny = (start, end) => spans.some(s => start < s.end && end > s.start);
+      const placeRed = (start, end, allowReplaceSoft = false) => {
+        if (end <= start || overlapsProtected(start, end)) return false;
+        if (!allowReplaceSoft && overlapsAny(start, end)) return false;
         for (let i = spans.length - 1; i >= 0; i--) {
-          if (spans[i].type !== 'green' && start < spans[i].end && end > spans[i].start) {
+          if (spans[i].type !== 'green' && spans[i].type !== 'purple' && start < spans[i].end && end > spans[i].start) {
             spans.splice(i, 1);
           }
         }
@@ -8227,41 +8375,54 @@ Return ONLY a valid JSON object matching this schema:
       // 1순위: 날짜·시각·금액·빈도·기간 구문 (날짜 'May 14'가 절대 쪼개지지 않도록 최우선 보호!)
       const monthNames = "(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan\\.?|Feb\\.?|Mar\\.?|Apr\\.?|Jun\\.?|Jul\\.?|Aug\\.?|Sep\\.?|Sept\\.?|Oct\\.?|Nov\\.?|Dec\\.?)";
       const dateOrNumRe = new RegExp(
-        `\\b(?:${monthNames}\\s+\\d{1,2}(?:st|nd|rd|th)?(?:\\s*(?:-|–|to)\\s*(?:${monthNames}\\s+)?\\d{1,2}(?:st|nd|rd|th)?)?|\\d{1,2}:\\d{2}\\s*(?:AM|PM)(?:\\s*(?:-|–|to)\\s*\\d{1,2}:\\d{2}\\s*(?:AM|PM))?|\\$\\d+(?:\\.\\d+)?|(?:Room|Studio|Hall|Floor|Gate|Building)\\s+[A-Za-z0-9]+|(?:one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|forty|fifty|hundred|\\d+)\\s+(?:minutes?|hours?|days?|weeks?|months?|years?|dollars?|times?)(?:\\s+ago|\\s+on\\s+foot|\\s+a\\s+week|\\s+a\\s+month|\\s+a\\s+year)?|once\\s+a\\s+\\w+|twice\\s+a\\s+\\w+|every\\s+(?:day|week|weekend|month|morning|evening|Friday|Saturday|Sunday)|last\\s+(?:week|month|weekend|year|night)|yesterday)\\b`,
+        `\\b(?:${monthNames}\\s+\\d{1,2}(?:st|nd|rd|th)?(?:\\s*(?:-|–|to)\\s*(?:${monthNames}\\s+)?\\d{1,2}(?:st|nd|rd|th)?)?|\\d{1,2}:\\d{2}\\s*(?:AM|PM)(?:\\s*(?:-|–|to)\\s*\\d{1,2}:\\d{2}\\s*(?:AM|PM))?|\\$\\d+(?:\\.\\d+)?|(?:Room|Studio|Hall|Floor|Gate|Building)\\s+[A-Za-z0-9]+|(?:one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|forty|fifty|hundred|\\d+)\\s+(?:minutes?|hours?|days?|nights?|weeks?|months?|years?|dollars?|times?)(?:\\s+ago|\\s+on\\s+foot|\\s+a\\s+week|\\s+a\\s+month|\\s+a\\s+year)?|once\\s+a\\s+\\w+|twice\\s+a\\s+\\w+|every\\s+(?:day|week|weekend|month|morning|evening|Friday|Saturday|Sunday)|last\\s+(?:week|month|weekend|year|night)|yesterday)\\b`,
         "gi"
       );
-      let dm;
-      while ((dm = dateOrNumRe.exec(text)) !== null) {
-        if (placeRed(dm.index, dm.index + dm[0].length)) return;
-      }
-
-      // 2순위: 핵심 형용사/부사구 (very/really/so/more/most + 핵심어)
-      const adjPhraseRe = /\b(?:really|very|quite|extremely|more|most|much|highly|super)\s+[a-zA-Z]+(?:\s+and\s+[a-zA-Z]+)?\b/gi;
-      let am;
-      while ((am = adjPhraseRe.exec(text)) !== null) {
-        if (placeRed(am.index, am.index + am[0].length)) return;
-      }
-
-      // 3순위: 핵심 동사 뒤 목적어/보어 핵심 2~3단어 (초록색 만능 문장 밖에서만 검색)
-      const predRe = /\b(?:is|are|was|were|bought|visited|went to|used|started|wanted to|prefer|recommend|choose|like|love|enjoy|eat|drink|watch|read|play|work|study|help(?:s|ed)?\s+me|save(?:s|d)?|cost(?:s)?|starts?\s+(?:at|on)|begins?\s+(?:at|on)|ends?\s+(?:at|on)|has|have)\s+([a-zA-Z0-9$'%-]+(?:\s+[a-zA-Z0-9$'%-]+){0,2})/gi;
-      let pm;
-      while ((pm = predRe.exec(text)) !== null) {
-        if (pm[1]) {
-          const start = pm.index + pm[0].lastIndexOf(pm[1]);
-          const end = start + pm[1].length;
-          if (placeRed(start, end)) return;
+      for (const allowSoft of [false, true]) {
+        let dm;
+        dateOrNumRe.lastIndex = 0;
+        while ((dm = dateOrNumRe.exec(text)) !== null) {
+          if (placeRed(dm.index, dm.index + dm[0].length, allowSoft)) return;
         }
       }
 
-      // 4순위 최후 폴백: 초록색 만능 문장 밖의 후반부 핵심 2단어 (숫자 '14' 등 2글자 토큰도 누락 금지!)
-      const cleanWords = [...text.matchAll(/[A-Za-z0-9$'-]{2,}/g)].filter(w => !overlapsGreen(w.index, w.index + w[0].length));
-      if (cleanWords.length >= 2) {
-        const w1 = cleanWords[cleanWords.length - 2];
-        const w2 = cleanWords[cleanWords.length - 1];
-        placeRed(w1.index, w2.index + w2[0].length);
-      } else if (cleanWords.length === 1) {
-        const w1 = cleanWords[0];
-        placeRed(w1.index, w1.index + w1[0].length);
+      // 2순위: 핵심 형용사/부사구 (very/really/so/more/most + 핵심어)
+      const adjPhraseRe = /\b(?:really|very|quite|extremely|more|most|much|highly|super|good|great|easy|hard|important)\s+[a-zA-Z]+(?:\s+and\s+[a-zA-Z]+)?\b/gi;
+      for (const allowSoft of [false, true]) {
+        let am;
+        adjPhraseRe.lastIndex = 0;
+        while ((am = adjPhraseRe.exec(text)) !== null) {
+          if (placeRed(am.index, am.index + am[0].length, allowSoft)) return;
+        }
+      }
+
+      // 3순위: 핵심 동사 뒤 목적어/보어 핵심 2~3단어 (초록·보라·기존 색 최대한 보존)
+      const predRe = /\b(?:is|are|was|were|bought|visited|went to|used|started|wanted to|prefer|recommend|choose|like|love|enjoy|eat|drink|watch|read|play|work|study|help(?:s|ed)?\s+me|save(?:s|d)?|cost(?:s)?|starts?\s+(?:at|on)|begins?\s+(?:at|on)|ends?\s+(?:at|on)|has|have|feel|felt|keep(?:s)?|kept)\s+([a-zA-Z0-9$'%-]+(?:\s+[a-zA-Z0-9$'%-]+){0,2})/gi;
+      for (const allowSoft of [false, true]) {
+        let pm;
+        predRe.lastIndex = 0;
+        while ((pm = predRe.exec(text)) !== null) {
+          if (pm[1]) {
+            const start = pm.index + pm[0].lastIndexOf(pm[1]);
+            const end = start + pm[1].length;
+            if (placeRed(start, end, allowSoft)) return;
+          }
+        }
+      }
+
+      // 4순위 최후 폴백: 보호 영역(초록·보라) 밖의 후반부 핵심 2단어
+      const cleanWords = [...text.matchAll(/[A-Za-z0-9$'-]{2,}/g)].filter(w => !overlapsProtected(w.index, w.index + w[0].length));
+      const freeWords = cleanWords.filter(w => !overlapsAny(w.index, w.index + w[0].length));
+      const pickPool = freeWords.length >= 2 ? freeWords : cleanWords;
+      if (pickPool.length >= 2) {
+        const w1 = pickPool[pickPool.length - 2];
+        const w2 = pickPool[pickPool.length - 1];
+        if (!placeRed(w1.index, w2.index + w2[0].length, true)) {
+          placeRed(w2.index, w2.index + w2[0].length, true);
+        }
+      } else if (pickPool.length === 1) {
+        const w1 = pickPool[0];
+        placeRed(w1.index, w1.index + w1[0].length, true);
       }
     }
 
@@ -8280,12 +8441,12 @@ Return ONLY a valid JSON object matching this schema:
         const added = addNonOverlappingMatch(spans, text, re, 'purple', maxTotal - used);
         used += added;
       };
-      // 1) 수동태 · 현재완료 · 조동사+원형 (말할 때 be/have/p.p. 빠뜨리기 쉬운 구간)
-      pushPattern(/\b(?:(?:is|are|was|were|will be)\s+(?:located|held|included|required|provided|served|scheduled|designed|built|made|offered)|(?:have|has)\s+been\s+[a-z]+ing|(?:have|has)\s+(?:used|lived|worked|visited|known|had|been|taken|watched|bought|studied))\b/gi);
+      // 1) 수동태 · 현재완료 · 부정 조동사 (말할 때 be/have/p.p./not 빠뜨리기 쉬운 구간)
+      pushPattern(/\b(?:(?:is|are|was|were|will be)\s+(?:located|held|included|required|provided|served|scheduled|designed|built|made|offered)|(?:have|has)\s+been\s+[a-z]+ing|(?:have|has)\s+(?:used|lived|worked|visited|known|had|been|taken|watched|bought|studied|stayed)|(?:do|does|did)\s+not\s+have\s+to|(?:do|does|did)\s+not|don't|doesn't|didn't|cannot|couldn't)\b/gi);
       // 2) 과거 시제 동사 (과거 질문에서 현재형으로 풀리지 않게 시제 고정!)
-      pushPattern(/\b(?:was|were|bought|went|watched|took|had|visited|ate|saw|met|used|spent|studied|worked|started|finished|learned|attended|ordered|made|got|felt|found|chose|tried|enjoyed|liked|loved|played|paid|gave|came|spoke|wrote|heard|kept|left|ran|sent|sold|told|won)\b/gi);
-      // 3) 3인칭 단수 -s · 단/복수 수일치 동사 (starts/costs/has/helps/saves/takes/is/are)
-      pushPattern(/\b(?:takes\s+place|starts|begins|ends|finishes|runs|opens|closes|costs|has|helps|saves|makes|allows|offers|provides|serves|sells|gives|improves|reduces|increases|causes|keeps|feels|looks|works|focuses|includes|requires|depends|is|are)\b/gi);
+      pushPattern(/\b(?:was|were|bought|went|watched|took|had|visited|ate|drank|saw|met|used|spent|studied|worked|started|finished|learned|attended|ordered|made|got|felt|found|chose|tried|enjoyed|liked|loved|played|paid|gave|came|spoke|wrote|heard|kept|left|ran|sent|sold|told|won|stayed|booked|performed|saved|helped|shared|relaxed)\b/gi);
+      // 3) 3인칭 단수 -s · 단/복수 수일치 동사 (starts/costs/has/helps/saves/takes/lasts/is/are)
+      pushPattern(/\b(?:takes\s+place|starts|begins|ends|finishes|runs|opens|closes|costs|lasts|takes|has|helps|saves|makes|allows|offers|provides|serves|sells|gives|improves|reduces|increases|causes|keeps|feels|looks|works|focuses|includes|requires|depends|is|are)\b/gi);
       // 4) 전치사 금지 부사 'there' (go there / exercise there — to·in·at 붙이기 금지!)
       if (used < maxTotal) {
         const thereRe = /\b(?:go|went|exercise|work|eat|study|live|stay|visit|sit|walk|read|shop)\s+(there)\b/gi;
@@ -8302,42 +8463,117 @@ Return ONLY a valid JSON object matching this schema:
       return used;
     }
 
+    function isKeywordMirroredFromQuestion(kw, qTokens) {
+      if (!kw || !qTokens || qTokens.size === 0) return false;
+      const stop = new Set(["the", "a", "an", "to", "of", "in", "on", "at", "for", "and", "or", "my", "our", "his", "her", "their", "is", "are", "was", "were", "do", "does", "did", "with", "from", "by", "it", "they", "them", "this", "that"]);
+      const words = String(kw).toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(w => w.length >= 3 && !stop.has(w));
+      if (words.length === 0) return false;
+      let matched = 0;
+      for (const w of words) {
+        const stem = w.replace(/(?:s|es|ed|ing)$/i, "");
+        if (qTokens.has(w) || (stem.length >= 3 && (qTokens.has(stem) || Array.from(qTokens).some(qt => qt.replace(/(?:s|es|ed|ing)$/i, "") === stem)))) {
+          matched++;
+        }
+      }
+      return (matched / words.length) >= 0.75;
+    }
+
+    function addControlledRedMatch(spans, text, regex, { maxRedSpans = 2, maxRedRatio = 0.44, minGapChars = 3 } = {}) {
+      if (!text || !regex) return 0;
+      let added = 0;
+      const flags = regex.flags.includes('g') ? regex.flags : (regex.flags + 'g');
+      const re = new RegExp(regex.source, flags);
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        if (!m[0]) { re.lastIndex++; continue; }
+        const start = m.index;
+        const end = start + m[0].length;
+        if (end <= start) continue;
+        if (spans.some(s => start < s.end && end > s.start)) continue;
+
+        const existingReds = spans.filter(s => s.type === 'red');
+        if (existingReds.length >= maxRedSpans) break;
+
+        const matchLen = end - start;
+        const existingRedChars = existingReds.reduce((acc, s) => acc + (s.end - s.start), 0);
+
+        // 단일 빨간 덩어리가 문장 절반 이상을 덮는 과다 강조 방지
+        if (existingReds.length === 0 && text.length >= 26 && (matchLen / text.length) > 0.52) continue;
+
+        // 이미 빨간 핵심어가 1개 있으면: 바로 붙은 연달아 빨간 박스(gap <= 3) 및 전체 44% 초과 금지
+        if (existingReds.length >= 1) {
+          const tooClose = existingReds.some(s => {
+            const gap = start >= s.end ? (start - s.end) : (s.start - end);
+            return gap <= minGapChars;
+          });
+          if (tooClose) continue;
+          if (((existingRedChars + matchLen) / text.length) > maxRedRatio) continue;
+        }
+
+        spans.push({ start, end, type: 'red' });
+        added++;
+      }
+      return added;
+    }
+
+    function extractQuestionMirrorPhrases(questionText) {
+      if (!questionText) return [];
+      const stop = new Set(["what", "when", "where", "who", "which", "why", "how", "do", "does", "did", "is", "are", "was", "were", "the", "a", "an", "to", "of", "in", "on", "at", "for", "and", "or", "you", "your", "there", "that", "this", "it", "they", "would", "could", "can", "will", "should", "have", "has", "about", "most", "more", "very", "usually", "often", "think", "choose", "between", "following"]);
+      const rawTokens = String(questionText).toLowerCase().replace(/[^a-z0-9'\s-]/g, " ").split(/\s+/).filter(Boolean);
+      const phrases = [];
+      for (let i = 0; i < rawTokens.length - 1; i++) {
+        const w1 = rawTokens[i];
+        const w2 = rawTokens[i + 1];
+        if (w1.length >= 3 && w2.length >= 3 && !stop.has(w1) && !stop.has(w2)) {
+          phrases.push(`${w1} ${w2}`);
+        }
+      }
+      return Array.from(new Set(phrases)).sort((a, b) => b.length - a.length).slice(0, 8);
+    }
+
     function highlightPart3CopyPasteHtml(sentence, { role = "body", questionText = "", criticalKeywords = [] } = {}) {
       if (!sentence) return "";
       const text = sentence.trim();
       const spans = [];
+      const qTokens = extractQuestionMirrorTokens(questionText);
+      const qPhrases = extractQuestionMirrorPhrases(questionText);
+      const isPureTwoReasonsBridge = /^\s*There are two reasons why I (?:think so|prefer it|prefer this|recommend (?:it|this))\.?\s*$/i.test(text);
 
-      // 1) 만능 문장 · 만능 연결 치트키 -> 초록색 (구두점 뒤 \b 버그 완전 제거!)
+      // 1) 🟢 초록색: 만능 문장 · 연결 치트키 (진짜 뼈대만 정확히 지정 — 뒤쪽 본문 전체 도배 절대 금지!)
       const p3GreenFrames = [
         /\bThere are two reasons why I (?:think so|prefer it|prefer this|recommend (?:it|this))(?:\.)?/gi,
         /\bThere are two reasons\b/gi,
         /\b(?:First of all|First|Second|Secondly|Also|Moreover|Furthermore|In addition|For example|For instance|As a result|However|Therefore|For these reasons|In my opinion|Overall),/gi,
-        /\b(?:That is why|That's why|I would recommend|I strongly prefer|I would choose)\b/gi
+        /\b(?:This is because|That is because|That is why|That's why)\b/gi,
+        /\b(?:I would strongly recommend|I would recommend|I strongly prefer|I really prefer|I prefer|I would choose|I strongly agree|I think)\b/gi,
+        /\b(?:It helps me|It makes me|It allows me to|so I can|I can easily)\b/gi
       ];
-      p3GreenFrames.forEach(re => addNonOverlappingMatch(spans, text, re, 'green', 3));
+      p3GreenFrames.forEach(re => addNonOverlappingMatch(spans, text, re, 'green', 4));
 
-      // 2) 채점 핵심 정답 (빨간 굵은글씨): AI criticalKeywords (만능 프레임은 제외!) + 시점·빈도·기간·금액·핵심 장점
-      const isGenericFrame = (kw) => /^(first(?: of all)?|second(?:ly)?|also|moreover|furthermore|for example|as a result|therefore|for these reasons|that(?:'s| is) why|there are two reasons|i would recommend|i strongly prefer)[,.!?]*$/i.test(kw);
+      // 2) 🔴 빨간 굵은글씨: 채점 핵심 정답 (수치·빈도·기간·금액·핵심 이유/감정 키워드 + AI criticalKeywords)
+      const p3RedPatterns = [
+        /\b(?:\d{1,2}:\d{2}\s*(?:AM|PM)?|\$\d+(?:\.\d+)?|(?:one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|forty|fifty|hundred|\d+)\s+(?:minutes?|hours?|days?|nights?|weeks?|months?|years?|dollars?|times?)(?:\s+ago|\s+on\s+foot|\s+a\s+week|\s+a\s+month|\s+a\s+year|\s+per\s+\w+)?|once\s+a\s+\w+|twice\s+a\s+\w+|every\s+(?:day|week|weekend|month|morning|evening|night|Friday|Saturday|Sunday)|last\s+(?:week|month|weekend|year|night)|yesterday(?:\s+(?:morning|afternoon|evening))?|completely\s+free)\b/gi,
+        /\b(really delicious|very exciting|very realistic|very comfortable|very convenient|very cheap|very satisfied|very helpful|very useful|very clean|very fresh|very quiet|very fast|very friendly|very reasonable|very popular|very touching|good for my health|important for my health|relieve my stress|lower stress|reduce stress|save a lot of time and money|save time and money|save a lot of time|save time|save money|sleep well|focus better|stay healthy|feel comfortable|feel refreshed|feel happy|the best|the most important|much better|easier to use|easy to use|high quality|great pictures|reasonable price|fast delivery|battery life|clean rooms|free breakfast|dust or skin trouble|skin trouble|on the edge of my seat|hooked until the end)\b/gi
+      ];
+      p3RedPatterns.forEach(re => addControlledRedMatch(spans, text, re, { maxRedSpans: 2, maxRedRatio: 0.42, minGapChars: 3 }));
+
+      const isGenericFrame = (kw) => /^(first(?: of all)?|second(?:ly)?|also|moreover|furthermore|for example|as a result|therefore|for these reasons|this is because|that(?:'s| is) (?:why|because)|there are two reasons|i would recommend|i strongly prefer|i prefer|i think)[,.!?]*$/i.test(kw);
       if (Array.isArray(criticalKeywords) && criticalKeywords.length > 0) {
         criticalKeywords
           .map(k => String(k || "").trim())
-          .filter(k => k.length >= 2 && !isGenericFrame(k))
+          .filter(k => k.length >= 2 && !isGenericFrame(k) && (role === "step1" || !isKeywordMirroredFromQuestion(k, qTokens)))
           .sort((a, b) => b.length - a.length)
           .forEach(kw => {
-            addNonOverlappingMatch(spans, text, new RegExp(escapeRegExpStr(kw), 'gi'), 'red', 1);
+            addControlledRedMatch(spans, text, new RegExp(escapeRegExpStr(kw), 'gi'), { maxRedSpans: 2, maxRedRatio: 0.42, minGapChars: 3 });
           });
       }
 
-      const p3RedPatterns = [
-        /\b(?:\d{1,2}:\d{2}\s*(?:AM|PM)?|\$\d+(?:\.\d+)?|(?:one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|fifty|\d+)\s+(?:minutes?|hours?|days?|weeks?|months?|years?|dollars?|times?)(?:\s+ago|\s+on\s+foot|\s+a\s+week|\s+a\s+month|\s+a\s+year)?|once\s+a\s+\w+|twice\s+a\s+\w+|every\s+(?:day|week|weekend|month|Friday|Saturday|Sunday)|last\s+(?:week|month|weekend|year)|yesterday)\b/gi,
-        /\b(really delicious|very cheap|very convenient|very comfortable|very satisfied|very helpful|very useful|very close to my house|near my house|near my office|very clean|very fresh|very quiet|very fast|very friendly|very reasonable|very popular|relieve my stress|save a lot of time and money|save time and money|save time|save money|focus better|stay healthy|the best|the most important|much better|easier to use|high quality|great pictures)\b/gi
-      ];
-      p3RedPatterns.forEach(re => addNonOverlappingMatch(spans, text, re, 'red', 2));
+      // 3) 🟣 보라색: 시제·수일치·문법 주의어 (과거동사·현재완료·수동태·부정조동사·3인칭단수 -s·there)
+      if (!isPureTwoReasonsBridge) {
+        addPurpleGrammarAlertSpans(spans, text, 3);
+      }
 
-      // 3) 시제·수일치·문법 주의어 -> 보라색 (과거동사·현재완료·수동태·3인칭단수 -s·there 부사)
-      addPurpleGrammarAlertSpans(spans, text, 3);
-
-      // 4) 복붙 1단계: 질문 화면 그대로 끌어온 앞부분 도입부 -> 노란색 (보라색 과거동사·빨간 핵심어 주위는 addCarvedMatch로 깔끔히 감쌈!)
+      // 4) 🟡 노란색: 질문 화면 그대로 읽기 (도입부 미러링 + 질문 속 2단어 구절 우선 + 핵심 명사/동사 어간 일치)
       if (role === "step1") {
         const mirrorHeadPatterns = [
           /^(The last time I\s+[^.,?!]+?)(?=\s+(?:was|is)\b)/i,
@@ -8345,35 +8581,41 @@ Return ONLY a valid JSON object matching this schema:
           /^(The most important\s+[^.,?!]+?)(?=\s+(?:is|are)\b)/i,
           /^(If\s+[^,]+,)/i,
           /^(When\s+[^,]+,)/i,
-          /^(I\s+(?:have\s+been\s+using|have\s+used|usually\s+work\s+out|usually\s+visit|usually\s+go\s+to|usually\s+buy|usually\s+use|usually\s+eat|usually\s+spend|usually\s+watch|usually\s+read|usually\s+study|prefer\s+to|prefer))\b/i
+          /^(I\s+usually\s+[a-z]+(?:\s+(?:out|to|at|in|for))?)\b/i,
+          /^(I\s+have\s+been\s+[a-z]+ing)\b/i
         ];
         for (const mp of mirrorHeadPatterns) {
           if (addCarvedMatch(spans, text, mp, 'yellow', 1) > 0) break;
         }
       }
-
-      // 5) 질문 원문과 겹치는 단어 구절 -> 노란색(질문 화면 그대로 읽기)
-      const qTokens = extractQuestionMirrorTokens(questionText);
+      if (qPhrases.length > 0) {
+        const qpRe = new RegExp(`\\b(?:${qPhrases.map(escapeRegExpStr).join("|")})(?:s|es|ed|ing)?\\b`, 'gi');
+        addNonOverlappingMatch(spans, text, qpRe, 'yellow', 2);
+      }
       if (qTokens.size > 0) {
-        const qTokenList = Array.from(qTokens).sort((a, b) => b.length - a.length).slice(0, 12);
-        const qRe = new RegExp(`\\b(${qTokenList.map(escapeRegExpStr).join("|")})(?:s|es|ed|ing)?\\b`, 'gi');
-        addNonOverlappingMatch(spans, text, qRe, 'yellow', 4);
+        const qStems = Array.from(qTokens)
+          .map(t => t.replace(/(?:s|es|ed|ing)$/i, ""))
+          .filter(t => t.length >= 3);
+        const qTokenList = Array.from(new Set([...qTokens, ...qStems])).sort((a, b) => b.length - a.length).slice(0, 14);
+        if (qTokenList.length > 0) {
+          const qRe = new RegExp(`\\b(${qTokenList.map(escapeRegExpStr).join("|")})(?:s|es|ed|ing)?\\b`, 'gi');
+          addNonOverlappingMatch(spans, text, qRe, 'yellow', 3);
+        }
       }
 
-      // 6) 만능 이유·효과 치트키 구절 -> 초록색 (내부에 빨간 핵심어·보라 문법어가 있어도 나머지 이유 절은 초록색 유지)
-      const greenReasonPatterns = [
-        /\b(because\s+[^,.]+|so\s+I\s+can\s+[^,.]+|so\s+it\s+is\s+[^,.]+|It helps me\s+[^,.]+|helps?\s+(?:me|us|people)\s+[^,.]+|makes?\s+(?:me|my\s+life|it)\s+[^,.]+|and the price is\s+[^,.]+|and it is\s+[^,.]+|at a reasonable price|in my daily life|for my health|without any stress)\b/gi
-      ];
-      greenReasonPatterns.forEach(re => addCarvedMatch(spans, text, re, 'green', 3));
+      // 5) 🔵 하늘색: 쉬운 단어 끼워넣기 (구체적 장소·시간대·동행자·수단·교체 가능 대상 슬롯)
+      if (!isPureTwoReasonsBridge) {
+        const cyanSwapPatterns = [
+          /\b(?:at|in|near|on|from|for|with|by|about|during|after|before|until)\s+(?:my\s+|our\s+|the\s+|a\s+|an\s+)?[a-zA-Z0-9'-]+(?:\s+[a-zA-Z0-9'-]+){0,2}\b/gi,
+          /\b(?:alone|by myself|online|at home|at work|at school|on weekends|every day|in the morning|in the afternoon|in the evening|at night|nearby|together)\b/gi
+        ];
+        cyanSwapPatterns.forEach(re => addCarvedMatch(spans, text, re, 'cyan', 3));
+      }
 
-      // 7) 쉬운 단어 끼워넣기(구체적 장소·시간·동행자 전치사구) -> 하늘색
-      const cyanSwapPatterns = [
-        /\b((?:at|in|near|on|from|for|with|by)\s+(?:my\s+|the\s+|a\s+)?[a-zA-Z0-9'-]+(?:\s+[a-zA-Z0-9'-]+)?)\b/gi
-      ];
-      cyanSwapPatterns.forEach(re => addNonOverlappingMatch(spans, text, re, 'cyan', 3));
-
-      // 8) 어떤 문장이 와도 채점 핵심 정답(빨간 굵은글씨) 최소 1개 보장 (초록색 만능 문장 보호!)
-      ensureAtLeastOneRedSpan(spans, text);
+      // 6) 순수 만능 연결 문장을 제외한 모든 문장에 채점 핵심 정답(빨간 굵은글씨) 최소 1개 보장 (초록·보라 보호!)
+      if (!isPureTwoReasonsBridge) {
+        ensureAtLeastOneRedSpan(spans, text);
+      }
 
       return applyColoredSpansToText(text, spans, "text-slate-100 font-medium");
     }
@@ -8519,11 +8761,70 @@ Return ONLY a valid JSON object matching this schema:
       setTimeout(restoreAllCopyPasteColorFilters, 0);
     }
 
+    const CP_UI_PREFS_KEY = 'TOSSMATE_CP_UI_PREFS_V1';
+    const cpBadgeVisible = { 3: true, 4: true, 5: true };
+    const cpCoachVisible = { 3: true, 4: true, 5: true };
     let isPart3TranslationVisible = true;
     let isPart4TranslationVisible = true;
 
+    (function restoreCopyPasteUiPrefs() {
+      try {
+        const raw = localStorage.getItem(CP_UI_PREFS_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw);
+        [3, 4, 5].forEach(n => {
+          if (typeof p?.badge?.[n] === 'boolean') cpBadgeVisible[n] = p.badge[n];
+          if (typeof p?.coach?.[n] === 'boolean') cpCoachVisible[n] = p.coach[n];
+        });
+        if (typeof p?.trans?.[3] === 'boolean') isPart3TranslationVisible = p.trans[3];
+        if (typeof p?.trans?.[4] === 'boolean') isPart4TranslationVisible = p.trans[4];
+      } catch (e) {}
+    })();
+
+    function saveCopyPasteUiPrefs() {
+      try {
+        localStorage.setItem(CP_UI_PREFS_KEY, JSON.stringify({
+          badge: cpBadgeVisible,
+          coach: cpCoachVisible,
+          trans: {
+            3: isPart3TranslationVisible,
+            4: isPart4TranslationVisible,
+            5: (typeof isPart5TranslationVisible === 'boolean' ? isPart5TranslationVisible : true)
+          }
+        }));
+      } catch (e) {}
+    }
+
+    function syncCopyPasteToggleButtons(partNum) {
+      const badgeLbl = document.getElementById(`textToggleP${partNum}CpBadge`);
+      if (badgeLbl) badgeLbl.innerText = cpBadgeVisible[partNum] ? "단계명 숨기기" : "단계명 보기";
+      const coachLbl = document.getElementById(`textToggleP${partNum}CpCoach`);
+      if (coachLbl) coachLbl.innerText = cpCoachVisible[partNum] ? "토메코칭 숨기기" : "토메코칭 보기";
+    }
+
+    function togglePartCopyPasteBadges(partNum) {
+      cpBadgeVisible[partNum] = !cpBadgeVisible[partNum];
+      saveCopyPasteUiPrefs();
+      syncCopyPasteToggleButtons(partNum);
+      document.querySelectorAll(`.p${partNum}-cp-badge-row`).forEach(row => {
+        if (cpBadgeVisible[partNum]) row.classList.remove('hidden');
+        else row.classList.add('hidden');
+      });
+    }
+
+    function togglePartCopyPasteCoaching(partNum) {
+      cpCoachVisible[partNum] = !cpCoachVisible[partNum];
+      saveCopyPasteUiPrefs();
+      syncCopyPasteToggleButtons(partNum);
+      document.querySelectorAll(`.p${partNum}-cp-coach-row`).forEach(row => {
+        if (cpCoachVisible[partNum]) row.classList.remove('hidden');
+        else row.classList.add('hidden');
+      });
+    }
+
     function togglePart3CopyPasteTranslation() {
       isPart3TranslationVisible = !isPart3TranslationVisible;
+      saveCopyPasteUiPrefs();
       const lbl = document.getElementById('textToggleP3CpTrans');
       if (lbl) lbl.innerText = isPart3TranslationVisible ? "번역 숨기기" : "번역 보기";
       document.querySelectorAll('.p3-cp-trans-row').forEach(row => {
@@ -8534,6 +8835,7 @@ Return ONLY a valid JSON object matching this schema:
 
     function togglePart4CopyPasteTranslation() {
       isPart4TranslationVisible = !isPart4TranslationVisible;
+      saveCopyPasteUiPrefs();
       const lbl = document.getElementById('textToggleP4CpTrans');
       if (lbl) lbl.innerText = isPart4TranslationVisible ? "번역 숨기기" : "번역 보기";
       document.querySelectorAll('.p4-cp-trans-row').forEach(row => {
@@ -8644,6 +8946,174 @@ Return ONLY a valid JSON object matching this schema:
       return false;
     }
 
+    // 1번째 이유 문장과 2번째 부연 문장이 사실상 같은 말 반복(동어반복)인지 검사
+    // 예: "the plot of the movie was very exciting." + "It had a great plot." -> 중복(true)
+    // 예: "the actors performed their roles perfectly." + "They performed their roles well." -> 중복(true)
+    function isRedundantElaboration(baseSentence, candSentence) {
+      const base = String(baseSentence || "").trim();
+      const cand = String(candSentence || "").trim();
+      if (!cand) return true;
+      if (isEmptyTautologySentence(cand)) return true;
+
+      const norm = (s) => s.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+      const bNorm = norm(base);
+      const cNorm = norm(cand);
+      if (!cNorm) return true;
+      if (bNorm && (bNorm.includes(cNorm) || cNorm.includes(bNorm))) return true;
+
+      const STOP = new Set([
+        "first", "second", "secondly", "third", "also", "too", "and", "but", "so", "or", "because", "since",
+        "the", "a", "an", "of", "in", "on", "at", "to", "for", "with", "from", "by", "about", "into", "over",
+        "it", "its", "they", "them", "their", "this", "that", "these", "those", "i", "me", "my", "we", "our", "you", "your", "he", "she", "his", "her",
+        "is", "am", "are", "was", "were", "be", "been", "being", "do", "does", "did", "have", "has", "had", "can", "could", "will", "would", "should",
+        "very", "really", "so", "quite", "pretty", "too", "truly", "super", "extremely", "most", "more", "much", "many", "lot", "lots", "all",
+        "good", "great", "nice", "well", "fine", "perfect", "perfectly", "wonderful", "awesome", "amazing", "excellent", "fantastic", "exciting", "interesting", "fun", "cool", "best", "better", "bad", "poor"
+      ]);
+      const stemWord = (w) => {
+        if (w.length <= 3) return w;
+        if (w.endsWith("ies") && w.length > 4) return w.slice(0, -3) + "y";
+        if (w.endsWith("ing") && w.length > 5) return w.slice(0, -3);
+        if (w.endsWith("ed") && w.length > 4) return w.slice(0, -2);
+        if (w.endsWith("ly") && w.length > 4) return w.slice(0, -2);
+        if (w.endsWith("es") && w.length > 4) return w.slice(0, -2);
+        if (w.endsWith("s") && !w.endsWith("ss") && w.length > 3) return w.slice(0, -1);
+        return w;
+      };
+      const toContentSet = (s) => {
+        const set = new Set();
+        norm(s).split(" ").forEach((w) => {
+          if (w.length >= 2 && !STOP.has(w)) set.add(stemWord(w));
+        });
+        return set;
+      };
+
+      const bSet = toContentSet(base);
+      const cSet = toContentSet(cand);
+
+      // 내용어가 전혀 없거나(예: "It was very good."), 1개 이하이면서 이미 앞 문장에 나온 단어면 동어반복
+      if (cSet.size === 0) return true;
+      let shared = 0;
+      let novel = 0;
+      cSet.forEach((w) => {
+        if (bSet.has(w)) shared++;
+        else novel++;
+      });
+
+      const overlapRatio = shared / cSet.size;
+      if (overlapRatio >= 0.5) return true;
+      if (shared >= 2 && novel <= 1) return true;
+      if (cSet.size <= 2 && shared >= 1 && cand.split(/\s+/).length <= 7) return true;
+
+      // 단순 칭찬 반복 패턴 ("It had a great plot.", "It was really amazing.")
+      if (/^(?:it|they|this|that)\s+(?:is|was|are|were|has|had)\s+(?:really\s+|very\s+|so\s+)?(?:a\s+|an\s+)?(?:good|great|nice|amazing|exciting|interesting|wonderful|perfect)\b/i.test(cand) && novel <= 1) {
+        return true;
+      }
+      return false;
+    }
+
+    // 동어반복을 대체할 시제·주제 맞춤형 자연스러운 결과/효과/느낌 부연 문장 생성
+    function buildNaturalImpactFallback(baseSentence, reasonOrder = 1, questionEn = "") {
+      const base = String(baseSentence || "");
+      const ctx = `${base} ${questionEn || ""}`.toLowerCase();
+      const isPast = /\b(was|were|did|had|went|watched|saw|bought|ate|drank|visited|played|performed|made|felt|took|spent|enjoyed|liked|loved|stayed|met|tried|last time)\b/i.test(base)
+        || /\b(did you|was the last|were you|last time)\b/i.test(questionEn || "");
+
+      if (reasonOrder === 2) {
+        if (/\b(actor|actress|acting|perform|role|character|cast)\b/.test(ctx)) {
+          return isPast
+            ? { en: "This is because their acting made the story feel very realistic.", ko: "왜냐하면 배우들의 연기가 이야기를 매우 현실감 있게 만들어 주었기 때문입니다." }
+            : { en: "This is because good acting makes the story feel very realistic.", ko: "왜냐하면 좋은 연기가 이야기를 매우 현실감 있게 만들어 주기 때문입니다." };
+        }
+        if (/\b(plot|story|storyline|movie|film|drama|show|scene|ending|cinema|theater)\b/.test(ctx)) {
+          return isPast
+            ? { en: "This is because the ending was so touching and memorable.", ko: "왜냐하면 결말이 매우 감동적이고 기억에 남았기 때문입니다." }
+            : { en: "This is because it makes the whole movie much more memorable.", ko: "왜냐하면 영화 전체를 훨씬 더 기억에 남게 만들어 주기 때문입니다." };
+        }
+        if (/\b(clean|room|hotel|hygiene|health|dust|bed|sleep|skin|neat)\b/.test(ctx)) {
+          return isPast
+            ? { en: "This is because I did not have to worry about dust or skin trouble.", ko: "왜냐하면 먼지나 피부 트러블을 걱정하지 않아도 되었기 때문입니다." }
+            : { en: "This is because I do not have to worry about dust or skin trouble.", ko: "왜냐하면 먼지나 피부 트러블을 걱정하지 않아도 되기 때문입니다." };
+        }
+        if (/\b(price|cheap|cost|money|afford|coupon|discount|budget|free|fee)\b/.test(ctx)) {
+          return isPast
+            ? { en: "This is because I could save money without feeling stressed.", ko: "왜냐하면 부담 없이 돈을 아낄 수 있었기 때문입니다." }
+            : { en: "This is because I can save money for other important things.", ko: "왜냐하면 다른 중요한 일에 쓸 돈을 아낄 수 있기 때문입니다." };
+        }
+        if (/\b(time|fast|quick|schedule|commute|busy|convenient|near|close|distance|location)\b/.test(ctx)) {
+          return isPast
+            ? { en: "This is because I saved a lot of time in my busy day.", ko: "왜냐하면 바쁜 하루 중에 시간을 많이 아낄 수 있었기 때문입니다." }
+            : { en: "This is because I can save time and use my day better.", ko: "왜냐하면 시간을 아끼고 하루를 더 잘 쓸 수 있기 때문입니다." };
+        }
+        if (/\b(coffee|cafe|food|restaurant|meal|breakfast|drink|taste|delicious|menu|snack)\b/.test(ctx)) {
+          return isPast
+            ? { en: "This is because it helped me relax and feel refreshed right away.", ko: "왜냐하면 긴장을 풀고 금세 기분이 상쾌해졌기 때문입니다." }
+            : { en: "This is because it helps me relax and enjoy a nice break.", ko: "왜냐하면 긴장을 풀고 기분 좋은 휴식을 즐길 수 있기 때문입니다." };
+        }
+        if (/\b(exercise|gym|sport|workout|walk|run|swim|fitness|gear|shoes)\b/.test(ctx)) {
+          return isPast
+            ? { en: "This is because I felt much more refreshed and active afterward.", ko: "왜냐하면 그 후에 훨씬 더 상쾌하고 활기찬 기분이 들었기 때문입니다." }
+            : { en: "This is because it helps me lower stress and stay healthy.", ko: "왜냐하면 스트레스를 줄이고 건강을 지킬 수 있기 때문입니다." };
+        }
+        if (/\b(friend|family|coworker|people|staff|service|team|together)\b/.test(ctx)) {
+          return isPast
+            ? { en: "This is because we shared many laughs and made good memories.", ko: "왜냐하면 함께 많이 웃으며 좋은 추억을 만들었기 때문입니다." }
+            : { en: "This is because sharing the moment together makes it much more fun.", ko: "왜냐하면 그 순간을 함께 나누면 훨씬 더 즐겁기 때문입니다." };
+        }
+        return isPast
+          ? { en: "This is because I felt very happy and satisfied with my choice.", ko: "왜냐하면 제 선택에 매우 기쁘고 만족했기 때문입니다." }
+          : { en: "This is because I can enjoy it comfortably without any stress.", ko: "왜냐하면 아무 스트레스 없이 편하게 즐길 수 있기 때문입니다." };
+      }
+
+      if (/\b(actor|actress|acting|perform|role|character|cast)\b/.test(ctx)) {
+        return isPast
+          ? { en: "It made the story feel very realistic.", ko: "그 덕분에 이야기가 매우 현실감 있게 느껴졌습니다." }
+          : { en: "It makes the story feel much more realistic.", ko: "그 덕분에 이야기가 훨씬 더 현실감 있게 느껴집니다." };
+      }
+      if (/\b(plot|story|storyline|movie|film|drama|show|scene|ending|cinema|theater)\b/.test(ctx)) {
+        if (reasonOrder === 1) {
+          return isPast
+            ? { en: "I could not take my eyes off the screen until the end.", ko: "끝날 때까지 화면에서 눈을 뗄 수 없었습니다." }
+            : { en: "It keeps me completely hooked from start to finish.", ko: "처음부터 끝까지 완전히 몰입하게 만들어 줍니다." };
+        }
+        return isPast
+          ? { en: "It made the story feel very realistic and memorable.", ko: "그 덕분에 이야기가 매우 현실감 있고 기억에 남았습니다." }
+          : { en: "It makes the whole experience much more memorable.", ko: "그 덕분에 전체 경험이 훨씬 더 기억에 남습니다." };
+      }
+      if (/\b(price|cheap|cost|money|afford|coupon|discount|budget|free|fee)\b/.test(ctx)) {
+        return isPast
+          ? { en: "So I could save money without feeling stressed about my budget.", ko: "그래서 예산 부담 없이 돈을 아낄 수 있었습니다." }
+          : { en: "That way, I can save money for other important things.", ko: "그렇게 하면 다른 중요한 일에 쓸 돈을 아낄 수 있습니다." };
+      }
+      if (/\b(time|fast|quick|schedule|commute|busy|convenient|near|close|distance|location)\b/.test(ctx)) {
+        return isPast
+          ? { en: "That saved me a lot of time and made my day much easier.", ko: "덕분에 시간을 많이 아끼고 하루가 훨씬 수월해졌습니다." }
+          : { en: "As a result, I can use my free time more productively.", ko: "그 결과, 여가 시간을 훨씬 더 알차게 활용할 수 있습니다." };
+      }
+      if (/\b(coffee|cafe|food|restaurant|meal|breakfast|drink|taste|delicious|menu|snack)\b/.test(ctx)) {
+        return isPast
+          ? { en: "It helped me relax and recharge my energy right away.", ko: "긴장을 풀고 금세 에너지를 충전하는 데 도움이 되었습니다." }
+          : { en: "It helps me relax and enjoy a refreshing break.", ko: "긴장을 풀고 상쾌한 휴식을 즐기는 데 도움이 됩니다." };
+      }
+      if (/\b(exercise|gym|sport|health|workout|walk|run|swim|fitness|gear|shoes)\b/.test(ctx)) {
+        return isPast
+          ? { en: "Afterward, I felt much more refreshed and energetic.", ko: "그 후 훨씬 더 상쾌하고 활기찬 기분이 들었습니다." }
+          : { en: "It helps me relieve stress and stay energetic all day.", ko: "스트레스를 풀고 하루 종일 활력을 유지하는 데 도움이 됩니다." };
+      }
+      if (/\b(friend|family|coworker|people|staff|service|team|together)\b/.test(ctx)) {
+        return isPast
+          ? { en: "We shared a lot of laughs and made great memories together.", ko: "함께 많이 웃으며 좋은 추억을 만들었습니다." }
+          : { en: "Sharing the moment together makes it much more enjoyable.", ko: "그 순간을 함께 나누면 훨씬 더 즐거워집니다." };
+      }
+      if (reasonOrder === 1) {
+        return isPast
+          ? { en: "Because of that, I enjoyed the whole experience much more.", ko: "그 덕분에 전체 경험을 훨씬 더 즐길 수 있었습니다." }
+          : { en: "For example, it makes my daily routine much smoother and less stressful.", ko: "예를 들어, 제 일상이 훨씬 더 수월해지고 스트레스가 줄어듭니다." };
+      }
+      return isPast
+        ? { en: "As a result, it left a very strong impression on me.", ko: "그 결과, 저에게 매우 강한 인상을 남겼습니다." }
+        : { en: "As a result, I feel much more satisfied with my choice.", ko: "그 결과, 제 선택에 훨씬 더 큰 만족감을 느낍니다." };
+    }
+
     function upgradeVaguePart3Closing(rawS8, rawS8Ko, s1, s1Ko) {
       const s8 = String(rawS8 || "").trim();
       const s8Ko = String(rawS8Ko || "").trim();
@@ -8745,8 +9215,11 @@ Return ONLY a valid JSON object matching this schema:
       let autoStep2Tip = "";
       let autoStep3Tip = "";
 
+      const firstStepPreview = (Array.isArray(guideData.copyPasteSteps) && guideData.copyPasteSteps[0]?.text) ? guideData.copyPasteSteps[0].text.trim() : s1;
       if (/\bwhen was the last time\b/.test(qLower)) {
-        autoStep1Tip = `과거 경험 질문! 질문의 <b class="text-amber-300">'When was'</b>를 빼고 <b class="text-amber-300">'the last time you...'</b>에서 <b class="text-cyan-300">'you'만 'I'</b>로 바꾼 뒤, <b class="text-red-400 font-black">was + 과거 시점</b>만 힘주어 말하세요!`;
+        autoStep1Tip = /^the last time\b/i.test(firstStepPreview)
+          ? `과거 경험 질문! 질문의 <b class="text-amber-300">'When was'</b>를 빼고 <b class="text-amber-300">'the last time you...'</b>에서 <b class="text-cyan-300">'you'만 'I'</b>로 바꾼 뒤, <b class="text-red-400 font-black">was + 과거 시점</b>만 힘주어 말하세요!`
+          : `과거 경험 질문! <b class="text-purple-300">'I + 과거동사'</b>로 바로 입을 뗀 뒤, <b class="text-red-400 font-black">과거 시점(빨간 글씨)</b>과 <b class="text-cyan-300">장소(하늘색)</b>만 또박또박 말하세요!`;
         autoStep2Tip = `과거 경험이므로 이어지는 설명도 <b class="text-purple-300">과거 시제(was / watched / bought / went)</b>로 끝까지 통일하세요!`;
       } else if (/\bwhat was the last\b/.test(qLower)) {
         autoStep1Tip = `과거 경험 질문! 질문의 <b class="text-amber-300">'What was'</b>를 빼고 <b class="text-cyan-300">'The last ~ I [과거동사] was'</b> 뒤에 <b class="text-red-400 font-black">구체적 대상 1개</b>만 힘주어 말하세요!`;
@@ -8823,20 +9296,101 @@ Return ONLY a valid JSON object matching this schema:
         ? guideData.copyPasteSteps.filter(st => st && typeof st.text === 'string' && st.text.trim())
         : [];
       if (qIdx === 2 && aiCpSteps.length >= 3) {
-        const q7Steps = aiCpSteps.slice(0, 5);
+        // Q7 (30초): First/Second 이유가 짧은 1문장(<=13단어)이거나 2번째 문장이 동어반복이면 자연스러운 결과/효과 문장으로 보강·교체
+        const rawQ7Steps = aiCpSteps.slice(0, 6).map(st => ({ ...st, text: st.text.trim(), ko: (st.ko || "").trim() }));
+        const normSentence = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ").trim();
+        const usedStepNorms = new Set(rawQ7Steps.map(st => normSentence(st.text)));
+        const splitSentences = (s) => (String(s || "").match(/[^.!?]+[.!?]+|[^.!?]+$/g) || []).map(x => x.trim()).filter(x => x.length >= 4);
+        const countSentences = (s) => splitSentences(s).length;
+
+        const ilFirstIdx = il.findIndex(item => /^\s*(?:first|first of all)\b/i.test(item?.text || ""));
+        const ilSecondIdx = il.findIndex(item => /^\s*(?:second|secondly)\b/i.test(item?.text || ""));
+        const pickUnusedIlElaboration = (baseSentence, startIdx, endIdx, reasonOrder) => {
+          for (let k = startIdx; k < endIdx && k < il.length - 1; k++) {
+            const cand = il[k];
+            if (!cand || !cand.text) continue;
+            const cText = cand.text.trim();
+            if (/^\s*(?:first|second|for these reasons|therefore|that(?:'s| is) why)\b/i.test(cText)) continue;
+            if (isRedundantElaboration(baseSentence, cText)) continue;
+            const cNorm = normSentence(cText);
+            if (!cNorm || usedStepNorms.has(cNorm)) continue;
+            const alreadyIncluded = rawQ7Steps.some(st => normSentence(st.text).includes(cNorm));
+            if (alreadyIncluded) continue;
+            usedStepNorms.add(cNorm);
+            return { en: cText, ko: (cand.ko || "").trim() };
+          }
+          return buildNaturalImpactFallback(baseSentence, reasonOrder, cleanQ);
+        };
+
+        const q7Steps = rawQ7Steps.map((st, idx) => {
+          const nextTxt = rawQ7Steps[idx + 1]?.text || "";
+          const wordCnt = st.text.split(/\s+/).filter(Boolean).length;
+          const sents = splitSentences(st.text);
+          const sentCnt = sents.length;
+          const isFirstStep = /\b(?:First|First of all),/i.test(st.text) && !/\bThere are two reasons\b/i.test(st.text);
+          const isSecondStep = /\b(?:Second|Secondly),/i.test(st.text);
+
+          // AI가 이미 2문장을 썼더라도 2번째 문장이 1번째 문장의 동어반복이면 자연스러운 결과/효과 문장으로 즉시 교체
+          if ((isFirstStep || isSecondStep) && sentCnt >= 2 && isRedundantElaboration(sents[0], sents.slice(1).join(" "))) {
+            const rStart = isFirstStep ? (ilFirstIdx >= 0 ? ilFirstIdx + 1 : 2) : (ilSecondIdx >= 0 ? ilSecondIdx + 1 : 5);
+            const rEnd = isFirstStep ? (ilSecondIdx > rStart ? ilSecondIdx : Math.min(4, il.length - 1)) : Math.max(rStart + 2, il.length - 1);
+            const replacement = pickUnusedIlElaboration(sents[0], rStart, rEnd, isFirstStep ? 1 : 2);
+            const koParts = (st.ko || "").match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [];
+            const firstKo = koParts.length >= 2 ? koParts[0].trim() : (st.ko || "").trim();
+            return {
+              ...st,
+              text: `${sents[0].replace(/[.!?]*$/, ".")} ${replacement.en}`,
+              ko: firstKo ? `${firstKo} ${replacement.ko}` : replacement.ko
+            };
+          }
+
+          // First, ... 단계가 1문장뿐이고 바로 다음 단계가 별도 이유 1 부연이 아니라 Second,/결론으로 넘어가면 1문장 자동 추가
+          if (isFirstStep && sentCnt < 2 && wordCnt <= 13) {
+            const nextIsElab = nextTxt && !/^\s*(?:Second|Secondly|For these reasons|Therefore|That(?:'s| is) why)\b/i.test(nextTxt);
+            if (!nextIsElab) {
+              const r1Start = ilFirstIdx >= 0 ? ilFirstIdx + 1 : 2;
+              const r1End = ilSecondIdx > r1Start ? ilSecondIdx : Math.min(4, il.length - 1);
+              const extra = pickUnusedIlElaboration(st.text, r1Start, r1End, 1);
+              return {
+                ...st,
+                text: `${st.text.replace(/[.!?]*$/, ".")} ${extra.en}`,
+                ko: st.ko ? `${st.ko} ${extra.ko}` : extra.ko
+              };
+            }
+          }
+
+          // Second, ... 단계가 1문장뿐이고 바로 다음 단계가 결론이면 1문장 자동 추가
+          if (isSecondStep && sentCnt < 2 && wordCnt <= 13) {
+            const nextIsElab = nextTxt && !/^\s*(?:For these reasons|Therefore|That(?:'s| is) why|Overall|So)\b/i.test(nextTxt);
+            if (!nextIsElab) {
+              const r2Start = ilSecondIdx >= 0 ? ilSecondIdx + 1 : 5;
+              const r2End = Math.max(r2Start + 2, il.length - 1);
+              const extra = pickUnusedIlElaboration(st.text, r2Start, r2End, 2);
+              return {
+                ...st,
+                text: `${st.text.replace(/[.!?]*$/, ".")} ${extra.en}`,
+                ko: st.ko ? `${st.ko} ${extra.ko}` : extra.ko
+              };
+            }
+          }
+          return st;
+        });
+
         const q7LeadTip = sanitizeFormulaTipAgainstQuestion(q7Steps[0]?.formulaTip, autoStep1Tip, cleanQ);
-        const r2Preview = q7Steps[3]?.text || q7Steps[2]?.text || "";
-        keyPoint = `${q7LeadTip} 이어서 이 문제에 딱 맞는 <b class="text-amber-300 font-bold">첫째 이유(${q7Steps[1].text})</b>${r2Preview ? `와 <b class="text-emerald-300 font-bold">둘째 이유(${r2Preview})</b>` : ""}만 연결하면 30초를 완벽히 채울 수 있습니다.`;
-        keyFormula = `이 문제 맞춤 첫 문장 공식: ${q7Steps[0].text} + ${q7Steps[1].text}`;
+        const r1StepObj = q7Steps.find(s => /\bFirst\b/i.test(s.text)) || q7Steps[1];
+        const r2StepObj = q7Steps.find(s => /\bSecond\b/i.test(s.text)) || q7Steps[3] || q7Steps[2];
+        keyPoint = `${q7LeadTip} 이어서 이 문제에 딱 맞는 <b class="text-amber-300 font-bold">첫째 이유(${r1StepObj.text})</b>${r2StepObj && r2StepObj !== r1StepObj ? `와 <b class="text-emerald-300 font-bold">둘째 이유(${r2StepObj.text})</b>` : ""}를 2문장씩 말하면 30초를 여유 있게 채울 수 있습니다.`;
+        keyFormula = `이 문제 맞춤 첫 문장 공식: ${q7Steps[0].text} + ${r1StepObj.text}`;
         const q7Badges = [
-          { badge: `<span class="text-amber-300 font-extrabold">복붙 1단계</span> (서론 8초 벌기): 화면 질문의 핵심 단어를 그대로 받아 <span class="text-red-400 font-black">내 선택</span> 말하기`, role: "step1" },
-          { badge: `<span class="text-amber-300 font-extrabold">복붙 2단계</span> (연결 5초 벌기): 필수 뼈대 <span class="text-red-400 font-black">'There are two reasons'</span> + 첫째 이유`, role: "reason" },
-          { badge: `<span class="text-red-400 font-black">이 상황 맞춤 이유 1 부연</span> (생각 안 날 때 바로 이어 읽는 쉬운 문장)`, role: "reason" },
-          { badge: `<span class="text-emerald-300 font-extrabold">이 상황 맞춤 이유 2</span> (두 번째 근거로 10초 채우기)`, role: "reason" },
-          { badge: `<span class="text-amber-300 font-extrabold">복붙 3단계</span> (결론 5초 마무리): <span class="text-red-400 font-black">결론 문장</span>을 한 번 더 읽으며 끝내기`, role: "closing" }
+          { badge: `<span class="text-amber-300 font-extrabold">복붙 1단계</span> (서론 5초 벌기): 화면 질문의 핵심 단어를 그대로 받아 <span class="text-red-400 font-black">내 선택</span> 말하기`, role: "step1" },
+          { badge: `<span class="text-amber-300 font-extrabold">복붙 2단계</span> (연결 4초 벌기): 필수 뼈대 <span class="text-red-400 font-black">'There are two reasons'</span> 예고하기`, role: "reason" },
+          { badge: `<span class="text-red-400 font-black">이 상황 맞춤 이유 1</span> (2문장 · 9초: 핵심 이유 1 + 추가 설명 1문장)`, role: "reason" },
+          { badge: `<span class="text-emerald-300 font-extrabold">이 상황 맞춤 이유 2</span> (2문장 · 9초: 핵심 이유 2 + 추가 설명 1문장)`, role: "reason" },
+          { badge: `<span class="text-amber-300 font-extrabold">복붙 3단계</span> (결론 4초 마무리): <span class="text-red-400 font-black">결론 문장</span>을 한 번 더 읽으며 끝내기`, role: "closing" }
         ];
         copyPaste = q7Steps.map((st, i) => {
-          const m = q7Badges[i] || q7Badges[q7Badges.length - 1];
+          const isLast = i === q7Steps.length - 1;
+          const m = isLast ? q7Badges[4] : (q7Badges[i] || q7Badges[3]);
           const txt = st.text.trim();
           const dynFallback = i === 0 ? autoStep1Tip : buildSentenceAwareFormulaFallback(txt, i, q7Steps.length);
           const fTip = sanitizeFormulaTipAgainstQuestion(st.formulaTip, dynFallback, cleanQ, txt);
@@ -8844,7 +9398,7 @@ Return ONLY a valid JSON object matching this schema:
             badge: m.badge,
             html: highlightPart3CopyPasteHtml(txt, { role: m.role, questionText: cleanQ, criticalKeywords: aiCritKeys }),
             spoken: txt,
-            ko: buildDualCoachingHtml(fTip, st.grammarTip || (i === 0 ? aiTips.step1Tip : i === 1 ? aiTips.step2Tip : i === q7Steps.length - 1 ? aiTips.step3Tip : ""), txt),
+            ko: buildDualCoachingHtml(fTip, st.grammarTip || (i === 0 ? aiTips.step1Tip : i === 1 ? aiTips.step2Tip : isLast ? aiTips.step3Tip : ""), txt),
             translation: (st.ko || "").trim()
           };
         });
@@ -8873,40 +9427,70 @@ Return ONLY a valid JSON object matching this schema:
           };
         });
       } else if (qIdx === 2) {
-        // Q7 심화 (30초) 전용 상황 맞춤형 복붙 가이드 (구절 단위 4색 하이라이트)
-        keyPoint = `${autoStep1Tip} 이어서 이 문제에 딱 맞는 <b class="text-amber-300 font-bold">첫째 이유(${s2})</b>와 <b class="text-emerald-300 font-bold">둘째 이유(${s5})</b>만 연결하면 30초를 완벽히 채울 수 있습니다.`;
-        keyFormula = `이 문제 맞춤 첫 문장 공식: ${s1} + ${s2}`;
+        // Q7 심화 (30초) 전용 상황 맞춤형 복붙 가이드 — 이유 1(2문장) + 이유 2(2문장)으로 30초 꽉 채우기 (동어반복 원천 차단)
+        const r1Idx = (() => {
+          const found = il.findIndex(item => /^\s*(?:first|first of all)\b/i.test(item?.text || ""));
+          return found >= 0 ? found : 1;
+        })();
+        const r2Idx = (() => {
+          const found = il.findIndex(item => /^\s*(?:second|secondly)\b/i.test(item?.text || ""));
+          return found >= 0 ? found : 4;
+        })();
+        const r1Main = il[r1Idx]?.text || s2;
+        const r1MainKo = il[r1Idx]?.ko || s2Ko;
+        const findNonRedundantExtra = (baseTxt, startIdx, endIdx, reasonOrder) => {
+          for (let k = startIdx; k < endIdx && k < il.length - 1; k++) {
+            const item = il[k];
+            if (item?.text && !isRedundantElaboration(baseTxt, item.text)) {
+              return { text: item.text.trim(), ko: (item.ko || "").trim() };
+            }
+          }
+          const fb = buildNaturalImpactFallback(baseTxt, reasonOrder, cleanQ);
+          return { text: fb.en, ko: fb.ko };
+        };
+        const r1ExtraObj = findNonRedundantExtra(r1Main, r1Idx + 1, r2Idx > r1Idx ? r2Idx : Math.min(4, il.length - 1), 1);
+        const r1Combined = `${r1Main} ${r1ExtraObj.text}`.trim();
+        const r1CombinedKo = `${r1MainKo} ${r1ExtraObj.ko || ""}`.trim();
+
+        const r2Main = il[r2Idx]?.text || s5;
+        const r2MainKo = il[r2Idx]?.ko || s5Ko;
+        const r2ExtraObj = findNonRedundantExtra(r2Main, r2Idx + 1, il.length - 1, 2);
+        const r2Combined = `${r2Main} ${r2ExtraObj.text}`.trim();
+        const r2CombinedKo = `${r2MainKo} ${r2ExtraObj.ko || ""}`.trim();
+
+        keyPoint = `${autoStep1Tip} 이어서 이 문제에 딱 맞는 <b class="text-amber-300 font-bold">첫째 이유(${r1Main})</b>와 <b class="text-emerald-300 font-bold">둘째 이유(${r2Main})</b>를 각각 2문장씩 말하면 30초를 여유 있게 채울 수 있습니다.`;
+        keyFormula = `이 문제 맞춤 첫 문장 공식: ${s1} + ${r1Main}`;
         copyPaste = [
           {
-            badge: `<span class="text-amber-300 font-extrabold">복붙 1단계</span> (서론 8초 벌기): 화면 질문의 핵심 단어를 그대로 받아 <span class="text-red-400 font-black">내 선택</span> 말하기`,
+            badge: `<span class="text-amber-300 font-extrabold">복붙 1단계</span> (서론 5초 벌기): 화면 질문의 핵심 단어를 그대로 받아 <span class="text-red-400 font-black">내 선택</span> 말하기`,
             html: highlightPart3CopyPasteHtml(s1, { role: "step1", questionText: cleanQ, criticalKeywords: aiCritKeys }),
             spoken: s1,
             ko: tip1Html,
             translation: s1Ko
           },
           {
-            badge: `<span class="text-amber-300 font-extrabold">복붙 2단계</span> (연결 5초 벌기): 필수 뼈대 <span class="text-red-400 font-black">'There are two reasons'</span> + 첫째 이유`,
-            html: `<span class="text-red-400 font-black bg-red-500/20 px-1.5 py-0.5 rounded">There are two reasons</span> <span class="text-amber-300 font-bold">why</span> <span class="text-cyan-300 font-extrabold">I think so.</span> ${highlightPart3CopyPasteHtml(s2, { role: "reason", questionText: cleanQ, criticalKeywords: aiCritKeys })}`,
-            spoken: `There are two reasons why I think so. ${s2}`,
-            ko: tip2Html,
-            translation: `그렇게 생각하는 데는 두 가지 이유가 있습니다. ${s2Ko}`
+            badge: `<span class="text-amber-300 font-extrabold">복붙 2단계</span> (연결 4초 벌기): 필수 뼈대 <span class="text-red-400 font-black">'There are two reasons'</span> 예고하기`,
+            html: `<span class="text-emerald-300 font-extrabold">There are two reasons</span> <span class="text-amber-300 font-bold">why</span> <span class="text-cyan-300 font-extrabold">I think so.</span>`,
+            spoken: "There are two reasons why I think so.",
+            ko: buildDualCoachingHtml("이유 2개를 예고하는 필수 연결 문장입니다. 'two reasons'에 강세를 주고 바로 First로 넘어가세요!", "'There is two reasons'(❌) → 'There are two reasons'(⭕): 복수형 'are + reasons'에 주의하세요!", "There are two reasons why I think so."),
+            translation: "그렇게 생각하는 데는 두 가지 이유가 있습니다."
           },
           {
-            badge: `<span class="text-red-400 font-black">이 상황 맞춤 이유 1 부연</span> (생각 안 날 때 바로 이어 읽는 쉬운 문장)`,
-            html: highlightPart3CopyPasteHtml(s3, { role: "reason", questionText: cleanQ, criticalKeywords: aiCritKeys }),
-            spoken: s3,
-            ko: buildDualCoachingHtml(buildSentenceAwareFormulaFallback(s3, 2, 5), "", s3),
-            translation: s3Ko
+            badge: `<span class="text-red-400 font-black">이 상황 맞춤 이유 1</span> (2문장 · 9초: 핵심 이유 1 + 추가 설명 1문장)`,
+            html: `${highlightPart3CopyPasteHtml(r1Main, { role: "reason", questionText: cleanQ, criticalKeywords: aiCritKeys })} ${highlightPart3CopyPasteHtml(r1ExtraObj.text, { role: "reason", questionText: cleanQ, criticalKeywords: aiCritKeys })}`,
+            spoken: r1Combined,
+            ko: buildDualCoachingHtml(buildSentenceAwareFormulaFallback(r1Combined, 2, 5), "", r1Combined),
+            translation: r1CombinedKo
           },
           {
-            badge: `<span class="text-emerald-300 font-extrabold">이 상황 맞춤 이유 2</span> (두 번째 근거로 10초 채우기)`,
-            html: highlightPart3CopyPasteHtml(s5, { role: "reason", questionText: cleanQ, criticalKeywords: aiCritKeys }),
-            spoken: s5,
-            ko: buildDualCoachingHtml(buildSentenceAwareFormulaFallback(s5, 3, 5), "", s5),
-            translation: s5Ko
+            badge: `<span class="text-emerald-300 font-extrabold">이 상황 맞춤 이유 2</span> (2문장 · 9초: 핵심 이유 2 + 추가 설명 1문장)`,
+            html: `${highlightPart3CopyPasteHtml(r2Main, { role: "reason", questionText: cleanQ, criticalKeywords: aiCritKeys })} ${highlightPart3CopyPasteHtml(r2ExtraObj.text, { role: "reason", questionText: cleanQ, criticalKeywords: aiCritKeys })}`,
+            spoken: r2Combined,
+            ko: buildDualCoachingHtml(buildSentenceAwareFormulaFallback(r2Combined, 3, 5), "", r2Combined),
+            translation: r2CombinedKo
           },
           {
-            badge: `<span class="text-amber-300 font-extrabold">복붙 3단계</span> (결론 5초 마무리): <span class="text-red-400 font-black">결론 문장</span>을 한 번 더 읽으며 끝내기`,
+            badge: `<span class="text-amber-300 font-extrabold">복붙 3단계</span> (결론 4초 마무리): <span class="text-red-400 font-black">결론 문장</span>을 한 번 더 읽으며 끝내기`,
             html: highlightPart3CopyPasteHtml(s8, { role: "closing", questionText: cleanQ, criticalKeywords: aiCritKeys }),
             spoken: s8,
             ko: tip3Html,
@@ -9300,10 +9884,110 @@ Return ONLY a valid JSON object matching this schema:
           past_last_time:   { en: "The last time I went on a trip was last month.", swap: "last month", ko: "제가 마지막으로 여행을 다녀온 것은 지난달이었습니다." },
           past_did_yesno:   { en: "Yes, I took a trip last month.", swap: "last month", ko: "네, 저는 지난달에 여행을 다녀왔습니다." },
           duration:         { en: "My trips usually last for about three days.", swap: "for about three days", ko: "제 여행은 보통 약 3일 정도 이어집니다." },
-          duration_since:   { en: "I have been taking the subway to work for three years.", swap: "for three years", ko: "저는 3년 동안 지하철로 출근해 오고 있습니다." },
+          duration_since:   { en: "I have been taking weekend trips twice a year for three years.", swap: "for three years", ko: "저는 3년 동안 일 년에 두 번씩 주말 여행을 다녀오고 있습니다." },
           cost:             { en: "I spend about three hundred dollars on a short trip.", swap: "three hundred dollars", ko: "저는 짧은 여행에 약 300달러를 씁니다." },
           prefer:           { en: "I prefer taking the train to driving a car.", swap: "taking the train", ko: "저는 운전하는 것보다 기차를 타는 것을 선호합니다. (간단형: I prefer taking the train.)" },
           recommend:        { en: "I would recommend booking a hotel near a subway station.", swap: "booking a hotel near a subway station", ko: "저는 지하철역 근처 호텔을 예약하는 것을 추천합니다." }
+        }
+      },
+      hotel: {
+        labelKo: "호텔·숙박",
+        kindVerb: "choose",
+        match: /\b(hotel|hotels|resort|resorts|accommodation|hospitality|check-in|guest room|clean rooms|complimentary breakfast)\b/i,
+        openings: {
+          freq:             { en: "I usually stay at a hotel twice a year.", swap: "twice a year", ko: "저는 보통 일 년에 두 번 호텔에 머뭅니다." },
+          place:            { en: "I usually book a hotel near the city center.", swap: "near the city center", ko: "저는 보통 시내 중심가 근처 호텔을 예약합니다." },
+          time:             { en: "I usually stay at a hotel during summer vacation.", swap: "during summer vacation", ko: "저는 보통 여름 휴가 기간에 호텔에 머뭅니다." },
+          companion:        { en: "I usually stay at a hotel with my family.", swap: "with my family", ko: "저는 보통 가족과 함께 호텔에 머뭅니다." },
+          kind:             { en: "I usually choose a hotel with clean rooms.", swap: "choose a hotel with clean rooms", ko: "저는 보통 객실이 깨끗한 호텔을 고릅니다." },
+          past:             { en: "I stayed at a hotel in Busan last month.", swap: "last month", ko: "저는 지난달에 부산의 한 호텔에 머물렀습니다." },
+          past_last_time:   { en: "The last time I stayed at a hotel was last month.", swap: "last month", ko: "제가 마지막으로 호텔에 머문 것은 지난달이었습니다." },
+          past_did_yesno:   { en: "Yes, I stayed at a hotel last month.", swap: "last month", ko: "네, 저는 지난달에 호텔에 머물렀습니다." },
+          duration:         { en: "I usually stay at a hotel for about two nights.", swap: "for about two nights", ko: "저는 보통 호텔에 약 2박 동안 머뭅니다." },
+          duration_since:   { en: "I have been using this hotel booking app for three years.", swap: "for three years", ko: "저는 3년 동안 이 호텔 예약 앱을 사용해 오고 있습니다." },
+          cost:             { en: "I usually spend about one hundred dollars per night.", swap: "one hundred dollars per night", ko: "저는 보통 하룻밤에 약 100달러를 씁니다." },
+          prefer:           { en: "I prefer booking a hotel online to calling the hotel.", swap: "booking a hotel online", ko: "저는 호텔에 전화하는 것보다 온라인으로 예약하는 것을 선호합니다." },
+          recommend:        { en: "I would recommend choosing a hotel with clean rooms.", swap: "a hotel with clean rooms", ko: "저는 객실이 깨끗한 호텔을 고르는 것을 추천합니다." }
+        }
+      },
+      transit: {
+        labelKo: "대중교통·출퇴근",
+        kindVerb: "take",
+        match: /\b(subway|subway station|bus stop|public transit|public transportation|commute|commuting|fare|train station)\b/i,
+        openings: {
+          freq:             { en: "I usually take the subway five days a week.", swap: "five days a week", ko: "저는 보통 일주일에 5일 지하철을 탑니다." },
+          place:            { en: "The nearest subway station is about ten minutes from my home.", swap: "about ten minutes from my home", ko: "가장 가까운 지하철역은 집에서 약 10분 거리에 있습니다." },
+          time:             { en: "I usually commute around eight in the morning.", swap: "around eight in the morning", ko: "저는 보통 아침 8시쯤에 출근합니다." },
+          companion:        { en: "I usually commute alone while listening to music.", swap: "alone", ko: "저는 보통 음악을 들으며 혼자 출퇴근합니다." },
+          kind:             { en: "I usually take the subway to work.", swap: "take the subway", ko: "저는 보통 지하철을 타고 출근합니다." },
+          past:             { en: "I took the subway to the city center yesterday.", swap: "yesterday", ko: "저는 어제 지하철을 타고 시내에 갔습니다." },
+          past_last_time:   { en: "The last time I took a bus was yesterday morning.", swap: "yesterday morning", ko: "제가 마지막으로 버스를 탄 것은 어제 아침이었습니다." },
+          past_did_yesno:   { en: "Yes, I took public transportation yesterday.", swap: "yesterday", ko: "네, 저는 어제 대중교통을 이용했습니다." },
+          duration:         { en: "My commute usually takes about forty minutes.", swap: "about forty minutes", ko: "제 출퇴근 시간은 보통 약 40분 걸립니다." },
+          duration_since:   { en: "I have been taking the subway to work for three years.", swap: "for three years", ko: "저는 3년 동안 지하철로 출근해 오고 있습니다." },
+          cost:             { en: "I spend about sixty dollars a month on public transportation.", swap: "sixty dollars a month", ko: "저는 대중교통비로 한 달에 약 60달러를 씁니다." },
+          prefer:           { en: "I prefer taking the subway to driving a car.", swap: "taking the subway", ko: "저는 운전하는 것보다 지하철을 타는 것을 선호합니다." },
+          recommend:        { en: "I would recommend using a transit pass to save money.", swap: "using a transit pass", ko: "저는 비용을 아끼기 위해 교통 패스를 사용하는 것을 추천합니다." }
+        }
+      },
+      schedule: {
+        labelKo: "일정·스케줄",
+        kindVerb: "use",
+        match: /\b(schedule|schedules|planner|calendar|appointment|appointments|daily routine|work schedule|night before|to-do|time management)\b/i,
+        openings: {
+          freq:             { en: "I usually check my schedule twice a day.", swap: "twice a day", ko: "저는 보통 하루에 두 번 일정을 확인합니다." },
+          place:            { en: "I usually manage my schedule on my smartphone.", swap: "on my smartphone", ko: "저는 보통 스마트폰으로 일정을 관리합니다." },
+          time:             { en: "I usually check the next day's schedule the night before.", swap: "the night before", ko: "저는 보통 전날 밤에 다음 날 일정을 확인합니다." },
+          companion:        { en: "I usually share my work schedule with my coworkers.", swap: "with my coworkers", ko: "저는 보통 직장 동료들과 업무 일정을 공유합니다." },
+          kind:             { en: "I usually use a smartphone calendar app.", swap: "use a smartphone calendar app", ko: "저는 보통 스마트폰 캘린더 앱을 사용합니다." },
+          past:             { en: "I updated my weekly schedule last night.", swap: "last night", ko: "저는 어젯밤에 주간 일정을 업데이트했습니다." },
+          past_last_time:   { en: "The last time I checked my schedule was this morning.", swap: "this morning", ko: "제가 마지막으로 일정을 확인한 것은 오늘 아침이었습니다." },
+          past_did_yesno:   { en: "Yes, I checked my schedule last night.", swap: "last night", ko: "네, 저는 어젯밤에 일정을 확인했습니다." },
+          duration:         { en: "I usually spend about ten minutes planning my day.", swap: "about ten minutes", ko: "저는 보통 하루 계획을 세우는 데 약 10분을 씁니다." },
+          duration_since:   { en: "I have been using this calendar app for three years.", swap: "for three years", ko: "저는 3년 동안 이 캘린더 앱을 사용해 오고 있습니다." },
+          cost:             { en: "The calendar app I use is completely free.", swap: "completely free", ko: "제가 사용하는 캘린더 앱은 완전히 무료입니다." },
+          prefer:           { en: "I prefer managing my schedule on a smartphone to using paper.", swap: "on a smartphone", ko: "저는 종이보다 스마트폰으로 일정을 관리하는 것을 선호합니다." },
+          recommend:        { en: "I would recommend using a smartphone calendar with reminders.", swap: "a smartphone calendar", ko: "저는 알림 기능이 있는 스마트폰 캘린더를 추천합니다." }
+        }
+      },
+      gift: {
+        labelKo: "선물·위시리스트",
+        kindVerb: "buy",
+        match: /\b(gift|gifts|present|presents|wish list|wishlist|gift card|gift-giving|giving a gift|birthday gift)\b/i,
+        openings: {
+          freq:             { en: "I usually buy gifts for friends or family once a month.", swap: "once a month", ko: "저는 보통 한 달에 한 번 친구나 가족에게 선물을 삽니다." },
+          place:            { en: "I usually buy gifts at an online store.", swap: "at an online store", ko: "저는 보통 온라인 쇼핑몰에서 선물을 삽니다." },
+          time:             { en: "I usually shop for gifts on weekends.", swap: "on weekends", ko: "저는 보통 주말에 선물을 고릅니다." },
+          companion:        { en: "I usually choose gifts with my family.", swap: "with my family", ko: "저는 보통 가족과 함께 선물을 고릅니다." },
+          kind:             { en: "I usually buy practical gifts like coffee gift cards.", swap: "buy practical gifts", ko: "저는 보통 커피 기프트카드 같은 실용적인 선물을 삽니다." },
+          past:             { en: "I bought a birthday gift for my friend last month.", swap: "last month", ko: "저는 지난달에 친구 생일 선물을 샀습니다." },
+          past_last_time:   { en: "The last time I bought a gift was last month.", swap: "last month", ko: "제가 마지막으로 선물을 산 것은 지난달이었습니다." },
+          past_did_yesno:   { en: "Yes, I bought a gift for my friend last week.", swap: "last week", ko: "네, 저는 지난주에 친구 선물을 샀습니다." },
+          duration:         { en: "I usually spend about thirty minutes choosing a gift.", swap: "about thirty minutes", ko: "저는 보통 선물을 고르는 데 약 30분을 씁니다." },
+          duration_since:   { en: "I have been sharing a wish list with my family for two years.", swap: "for two years", ko: "저는 2년 동안 가족과 위시리스트를 공유해 오고 있습니다." },
+          cost:             { en: "I usually spend about thirty dollars on a gift.", swap: "about thirty dollars", ko: "저는 보통 선물에 약 30달러를 씁니다." },
+          prefer:           { en: "I prefer giving cash to buying a physical gift.", swap: "giving cash", ko: "저는 실물 선물을 사는 것보다 현금을 주는 것을 선호합니다." },
+          recommend:        { en: "I would recommend sharing a wish list before special occasions.", swap: "sharing a wish list", ko: "저는 특별한 날 전에 위시리스트를 공유하는 것을 추천합니다." }
+        }
+      },
+      sports_gear: {
+        labelKo: "스포츠 용품",
+        kindVerb: "buy",
+        match: /\b(sports equipment|sporting goods|sports store|sportswear|athletic gear|running shoes|coupon)\b/i,
+        openings: {
+          freq:             { en: "I usually buy sports equipment twice a year.", swap: "twice a year", ko: "저는 보통 일 년에 두 번 스포츠 용품을 삽니다." },
+          place:            { en: "I usually buy sports equipment at a local sports store.", swap: "at a local sports store", ko: "저는 보통 동네 스포츠 매장에서 용품을 삽니다." },
+          time:             { en: "I usually shop for sports gear on weekend afternoons.", swap: "on weekend afternoons", ko: "저는 보통 주말 오후에 스포츠 용품을 삽니다." },
+          companion:        { en: "I usually go to the sports store with my friends.", swap: "with my friends", ko: "저는 보통 친구들과 함께 스포츠 매장에 갑니다." },
+          kind:             { en: "I usually buy running shoes and workout clothes.", swap: "buy running shoes", ko: "저는 보통 러닝화와 운동복을 삽니다." },
+          past:             { en: "I bought running shoes at a local sports store last month.", swap: "last month", ko: "저는 지난달에 동네 스포츠 매장에서 러닝화를 샀습니다." },
+          past_last_time:   { en: "The last time I bought sports equipment was last month.", swap: "last month", ko: "제가 마지막으로 스포츠 용품을 산 것은 지난달이었습니다." },
+          past_did_yesno:   { en: "Yes, I bought new running shoes last month.", swap: "last month", ko: "네, 저는 지난달에 새 러닝화를 샀습니다." },
+          duration:         { en: "I usually spend about an hour comparing sports gear.", swap: "about an hour", ko: "저는 보통 스포츠 용품을 비교하는 데 약 한 시간을 씁니다." },
+          duration_since:   { en: "I have been using my current running shoes for a year.", swap: "for a year", ko: "저는 현재 러닝화를 1년 동안 사용해 오고 있습니다." },
+          cost:             { en: "I spend about eighty dollars on running shoes.", swap: "about eighty dollars", ko: "저는 러닝화에 약 80달러를 씁니다." },
+          prefer:           { en: "I prefer visiting a sports store to buying gear online.", swap: "visiting a sports store", ko: "저는 온라인 구매보다 스포츠 매장에 직접 가는 것을 선호합니다." },
+          recommend:        { en: "I would recommend checking comfort and durability first.", swap: "comfort and durability", ko: "저는 착용감과 내구성을 먼저 확인하는 것을 추천합니다." }
         }
       },
       general: {
@@ -9328,25 +10012,84 @@ Return ONLY a valid JSON object matching this schema:
       }
     };
 
-    function resolvePart3Step1OpeningItem(topicObj, typeId, questionEn) {
-      if (!topicObj || !topicObj.openings) return null;
+    // 실제 표시되는 영어 첫 문장 구조와 공식/교체어가 100% 일치하도록 동적 보정
+    function inferMatchedFormulaForOpening(typeId, enText, fallbackFormula = "") {
+      const en = String(enText || "").trim();
+      if (!en) return fallbackFormula;
+      if (typeId === "duration") {
+        if (/\bhave been\b/i.test(en)) return "지속 기간(How long have you) → I have been [동사-ing] for [기간].";
+        if (/\bspend\b/i.test(en)) return "1회 소요 시간(How much time) → I usually spend about [시간] [동사-ing].";
+        if (/\btakes?\b/i.test(en)) return "소요 시간(How long does it take) → It / My [주어] usually takes about [시간].";
+        if (/\blasts?\b/i.test(en)) return "진행 기간(How long) → My [주어] usually lasts for about [기간].";
+        return "1회 소요 시간(How long do you) → I usually [동사] for about [시간].";
+      }
+      if (typeId === "past") {
+        if (/^the last time\b/i.test(en)) return "When was the last time ~? → The last time I [과거동사] was [시점].";
+        if (/^yes,\s*i\b/i.test(en)) return "Did you ~? (Yes/No 과거) → Yes, I [과거동사] [시점].";
+        return "When did you last ~? → I [과거동사] [대상/장소] [시점].";
+      }
+      if (typeId === "cost") {
+        if (/\bfree\b/i.test(en)) return "무료 활동(How much) → [주어] is completely free.";
+        return "비용(How much) → I usually spend about [금액] on [대상].";
+      }
+      if (typeId === "prefer") {
+        if (/\bprefer\b.*\bto\b/i.test(en)) return "선택·선호 → I prefer [A] to [B]. (간단형: I prefer [A].)";
+        return "선택·선호 → I prefer [A] / I think [A] is better.";
+      }
+      return fallbackFormula;
+    }
+
+    function pickBestOpeningKey(typeId, questionEn) {
       const q = String(questionEn || "").trim();
       if (typeId === "past") {
-        if (/\bwhen was the last time\b|\bwhat was the last\b/i.test(q) && topicObj.openings.past_last_time) {
-          return { ...topicObj.openings.past_last_time, subNote: "When was the last time ~? → The last time I [과거동사] was [시점]." };
-        }
-        if (/^\s*did you\b/i.test(q) && topicObj.openings.past_did_yesno) {
-          return { ...topicObj.openings.past_did_yesno, subNote: "Did you ~? (Yes/No 과거 질문) → Yes, I [과거동사] [시점]." };
-        }
-        return { ...topicObj.openings.past, subNote: "When did you last ~? → I [과거동사] [대상/장소] [시점]." };
+        if (/\bwhen was the last time\b|\bwhat was the last\b/i.test(q)) return "past_last_time";
+        if (/^\s*did you\b/i.test(q)) return "past_did_yesno";
+        return "past";
       }
       if (typeId === "duration") {
-        if (/\bhow long have you\b|\bsince when\b/i.test(q) && topicObj.openings.duration_since) {
-          return { ...topicObj.openings.duration_since, subNote: "시작한 지 얼마나 됐는지(How long have you) → I have been [동사-ing] for [기간]." };
-        }
-        return { ...topicObj.openings.duration, subNote: "1회 소요 시간(How long do you / How much time) → I usually [동사] for about [시간]." };
+        if (/\bhow long have you\b|\bsince when\b/i.test(q)) return "duration_since";
+        return "duration";
       }
-      return topicObj.openings[typeId] || null;
+      return typeId;
+    }
+
+    function resolvePart3Step1OpeningItem(topicObj, typeId, questionEn) {
+      const targetKey = pickBestOpeningKey(typeId, questionEn);
+
+      // 1순위: AI가 현재 시나리오 주제에 100% 맞춰 생성한 customPart3Step1Openings 최우선 사용
+      const aiMap = window.customPart3Step1Openings;
+      if (aiMap && typeof aiMap === 'object') {
+        const aiEntry = aiMap[targetKey] || aiMap[typeId];
+        if (aiEntry && typeof aiEntry.en === 'string' && aiEntry.en.trim().length >= 8) {
+          const cleanEn = aiEntry.en.trim();
+          let cleanSwap = String(aiEntry.swap || "").trim();
+          // swap이 실제 en 문장 안에 없으면 en의 핵심 끝 구절로 안전 보정
+          if (cleanSwap && !cleanEn.toLowerCase().includes(cleanSwap.toLowerCase())) {
+            cleanSwap = "";
+          }
+          const matchedFormula = (aiEntry.formula && String(aiEntry.formula).trim())
+            ? String(aiEntry.formula).trim()
+            : inferMatchedFormulaForOpening(typeId, cleanEn, "");
+          return {
+            en: cleanEn,
+            swap: cleanSwap,
+            ko: String(aiEntry.ko || "").trim(),
+            subNote: matchedFormula,
+            grammarTip: String(aiEntry.grammarTip || "").trim(),
+            isAiMatched: true
+          };
+        }
+      }
+
+      // 2순위: API 없이 기본 내장 세트를 쓸 때 주제별 사전 폴백 (+ 문장 구조와 100% 일치하는 공식 보정)
+      if (!topicObj || !topicObj.openings) return null;
+      const item = topicObj.openings[targetKey] || topicObj.openings[typeId] || null;
+      if (!item) return null;
+      return {
+        ...item,
+        subNote: inferMatchedFormulaForOpening(typeId, item.en, ""),
+        isAiMatched: false
+      };
     }
 
     function analyzePart3OpeningQuestionType(questionEn) {
@@ -9369,15 +10112,45 @@ Return ONLY a valid JSON object matching this schema:
       };
     }
 
+    const P3_TOPIC_SCORING_RULES = {
+      movie:         { primary: /\b(movie|movies|film|cinema|theater|theatre|box office|director|actor|actors|storyline|streaming|netflix)\b/gi, secondary: /\b(watch|watching|watched|screen|ticket|popcorn|drama|show)\b/gi },
+      cafe:          { primary: /\b(cafe|cafes|coffee|coffee shop|coffee shops|espresso|latte|americano|roastery|caffeine|tea)\b/gi, secondary: /\b(cup|cups|drink|drinking|drank|beverage|bakery|dessert)\b/gi },
+      schedule:      { primary: /\b(schedule|schedules|planner|calendar|work schedule|night before|time management|appointment|appointments)\b/gi, secondary: /\b(organize|manage|managing|plan|planning|paper|daily routine)\b/gi },
+      gift:          { primary: /\b(gift|gifts|present|presents|wish list|wishlist|gift card|gift-giving|giving a gift)\b/gi, secondary: /\b(cash|birthday|holiday|receive|give)\b/gi },
+      sports_gear:   { primary: /\b(sports equipment|sporting goods|sports store|sportswear|athletic gear|running shoes)\b/gi, secondary: /\b(coupon|gear|equipment|sport|sports)\b/gi },
+      exercise:      { primary: /\b(exercise|work out|workout|gym|fitness|fitness center|health club|yoga|jogging|swimming|weight training)\b/gi, secondary: /\b(sport|sports|run|running|swim|training|muscle)\b/gi },
+      restaurant:    { primary: /\b(restaurant|restaurants|dining|bistro|cuisine|breakfast|lunch|dinner|meal|menu|dish|dishes|cook|cooking|food delivery)\b/gi, secondary: /\b(food|eat|eating|ate|snack|snacks|burger|pizza)\b/gi },
+      smartphone:    { primary: /\b(smartphone|smartphones|cell phone|tablet|laptop|computer|electronic device|electronics|mobile app)\b/gi, secondary: /\b(phone|device|app|battery|camera|screen)\b/gi },
+      online_course: { primary: /\b(online course|video lecture|lecture|lectures|language class|tutor|education|online class)\b/gi, secondary: /\b(class|classes|study|studying|learn|learning|course|skill)\b/gi },
+      library_book:  { primary: /\b(library|libraries|bookstore|novel|ebook|e-book)\b/gi, secondary: /\b(book|books|read|reading|borrow|magazine|newspaper)\b/gi },
+      music:         { primary: /\b(music|concert|concerts|singer|band|playlist|podcast|album|musician)\b/gi, secondary: /\b(song|songs|listen|listening|audio|festival)\b/gi },
+      transit:       { primary: /\b(subway|subway station|bus stop|public transit|public transportation|commute|commuting|fare|train station)\b/gi, secondary: /\b(bus|train|distance|how far|station|transportation)\b/gi },
+      hotel:         { primary: /\b(hotel|hotels|resort|resorts|accommodation|accommodations|hospitality|check-in|guest room|clean rooms|complimentary breakfast)\b/gi, secondary: /\b(stay|staying|stayed|book|booking|lobby|night|nights)\b/gi },
+      travel:        { primary: /\b(travel|trip|trips|vacation|flight|tourism|destination|sightseeing)\b/gi, secondary: /\b(driving|tour|tourist|museum|local food)\b/gi },
+      shopping:      { primary: /\b(online store|online shopping|department store|shopping mall|supermarket|grocery|retail)\b/gi, secondary: /\b(shop|shopping|store|mall|buy|buying|bought|purchase|clothes|clothing|fashion|product|delivery)\b/gi },
+      park:          { primary: /\b(local park|local parks|community center|neighborhood|local attraction|botanical garden|zoo)\b/gi, secondary: /\b(park|parks|town|walk|walking|stroll|bench|trail|outdoor|explore)\b/gi }
+    };
+
     function detectPart3OpeningTopic(questionEn, scenarioEn) {
-      const combined = `${questionEn || ""} ${scenarioEn || ""}`;
-      const order = ["exercise", "online_course", "smartphone", "restaurant", "cafe", "library_book", "music", "movie", "shopping", "travel", "park"];
-      for (const key of order) {
-        if (P3_STEP1_TOPIC_OPENINGS[key].match.test(combined)) {
-          return key;
+      const qStr = String(questionEn || "");
+      const sStr = String(scenarioEn || "");
+      let bestKey = "general";
+      let bestScore = 0;
+
+      for (const [key, rule] of Object.entries(P3_TOPIC_SCORING_RULES)) {
+        if (!P3_STEP1_TOPIC_OPENINGS[key]) continue;
+        const sPrimary = (sStr.match(rule.primary) || []).length;
+        const sSecondary = (sStr.match(rule.secondary) || []).length;
+        const qPrimary = (qStr.match(rule.primary) || []).length;
+        const qSecondary = (qStr.match(rule.secondary) || []).length;
+        // 시나리오의 핵심 주제 명사(3.5점) + 질문의 핵심 주제 명사(2.5점)를 최우선 가중치로 채점
+        const score = (sPrimary * 3.5) + (qPrimary * 2.5) + (sSecondary * 1.2) + (qSecondary * 0.5);
+        if (score > bestScore) {
+          bestScore = score;
+          bestKey = key;
         }
       }
-      return "general";
+      return bestScore >= 1.0 ? bestKey : "general";
     }
 
     function selectPart3Step1OpeningType(typeId) {
@@ -9452,6 +10225,7 @@ Return ONLY a valid JSON object matching this schema:
 
       const p3TransLbl = document.getElementById('textToggleP3CpTrans');
       if (p3TransLbl) p3TransLbl.innerText = isPart3TranslationVisible ? "번역 숨기기" : "번역 보기";
+      syncCopyPasteToggleButtons(3);
 
       // 3. Render Copy-Paste Emergency Speaking Cheat List (상황에 맞게 실시간 연동 + 복붙 1단계 질문 유형별 첫 문장 전환)
       const copyPasteEl = document.getElementById('p3CopyPasteCheatList');
@@ -9487,32 +10261,26 @@ Return ONLY a valid JSON object matching this schema:
               stepHtml = highlightPart3CopyPasteHtml(overrideItem.en, {
                 role: "step1",
                 questionText: curQEn,
-                criticalKeywords: [overrideItem.swap]
+                criticalKeywords: overrideItem.swap ? [overrideItem.swap] : []
               });
-              stepBadge = `<span class="text-amber-300 font-extrabold">복붙 1단계</span> (<span class="text-cyan-300 font-extrabold">${activeTypeObj.labelKo} · ${activeTypeObj.triggerEn}</span> 첫 문장만 바꾸기 — 아래 2~4단계는 그대로!)`;
-              const subNotePrefix = overrideItem.subNote ? ` <span class="text-amber-200">[${overrideItem.subNote}]</span>` : "";
+              const aiMatchedTag = overrideItem.isAiMatched
+                ? `<span class="ml-1 px-1.5 py-0.2 rounded bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 text-[9px] font-bold">시나리오 AI 맞춤</span>`
+                : "";
+              stepBadge = `<span class="text-amber-300 font-extrabold">복붙 1단계</span> (<span class="text-cyan-300 font-extrabold">${activeTypeObj.labelKo} · ${activeTypeObj.triggerEn}</span> 첫 문장만 바꾸기 — 아래 2~4단계는 그대로!)${aiMatchedTag}`;
+              const formulaCoachLine = overrideItem.subNote
+                ? `${activeTypeObj.labelKo} 맞춤 공식: ${overrideItem.subNote}${overrideItem.swap ? ` ('${overrideItem.swap}' 부분만 바꿔 말하세요!)` : ''}`
+                : `${activeTypeObj.labelKo} 첫 문장: ${activeTypeObj.swapRule}`;
               stepCoachRaw = buildDualCoachingHtml(
-                `<b>[${activeTypeObj.labelKo} 첫 문장]</b>${subNotePrefix} ${activeTypeObj.swapRule} (나머지 2~4단계 만능 템플릿은 그대로 이어 말하세요!)`,
-                activeTypeObj.grammarNote,
+                formulaCoachLine,
+                overrideItem.grammarTip || activeTypeObj.grammarNote,
                 overrideItem.en
               );
               stepTransRaw = overrideItem.ko;
             }
 
-            const detectedBadgeStr = step1Analysis.matched
-              .map(t => `${t.labelKo} (${t.triggerEn})`)
-              .join(" + ");
-
-            const visibleTypes = P3_STEP1_TYPES.filter(t =>
-              window.p3Step1ShowExtraTypes ||
-              t.group === "core" ||
-              step1Analysis.matched.some(m => m.id === t.id) ||
-              t.id === activeStep1OverrideId
-            );
-
             const chipBtnsHtml = [
               `<button type="button" onclick="event.stopPropagation(); selectPart3Step1OpeningType('original')" class="px-2 py-0.5 rounded text-[10px] font-bold border transition ${!activeStep1OverrideId ? 'bg-amber-500/25 border-amber-400/60 text-amber-200' : 'bg-white/[0.04] hover:bg-white/[0.1] border-white/10 text-slate-300'}">원래 질문</button>`,
-              ...visibleTypes.map(t => {
+              ...P3_STEP1_TYPES.map(t => {
                 const isSelected = activeStep1OverrideId === t.id;
                 const isDetected = step1Analysis.matched.some(m => m.id === t.id);
                 const cls = isSelected
@@ -9520,31 +10288,25 @@ Return ONLY a valid JSON object matching this schema:
                   : (isDetected
                     ? 'bg-red-500/15 hover:bg-red-500/25 border-red-400/40 text-red-200'
                     : 'bg-white/[0.04] hover:bg-white/[0.1] border-white/10 text-slate-300');
-                return `<button type="button" onclick="event.stopPropagation(); selectPart3Step1OpeningType('${t.id}')" class="px-2 py-0.5 rounded text-[10px] font-bold border transition ${cls}" title="${escapeHtmlAttr(t.triggerEn)} → ${escapeHtmlAttr(t.formula)}">${t.labelKo} <span class="opacity-75 font-mono">${t.triggerEn}</span></button>`;
-              }),
-              `<button type="button" onclick="event.stopPropagation(); togglePart3Step1ExtraTypes()" class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-white/[0.03] hover:bg-white/[0.09] border border-white/10 text-slate-400 hover:text-white transition">${window.p3Step1ShowExtraTypes ? '접기 ▲' : '+5유형 ▼'}</button>`
+                return `<button type="button" onclick="event.stopPropagation(); selectPart3Step1OpeningType('${t.id}')" class="px-2 py-0.5 rounded text-[10px] font-bold border transition ${cls}" title="${escapeHtmlAttr(t.formula)}">${t.labelKo}</button>`;
+              })
             ].join('');
 
-            const resolvedActiveItem = overrideItem || resolvePart3Step1OpeningItem(step1TopicObj, activeTypeObj.id, curQEn);
-            const activeSwapDisplay = resolvedActiveItem?.swap || "";
-            const activeFormulaDisplay = (activeTypeObj.id === "kind" && step1TopicObj.kindVerb)
-              ? `I usually ${step1TopicObj.kindVerb} + [종류 1개]. (현재 주제 동사: ${step1TopicObj.kindVerb})`
-              : (resolvedActiveItem?.subNote || activeTypeObj.formula);
+            // 실제 표시 중인 문장(stepSpoken)과 공식·교체어가 100% 일치하도록 계산
+            const activeSwapDisplay = overrideItem
+              ? (overrideItem.swap || "")
+              : (Array.isArray(guideData.criticalKeywords) && guideData.criticalKeywords.find(kw => stepSpoken.toLowerCase().includes(String(kw || "").toLowerCase()))) || "";
+            const activeFormulaDisplay = overrideItem
+              ? (overrideItem.subNote || inferMatchedFormulaForOpening(activeTypeObj.id, overrideItem.en, activeTypeObj.formula))
+              : (inferMatchedFormulaForOpening(activeTypeObj.id, stepSpoken, "") || ((activeTypeObj.id === "kind" && step1TopicObj.kindVerb) ? `I usually ${step1TopicObj.kindVerb} + [종류 1개]` : activeTypeObj.formula));
 
             step1ControlBarHtml = `
-              <div onclick="event.stopPropagation()" class="mt-1.5 mb-2 p-2 rounded-lg bg-white/[0.03] border border-white/10 space-y-1.5">
-                <div class="flex items-center justify-between flex-wrap gap-1 text-[10px]">
-                  <span class="text-slate-200 font-bold">
-                    <span class="text-amber-300 font-extrabold">질문 유형:</span>
-                    <span class="text-red-300 font-black ml-1">${escapeHtmlAttr(detectedBadgeStr)}</span>
-                    <span class="ml-1.5 px-1.5 py-0.5 rounded bg-white/[0.06] text-slate-300 font-normal">${escapeHtmlAttr(step1TopicObj.labelKo)}</span>
-                  </span>
-                  <span class="text-cyan-300/90 font-semibold">첫 문장만 바꾸기 (2~4단계 그대로 유지)</span>
-                </div>
+              <div onclick="event.stopPropagation()" class="mt-1 mb-1.5 flex flex-col gap-1">
                 <div class="flex flex-wrap items-center gap-1">${chipBtnsHtml}</div>
-                <div class="text-[10px] text-slate-300 leading-relaxed pt-1 border-t border-white/10 flex flex-wrap gap-x-3 gap-y-0.5">
-                  <span><b class="text-amber-300">공식:</b> <span class="font-mono text-white">${escapeHtmlAttr(activeFormulaDisplay)}</span></span>
-                  <span><b class="text-cyan-300">바꿀 단어:</b> ${escapeHtmlAttr(activeTypeObj.swapRule)}${activeSwapDisplay ? ` → 예: <b class="text-red-300 font-mono">${escapeHtmlAttr(activeSwapDisplay)}</b>` : ''}</span>
+                <div class="text-[10px] text-slate-300">
+                  <span class="text-amber-300 font-bold">첫 문장 공식:</span>
+                  <span class="font-mono text-white">${escapeHtmlAttr(activeFormulaDisplay)}</span>
+                  ${activeSwapDisplay ? `<span class="text-slate-400 ml-1.5">· 교체: <b class="text-red-300 font-mono">${escapeHtmlAttr(activeSwapDisplay)}</b></span>` : ''}
                 </div>
               </div>
             `;
@@ -9563,13 +10325,13 @@ Return ONLY a valid JSON object matching this schema:
           const coachingHtml = ensureDualCoachingWithGrammar(baseCoachHtml, verifiedSpoken);
           return `
           <div class="p-2.5 rounded-lg bg-slate-950/90 border border-rose-500/20 hover:border-rose-400/60 transition cursor-pointer" data-tts="${escapeHtmlAttr(verifiedSpoken)}" onclick="speakSentence(null, this.dataset.tts)">
-            <div class="flex items-center justify-between text-[11px] font-bold text-rose-300 mb-1">
+            <div class="p3-cp-badge-row ${cpBadgeVisible[3] ? '' : 'hidden'} flex items-center justify-between text-[11px] font-bold text-rose-300 mb-1">
               <span>${stepBadge}</span>
               <span class="text-[10px] text-slate-400"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
             </div>
             ${step1ControlBarHtml}
             <div class="cp-en-sentence text-[14px] text-white font-semibold leading-relaxed my-1.5">${stepHtml}</div>
-            <div class="text-[11px] text-slate-300 mt-1 leading-relaxed">${coachingHtml}</div>
+            <div class="p3-cp-coach-row ${cpCoachVisible[3] ? '' : 'hidden'} text-[11px] text-slate-300 mt-1 leading-relaxed">${coachingHtml}</div>
             <div class="p3-cp-trans-row ${isPart3TranslationVisible ? '' : 'hidden'} mt-1.5 pt-1.5 border-t border-white/10 flex items-start justify-between gap-2 text-[11px]">
               <div class="text-sky-200 leading-relaxed">
                 <span class="inline-block px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/35 text-sky-300 font-bold text-[10px] mr-1.5">번역</span>
@@ -10078,6 +10840,7 @@ Return ONLY a valid JSON object matching this schema:
 
       const p4TransLbl = document.getElementById('textToggleP4CpTrans');
       if (p4TransLbl) p4TransLbl.innerText = isPart4TranslationVisible ? "번역 숨기기" : "번역 보기";
+      syncCopyPasteToggleButtons(4);
 
       const copyPasteEl = document.getElementById('p4CopyPasteCheatList');
       if (copyPasteEl && dynamicP4Meta.copyPaste) {
@@ -10095,12 +10858,12 @@ Return ONLY a valid JSON object matching this schema:
           const transText = cachedTrans || c.translation || "";
           return `
           <div class="p-2.5 rounded-lg bg-slate-950/90 border border-rose-500/20 hover:border-rose-400/60 transition cursor-pointer" data-tts="${escapeHtmlAttr(verifiedSpoken)}" onclick="speakSentence(null, this.dataset.tts)">
-            <div class="flex items-center justify-between text-[11px] font-bold text-rose-300 mb-1">
+            <div class="p4-cp-badge-row ${cpBadgeVisible[4] ? '' : 'hidden'} flex items-center justify-between text-[11px] font-bold text-rose-300 mb-1">
               <span>${c.badge}</span>
               <span class="text-[10px] text-slate-400"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
             </div>
             <div class="cp-en-sentence text-[14px] text-white font-semibold leading-relaxed my-1.5">${c.html}</div>
-            <div class="text-[11px] text-slate-300 mt-1 leading-relaxed">${ensureDualCoachingWithGrammar(c.ko, verifiedSpoken)}</div>
+            <div class="p4-cp-coach-row ${cpCoachVisible[4] ? '' : 'hidden'} text-[11px] text-slate-300 mt-1 leading-relaxed">${ensureDualCoachingWithGrammar(c.ko, verifiedSpoken)}</div>
             <div class="p4-cp-trans-row ${isPart4TranslationVisible ? '' : 'hidden'} mt-1.5 pt-1.5 border-t border-white/10 flex items-start justify-between gap-2 text-[11px]">
               <div class="text-sky-200 leading-relaxed">
                 <span class="inline-block px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/35 text-sky-300 font-bold text-[10px] mr-1.5">번역</span>
@@ -10211,7 +10974,13 @@ Return ONLY a valid JSON object matching this schema:
     }
 
     const p5TranslationCache = new Map();
-    let isPart5TranslationVisible = true;
+    let isPart5TranslationVisible = (() => {
+      try {
+        const p = JSON.parse(localStorage.getItem(CP_UI_PREFS_KEY) || "{}");
+        if (typeof p?.trans?.[5] === 'boolean') return p.trans[5];
+      } catch (e) {}
+      return true;
+    })();
     let p5TransRenderId = 0;
     window.p5CopyPasteSpokenList = [];
     let currentPart5ChoiceIndex = 0;
@@ -10220,6 +10989,7 @@ Return ONLY a valid JSON object matching this schema:
 
     function togglePart5CopyPasteTranslation() {
       isPart5TranslationVisible = !isPart5TranslationVisible;
+      saveCopyPasteUiPrefs();
       const toggleLabelEl = document.getElementById('textToggleP5CpTrans');
       if (toggleLabelEl) {
         toggleLabelEl.innerText = isPart5TranslationVisible ? "번역 숨기기" : "번역 보기";
@@ -10439,6 +11209,7 @@ Return ONLY a valid JSON object matching this schema:
       // 1) 만능 문장·연결 뼈대 -> 초록색 (어느 주제에나 그대로 외워 쓰는 서론·연결·결론 틀)
       const p5GreenFrames = [
         /\b(?:In my opinion|Between the two|For these reasons|First of all|First|Second|Secondly|Furthermore|Moreover|In addition|For example|For instance|As a result|Therefore),/gi,
+        /\b(?:This is because|That is because)\b/gi,
         /\b(?:Yes,\s*I strongly think(?: that)?|No,\s*I do not think(?: that)?|I strongly (?:agree|disagree)(?: with the statement)?(?: that)?|I definitely think(?: that)?|I do not think(?: that)?|I (?:agree|disagree) with this idea|I (?:support|oppose) this idea|I strongly believe(?: that)?|I think(?: that)?|I prefer)\b/gi,
         /\bfor two specific reasons\b/gi,
         /\b(?:is|are)\s+(?:definitely\s+)?(?:the better choice|the best choice|much better|the most beneficial option)\b/gi
@@ -10464,9 +11235,12 @@ Return ONLY a valid JSON object matching this schema:
         .filter(k => k.length >= 3 && !isP5Frame(k))
         .sort((a, b) => b.length - a.length);
 
-      cleanedAiKeys.forEach((kw) => {
-        addNonOverlappingMatch(spans, text, new RegExp(escapeRegExpStr(kw), 'gi'), 'red', 2);
-      });
+      const p5QTokens = extractQuestionMirrorTokens(promptText);
+      cleanedAiKeys
+        .filter(kw => !isKeywordMirroredFromQuestion(kw, p5QTokens))
+        .forEach((kw) => {
+          addControlledRedMatch(spans, text, new RegExp(escapeRegExpStr(kw), 'gi'), { maxRedSpans: 2, maxRedRatio: 0.42, minGapChars: 3 });
+        });
 
       // 4) 지문 그대로 읽기 (promptText의 도입부/서술어 구절) -> 노란색
       if (promptText) {
@@ -10495,6 +11269,12 @@ Return ONLY a valid JSON object matching this schema:
       // 6) 시제·수일치·문법 주의어 -> 보라색 (단수/복수 동사 is/are/has/helps/saves/allows/makes, 과거동사, there)
       if (!isPureBridge) {
         addPurpleGrammarAlertSpans(spans, text, 3);
+      }
+
+      // 7) 하늘색이 아직 없는 근거 문장에는 구체적 상황·전치사구 슬롯을 하늘색으로 보강
+      if (!isPureBridge && !spans.some(s => s.type === 'cyan')) {
+        const p5CyanRe = /\b(?:at|in|for|with|by|from|during|without|about)\s+(?:their\s+|my\s+|our\s+|the\s+|a\s+|an\s+)?[a-zA-Z0-9'-]+(?:\s+[a-zA-Z0-9'-]+){0,2}\b/gi;
+        addCarvedMatch(spans, text, p5CyanRe, 'cyan', 2);
       }
 
       return applyColoredSpansToText(text, spans, "text-slate-100 font-medium");
@@ -10570,11 +11350,11 @@ Required JSON fields:
 4. "step2En": Proofread bridge sentence (e.g., "I prefer ... for two specific reasons." or "I agree with this idea for two specific reasons.").
 5. "step2KoTip": Korean GRAMMAR & STRUCTURE analysis ONLY for step2En (identify subject, verb like 'prefer + 목적어' or 'agree with ~', and preposition/plural noun 'for two specific reasons').
 6. "step2Trans": Natural Korean translation of step2En.
-7. "reason1En": EXACTLY 2 easy-to-speak English sentences (20-28 words total): Sentence 1 starts with "First," giving a clear reason for THIS stance. Sentence 2 starts with "For example," giving a concrete everyday example.
+7. "reason1En": EXACTLY 2 easy-to-speak English sentences (20-28 words total): Sentence 1 starts with "First," giving a clear reason for THIS stance. Sentence 2 starts with "For example," giving a NEW concrete everyday example, effect, or feeling — STRICTLY FORBIDDEN to rephrase/repeat Sentence 1 with the same nouns/verbs (BAD: "The plot was exciting. It had a great plot." -> GOOD: "The plot was exciting. I could not take my eyes off the screen.").
 8. "reason1Keywords": Array of 2 exact core English key phrases copied verbatim from reason1En (2-5 words each, excluding "First," and "For example,") to highlight in red.
 9. "reason1KoTip": Korean GRAMMAR & STRUCTURE analysis ONLY for reason1En (explain exact subject + verb, modal+base verb / gerund subject / singular-plural agreement, and key grammar caution).
 10. "reason1Trans": Natural Korean translation of BOTH sentences in reason1En.
-11. "reason2En": EXACTLY 2 easy-to-speak English sentences (20-28 words total): Sentence 1 starts with "Second," giving a second clear reason for THIS stance. Sentence 2 starts with "As a result," showing a clear positive effect or outcome.
+11. "reason2En": EXACTLY 2 easy-to-speak English sentences (20-28 words total): Sentence 1 starts with "Second," giving a second clear reason for THIS stance. Sentence 2 starts with "As a result," showing a NEW positive effect, feeling, or outcome — NEVER repeat or paraphrase Sentence 1 (BAD: "The actors performed their roles perfectly. They performed their roles well." -> GOOD: "The actors performed their roles perfectly. It made the story feel very realistic.").
 12. "reason2Keywords": Array of 2 exact core English key phrases copied verbatim from reason2En (2-5 words each, excluding "Second," and "As a result,") to highlight in red.
 13. "reason2KoTip": Korean GRAMMAR & STRUCTURE analysis ONLY for reason2En (explain exact subject + verb, tense/number agreement, preposition/conjunction caution).
 14. "reason2Trans": Natural Korean translation of BOTH sentences in reason2En.
@@ -11480,6 +12260,7 @@ Return ONLY valid JSON:
       if (toggleLabelEl) {
         toggleLabelEl.innerText = isPart5TranslationVisible ? "번역 숨기기" : "번역 보기";
       }
+      syncCopyPasteToggleButtons(5);
 
       // Render Copy-Paste Emergency Speaking Cheat List (5대 최신 기출 유형별 선택 1/2/3 전환 + 4대 색상 체계 보존 + 바로 아래 문장 번역 기능)
       const copyPasteEl = document.getElementById('p5CopyPasteCheatList');
@@ -11525,33 +12306,56 @@ Return ONLY valid JSON:
           ko: buildDualCoachingHtml(baseR2Formula, baseInitTips?.reason2KoTip)
         };
 
-        const reason1Step = (aiChoiceData && aiChoiceData.reason1En)
+        const sanitizeP5ReasonPair = (rawEn, rawTrans, reasonOrder) => {
+          const cleanEn = String(rawEn || "").trim();
+          const cleanTrans = String(rawTrans || "").trim();
+          const sents = (cleanEn.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || []).map(x => x.trim()).filter(x => x.length >= 4);
+          if (sents.length >= 2 && typeof isRedundantElaboration === 'function' && isRedundantElaboration(sents[0], sents.slice(1).join(" "))) {
+            const fb = buildNaturalImpactFallback(sents[0], reasonOrder, qMain);
+            const koParts = (cleanTrans.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || []);
+            const firstKo = koParts.length >= 2 ? koParts[0].trim() : cleanTrans;
+            return {
+              en: `${sents[0].replace(/[.!?]*$/, ".")} ${fb.en}`,
+              trans: firstKo ? `${firstKo} ${fb.ko}` : fb.ko
+            };
+          }
+          return { en: cleanEn, trans: cleanTrans };
+        };
+
+        const cleanedR1 = (aiChoiceData && aiChoiceData.reason1En)
+          ? sanitizeP5ReasonPair(aiChoiceData.reason1En, aiChoiceData.reason1Trans, 1)
+          : null;
+        const cleanedR2 = (aiChoiceData && aiChoiceData.reason2En)
+          ? sanitizeP5ReasonPair(aiChoiceData.reason2En, aiChoiceData.reason2Trans, 2)
+          : null;
+
+        const reason1Step = cleanedR1
           ? {
               badge: `<span class="text-red-400 font-black">AI 3.8 맞춤 근거 1 (${activeChoice.btnLabel})</span> (이 주제·입장에 맞춘 핵심 이유)`,
-              html: highlightPart5ReasonHtml(aiChoiceData.reason1En, aiChoiceData.reason1Keywords, activeChoice.targetEn, qMain),
-              spoken: aiChoiceData.reason1En,
+              html: highlightPart5ReasonHtml(cleanedR1.en, aiChoiceData.reason1Keywords, activeChoice.targetEn, qMain),
+              spoken: cleanedR1.en,
               ko: buildDualCoachingHtml(
                 sanitizeFormulaTipAgainstQuestion(aiChoiceData.reason1FormulaTip, "첫 문장('First,')으로 핵심 이유를 제시하고 바로 'For example,'로 구체적 예시를 연결하세요!", qMain),
                 aiChoiceData.reason1KoTip,
-                aiChoiceData.reason1En
+                cleanedR1.en
               ),
-              translation: aiChoiceData.reason1Trans || aiChoiceData.reason1En,
-              needsAutoTranslate: !aiChoiceData.reason1Trans
+              translation: cleanedR1.trans || cleanedR1.en,
+              needsAutoTranslate: !cleanedR1.trans
             }
           : defaultReason1;
 
-        const reason2Step = (aiChoiceData && aiChoiceData.reason2En)
+        const reason2Step = cleanedR2
           ? {
               badge: `<span class="text-emerald-300 font-extrabold">AI 3.8 맞춤 근거 2 (${activeChoice.btnLabel})</span> (이 주제·입장에 맞춘 두 번째 이유)`,
-              html: highlightPart5ReasonHtml(aiChoiceData.reason2En, aiChoiceData.reason2Keywords, activeChoice.targetEn, qMain),
-              spoken: aiChoiceData.reason2En,
+              html: highlightPart5ReasonHtml(cleanedR2.en, aiChoiceData.reason2Keywords, activeChoice.targetEn, qMain),
+              spoken: cleanedR2.en,
               ko: buildDualCoachingHtml(
                 sanitizeFormulaTipAgainstQuestion(aiChoiceData.reason2FormulaTip, "두 번째 이유('Second,') 뒤에 'As a result,'로 결과를 자연스럽게 이어 마무리하세요!", qMain),
                 aiChoiceData.reason2KoTip,
-                aiChoiceData.reason2En
+                cleanedR2.en
               ),
-              translation: aiChoiceData.reason2Trans || aiChoiceData.reason2En,
-              needsAutoTranslate: !aiChoiceData.reason2Trans
+              translation: cleanedR2.trans || cleanedR2.en,
+              needsAutoTranslate: !cleanedR2.trans
             }
           : defaultReason2;
 
@@ -11843,12 +12647,12 @@ Return ONLY valid JSON:
 
           return `
           <div class="p-2.5 rounded-lg bg-slate-950/90 border border-rose-500/20 hover:border-rose-400/60 transition cursor-pointer" onclick="speakSentence(null, window.p5CopyPasteSpokenList[${idx}])">
-            <div class="flex items-center justify-between text-[11px] font-bold text-rose-300 mb-1">
+            <div class="p5-cp-badge-row ${cpBadgeVisible[5] ? '' : 'hidden'} flex items-center justify-between text-[11px] font-bold text-rose-300 mb-1">
               <span>${c.badge}</span>
               <span class="text-[10px] text-slate-400"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
             </div>
             <div class="cp-en-sentence text-[14px] text-white font-semibold leading-relaxed my-1.5">${c.html}</div>
-            <div class="text-[11px] text-slate-400 mt-1">${ensureDualCoachingWithGrammar(c.ko, verifiedSpoken)}</div>
+            <div class="p5-cp-coach-row ${cpCoachVisible[5] ? '' : 'hidden'} text-[11px] text-slate-400 mt-1">${ensureDualCoachingWithGrammar(c.ko, verifiedSpoken)}</div>
             <div class="p5-cp-trans-row ${isPart5TranslationVisible ? '' : 'hidden'} mt-1.5 pt-1.5 border-t border-white/10 flex items-start justify-between gap-2 text-[11px]">
               <div class="text-sky-200 leading-relaxed">
                 <span class="inline-block px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/35 text-sky-300 font-bold text-[10px] mr-1.5">번역</span>
@@ -11991,10 +12795,15 @@ Return ONLY valid JSON:
 
     function nextPart2Photo() {
       resetAllSimulatorAiChats();
-      currentPart2Index = (currentPart2Index + 1) % PART2_PHOTO_BANK.length;
+      const idxPool = PART2_PHOTO_BANK.map((_, i) => i);
+      const pickedIdx = pickFromShuffleBag('part2_photo_bank', idxPool, {
+        getKey: (i) => String(i),
+        excludeKeys: [String(currentPart2Index)]
+      });
+      currentPart2Index = (typeof pickedIdx === 'number') ? pickedIdx : ((currentPart2Index + 1) % PART2_PHOTO_BANK.length);
       part2QuestionPhotoIndices[currentQuestionIndex] = currentPart2Index;
       renderPart2CurrentPhoto();
-      showToast(`[${PART2_PHOTO_BANK[currentPart2Index].title}] 사진과 등급별 답안지가 반영되었습니다.`);
+      showToast(`[${PART2_PHOTO_BANK[currentPart2Index].title}] 사진과 등급별 답안지가 랜덤 반영되었습니다.`);
     }
 
     function togglePart2Answers() {
@@ -13799,6 +14608,8 @@ Constraints for aiScores:
       if (mockSet.part3) {
         window.customPart3Scenario = mockSet.part3.scenario;
         window.customPart3ScenarioKo = mockSet.part3.scenarioKo || "실전 전화 설문 및 인터뷰 상황입니다.";
+        window.customPart3Step1Openings = (mockSet.part3.step1Openings && typeof mockSet.part3.step1Openings === 'object') ? mockSet.part3.step1Openings : null;
+        window.p3Step1OverrideByKey = {};
         TOS_EXAM_STRUCTURE[3].scenario = mockSet.part3.scenario;
         window.customPart3Questions = mockSet.part3.questions;
         if (mockSet.part3.guides) {
@@ -13870,10 +14681,15 @@ Constraints for aiScores:
     let builtInMockSetIndex = 0;
 
     function pickRandomBuiltInPart5(excludeQuestion = "") {
-      const candidates = FULL_MOCK_SETS.map(s => s.part5).filter(Boolean);
-      const diffPool = candidates.filter(p => p.question !== excludeQuestion);
-      const pool = diffPool.length > 0 ? diffPool : candidates;
-      return pool[Math.floor(Math.random() * pool.length)];
+      const candidates = FULL_MOCK_SETS.map((s, idx) => s.part5 ? { idx, part5: s.part5 } : null).filter(Boolean);
+      const excludeKeys = candidates
+        .filter(c => excludeQuestion && c.part5.question === excludeQuestion)
+        .map(c => String(c.idx));
+      const picked = pickFromShuffleBag('builtin_part5_sets', candidates, {
+        getKey: (c) => String(c.idx),
+        excludeKeys
+      });
+      return picked ? picked.part5 : (candidates[0]?.part5 || null);
     }
 
     function applyRandomBuiltInPart5OnInit() {
@@ -13905,7 +14721,12 @@ Constraints for aiScores:
     function loadBuiltInMockExamSet() {
       stopTTS();
       resetAllSimulatorAiChats();
-      builtInMockSetIndex = (builtInMockSetIndex + 1) % FULL_MOCK_SETS.length;
+      const idxPool = FULL_MOCK_SETS.map((_, i) => i);
+      const pickedIdx = pickFromShuffleBag('builtin_mock_sets', idxPool, {
+        getKey: (i) => String(i),
+        excludeKeys: [String(builtInMockSetIndex)]
+      });
+      builtInMockSetIndex = (typeof pickedIdx === 'number') ? pickedIdx : ((builtInMockSetIndex + 1) % FULL_MOCK_SETS.length);
       const baseSet = FULL_MOCK_SETS[builtInMockSetIndex];
       const randomPart5 = pickRandomBuiltInPart5(window.customPart5Question || "");
       const selectedSet = {
@@ -13913,7 +14734,7 @@ Constraints for aiScores:
         part5: randomPart5 || baseSet.part5
       };
       applyVerifiedFullMockSet(selectedSet);
-      showToast(`[${selectedSet.setName}] 기본 내장 문제(Part 5 랜덤 출제)가 적용되었습니다!`);
+      showToast(`[${selectedSet.setName}] 중복 없는 랜덤 실전 세트가 적용되었습니다!`);
     }
 
     let batchCooldownRemaining = 0;
@@ -13970,10 +14791,12 @@ Constraints for aiScores:
     let lastAppliedFallbackIdx = -1;
     function pickNextFallbackMockSet() {
       if (FULL_MOCK_SETS.length <= 1) return FULL_MOCK_SETS[0];
-      let nextIdx = Math.floor(Math.random() * FULL_MOCK_SETS.length);
-      if (nextIdx === lastAppliedFallbackIdx) {
-        nextIdx = (nextIdx + 1) % FULL_MOCK_SETS.length;
-      }
+      const idxPool = FULL_MOCK_SETS.map((_, i) => i);
+      const pickedIdx = pickFromShuffleBag('fallback_mock_sets', idxPool, {
+        getKey: (i) => String(i),
+        excludeKeys: lastAppliedFallbackIdx >= 0 ? [String(lastAppliedFallbackIdx)] : []
+      });
+      const nextIdx = (typeof pickedIdx === 'number') ? pickedIdx : 0;
       lastAppliedFallbackIdx = nextIdx;
       currentFullSetIndex = (nextIdx + 1) % FULL_MOCK_SETS.length;
       return FULL_MOCK_SETS[nextIdx];
@@ -14124,31 +14947,112 @@ Constraints for aiScores:
       },
       {
         id: "classic_fitness_health",
+        category: "sports",
         name: "일상·운동 및 건강 관리 (운동 빈도·장소 / 선호 시간대 / 신규 프로그램 선택)",
         instruction: `Scenario: A community fitness center conducting a telephone survey about residents' exercise habits.
 - Q5 (15s): Ask how often they exercise and where they usually work out.
 - Q6 (15s): Ask what time of day they prefer to exercise and why.
 - Q7 (30s): Ask which new gym service would be most helpful (extended evening hours, group classes, or personal coaching) and why.`
+      },
+      {
+        id: "fresh_p3_20_library_reading",
+        category: "library",
+        name: "실전·도서관·독서 (최근 읽은 책·도서관 방문 / 전자책 vs 종이책 / 독서 습관)",
+        instruction: `Scenario: A city public library conducting a telephone survey about residents' reading and library habits.
+- Q5 (15s): Ask how often they visit a library or bookstore and what kind of books they usually read.
+- Q6 (15s): Ask whether they prefer paper books or e-books and why.
+- Q7 (30s): Ask which new library service would be most useful (quiet study booths, weekend author talks, or mobile book delivery) and why.`
+      },
+      {
+        id: "fresh_p3_21_restaurant_dining",
+        category: "food",
+        name: "실전·외식·레스토랑 (최근 외식 시기·장소 / 리뷰 확인 여부 / 식당 선택 핵심 기준)",
+        instruction: `Scenario: A local dining guide magazine conducting a telephone survey about people's restaurant habits.
+- Q5 (15s): Ask when they last ate out at a restaurant and who they went with.
+- Q6 (15s): Ask if they usually check online reviews before trying a new restaurant.
+- Q7 (30s): Ask what matters most when choosing a restaurant (taste of food, reasonable price, or friendly service) and why.`
+      },
+      {
+        id: "fresh_p3_22_smartphone_apps",
+        category: "tech",
+        name: "실전·스마트폰·앱 (하루 사용 시간 / 가장 자주 쓰는 앱 / 새 폰 구매 시 핵심 기준)",
+        instruction: `Scenario: A technology research firm conducting a telephone survey about smartphone usage habits.
+- Q5 (15s): Ask how much time they spend on their smartphone each day and what app they use the most.
+- Q6 (15s): Ask when they last replaced their smartphone and where they bought it.
+- Q7 (30s): Ask which feature is most important when buying a new phone (battery life, camera quality, or storage capacity) and why.`
+      },
+      {
+        id: "fresh_p3_23_music_concerts",
+        category: "music",
+        name: "실전·음악·공연 (음악 감상 시간대 / 라이브 공연 경험 / 음악 스트리밍 vs 공연 관람)",
+        instruction: `Scenario: A music streaming service conducting a telephone survey about people's music listening habits.
+- Q5 (15s): Ask when and where they usually listen to music during the day.
+- Q6 (15s): Ask when was the last time they went to a live concert or musical performance.
+- Q7 (30s): Ask whether they prefer listening to music alone with headphones or going to live concerts with others, and why.`
+      },
+      {
+        id: "fresh_p3_24_hotel_stay",
+        category: "hotel",
+        name: "실전·호텔·숙박 (최근 숙박 경험 / 예약 방법 / 호텔 선택 가장 중요한 요소)",
+        instruction: `Scenario: A hospitality travel platform conducting a telephone survey about travelers' hotel preferences.
+- Q5 (15s): Ask when they last stayed at a hotel and why they traveled there.
+- Q6 (15s): Ask how they usually book accommodations (mobile app, travel website, or phone call).
+- Q7 (30s): Ask which factor matters most when choosing a hotel (clean rooms, convenient location, or complimentary breakfast) and why.`
+      },
+      {
+        id: "fresh_p3_25_online_courses",
+        category: "learning",
+        name: "실전·자기계발·강의 (관심 분야 / 온라인 vs 오프라인 수업 / 학습 동기 유지법)",
+        instruction: `Scenario: An adult education center conducting a telephone survey about lifelong learning and courses.
+- Q5 (15s): Ask what new skill or subject they would like to learn this year and why.
+- Q6 (15s): Ask whether they prefer taking classes online at home or attending an in-person academy.
+- Q7 (30s): Ask what is the most important factor when choosing a class (experienced instructor, flexible schedule, or affordable tuition) and why.`
+      },
+      {
+        id: "fresh_p3_26_weekend_park",
+        category: "leisure",
+        name: "실전·주말여가·공원 (주말 활동 / 공원 방문 빈도 / 야외 휴식 vs 실내 휴식)",
+        instruction: `Scenario: A city parks and recreation office conducting a telephone survey about residents' weekend leisure activities.
+- Q5 (15s): Ask how often they visit a local park and what they usually do there.
+- Q6 (15s): Ask what time of day they think is best for visiting a park.
+- Q7 (30s): Ask which improvement would make neighborhood parks better (more shaded benches, cleaner walking trails, or outdoor exercise equipment) and why.`
       }
     ];
 
+    function inferPart3ArchetypeCategory(a) {
+      if (a && a.category) return a.category;
+      const id = String(a?.id || "").toLowerCase();
+      if (/coffee|cafe|cups/.test(id)) return "coffee";
+      if (/movie/.test(id)) return "movie";
+      if (/sports|fitness/.test(id)) return "sports";
+      if (/schedule/.test(id)) return "schedule";
+      if (/gift/.test(id)) return "gift";
+      if (/travel|drive|distance/.test(id)) return "travel";
+      if (/breakfast|restaurant|food/.test(id)) return "food";
+      if (/shopping/.test(id)) return "shopping";
+      return id || "general";
+    }
+
     function buildPart3Gemini31Prompt(chosenTheme) {
-      const isWildcard = Math.random() < 0.30;
+      // 와일드카드(AI 자율 창작)도 셔플 백 확률 대신 균형 조절 (약 25%) + 나머지 75%는 14개 카테고리 균등 셔플 백으로 절대 같은 주제 연속 출제 방지
+      const isWildcard = Math.random() < 0.25;
       let archetype;
       if (isWildcard) {
         archetype = {
           id: "ai_wildcard_p3",
-          name: "AI 자율 창작 신유형 (30% 확률 · 최신 토익스피킹 예상 주제)",
-          instruction: `AI FREEFORM MODE: Invent a completely original, realistic 2025-2026 ETS TOEIC Speaking Part 3 telephone survey or interview topic that is NOT on the standard list (e.g., music concerts, home appliances, local libraries, pet care, weekend volunteering, online courses, public transit, museum visits, smartphone apps, etc.).
+          category: "wildcard",
+          name: "AI 자율 창작 신유형 (25% 확률 · 최신 토익스피킹 예상 주제)",
+          instruction: `AI FREEFORM MODE: Invent a completely original, realistic 2025-2026 ETS TOEIC Speaking Part 3 telephone survey or interview topic that is NOT coffee, movies, or sports gear (e.g., home appliances, pet care, weekend volunteering, art exhibitions, eco-friendly recycling, bakery visits, language exchange, cooking at home, neighborhood festivals, coworking spaces).
 - Q5 (15s): A clear basic question (when/where/what/who).
 - Q6 (15s): A frequency, preference, or short yes/no + reason question.
 - Q7 (30s): A deeper recommendation, 3-option choice, or most-important-factor question asking "Why?".`
         };
       } else {
-        const p3Pool = PART3_REAL_EXAM_ARCHETYPES.filter(a => a.id !== window.lastPart3ArchetypeId);
-        archetype = (p3Pool.length > 0 ? p3Pool : PART3_REAL_EXAM_ARCHETYPES)[
-          Math.floor(Math.random() * (p3Pool.length > 0 ? p3Pool.length : PART3_REAL_EXAM_ARCHETYPES.length))
-        ];
+        archetype = pickCategoryBalancedItem('p3_archetypes_v2', PART3_REAL_EXAM_ARCHETYPES, {
+          getKey: (a) => a.id,
+          getCategory: inferPart3ArchetypeCategory,
+          excludeKeys: window.lastPart3ArchetypeId ? [window.lastPart3ArchetypeId] : []
+        }) || PART3_REAL_EXAM_ARCHETYPES[0];
       }
       window.lastPart3ArchetypeId = archetype.id;
       const p3VariationDirective = isWildcard
@@ -14172,6 +15076,13 @@ STRICT GRAMMAR & INTERVIEW STYLE RULES FOR PART 3:
 2. STRICT SINGULAR/PLURAL AGREEMENT: Keep nouns, verbs, and pronouns 100% consistent across all 8 sentences (singular item -> "it / is / this is my favorite ..."; plural items -> "they / them / are / these are ..."). NEVER follow a plural noun ("features") with singular "it" or "this is".
 3. NO "THANK YOU." CLOSING: Part 3 is a conversational telephone interview, NOT a presentation. NEVER end any sentence in ilAnswers or alAnswers with "Thank you.".
 4. GENERATION ORDER (COPY-PASTE FIRST -> THEN 8-SENTENCE ilAnswers -> THEN alAnswers):
+   - STRICT ANTI-REPETITION / NO-TAUTOLOGY RULE (APPLIES TO copyPasteSteps, ilAnswers, AND alAnswers):
+     * Whenever a reason has a 2nd supporting sentence (especially Q7 "First, ... [Sentence 2]" and "Second, ... [Sentence 2]", plus ilAnswers Steps 2->3 and Steps 5->6), Sentence 2 MUST advance the idea with a NEW concrete effect, viewer/user feeling, specific example, or real-life consequence!
+     * STRICTLY FORBIDDEN (causes ETS score deduction for repetition!): NEVER rephrase or repeat Sentence 1 using the same nouns/verbs/meaning!
+       - BAD ❌: "First, the plot of the movie was very exciting. It had a great plot."
+       - GOOD ✅: "First, the plot of the movie was very exciting. I could not take my eyes off the screen until the end."
+       - BAD ❌: "Second, the actors performed their roles perfectly. They performed their roles well."
+       - GOOD ✅: "Second, the actors performed their roles perfectly. It made the story feel very realistic."
    - For EVERY question ("0", "1", "2"), ALWAYS generate "copyPasteSteps" FIRST (the core emergency speaking skeleton for when a learner's mind goes blank: 4 steps for Q5/Q6, 5 steps for Q7), with each step containing:
      * "text": natural, short English sentence with 100% accurate tense matching the question (past question -> past tense; present habit -> present simple; "How long have you" -> present perfect; "would you" -> "I would ...").
      * "ko": accurate, natural Korean translation matching the EXACT tense and meaning of "text" (NEVER mistranslate past tense as present or omit any part of the sentence!).
@@ -14190,16 +15101,43 @@ STRICT GRAMMAR & INTERVIEW STYLE RULES FOR PART 3:
      * BAD (too hard for IL): "I purchased the course through a popular mobile application." / "The instructor explained common workplace expressions very clearly." / "The lessons were short, so I watched them during my commute."
      * GOOD (true IL): "I bought it on a phone app." / "The teacher spoke very clearly." / "Each video was very short." / "I watched it on the bus." / "I could watch hard parts again." / "Also, the price was very cheap." / "So I really liked the class."
    - THEN write "alAnswers" (8 rich, natural AL/AM advanced sentences with higher-level vocabulary & complex structures) keeping the same stance/facts — clearly contrasting with the ultra-simple "ilAnswers".
-   - "criticalKeywords": 4~6 exact English core answer phrases copied verbatim from THAT question's copyPasteSteps/ilAnswers to highlight in bold red.
+   - "criticalKeywords": 3~4 SHORT (2~3 words max) exact NEW core answer phrases from copyPasteSteps/ilAnswers to highlight in bold red (e.g., "two weeks ago", "very cheap", "battery life"). NEVER include words already in the question (like "watched a movie") or whole sentences.
    - "copyPasteTips": { "step1Tip": "...", "step2Tip": "...", "step3Tip": "..." } matching copyPasteSteps[0], copyPasteSteps[1], and the final step.
    - "posGuide": Question-specific ready-to-speak expression chunks (collocations, NOT generic words): { "nouns": ["<b>핵심 명사구</b> (뜻)", ...x4], "verbs": ["<b>동사+목적어 덩어리</b> (뜻)", ...x4], "prepositions": ["<b>전치사+명사구</b> (뜻)", ...x4] }.
    - "upgrades": 3 IL -> AL 1:1 expression upgrades tailored to THIS question: [ { "basic": "simple phrase", "upgraded": "natural AL phrase", "ko": "한국어 의미 비교" } ].
    - "traps": 2~3 concise Korean scoring-trap warnings specific to THIS question (tense trap, preposition trap, singular/plural or Q5~Q7 consistency trap).
+5. SCENARIO-MATCHED STEP 1 OPENINGS ("step1Openings"):
+   - At the top level of the Part 3 JSON (alongside "scenario" and "questions"), ALWAYS generate "step1Openings" containing 13 scenario-specific opening sentences tailored 100% to THIS EXACT scenario topic (NEVER output off-topic subway/restaurant/smartphone templates unless that is the actual scenario!):
+     * Keys: "freq", "place", "time", "companion", "kind", "past", "past_last_time", "past_did_yesno", "duration", "duration_since", "cost", "prefer", "recommend".
+     * Each entry MUST be: { "en": "1 easy, 100% grammatically accurate middle-school spoken sentence strictly matching THIS scenario and this opening type", "swap": "short 2~5 word core phrase copied VERBATIM from en", "ko": "accurate natural Korean translation of en", "formula": "concise Korean/English speaking formula that MATCHES the EXACT verb/structure of en (e.g., if en is 'I usually stay at a hotel for about two nights.', formula MUST be 'I usually stay at a hotel for about [기간].' — NEVER mismatch 'spend' vs 'for about'!)", "grammarTip": "1 concise Korean ❌ → ⭕ mistake-prevention tip specific to en" }.
+     * STRICT GRAMMAR CHECK on every entry:
+       - "freq": no 'in a week' (use 'twice a week / once a month').
+       - "past" / "past_last_time" / "past_did_yesno": 100% past tense! ("past_last_time" MUST start with "The last time I [past verb] ... was ...", "past_did_yesno" MUST start with "Yes, I [past verb] ...").
+       - "duration": 1-time duration (e.g., "I usually ... for about [time]." or "It usually takes about [time]."); NEVER use "during two hours".
+       - "duration_since": ongoing period ("I have been [verb-ing] ... for [years/months].") strictly about THIS scenario!
+       - "cost": "I usually spend about [amount] on [topic]." (or natural free expression if free).
+       - "prefer": "I prefer [A] to [B]." with strict parallel form (noun to noun, or -ing to -ing; NEVER "prefer A than B"!).
+       - "recommend": "I would recommend [noun / -ing]." (NEVER "recommend you to ...").
 Return ONLY valid JSON:
 {
   "scenario": "Imagine that ... You are answering their questions.",
   "scenarioKo": "전화 상황 시나리오 한국어 해석",
   "questions": ["Q5 question?", "Q6 question?", "Q7 question?"],
+  "step1Openings": {
+    "freq": { "en": "...", "swap": "...", "ko": "...", "formula": "...", "grammarTip": "..." },
+    "place": { "en": "...", "swap": "...", "ko": "...", "formula": "...", "grammarTip": "..." },
+    "time": { "en": "...", "swap": "...", "ko": "...", "formula": "...", "grammarTip": "..." },
+    "companion": { "en": "...", "swap": "...", "ko": "...", "formula": "...", "grammarTip": "..." },
+    "kind": { "en": "...", "swap": "...", "ko": "...", "formula": "...", "grammarTip": "..." },
+    "past": { "en": "...", "swap": "...", "ko": "...", "formula": "...", "grammarTip": "..." },
+    "past_last_time": { "en": "...", "swap": "...", "ko": "...", "formula": "...", "grammarTip": "..." },
+    "past_did_yesno": { "en": "...", "swap": "...", "ko": "...", "formula": "...", "grammarTip": "..." },
+    "duration": { "en": "...", "swap": "...", "ko": "...", "formula": "...", "grammarTip": "..." },
+    "duration_since": { "en": "...", "swap": "...", "ko": "...", "formula": "...", "grammarTip": "..." },
+    "cost": { "en": "...", "swap": "...", "ko": "...", "formula": "...", "grammarTip": "..." },
+    "prefer": { "en": "...", "swap": "...", "ko": "...", "formula": "...", "grammarTip": "..." },
+    "recommend": { "en": "...", "swap": "...", "ko": "...", "formula": "...", "grammarTip": "..." }
+  },
   "guides": {
     "0": {
       "qLabel": "Q5 가이드 (구체적 주제 요약 - 8문장)",
@@ -14240,10 +15178,10 @@ Return ONLY valid JSON:
       "questionKo": "Q7 질문 한국어 해석",
       "criticalKeywords": ["exact phrase 1", "exact phrase 2", "exact phrase 3", "exact phrase 4"],
       "copyPasteSteps": [
-        { "text": "Step 1 clear choice/recommendation mirroring the prompt", "ko": "정확한 한국어 번역", "formulaTip": "질문에 실제 있는 단어만 인용한 첫 문장 변환 + 강세 코칭 (문장 복붙 금지)", "grammarTip": "실전 감점 주의 포인트 ❌ → ⭕ (자화자찬·교과서 말투 금지)" },
-        { "text": "There are two reasons why I think so. First, ...", "ko": "정확한 한국어 번역", "formulaTip": "이유 2개 예고 + 첫째 이유 핵심어 강세 전략", "grammarTip": "'There is two reasons'(❌) → 'There are two reasons'(⭕) 등 수일치·전치사 주의 포인트" },
-        { "text": "Easy elaboration or example for reason 1", "ko": "정확한 한국어 번역", "formulaTip": "첫째 이유를 30초 분량으로 늘리는 구체적 부연·치환 팁", "grammarTip": "이 문장에서 한국인이 자주 틀리는 시제·전치사·관사 ❌ → ⭕ 팁" },
-        { "text": "Second, ...", "ko": "정확한 한국어 번역", "formulaTip": "'Second,' 전환 강세 + 다른 문제에도 돌려 쓰는 만능 표현 팁", "grammarTip": "둘째 이유 문장의 주어·동사·전치사 실전 함정 ❌ → ⭕ 팁" },
+        { "text": "Step 1 clear choice/recommendation mirroring the prompt (1 sentence)", "ko": "정확한 한국어 번역", "formulaTip": "질문에 실제 있는 단어만 인용한 첫 문장 변환 + 강세 코칭 (문장 복붙 금지)", "grammarTip": "실전 감점 주의 포인트 ❌ → ⭕ (자화자찬·교과서 말투 금지)" },
+        { "text": "There are two reasons why I think so.", "ko": "그렇게 생각하는 데는 두 가지 이유가 있습니다.", "formulaTip": "이유 2개 예고 뼈대 — 'two reasons'에 강세를 주고 바로 First로 연결하세요", "grammarTip": "'There is two reasons'(❌) → 'There are two reasons'(⭕): 복수형 'are + reasons'에 주의하세요!" },
+        { "text": "First, [reason 1]. [1 extra easy NEW-ANGLE sentence: concrete effect, feeling, or specific example — MUST BE 2 SENTENCES total (14~22 words) and NEVER repeat/rephrase reason 1! e.g. 'It kept me hooked until the end.']", "ko": "두 문장 모두 정확히 번역한 한국어", "formulaTip": "'First,' 강세 + 30초가 남지 않게 구체적 결과/느낌 1문장까지 이어 말하는 요령", "grammarTip": "첫째 이유 두 문장의 시제·수일치·전치사 실전 함정 ❌ → ⭕ 팁" },
+        { "text": "Second, [ULTRA-EASY middle-school spoken point 2 — SAME easy level as First, NO stiff essay/academic words like hygiene/directly linked to/well-managed/prevents unexpected/beneficial/maintain/ensure!]. This is because [easy everyday spoken explanation/feeling — MUST start with 'This is because', 2 short spoken sentences total (14~22 words), NEVER repeat point 2! BAD: 'Second, hygiene is directly linked to personal health. Staying in a well-managed room prevents unexpected skin problems.' -> GOOD: 'Second, a clean room is good for my health. This is because I do not have to worry about dust or skin trouble.' / 'Second, the actors performed their roles perfectly. This is because their acting made the story feel very realistic.']", "ko": "두 문장 모두 쉬운 말투로 정확히 번역한 한국어 ('둘째, ~. 왜냐하면 ~이기 때문입니다.' 형태)", "formulaTip": "'Second,'도 첫째 이유처럼 쉬운 말로 열고 바로 'This is because(왜냐하면)'로 이유를 풀어 30초를 채우세요!", "grammarTip": "둘째 이유와 'This is because + 주어 + 동사' 어순·시제·전치사 실전 함정 ❌ → ⭕ 팁" },
         { "text": "For these reasons, ...", "ko": "정확한 한국어 번역", "formulaTip": "앞의 이유를 묶어 30초를 깔끔히 닫는 억양·강세 코칭 (문장 복붙 금지)", "grammarTip": "'For this reasons'(❌) → 'For these reasons'(⭕) 등 결론 문법 함정 팁" }
       ],
       "copyPasteTips": { "step1Tip": "copyPasteSteps[0] 문법 분석", "step2Tip": "copyPasteSteps[1] 문법 분석", "step3Tip": "copyPasteSteps[4] 문법 분석" },
@@ -14413,10 +15351,12 @@ Return ONLY valid JSON:
 - Q10: Ask for ALL details about exactly 2 matching rows (by morning/afternoon, same speaker, or shared category).`
         };
       } else {
-        const p4Pool = PART4_REAL_EXAM_ARCHETYPES.filter(a => a.id !== window.lastPart4ArchetypeId);
-        archetype = (p4Pool.length > 0 ? p4Pool : PART4_REAL_EXAM_ARCHETYPES)[
-          Math.floor(Math.random() * (p4Pool.length > 0 ? p4Pool.length : PART4_REAL_EXAM_ARCHETYPES.length))
-        ];
+        archetype = pickFromShuffleBag('p4_archetypes_v2', PART4_REAL_EXAM_ARCHETYPES, {
+          getKey: (a) => a.id,
+          getCategory: (a) => a.q9Type || "general",
+          excludeKeys: window.lastPart4ArchetypeId ? [window.lastPart4ArchetypeId] : [],
+          categoryCooldown: 2
+        }) || PART4_REAL_EXAM_ARCHETYPES[0];
       }
       window.lastPart4ArchetypeId = archetype.id;
       const p4VariationDirective = isWildcard
@@ -14578,10 +15518,10 @@ Return ONLY valid JSON:
     ];
 
     function buildPart5Gemini31Prompt(chosenTheme) {
-      const archetypePool = PART5_REAL_EXAM_ARCHETYPES.filter(a => a.id !== window.lastPart5ArchetypeId);
-      const archetype = (archetypePool.length > 0 ? archetypePool : PART5_REAL_EXAM_ARCHETYPES)[
-        Math.floor(Math.random() * (archetypePool.length > 0 ? archetypePool.length : PART5_REAL_EXAM_ARCHETYPES.length))
-      ];
+      const archetype = pickFromShuffleBag('p5_archetypes_v2', PART5_REAL_EXAM_ARCHETYPES, {
+        getKey: (a) => a.id,
+        excludeKeys: window.lastPart5ArchetypeId ? [window.lastPart5ArchetypeId] : []
+      }) || PART5_REAL_EXAM_ARCHETYPES[0];
       window.lastPart5ArchetypeId = archetype.id;
 
       const freshTopicsPool = [
@@ -14616,10 +15556,10 @@ Return ONLY valid JSON:
       if (isWildcardTopic) {
         freshSubTopic = "AI 자율 창작 신유형 (30% 확률 — 2025-2026 토익스피킹 Q11에 실제 출제될 만한 참신한 직장·교육·일상·사회·기술 주제를 AI가 직접 창작)";
       } else {
-        const topicPool = freshTopicsPool.filter(t => t !== window.lastPart5SubTopic);
-        freshSubTopic = (topicPool.length > 0 ? topicPool : freshTopicsPool)[
-          Math.floor(Math.random() * (topicPool.length > 0 ? topicPool.length : freshTopicsPool.length))
-        ];
+        freshSubTopic = pickFromShuffleBag('p5_topics_v2', freshTopicsPool, {
+          getKey: (t) => t,
+          excludeKeys: window.lastPart5SubTopic ? [window.lastPart5SubTopic] : []
+        }) || freshTopicsPool[0];
       }
       window.lastPart5SubTopic = freshSubTopic;
       const p5VariationDirective = isWildcardTopic
@@ -14643,6 +15583,7 @@ CRITICAL RULES:
 5. NO "THANK YOU." CLOSING: NEVER end any Part 5 sentence with "Thank you." or redundant phrases like "In my opinion, I think...".
 6. GENERATION ORDER (COPY-PASTE FIRST -> THEN 8-SENTENCE ilAnswers -> THEN alAnswers):
    - ALWAYS generate "copyPasteSteps" FIRST (the 5-step 60-second emergency speaking skeleton for the first/default stance: step1En intro, step2En two-reasons bridge, reason1En starting with "First, ... For example, ...", reason2En starting with "Second, ... As a result, ...", step5En conclusion starting with "For these reasons, ...").
+   - STRICT ANTI-REPETITION RULE: In reason1En, reason2En, and guide.ilAnswers (Steps 2->3 and 5->6), Sentence 2 MUST introduce a NEW concrete example, real-life effect, or feeling (e.g., "It made the story feel very realistic." / "For example, employees can start work without feeling exhausted.") — NEVER rephrase or repeat Sentence 1 with the same meaning/words!
    - COACHING QUALITY RULE: For EVERY *FormulaTip (토메 코칭 1), NEVER copy the English sentence and say "'...'를 사용하세요" — teach concrete speaking strategy, stress, or swap-in expressions using ONLY words that literally appear in the prompt. For EVERY *KoTip in copyPasteTips (토메 코칭 2), NEVER use self-praising textbook tone ("올바르게 배치했습니다", "~가 쓰였습니다", "정확히 수일치를 이루고 있습니다") — give direct ❌ -> ⭕ speaking mistake warnings (e.g., "'agree to this idea'(❌) → 'agree with this idea'(⭕)", "'For this reasons'(❌) → 'For these reasons'(⭕)").
    - THEN write "guide.ilAnswers" (8 short beginner sentences) expanding those EXACT reasons and stance from "copyPasteSteps" with 100% consistent subject/number agreement!
    - THEN write "guide.alAnswers" (8 advanced sentences) keeping the same stance and core logic.
@@ -14732,14 +15673,29 @@ Return ONLY valid JSON:
       showToast("구글 AI 3.8이 Part 1·3·4·5 전체 새 문제와 8단계 해설지를 실시간 생성 중입니다...");
 
       const randomTopics = [
-        "공항 라운지/항공편, 온라인 쇼핑 습관, IT 컨퍼런스 일정, 대중교통 vs 자가용 출퇴근",
+        "공항 라운지/항공편 안내, 온라인 쇼핑 습관, IT 컨퍼런스 일정, 대중교통 vs 자가용 출퇴근",
         "호텔 체크인/투어 안내, 독서 및 도서관 이용, 병원 건강검진 세미나 일정, 대기업 취업 vs 스타트업 취업",
-        "백화점 세일/안내방송, 주말 여가 및 영화 관람, 사내 신입사원 연수 일정표, 온라인 동영상 강의 vs 오프라인 대면 강의",
+        "백화점 세일/안내방송, 주말 여가 및 공연 관람, 사내 신입사원 연수 일정표, 온라인 동영상 강의 vs 오프라인 대면 강의",
         "기차역/고속열차 안내, 카페 및 커피 소비 습관, 박물관 특별 전시회 일정, 현금/체크카드 사용 vs 신용카드 사용",
         "피트니스 클럽 개장 안내, 운동 및 건강 관리, 지역 문화센터 강좌 시간표, 도심 아파트 거주 vs 교외 주택 거주",
-        "국제 도서전 안내방송, 요리 및 외식 습관, 글로벌 마케팅 포럼 시간표, 혼자 여행하기 vs 단체 패키지 여행"
+        "국제 도서전 안내방송, 요리 및 외식 습관, 글로벌 마케팅 포럼 시간표, 혼자 여행하기 vs 단체 패키지 여행",
+        "미술관 오디오 가이드 안내, 스마트폰 앱 사용 습관, 건축 디자인 엑스포 일정, 재택근무 vs 사무실 출근",
+        "지역 방송국 날씨·교통 리포트, 반려동물·취미 생활, 창업 지원 워크숍 시간표, 철저한 여행 계획 vs 즉흥 자유 여행",
+        "신규 유기농 마트 개점 광고, 친구·가족 선물 습관, 환경 보호 심포지엄 일정, 신입사원 멘토링 vs 독립 실무 경험",
+        "식물원·수목원 주말 안내, 음악 감상 및 콘서트, 국제 푸드 페스티벌 시간표, 종이책 독서 vs 전자책 독서",
+        "크루즈·페리 탑승 안내, 호텔·숙박 예약 습관, 청년 커리어 박람회 일정, 공개 성과 칭찬 vs 개인 피드백",
+        "테마파크 퍼레이드 안내, 주말 공원 산책 습관, AI 비즈니스 포럼 시간표, 오픈 오피스 vs 개인 독립 사무실",
+        "전자제품 매장 신제품 홍보, 집안일·가전제품 활용, 대학 캠퍼스 오픈하우스 일정, 유연근무제(시간 선택 vs 요일 선택)",
+        "라디오 주말 축제 소개, 외국어·자기계발 강의, 자원봉사 오리엔테이션 시간표, 중고거래·구독경제 vs 신제품 구매",
+        "도심 셔틀버스 노선 변경 안내, 아침 식사 및 건강 루틴, 사진·영상 제작 워크숍 일정, 이메일 컴플레인 vs 전화 컴플레인",
+        "국립과학관 체험전 홍보, 일정·시간 관리 습관, 신제품 출시 기자회견 일정, 직장 내 AI 자동화 도구 도입 찬반",
+        "역사 박물관 야간 개장 방송, 영화·드라마 관람 습관, 호텔 신입 직원 교육 시간표, 오래된 역사 건물 보존 예산 찬반",
+        "지역 도서관 독서 클럽 안내, 스포츠 용품 구매 습관, 스타트업 투자 데모데이 일정, 좋아하는 과목 공부 vs 실용 과목 공부"
       ];
-      const chosenTheme = randomTopics[Math.floor(Math.random() * randomTopics.length)] + ` (고유시드:${Date.now() % 100000})`;
+      const pickedThemeBase = pickFromShuffleBag('batch_random_topics_v2', randomTopics, {
+        getKey: (_t, idx) => String(idx)
+      }) || randomTopics[0];
+      const chosenTheme = pickedThemeBase + ` (고유시드:${Date.now() % 100000})`;
 
       // 2개의 고품질 통합 묶음(Part 1+3 동시 호출 / Part 4+5 동시 호출) + 65,536 출력 토큰 상한으로 API 호출 50% 절감 및 최고 정확도 확보
       const promptP1Spec = `Create "part1": an array of 2 completely different ETS TOEIC Speaking Part 1 reading passages (Q1 and Q2, 4 sentences each, sentence 3 MUST have an "A, B, and C" list).
@@ -14766,7 +15722,7 @@ Follow EVERY rule and exact field structure below for the "part3" object:
 ${promptP3Raw}
 
 CRITICAL OUTPUT FORMAT:
-Return ONLY ONE valid JSON object with top-level keys "part1" (array of 2 passages WITH chunking[4] and pronTraps[4]) and "part3" (object with scenario, scenarioKo, questions, guides{"0","1","2"} where EVERY question 0, 1, 2 generates copyPasteSteps FIRST [4 steps for Q5/Q6, 5 steps for Q7 — each with text, accurate ko, literal-question-matched formulaTip, grammarTip], plus criticalKeywords, copyPasteTips, posGuide, upgrades[3], traps[2~3], and EXACTLY 8 ultra-easy A1/A2 beginner ilAnswers (5~9 words, middle-school words only — NO purchase/application/instructor/commute) and 8 advanced alAnswers expanding copyPasteSteps):
+Return ONLY ONE valid JSON object with top-level keys "part1" (array of 2 passages WITH chunking[4] and pronTraps[4]) and "part3" (object with scenario, scenarioKo, questions, step1Openings{13 scenario-matched opening types with en/swap/ko/formula/grammarTip}, guides{"0","1","2"} where EVERY question 0, 1, 2 generates copyPasteSteps FIRST [4 steps for Q5/Q6, 5 steps for Q7 — for Q7's "Second," step ONLY, strictly use ULTRA-EASY middle-school spoken English + "This is because ..." (NO essay words like hygiene/directly linked to/well-managed/prevents unexpected), each with text, accurate ko, literal-question-matched formulaTip, grammarTip], plus criticalKeywords, copyPasteTips, posGuide, upgrades[3], traps[2~3], and EXACTLY 8 ultra-easy A1/A2 beginner ilAnswers (5~9 words, middle-school words only — NO purchase/application/instructor/commute) and 8 advanced alAnswers expanding copyPasteSteps):
 {
   "part1": [ ... ],
   "part3": { ... }
@@ -20284,12 +21240,14 @@ Return ONLY valid JSON:
     }
 
     function pickRandomQuestion18(autoPlay = false) {
-      let nextIdx = Math.floor(Math.random() * Q18_ALL_PRESET_POOL.length);
-      if (nextIdx === window.q18LastRandomIdx && Q18_ALL_PRESET_POOL.length > 1) {
-        nextIdx = (nextIdx + 1) % Q18_ALL_PRESET_POOL.length;
-      }
-      window.q18LastRandomIdx = nextIdx;
-      const item = Q18_ALL_PRESET_POOL[nextIdx];
+      const picked = pickFromShuffleBag('q18_random_pool_v2', Q18_ALL_PRESET_POOL, {
+        getKey: (it, idx) => `${it.code}_${it.topicIdx}_${idx}`,
+        getCategory: (it) => it.code,
+        categoryCooldown: 4
+      }) || Q18_ALL_PRESET_POOL[0];
+      const nextIdx = Q18_ALL_PRESET_POOL.indexOf(picked);
+      window.q18LastRandomIdx = nextIdx >= 0 ? nextIdx : 0;
+      const item = picked;
       const target = Q18_TYPES.find(t => t.code === item.code);
       const inputEl = document.getElementById('q18CustomInput');
       if (inputEl) inputEl.value = item.q;
@@ -21087,12 +22045,14 @@ Return ONLY valid JSON:
     }
 
     function pickRandomQuestionP4(autoPlay = false) {
-      let nextIdx = Math.floor(Math.random() * P4_ALL_PRESET_POOL.length);
-      if (nextIdx === window.p4LastRandomIdx && P4_ALL_PRESET_POOL.length > 1) {
-        nextIdx = (nextIdx + 1) % P4_ALL_PRESET_POOL.length;
-      }
-      window.p4LastRandomIdx = nextIdx;
-      const item = P4_ALL_PRESET_POOL[nextIdx];
+      const picked = pickFromShuffleBag('p4_random_pool_v2', P4_ALL_PRESET_POOL, {
+        getKey: (it, idx) => `${it.code}_${it.topicIdx}_${idx}`,
+        getCategory: (it) => it.code,
+        categoryCooldown: 3
+      }) || P4_ALL_PRESET_POOL[0];
+      const nextIdx = P4_ALL_PRESET_POOL.indexOf(picked);
+      window.p4LastRandomIdx = nextIdx >= 0 ? nextIdx : 0;
+      const item = picked;
       const target = P4_16_TYPES.find(t => t.code === item.code);
       const inputEl = document.getElementById('p4CustomInput');
       if (inputEl) inputEl.value = item.q;
