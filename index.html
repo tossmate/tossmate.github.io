@@ -759,11 +759,11 @@
             </div>
           </div>
 
-          <!-- Safari-Only API Key Requirement Notice Banner (Auto-shown only on Safari / iOS / iPadOS) -->
+          <!-- Mobile / Non-STT API Key Notice Banner (Auto-shown on Safari, Samsung Internet, Mobile Chrome, etc.) -->
           <div id="safariApiNoticeBanner" class="hidden mt-2 px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-400/35 text-xs text-amber-200 flex items-center justify-between gap-2 flex-wrap">
             <div class="flex items-center gap-2 min-w-0">
               <i id="safariApiNoticeIcon" class="fa-solid fa-circle-info text-amber-300 shrink-0"></i>
-              <span id="safariApiNoticeText" class="leading-snug">Safari 환경에서는 API 키를 사용해야 실시간 발화 텍스트 기능을 사용할 수 있습니다.</span>
+              <span id="safariApiNoticeText" class="leading-snug">모바일·STT 미지원 브라우저에서는 무료 API 키를 등록하면 녹음 완료 즉시 AI가 발화 텍스트를 자동 변환합니다.</span>
             </div>
             <button type="button" id="btnSafariNoticeApiKey" onclick="openApiKeyModal()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-[11px] font-bold shrink-0 transition">
               무료 API키 설정
@@ -1423,10 +1423,16 @@
                 <span class="text-[11px] text-amber-400">문항 탭(Q1~Q11) 전환 시 자동 분리 저장</span>
               </div>
               <textarea id="manualTranscriptInput" rows="3" oninput="saveCurrentQuestionTranscript(this.value)" placeholder="답변 내용이 여기에 입력됩니다..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-brand-500 resize-none font-sans leading-relaxed"></textarea>
-              <div class="flex justify-end">
-                <button type="button" onclick="runManualAnalysis()" class="btn-ai-rescore px-4 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold shadow-md shadow-brand-500/20 transition flex items-center space-x-1.5">
-                  <i class="fa-solid fa-bolt"></i>
-                  <span class="btn-ai-rescore-text">구글 ai 전용 재채점 실행</span>
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <label id="aiRescoreAudioOptionWrap" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700/80 text-[11px] text-slate-300 cursor-pointer select-none transition hover:border-emerald-400/50">
+                  <input id="aiRescoreUseAudioToggle" type="checkbox" onchange="onToggleAiRescoreAudioOption(this.checked)" class="w-3.5 h-3.5 rounded accent-emerald-500 cursor-pointer" />
+                  <i class="fa-solid fa-microphone-lines text-emerald-400 text-[11px]"></i>
+                  <span id="aiRescoreAudioOptionLabel" class="font-bold">내 목소리 원음 발음 분석</span>
+                </label>
+                <button type="button" onclick="runManualAnalysis()" class="btn-ai-rescore relative overflow-hidden px-4 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:brightness-110 disabled:opacity-75 disabled:cursor-not-allowed text-white text-xs font-bold shadow-md shadow-brand-500/20 transition flex items-center space-x-1.5">
+                  <span class="btn-ai-rescore-fill pointer-events-none absolute inset-y-0 left-0 bg-emerald-400/40 transition-all duration-300" style="width: 0%;"></span>
+                  <i class="fa-solid fa-bolt relative z-10"></i>
+                  <span class="btn-ai-rescore-text relative z-10">구글 ai 전용 재채점 실행</span>
                 </button>
               </div>
             </div>
@@ -1535,9 +1541,10 @@
                     <span>[구글AI분석] 문장 정확성 · 문법 오류 정밀 첨삭 (오류 발견 시 점수 자동 차감 반영)</span>
                   </span>
                   <div class="flex items-center gap-2">
-                    <button type="button" onclick="runManualAnalysis()" class="btn-ai-rescore px-2.5 py-1 rounded-lg bg-gradient-to-r from-brand-600 to-indigo-600 hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed text-white text-[11px] font-bold shadow-sm transition flex items-center space-x-1">
-                      <i class="fa-solid fa-bolt text-[10px]"></i>
-                      <span class="btn-ai-rescore-text">구글 ai 전용 재채점 실행</span>
+                    <button type="button" onclick="runManualAnalysis()" class="btn-ai-rescore relative overflow-hidden px-2.5 py-1 rounded-lg bg-gradient-to-r from-brand-600 to-indigo-600 hover:brightness-110 disabled:opacity-75 disabled:cursor-not-allowed text-white text-[11px] font-bold shadow-sm transition flex items-center space-x-1">
+                      <span class="btn-ai-rescore-fill pointer-events-none absolute inset-y-0 left-0 bg-emerald-400/40 transition-all duration-300" style="width: 0%;"></span>
+                      <i class="fa-solid fa-bolt text-[10px] relative z-10"></i>
+                      <span class="btn-ai-rescore-text relative z-10">구글 ai 전용 재채점 실행</span>
                     </button>
                     <span id="grammarPenaltyBadge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[11px] font-bold">문법 감점: 0점</span>
                   </div>
@@ -2296,10 +2303,24 @@
       return isIOS || isSafari;
     }
 
+    function getAiAudioSttEnvLabel() {
+      const ua = navigator.userAgent || "";
+      if (isSafariOrIOSWebKit()) return "Safari/iOS";
+      if (/SamsungBrowser/i.test(ua)) return "삼성 인터넷";
+      if (/KAKAOTALK|NAVER\(inapp|Line\//i.test(ua)) return "모바일 인앱 브라우저";
+      if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) return "STT 미지원 브라우저";
+      return "";
+    }
+
+    function shouldUseAiAudioSttMode() {
+      return Boolean(getAiAudioSttEnvLabel());
+    }
+
     function updateSafariSttNoticeUI() {
       const banner = document.getElementById('safariApiNoticeBanner');
       if (!banner) return;
-      if (!isSafariOrIOSWebKit()) {
+      const envLabel = getAiAudioSttEnvLabel();
+      if (!envLabel) {
         banner.classList.add('hidden');
         return;
       }
@@ -2313,12 +2334,12 @@
       if (hasKey) {
         banner.className = "mt-2 px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-400/30 text-xs text-emerald-200 flex items-center justify-between gap-2 flex-wrap";
         if (iconEl) iconEl.className = "fa-solid fa-circle-check text-emerald-300 shrink-0";
-        if (textEl) textEl.innerText = "Safari 전용 API 음성 전사 활성화됨 — 녹음 완료 즉시 발화 텍스트가 자동 입력됩니다.";
+        if (textEl) textEl.innerText = `${envLabel} AI 원음 자동 전사 활성화됨 — 녹음 완료 즉시 발화 텍스트 입력과 발음·문법 채점이 자동 진행됩니다.`;
         if (keyBtn) keyBtn.classList.add('hidden');
       } else {
         banner.className = "mt-2 px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-400/35 text-xs text-amber-200 flex items-center justify-between gap-2 flex-wrap";
         if (iconEl) iconEl.className = "fa-solid fa-circle-info text-amber-300 shrink-0";
-        if (textEl) textEl.innerText = "Safari 환경에서는 API 키를 사용해야 실시간 발화 텍스트 기능을 사용할 수 있습니다.";
+        if (textEl) textEl.innerText = `${envLabel} 환경에서는 마이크 충돌 방지를 위해 무료 API 키를 설정해야 발화 텍스트 자동 변환을 사용할 수 있습니다.`;
         if (keyBtn) keyBtn.classList.remove('hidden');
       }
     }
@@ -2413,10 +2434,6 @@
         return userCustomApiKey.trim();
       }
       return "";
-    }
-
-    function rotateApiKey() {
-      currentKeyIndex = 0;
     }
 
     /* Helper function for robust API calls strictly requiring a verified user API key */
@@ -3140,6 +3157,9 @@
       if (!questionResponsesStore[key]) {
         questionResponsesStore[key] = {
           transcript: "",
+          rawRecordedTranscript: "",
+          manualEditedSinceRecord: false,
+          audioAnalyzeOverride: null,
           audioUrl: "",
           durationSec: 0,
           hasResult: false,
@@ -3152,12 +3172,23 @@
 
     function saveCurrentQuestionTranscript(val) {
       const rec = getQuestionResponseRecord(currentPart, currentQuestionIndex);
+      const prevTrimmed = String(rec.transcript || "").trim();
+      const nextTrimmed = String(val || "").trim();
       rec.transcript = val;
-      if (val && val.trim().length > 0) {
+      if (nextTrimmed.length > 0) {
         rec.hasResult = true;
       }
+      if (rec.audioBlob && rec.audioBlob.size > 0) {
+        rec.manualEditedSinceRecord = (nextTrimmed !== String(rec.rawRecordedTranscript || "").trim());
+        if (nextTrimmed !== prevTrimmed) {
+          rec.audioAnalyzeOverride = null;
+        }
+      }
+      if (typeof syncAiRescoreAudioOptionUI === 'function') {
+        syncAiRescoreAudioOptionUI();
+      }
       if (currentPart === 3) {
-        part3UserTranscripts[currentQuestionIndex] = val.trim();
+        part3UserTranscripts[currentQuestionIndex] = nextTrimmed;
       }
     }
 
@@ -3178,7 +3209,10 @@
         if (liveDisplay) liveDisplay.innerHTML = `<span class="text-white">${escapeHtmlAttr(rec.transcript)}</span>`;
         if (liveWordsEl) liveWordsEl.innerText = countWords(rec.transcript);
       } else {
-        if (liveDisplay) liveDisplay.innerHTML = `<span class="text-slate-400/80 italic">${qLabel} 답변이 시작되고 영어로 말씀하시면 이곳에 실시간으로 타이핑됩니다.</span>`;
+        const idleHint = (typeof shouldUseAiAudioSttMode === 'function' && shouldUseAiAudioSttMode())
+          ? `${qLabel} 녹음을 마치고 답변 완료를 누르면 Google AI가 내 목소리를 자동으로 영어 텍스트로 변환해 드립니다.`
+          : `${qLabel} 답변이 시작되고 영어로 말씀하시면 이곳에 실시간으로 타이핑됩니다.`;
+        if (liveDisplay) liveDisplay.innerHTML = `<span class="text-slate-400/80 italic">${idleHint}</span>`;
         if (liveWordsEl) liveWordsEl.innerText = "0";
       }
 
@@ -3215,6 +3249,7 @@
           player.load();
         }
       }
+      if (typeof syncAiRescoreAudioOptionUI === 'function') syncAiRescoreAudioOptionUI();
       if (typeof syncSimulatorAiDockUI === 'function') syncSimulatorAiDockUI();
     }
 
@@ -4407,69 +4442,6 @@ Return ONLY valid JSON:
         osc.stop(ctx.currentTime + duration / 1000);
       } catch (e) {
         console.warn("Beep error:", e);
-      }
-    }
-
-    async function generateNewAiPassage() {
-      if (!getActiveApiKey()) {
-        showToast("먼저 상단의 [무료 API키 설정]에서 본인의 Google Gemini API 키를 입력·인증해 주세요!");
-        openApiKeyModal();
-        return;
-      }
-      stopTTS();
-      resetAllSimulatorAiChats();
-      const btn = document.getElementById('btnPart1AiGenerate');
-      const icon = document.getElementById('iconPart1Ai');
-      const text = document.getElementById('textPart1Ai');
-      if (icon) icon.className = "fa-solid fa-circle-notch fa-spin text-[10px]";
-      if (text) text.innerText = "Gemini 3.8 생성 중...";
-      if (btn) btn.disabled = true;
-
-      const qLabel = currentQuestionIndex === 0 ? "Q1" : "Q2";
-      showToast(`Part 1 전용 Gemini 3.8이 ${qLabel}의 새로운 실전 지문을 생성하고 있습니다...`);
-
-      const prompt = `Act as an ETS TOEIC Speaking test writer. Create a brand-new Part 1 reading passage for ${qLabel} (4 sentences, public announcement, broadcast, tour guide, or commercial). Sentence 3 MUST include an "A, B, and C" parallel listing structure.
-Also include "chunking" (4 items matching sentence1~4, with "text", "marked" using [bracketed stressed words], "/" pause slashes, and ↗/↘ intonation arrows on lists, plus concise Korean "tipKo") and "pronTraps" (4 Korean pronunciation/linking trap words copied verbatim from the passage with "word", "phonetic", "tipKo").
-Return ONLY valid JSON:
-{
-  "topic": "지문 주제 (한국어)",
-  "sentence1": "...",
-  "sentence2": "...",
-  "sentence3": "...",
-  "sentence4": "...",
-  "chunking": [
-    { "text": "...", "marked": "...", "tipKo": "..." },
-    { "text": "...", "marked": "...", "tipKo": "..." },
-    { "text": "...", "marked": "...A↗, / ...B↗, / and ...C↘.", "tipKo": "..." },
-    { "text": "...", "marked": "...", "tipKo": "..." }
-  ],
-  "pronTraps": [
-    { "word": "...", "phonetic": "발음/연음 포인트", "tipKo": "한국어 교정 팁" }
-  ]
-}`;
-      try {
-        const parsed = await fetchPart2Gemini31Json(prompt);
-        PART1_QUESTIONS_DATA[currentQuestionIndex] = parsed;
-        renderPart1CurrentPassage();
-        if (typeof renderPart1Guide === 'function') renderPart1Guide();
-        showToast(`[Part 1 Gemini 3.8 생성 완료] ${qLabel} 새 지문(${parsed.topic})이 적용되었습니다!`);
-      } catch (e) {
-        console.warn("Part 1 AI error:", e);
-        aiPresetIndex = (aiPresetIndex + 1) % AI_PASSAGE_PRESETS.length;
-        const p = AI_PASSAGE_PRESETS[aiPresetIndex];
-        PART1_QUESTIONS_DATA[currentQuestionIndex] = {
-          topic: p.topic,
-          sentence1: p.sentences[0],
-          sentence2: p.sentences[1],
-          sentence3: p.sentences[2],
-          sentence4: p.sentences[3]
-        };
-        renderPart1CurrentPassage();
-        showToast(`${qLabel} 새 지문(${p.topic})이 적용되었습니다!`);
-      } finally {
-        if (icon) icon.className = "fa-solid fa-wand-magic-sparkles text-[10px]";
-        if (text) text.innerText = "Part 1 전용 Gemini 3.8 생성기";
-        if (btn) btn.disabled = false;
       }
     }
 
@@ -6959,36 +6931,6 @@ Return ONLY valid JSON:
     ];
     let currentFullSetIndex = 0;
 
-    /* 512px 최저 해상도 리사이징 및 JPEG 경량 압축 함수 (토큰 및 메모리 절약) */
-    function downscaleBase64ImageTo512px(dataUrl, maxDim = 512) {
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-          let w = img.width || maxDim;
-          let h = img.height || maxDim;
-          if (w > h) {
-            if (w > maxDim) {
-              h = Math.round((h * maxDim) / w);
-              w = maxDim;
-            }
-          } else {
-            if (h > maxDim) {
-              w = Math.round((w * maxDim) / h);
-              h = maxDim;
-            }
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, w, h);
-          resolve(canvas.toDataURL('image/jpeg', 0.75));
-        };
-        img.onerror = () => resolve(dataUrl);
-        img.src = dataUrl;
-      });
-    }
-
     // 토익스피킹 Part 2 빈출 실사 테마 키워드 풀 (LoremFlickr 전용)
     const LOREM_FLICKR_THEMES = [
       { keywords: "cafe", hint: "카페 또는 커피숍에서 사람들이 커피를 마시거나 노트북으로 작업하는 장면", fallbackUrl: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=900&q=80" },
@@ -7183,15 +7125,25 @@ Return ONLY valid JSON:
         5: "Part 5 (Express an Opinion): Evaluate clarity of opinion, relevance, and sufficient explanation. Do NOT penalize solely for not following a rigid formula."
       }[partNum] || "";
 
+      const chromeRefText = String(meta.chromeTranscript || "").trim();
+      const chromeRefNote = chromeRefText
+        ? `\nReference Browser STT (may contain misrecognitions): "${chromeRefText.replace(/"/g, "'")}"\nIMPORTANT: Always trust the ACTUAL AUDIO over the browser STT. If browser STT misheard a word, put what the speaker ACTUALLY said in "transcript" and do NOT penalize them for browser STT mistakes.`
+        : "";
+
       const promptText = `You are an official ETS TOEIC Speaking rater and pronunciation/grammar coach listening directly to the student's actual English audio recording.
-Question/Context (Part ${partNum} - ${qId}, Time limit: ${respSec}s, Recording Duration: ${recordedSec}s): ${contextStr}
+Question/Context (Part ${partNum} - ${qId}, Time limit: ${respSec}s, Recording Duration: ${recordedSec}s): ${contextStr}${chromeRefNote}
 
 Perform a SINGLE unified high-precision analysis of the attached audio:
 1. "transcript": Transcribe the spoken English accurately and verbatim. Keep natural punctuation and capitalization. Do NOT silently fix the speaker's grammar mistakes (write what they actually said). If there is only silence/noise with no intelligible English speech, return "".
 2. "midPauseCount": Integer count of noticeable mid-speech silent pauses lasting 3+ seconds BETWEEN spoken phrases (do NOT count trailing silence after the speaker finishes).
 3. "fillerCount": Integer count of spoken hesitation fillers (um, uh, er, ah, umm, you know) heard in the audio.
-4. "pronunciationFeedback": Concrete Korean coaching (2~3 sentences) based on DIRECTLY HEARING the student's voice: mention specific mispronounced words, unclear consonants/vowels (e.g. r/l, th, final endings), word stress, or intonation (rising/falling) with practical fix tips.
-5. Full 6-area evaluation & grammar diagnosis:
+4. "pronunciationFeedback": Concrete Korean coaching (2~3 sentences) based on DIRECTLY HEARING the student's voice: highlight strengths and key areas to fix in pronunciation, word stress, and intonation.
+5. "pronunciationSummary": 3 concise 1-line Korean diagnostics strictly from the actual audio:
+   - "clarity": Consonants, vowels, final endings (-s/-ed), r/l, th, f/p, v/b clarity.
+   - "stressIntonation": Word stress, sentence-final pitch, and for Part 1 listing intonation (A↗, B↗, and C↘).
+   - "rhythmDelivery": Pace, phrasing/breathing, trailing voice fade, hesitation fillers.
+6. "pronunciationIssues": Up to 4 genuinely unclear or mispronounced English words ACTUALLY heard in the recording. Each item needs "word" (exact English word), "heardAs" (how it actually sounded awkward/unclear in Korean), and "tip" (practical, easy Korean pronunciation tip). If pronunciation was clear with no notable mispronounced words, return an empty array []. Do NOT invent fake issues.
+7. Full 6-area evaluation & grammar diagnosis:
    - ${partFairnessGuide}
    - Do NOT mark a grammatically correct sentence as an error simply because a fancier phrasing exists.
    - "correctedFull" (Version A): Preserve the student's exact opinion and ideas; fix ONLY genuine grammar/meaning errors.
@@ -7202,7 +7154,19 @@ Return ONLY valid JSON matching this exact schema:
   "transcript": "...",
   "midPauseCount": 0,
   "fillerCount": 0,
-  "pronunciationFeedback": "실제 원음 기준 발음·강세·억양 정밀 코칭 (한국어)",
+  "pronunciationFeedback": "실제 원음 기준 발음·강세·억양 종합 정밀 코칭 (한국어 2~3문장)",
+  "pronunciationSummary": {
+    "clarity": "자음·모음·끝소리(-s/-ed, r/l, th 등) 명료도 한 줄 진단 (한국어)",
+    "stressIntonation": "단어 강세·문장 끝 억양·나열 억양 한 줄 진단 (한국어)",
+    "rhythmDelivery": "말하기 속도·호흡·필러·말끝 처리 한 줄 진단 (한국어)"
+  },
+  "pronunciationIssues": [
+    {
+      "word": "mispronounced English word",
+      "heardAs": "원음에서 어색하거나 뭉개지게 들린 특징 (한국어)",
+      "tip": "바로 따라 고칠 수 있는 쉬운 발음 팁 (한국어)"
+    }
+  ],
   "aiScores": {
     "vocalPron": 24,
     "fluency": 28,
@@ -7240,12 +7204,14 @@ Constraints for aiScores:
 - grammar: 0 to ${maxGrammarPts} (deduct 15 pts per real grammar/syntax error)
 - task: 0 to ${maxTaskPts}`;
 
-      const fastAudioPriority = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"];
+      const audioModelPriority = Array.isArray(meta.modelPriorityOverride) && meta.modelPriorityOverride.length > 0
+        ? meta.modelPriorityOverride
+        : GEMINI_TEXT_MODEL_PRIORITY;
       const parsed = await runGeminiJsonWithModelPriority(promptText, {
         audioInlineData: { mimeType: cleanMime, data: base64Audio },
         temperature: 0.1,
         maxOutputTokens: 65536,
-        modelPriorityOverride: fastAudioPriority
+        modelPriorityOverride: audioModelPriority
       });
       if (!parsed || typeof parsed !== 'object') return null;
 
@@ -7255,11 +7221,35 @@ Constraints for aiScores:
       const penaltyPoints = transcript ? Math.min(maxGrammarPts, errCnt * 15) : maxGrammarPts;
       const grammarScore = Math.max(0, maxGrammarPts - penaltyPoints);
 
+      const rawSummary = parsed.pronunciationSummary && typeof parsed.pronunciationSummary === 'object'
+        ? parsed.pronunciationSummary
+        : null;
+      const pronunciationSummary = rawSummary ? {
+        clarity: String(rawSummary.clarity || "").trim(),
+        stressIntonation: String(rawSummary.stressIntonation || "").trim(),
+        rhythmDelivery: String(rawSummary.rhythmDelivery || "").trim()
+      } : null;
+      const hasSummaryContent = Boolean(pronunciationSummary && (pronunciationSummary.clarity || pronunciationSummary.stressIntonation || pronunciationSummary.rhythmDelivery));
+
+      const pronunciationIssues = Array.isArray(parsed.pronunciationIssues)
+        ? parsed.pronunciationIssues
+            .filter(item => item && String(item.word || "").trim() && String(item.tip || "").trim())
+            .slice(0, 4)
+            .map(item => ({
+              word: String(item.word || "").trim(),
+              heardAs: String(item.heardAs || "").trim(),
+              tip: String(item.tip || "").trim()
+            }))
+        : [];
+
       const resultObj = {
         transcript,
         midPauseCount: Math.max(0, Math.round(Number(parsed.midPauseCount) || 0)),
         fillerCount: Math.max(0, Math.round(Number(parsed.fillerCount) || 0)),
         pronunciationFeedback: String(parsed.pronunciationFeedback || "").trim(),
+        pronunciationSummary: hasSummaryContent ? pronunciationSummary : null,
+        pronunciationIssues,
+        usedModel: window.lastUsedGeminiModel || audioModelPriority[0],
         isAudioNative: true,
         errorCount: errCnt,
         penaltyPoints,
@@ -7281,11 +7271,6 @@ Constraints for aiScores:
         } : null
       };
       return resultObj;
-    }
-
-    async function transcribeAudioBlobWithGemini(blob, rawMimeType = "audio/mp4") {
-      const res = await transcribeAndAnalyzeAudioWithGemini(blob, rawMimeType);
-      return res ? res.transcript : "";
     }
 
     /**
@@ -7583,202 +7568,6 @@ Return ONLY a valid JSON object matching this schema:
         if (loadingOverlay) loadingOverlay.classList.add('hidden');
         if (icon) icon.className = "fa-solid fa-wand-magic-sparkles text-[10px]";
         if (text) text.innerText = "Part 2 전용 Gemini 3.8 생성기";
-        if (btn) btn.disabled = false;
-      }
-    }
-
-    async function generateAiPart3Content() {
-      if (!getActiveApiKey()) {
-        showToast("먼저 상단의 [무료 API키 설정]에서 본인의 Google Gemini API 키를 입력·인증해 주세요!");
-        openApiKeyModal();
-        return;
-      }
-      stopTTS();
-      resetAllSimulatorAiChats();
-      const btn = document.getElementById('btnPart3AiGenerate');
-      const icon = document.getElementById('iconPart3Ai');
-      const text = document.getElementById('textPart3Ai');
-      if (icon) icon.className = "fa-solid fa-circle-notch fa-spin text-[10px]";
-      if (text) text.innerText = "Gemini 3.8 생성 중...";
-      if (btn) btn.disabled = true;
-
-      showToast("Part 3 전용 Gemini 3.8이 새로운 전화 시나리오와 Q5~Q7 8단계 해설지·답지를 생성 중입니다...");
-
-      const prompt = buildPart3Gemini31Prompt(`Part 3 최신 기출 랜덤 테마 (시드:${Date.now() % 100000})`);
-
-      try {
-        const parsed = await fetchPart2Gemini31Json(prompt);
-
-        window.customPart3Scenario = parsed.scenario;
-        window.customPart3ScenarioKo = parsed.scenarioKo || "AI가 생성한 새로운 전화 인터뷰 상황입니다.";
-        window.customPart3Step1Openings = (parsed.step1Openings && typeof parsed.step1Openings === 'object') ? parsed.step1Openings : null;
-        window.p3Step1OverrideByKey = {};
-        const scEl = document.getElementById('part3ScenarioText');
-        if (scEl) scEl.innerText = `"${parsed.scenario}"`;
-
-        const g = parsed.guides || {};
-        const p3Qs = Array.isArray(parsed.questions) && parsed.questions.length >= 3
-          ? parsed.questions
-          : [parsed.q5 || g[0]?.questionEn || "", parsed.q6 || g[1]?.questionEn || "", parsed.q7 || g[2]?.questionEn || ""];
-        const rawG0 = g[0] || g["0"] || g.q5 || g.Q5 || {};
-        const rawG1 = g[1] || g["1"] || g.q6 || g.Q6 || {};
-        const rawG2 = g[2] || g["2"] || g.q7 || g.Q7 || {};
-
-        PART3_ANSWER_GUIDES[0] = {
-          ...rawG0,
-          qLabel: rawG0.qLabel || "Q5 가이드 (Gemini 3.8 맞춤 - 8문장)",
-          questionEn: p3Qs[0],
-          ilAnswers: ensureExactlyEightSteps(rawG0.ilAnswers, 3, 0, 'il'),
-          alAnswers: ensureExactlyEightSteps(rawG0.alAnswers, 3, 0, 'al')
-        };
-        PART3_ANSWER_GUIDES[1] = {
-          ...rawG1,
-          qLabel: rawG1.qLabel || "Q6 가이드 (Gemini 3.8 맞춤 - 8문장)",
-          questionEn: p3Qs[1],
-          ilAnswers: ensureExactlyEightSteps(rawG1.ilAnswers, 3, 1, 'il'),
-          alAnswers: ensureExactlyEightSteps(rawG1.alAnswers, 3, 1, 'al')
-        };
-        PART3_ANSWER_GUIDES[2] = {
-          ...rawG2,
-          qLabel: rawG2.qLabel || "Q7 심화 가이드 (Gemini 3.8 맞춤 - 8문장)",
-          questionEn: p3Qs[2],
-          ilAnswers: ensureExactlyEightSteps(rawG2.ilAnswers, 3, 2, 'il'),
-          alAnswers: ensureExactlyEightSteps(rawG2.alAnswers, 3, 2, 'al')
-        };
-
-        window.customPart3Questions = p3Qs;
-        selectQuestion(currentQuestionIndex);
-
-        const p3AnswersArea = document.getElementById('part3AnswersArea');
-        if (p3AnswersArea && p3AnswersArea.classList.contains('hidden')) {
-          p3AnswersArea.classList.remove('hidden');
-          syncAnswerSheetDockUI(3, true);
-        }
-        renderPart3Guide();
-        showToast("[Part 3 Gemini 3.8 생성 완료] 새로운 전화 시나리오와 상황별 맞춤 복붙·8단계 답안지가 적용되었습니다!");
-      } catch (err) {
-        console.warn("AI Part 3 failed:", err);
-        showToast("일시적 통신 지연이 발생했습니다. 다시 한 번 눌러주세요.");
-      } finally {
-        if (icon) icon.className = "fa-solid fa-wand-magic-sparkles text-[10px]";
-        if (text) text.innerText = "Part 3 전용 Gemini 3.8 생성기";
-        if (btn) btn.disabled = false;
-      }
-    }
-
-    async function generateAiPart4Content() {
-      if (!getActiveApiKey()) {
-        showToast("먼저 상단의 [무료 API키 설정]에서 본인의 Google Gemini API 키를 입력·인증해 주세요!");
-        openApiKeyModal();
-        return;
-      }
-      stopTTS();
-      resetAllSimulatorAiChats();
-      const btn = document.getElementById('btnPart4AiGenerate');
-      const icon = document.getElementById('iconPart4Ai');
-      const text = document.getElementById('textPart4Ai');
-      if (icon) icon.className = "fa-solid fa-circle-notch fa-spin text-[10px]";
-      if (text) text.innerText = "Gemini 3.8 생성 중...";
-      if (btn) btn.disabled = true;
-
-      showToast("Part 4 전용 Gemini 3.8이 최신 실전 기출 유형을 반영한 일정표와 Q8~Q10 해설지·답지를 생성 중입니다...");
-
-      const promptP4 = buildPart4Gemini31Prompt(`Part 4 최신 기출 랜덤 테마 (시드:${Date.now() % 100000})`);
-
-      try {
-        const parsed = await fetchPart2Gemini31Json(promptP4);
-        window.customPart4Data = {
-          tableTitle: parsed.tableTitle,
-          tableDate: parsed.tableDate,
-          narration: parsed.narration || PART4_DEFAULT_META.narration,
-          narrationKo: parsed.narrationKo || PART4_DEFAULT_META.narrationKo,
-          tableRows: parsed.tableRows,
-          questions: parsed.questions,
-          questionsKo: parsed.questionsKo || PART4_DEFAULT_META.questionsKo,
-          factCheck: parsed.factCheck || null
-        };
-        if (parsed.guides) {
-          if (parsed.guides[0]) PART4_ANSWER_GUIDES[0] = { ...parsed.guides[0], ilAnswers: ensureExactlyEightSteps(parsed.guides[0].ilAnswers, 4, 0, 'il'), alAnswers: ensureExactlyEightSteps(parsed.guides[0].alAnswers, 4, 0, 'al') };
-          if (parsed.guides[1]) PART4_ANSWER_GUIDES[1] = { ...parsed.guides[1], ilAnswers: ensureExactlyEightSteps(parsed.guides[1].ilAnswers, 4, 1, 'il'), alAnswers: ensureExactlyEightSteps(parsed.guides[1].alAnswers, 4, 1, 'al') };
-          if (parsed.guides[2]) PART4_ANSWER_GUIDES[2] = { ...parsed.guides[2], ilAnswers: ensureExactlyEightSteps(parsed.guides[2].ilAnswers, 4, 2, 'il'), alAnswers: ensureExactlyEightSteps(parsed.guides[2].alAnswers, 4, 2, 'al') };
-        }
-        loadPart(4);
-        const p4AnswersArea = document.getElementById('part4AnswersArea');
-        if (p4AnswersArea && p4AnswersArea.classList.contains('hidden')) {
-          p4AnswersArea.classList.remove('hidden');
-          syncAnswerSheetDockUI(4, true);
-        }
-        renderPart4Guide();
-        showToast(`[Part 4 Gemini 3.8 생성 완료] ${parsed.tableTitle} 일정표와 Q8~Q10 해설지·답지가 적용되었습니다!`);
-      } catch (err) {
-        console.warn("AI Part 4 failed:", err);
-        showToast("일시적 통신 지연이 발생했습니다. 다시 한 번 눌러주세요.");
-      } finally {
-        if (icon) icon.className = "fa-solid fa-wand-magic-sparkles text-[10px]";
-        if (text) text.innerText = "Part 4 전용 Gemini 3.8 생성기";
-        if (btn) btn.disabled = false;
-      }
-    }
-
-    async function generateAiPart5Content() {
-      if (!getActiveApiKey()) {
-        showToast("먼저 상단의 [무료 API키 설정]에서 본인의 Google Gemini API 키를 입력·인증해 주세요!");
-        openApiKeyModal();
-        return;
-      }
-      stopTTS();
-      resetAllSimulatorAiChats();
-      const btn = document.getElementById('btnPart5AiGenerate');
-      const icon = document.getElementById('iconPart5Ai');
-      const text = document.getElementById('textPart5Ai');
-      if (icon) icon.className = "fa-solid fa-circle-notch fa-spin text-[10px]";
-      if (text) text.innerText = "Gemini 3.8 생성 중...";
-      if (btn) btn.disabled = true;
-
-      showToast("Part 5 전용 Gemini 3.8이 새로운 Q11 최신 기출 유형(동의·비동의 / Do you think / 다지선다) 지문과 8단계 해설지를 생성 중입니다...");
-
-      const promptP5 = buildPart5Gemini31Prompt(`Part 5 최신 기출 랜덤 테마 (시드:${Date.now() % 100000})`);
-
-      try {
-        const parsed = await fetchPart2Gemini31Json(promptP5);
-        const cleanP5 = sanitizePart5QuestionAndOptions(parsed.question, parsed.options);
-        const parsedOptions = cleanP5.options;
-        const parsedType = parsed.promptType || (parsedOptions.length >= 3 ? "three_options" : parsedOptions.length === 2 ? "two_options" : (/agree or disagree/i.test(cleanP5.question || "") ? "agree_disagree" : "do_you_think"));
-
-        window.customPart5Type = parsedType;
-        window.customPart5Question = cleanP5.question;
-        window.customPart5Options = parsedOptions;
-        PART5_ANSWER_GUIDE = {
-          ...PART5_ANSWER_GUIDE,
-          ...(parsed.guide || {}),
-          promptType: parsedType,
-          ilAnswers: ensureExactlyEightSteps(parsed.guide?.ilAnswers, 5, 0, 'il'),
-          alAnswers: ensureExactlyEightSteps(parsed.guide?.alAnswers, 5, 0, 'al'),
-          question: cleanP5.question,
-          options: parsedOptions,
-          questionKo: parsed.questionKo || PART5_ANSWER_GUIDE.questionKo,
-          keyPoint: parsed.keyPoint || PART5_ANSWER_GUIDE.keyPoint,
-          keyFormula: parsed.keyFormula || PART5_ANSWER_GUIDE.keyFormula,
-          posGuide: parsed.posGuide || PART5_ANSWER_GUIDE.posGuide,
-          copyPasteSteps: parsed.copyPasteSteps || null,
-          copyPasteTips: parsed.copyPasteTips || null,
-          upgrades: Array.isArray(parsed.upgrades) ? parsed.upgrades : null,
-          traps: Array.isArray(parsed.traps) ? parsed.traps : null
-        };
-        loadPart(5);
-        const p5AnswersArea = document.getElementById('part5AnswersArea');
-        if (p5AnswersArea && p5AnswersArea.classList.contains('hidden')) {
-          p5AnswersArea.classList.remove('hidden');
-          syncAnswerSheetDockUI(5, true);
-        }
-        renderPart5Guide();
-        showToast("[Part 5 Gemini 3.8 생성 완료] 새로운 Q11 의견 제시 지문과 맞춤 복붙·8단계 해설지가 적용되었습니다!");
-      } catch (err) {
-        console.warn("AI Part 5 failed:", err);
-        showToast("일시적 통신 지연이 발생했습니다. 다시 한 번 눌러주세요.");
-      } finally {
-        if (icon) icon.className = "fa-solid fa-wand-magic-sparkles text-[10px]";
-        if (text) text.innerText = "Part 5 전용 Gemini 3.8 생성기";
         if (btn) btn.disabled = false;
       }
     }
@@ -13265,16 +13054,17 @@ Return ONLY valid JSON:
         if (btnIcon) btnIcon.className = "fa-solid fa-circle-notch fa-spin";
         if (btn) btn.disabled = true;
 
-        if (isSafariOrIOSWebKit()) {
-          if (phaseLabel) phaseLabel.innerText = "Safari 녹음 저장 중...";
+        if (shouldUseAiAudioSttMode()) {
+          const envLabel = getAiAudioSttEnvLabel() || "모바일";
+          if (phaseLabel) phaseLabel.innerText = `${envLabel} 녹음 저장 중...`;
           if (btnText) btnText.innerText = "녹음 정리 중...";
-          const audioResult = await stopAudioRecordingAndGetBlob(1500);
+          const audioResult = await stopAudioRecordingAndGetBlob(2000);
           audioStoppedAlready = true;
           if (myToken !== responseSessionToken) return;
 
-          let safariOneShotAudioDiag = null;
+          let oneShotAudioDiag = null;
           if (getActiveApiKey() && audioResult && audioResult.blob && audioResult.blob.size > 0) {
-            if (phaseLabel) phaseLabel.innerText = "Safari AI 원음 전사 · 발음·문법 통합 분석 중...";
+            if (phaseLabel) phaseLabel.innerText = `${envLabel} AI 원음 전사 · 발음·문법 통합 분석 중...`;
             if (btnText) btnText.innerText = "AI 원음 통합 분석 중...";
             const sttBadge = document.getElementById('sttStatusBadge');
             if (sttBadge) {
@@ -13286,34 +13076,79 @@ Return ONLY valid JSON:
               liveDisplay.innerHTML = `<span class="text-indigo-200 flex items-center gap-2"><i class="fa-solid fa-circle-notch fa-spin"></i><span>녹음된 실제 원음을 Google AI가 텍스트 변환 + 발음·억양·문법 통합 분석 중입니다...</span></span>`;
             }
             try {
-              safariOneShotAudioDiag = await transcribeAndAnalyzeAudioWithGemini(audioResult.blob, audioResult.mimeType, {
+              oneShotAudioDiag = await transcribeAndAnalyzeAudioWithGemini(audioResult.blob, audioResult.mimeType, {
                 partNum: completedPart,
                 qIdx: completedIdx,
                 recordedSec: recordedDuration
               });
               if (myToken !== responseSessionToken) return;
-              liveTranscript = safariOneShotAudioDiag?.transcript || "";
-              if (safariOneShotAudioDiag) {
-                calibrationMidPauseCount = safariOneShotAudioDiag.midPauseCount || 0;
+              liveTranscript = oneShotAudioDiag?.transcript || "";
+              if (oneShotAudioDiag) {
+                calibrationMidPauseCount = oneShotAudioDiag.midPauseCount || 0;
               }
             } catch (err) {
-              console.warn("Safari Gemini audio one-shot analysis error:", err);
-              showToast(`Safari AI 원음 분석 실패 (${formatShortGeminiError(err)}). 아래 스크립트 칸에 직접 입력해 채점할 수 있습니다.`);
+              console.warn(`${envLabel} Gemini audio one-shot analysis error:`, err);
+              showToast(`${envLabel} AI 원음 분석 실패 (${formatShortGeminiError(err)}). 아래 스크립트 칸에 직접 입력해 채점할 수 있습니다.`);
             }
             if (sttBadge) {
               sttBadge.innerText = "음성인식 대기";
               sttBadge.className = "px-2 py-0.5 rounded bg-slate-800 text-slate-400 text-[11px]";
             }
           } else if (!getActiveApiKey()) {
-            showToast("Safari 환경에서는 무료 API 키를 설정해야 발화 텍스트 자동 변환을 사용할 수 있습니다.");
+            showToast(`${envLabel} 환경에서는 무료 API 키를 설정해야 발화 텍스트 자동 변환을 사용할 수 있습니다.`);
+          } else if (!audioResult || !audioResult.blob || audioResult.blob.size === 0) {
+            showToast("녹음된 음성이 저장되지 않았습니다. 브라우저 마이크 권한을 확인해 주세요.");
           }
-          window.__pendingSafariAudioDiag = safariOneShotAudioDiag;
+          window.__pendingSafariAudioDiag = oneShotAudioDiag;
         } else {
           if (phaseLabel) phaseLabel.innerText = "마지막 발화 정리 중...";
           if (btnText) btnText.innerText = "발화 마무리 중...";
           // STT 버퍼에 남은 마지막 ~1초 음성이 텍스트로 완전히 출력될 때까지 대기
           await flushSpeechRecognitionAndWait(350, 1100);
           if (myToken !== responseSessionToken) return;
+
+          // 안전망: PC/모바일/태블릿 크롬에서 브라우저 STT가 먹통(0글자)으로 끝났을 때 녹음 원음으로 자동 복구
+          if (!liveTranscript.trim() && recordedDuration >= 1) {
+            if (getActiveApiKey()) {
+              const rescueAudio = await stopAudioRecordingAndGetBlob(2000);
+              audioStoppedAlready = true;
+              if (myToken !== responseSessionToken) return;
+              if (rescueAudio && rescueAudio.blob && rescueAudio.blob.size > 1000) {
+                if (phaseLabel) phaseLabel.innerText = "음성인식 미감지 → AI 원음 자동 복구 중...";
+                if (btnText) btnText.innerText = "AI 원음 복구 중...";
+                const sttBadge = document.getElementById('sttStatusBadge');
+                if (sttBadge) {
+                  sttBadge.innerText = "AI 원음 자동 복구 중...";
+                  sttBadge.className = "px-2 py-0.5 rounded bg-indigo-500/25 text-indigo-200 text-[11px] font-semibold";
+                }
+                const liveDisplay = document.getElementById('liveTranscriptDisplay');
+                if (liveDisplay) {
+                  liveDisplay.innerHTML = `<span class="text-indigo-200 flex items-center gap-2"><i class="fa-solid fa-circle-notch fa-spin"></i><span>브라우저 음성인식이 비어 있어 녹음된 원음에서 Google AI가 발화 텍스트를 자동 복구 중입니다...</span></span>`;
+                }
+                try {
+                  const rescueDiag = await transcribeAndAnalyzeAudioWithGemini(rescueAudio.blob, rescueAudio.mimeType, {
+                    partNum: completedPart,
+                    qIdx: completedIdx,
+                    recordedSec: recordedDuration
+                  });
+                  if (myToken !== responseSessionToken) return;
+                  if (rescueDiag && rescueDiag.transcript) {
+                    liveTranscript = rescueDiag.transcript;
+                    calibrationMidPauseCount = rescueDiag.midPauseCount || 0;
+                    window.__pendingSafariAudioDiag = rescueDiag;
+                  }
+                } catch (err) {
+                  console.warn("Desktop/tablet fallback AI audio rescue error:", err);
+                }
+                if (sttBadge) {
+                  sttBadge.innerText = "음성인식 대기";
+                  sttBadge.className = "px-2 py-0.5 rounded bg-slate-800 text-slate-400 text-[11px]";
+                }
+              }
+            } else if (recordedDuration >= 2) {
+              showToast("브라우저 실시간 음성인식이 감지되지 않았습니다. 무료 API 키를 등록하면 녹음 원음에서 텍스트를 자동 복구합니다.");
+            }
+          }
         }
       } else {
         stopSpeechRecognition();
@@ -13325,6 +13160,9 @@ Return ONLY valid JSON:
       const completedRec = getQuestionResponseRecord(completedPart, completedIdx);
       const finalSpokenText = liveTranscript.trim();
       completedRec.transcript = finalSpokenText;
+      completedRec.rawRecordedTranscript = finalSpokenText;
+      completedRec.manualEditedSinceRecord = false;
+      completedRec.audioAnalyzeOverride = null;
       completedRec.durationSec = recordedDuration;
       completedRec.hasResult = true;
       const pendingAudioDiag = window.__pendingSafariAudioDiag || null;
@@ -13452,6 +13290,9 @@ Return ONLY valid JSON:
         audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
 
         audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioContext.state === 'suspended') {
+          try { await audioContext.resume(); } catch (e) {}
+        }
         analyser = audioContext.createAnalyser();
         analyser.fftSize = 64;
         const source = audioContext.createMediaStreamSource(audioStream);
@@ -13476,7 +13317,10 @@ Return ONLY valid JSON:
           : new MediaRecorder(audioStream);
         const activeMime = mediaRecorder.mimeType || chosenMime || (isSafariOrIOSWebKit() ? 'audio/mp4' : 'audio/webm');
         const activeExt = /mp4|m4a/i.test(activeMime) ? 'mp4' : 'webm';
+        window.activeRecordingMime = activeMime;
+        window.activeRecordingExt = activeExt;
         window.lastMediaRecorderStopResolver = null;
+        const localStream = audioStream;
 
         const targetPartAtStart = currentPart;
         const targetIdxAtStart = currentQuestionIndex;
@@ -13484,6 +13328,9 @@ Return ONLY valid JSON:
           if (e.data && e.data.size > 0) recordedChunks.push(e.data);
         };
         mediaRecorder.onstop = () => {
+          if (localStream) {
+            localStream.getTracks().forEach(track => { try { track.stop(); } catch (e) {} });
+          }
           const blob = new Blob(recordedChunks, { type: activeMime });
           const audioUrl = URL.createObjectURL(blob);
           const targetRec = getQuestionResponseRecord(targetPartAtStart, targetIdxAtStart);
@@ -13507,6 +13354,9 @@ Return ONLY valid JSON:
               downloadBtn.download = `toss_speaking_part${targetPartAtStart}_${qLabel}_answer.${activeExt}`;
               downloadBtn.classList.remove('opacity-40', 'pointer-events-none');
             }
+            if (typeof syncAiRescoreAudioOptionUI === 'function') {
+              syncAiRescoreAudioOptionUI();
+            }
           }
 
           if (typeof window.lastMediaRecorderStopResolver === 'function') {
@@ -13515,7 +13365,12 @@ Return ONLY valid JSON:
             resolveFn({ blob, mimeType: activeMime, ext: activeExt });
           }
         };
-        mediaRecorder.start();
+        // 500ms 단위 청크 저장으로 안드로이드 크롬·삼성 인터넷에서도 끝부분 음성 유실 방지
+        try {
+          mediaRecorder.start(500);
+        } catch (startErr) {
+          mediaRecorder.start();
+        }
       } catch (err) {
         console.warn("Microphone access failed:", err);
         const micText = document.getElementById('micStatusText');
@@ -13525,11 +13380,17 @@ Return ONLY valid JSON:
 
     // (drawVisualizer는 하단 200점 보정 엔진 섹션에서 정의됨)
 
-    function stopAudioRecordingAndGetBlob(timeoutMs = 1500) {
+    function stopAudioRecordingAndGetBlob(timeoutMs = 2000) {
       return new Promise((resolve) => {
         if (!mediaRecorder || mediaRecorder.state === 'inactive') {
           stopAudioRecording();
-          resolve(null);
+          if (recordedChunks && recordedChunks.length > 0) {
+            const fallbackMime = window.activeRecordingMime || (isSafariOrIOSWebKit() ? 'audio/mp4' : 'audio/webm');
+            const fallbackExt = window.activeRecordingExt || (/mp4|m4a/i.test(fallbackMime) ? 'mp4' : 'webm');
+            resolve({ blob: new Blob(recordedChunks, { type: fallbackMime }), mimeType: fallbackMime, ext: fallbackExt });
+          } else {
+            resolve(null);
+          }
           return;
         }
         let settled = false;
@@ -13540,19 +13401,37 @@ Return ONLY valid JSON:
           window.lastMediaRecorderStopResolver = null;
           resolve(result);
         };
-        const timer = setTimeout(() => done(null), timeoutMs);
+        const timer = setTimeout(() => {
+          if (recordedChunks && recordedChunks.length > 0) {
+            const fallbackMime = window.activeRecordingMime || (isSafariOrIOSWebKit() ? 'audio/mp4' : 'audio/webm');
+            const fallbackExt = window.activeRecordingExt || (/mp4|m4a/i.test(fallbackMime) ? 'mp4' : 'webm');
+            done({ blob: new Blob(recordedChunks, { type: fallbackMime }), mimeType: fallbackMime, ext: fallbackExt });
+          } else {
+            done(null);
+          }
+        }, timeoutMs);
         window.lastMediaRecorderStopResolver = done;
         stopAudioRecording();
       });
     }
 
     function stopAudioRecording() {
-      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      const wasActiveRecorder = Boolean(mediaRecorder && mediaRecorder.state !== 'inactive');
+      if (wasActiveRecorder) {
+        try { if (typeof mediaRecorder.requestData === 'function') mediaRecorder.requestData(); } catch (e) {}
         try { mediaRecorder.stop(); } catch (e) {}
       }
       if (audioStream) {
-        audioStream.getTracks().forEach(track => track.stop());
+        const streamToRelease = audioStream;
         audioStream = null;
+        if (wasActiveRecorder) {
+          // mediaRecorder.onstop에서 즉시 해제되지만, 예외 상황 대비 400ms 안전 해제
+          setTimeout(() => {
+            streamToRelease.getTracks().forEach(track => { try { track.stop(); } catch (e) {} });
+          }, 400);
+        } else {
+          streamToRelease.getTracks().forEach(track => { try { track.stop(); } catch (e) {} });
+        }
       }
       if (audioContext && audioContext.state !== 'closed') {
         try { audioContext.close(); } catch (e) {}
@@ -13735,6 +13614,8 @@ Constraints for aiScores:
             aiRes.aiScores.task = Math.max(0, Math.min(maxTaskPts, Number(aiRes.aiScores.task) || 0));
           }
 
+          rec.aiAudioFillerCount = null;
+          rec.aiAudioMidPauseCount = null;
           rec.aiGrammarCacheText = sourceText.trim();
           rec.aiGrammarResult = aiRes;
           renderGrammarDiagnosisUI(aiRes, sourceText, true);
@@ -13755,6 +13636,14 @@ Constraints for aiScores:
         .replace(/>/g, "&gt;");
     }
 
+    // XSS 차단 + 꺾쇠(< >) 글자 증발 방지 + AI가 임의로 넣은 순수 <b>/<strong>/**강조**만 안전하게 복원
+    function escapeSafeFeedbackHtml(str) {
+      return escapeHtmlAttr(str)
+        .replace(/&lt;b&gt;([\s\S]*?)&lt;\/b&gt;/gi, '<b class="font-bold text-white">$1</b>')
+        .replace(/&lt;strong&gt;([\s\S]*?)&lt;\/strong&gt;/gi, '<b class="font-bold text-white">$1</b>')
+        .replace(/\*\*([^*\n]+)\*\*/g, '<b class="font-bold text-white">$1</b>');
+    }
+
     function renderGrammarDiagnosisUI(diag, originalText, isAiPowered = false) {
       const badgeEl = document.getElementById('grammarPenaltyBadge');
       const summaryEl = document.getElementById('grammarStatusSummary');
@@ -13764,12 +13653,12 @@ Constraints for aiScores:
       const penalty = diag.penaltyPoints || 0;
       const errCount = diag.errorCount || (diag.errors ? diag.errors.length : 0);
 
-      const activeModelLabel = escapeHtmlAttr(window.lastUsedGeminiModel || "Google AI");
+      const activeModelLabel = escapeHtmlAttr(diag.usedModel || window.lastUsedGeminiModel || "Google AI");
       if (errCount === 0 && originalText.trim().length > 0) {
         badgeEl.innerText = "문법 감점: 0점 (정확함)";
         badgeEl.className = "px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-mono text-[11px] font-bold";
         summaryEl.innerHTML = isAiPowered
-          ? `<span class="text-emerald-300 font-bold">문법 및 문장 구조가 정확합니다!</span> (${activeModelLabel} 전 영역 정밀 분석 완료) 감점 없이 발화량과 유창성 점수가 온전히 반영되었습니다.`
+          ? `<span class="text-emerald-300 font-bold">문법 및 문장 구조가 정확합니다!</span> (${activeModelLabel} ${diag.isAudioNative ? '실제 원음 청취 · ' : ''}전 영역 정밀 분석 완료) 감점 없이 발화량과 유창성 점수가 온전히 반영되었습니다.`
           : `<span class="text-emerald-300 font-bold">지금 [구글 ai 전용 재채점 실행]을 누르고 Google AI의 심층 피드백을 확인해 보세요!</span>`;
       } else {
         badgeEl.innerText = `문법·완성도 감점: -${penalty}점 (${errCount}건 감지)`;
@@ -13804,6 +13693,91 @@ Constraints for aiScores:
         </div>
       ` : '';
 
+      const normalizeTranscriptForDiff = (str) => String(str || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s']/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      const cleanAudioHeard = (isAiPowered && diag.isAudioNative && diag.transcript) ? String(diag.transcript).trim() : "";
+      const hasAudioTranscriptDiff = Boolean(
+        cleanAudioHeard &&
+        normalizeTranscriptForDiff(cleanAudioHeard) !== normalizeTranscriptForDiff(originalText)
+      );
+      const audioTranscriptDiffHtml = cleanAudioHeard ? `
+        <div class="p-2.5 rounded-lg bg-cyan-950/40 border border-cyan-400/35 space-y-1.5">
+          <div class="flex items-center justify-between flex-wrap gap-1.5">
+            <span class="text-cyan-300 font-bold text-[11px] flex items-center gap-1.5">
+              <i class="fa-solid fa-ear-listen"></i>
+              <span>실시간 gemini Ai가 듣고 판단한 너의 발음, 음성 결과</span>
+            </span>
+            ${hasAudioTranscriptDiff ? `
+            <button type="button" onclick="applyAiHeardTranscriptToScript()" class="px-2.5 py-0.5 rounded-md bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-400/50 text-cyan-100 text-[10px] font-extrabold transition cursor-pointer">
+              스크립트에 반영
+            </button>
+            ` : `<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[10px] font-bold">스크립트 반영됨</span>`}
+          </div>
+          <div class="text-white font-medium leading-relaxed">${escapeHtmlAttr(cleanAudioHeard)}</div>
+          <div class="text-[10px] text-cyan-200/80">크롬의 실시간 텍스트가 아닙니다! Ai가 실제 원음을 듣고 판단해서 나온 결과로 채점되었습니다.</div>
+        </div>
+      ` : '';
+
+      const pSummary = (diag.isAudioNative && diag.pronunciationSummary) ? diag.pronunciationSummary : null;
+      const pIssues = (diag.isAudioNative && Array.isArray(diag.pronunciationIssues))
+        ? diag.pronunciationIssues.filter(item => item && item.word && item.tip)
+        : [];
+      const hasNativePronPanel = Boolean(
+        isAiPowered && diag.isAudioNative &&
+        (diag.pronunciationFeedback || pSummary || Array.isArray(diag.pronunciationIssues))
+      );
+
+      const pronSummaryGridHtml = pSummary ? `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-1.5 pt-1">
+          ${pSummary.clarity ? `<div class="p-2 rounded-md bg-slate-950/75 border border-emerald-500/20 space-y-0.5"><div class="text-[10px] font-black text-emerald-300">발음 명료도</div><div class="text-slate-200 leading-relaxed">${escapeSafeFeedbackHtml(pSummary.clarity)}</div></div>` : ''}
+          ${pSummary.stressIntonation ? `<div class="p-2 rounded-md bg-slate-950/75 border border-emerald-500/20 space-y-0.5"><div class="text-[10px] font-black text-amber-300">강세 · 억양</div><div class="text-slate-200 leading-relaxed">${escapeSafeFeedbackHtml(pSummary.stressIntonation)}</div></div>` : ''}
+          ${pSummary.rhythmDelivery ? `<div class="p-2 rounded-md bg-slate-950/75 border border-emerald-500/20 space-y-0.5"><div class="text-[10px] font-black text-sky-300">호흡 · 리듬</div><div class="text-slate-200 leading-relaxed">${escapeSafeFeedbackHtml(pSummary.rhythmDelivery)}</div></div>` : ''}
+        </div>
+      ` : '';
+
+      const pronIssuesHtml = (pIssues.length > 0) ? `
+        <div class="pt-1.5 space-y-1">
+          <div class="text-[10px] font-black text-emerald-300 flex items-center justify-between">
+            <span><i class="fa-solid fa-bullseye mr-1"></i>발음 교정 포인트 (${pIssues.length}개 · 클릭하면 원어민 발음 재생)</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5">
+            ${pIssues.map(item => `
+              <div class="p-2 rounded-md bg-slate-950/85 border border-emerald-500/25 hover:border-emerald-400/70 cursor-pointer transition space-y-0.5" data-tts="${escapeHtmlAttr(item.word)}" onclick="speakSentence(null, this.dataset.tts)">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="font-mono font-extrabold text-white text-xs">${escapeHtmlAttr(item.word)}</span>
+                  <span class="text-[10px] text-emerald-300 font-bold"><i class="fa-solid fa-volume-high mr-0.5"></i>원어민 듣기</span>
+                </div>
+                ${item.heardAs ? `<div class="text-[10px] text-amber-300 leading-snug"><span class="font-bold mr-1">들린 특징:</span>${escapeSafeFeedbackHtml(item.heardAs)}</div>` : ''}
+                <div class="text-[10px] text-emerald-200 leading-snug"><span class="font-bold mr-1">교정 팁:</span>${escapeSafeFeedbackHtml(item.tip)}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : (Array.isArray(diag.pronunciationIssues) ? `
+        <div class="pt-1 text-[10px] text-emerald-300 font-bold flex items-center gap-1">
+          <i class="fa-solid fa-circle-check"></i>
+          <span>뭉개지거나 어색하게 들린 단어 없이 전반적으로 명료하게 발음했습니다!</span>
+        </div>
+      ` : '');
+
+      const nativePronPanelHtml = hasNativePronPanel ? `
+        <div class="p-2.5 rounded-lg bg-emerald-950/35 border border-emerald-400/35 text-emerald-100 text-[11px] leading-relaxed space-y-1.5">
+          <div class="flex items-center justify-between flex-wrap gap-1">
+            <span class="px-1.5 py-0.5 rounded bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-black">
+              <i class="fa-solid fa-microphone-lines mr-1"></i>실제 원음 발음·억양 정밀 코칭
+            </span>
+            <span class="text-[10px] text-emerald-300/80 font-medium">내 녹음 원음을 AI가 직접 청취해 분석했습니다</span>
+          </div>
+          ${diag.pronunciationFeedback ? `<div>${escapeSafeFeedbackHtml(diag.pronunciationFeedback)}</div>` : ''}
+          ${pronSummaryGridHtml}
+          ${pronIssuesHtml}
+        </div>
+      ` : '';
+
       const af = diag.areaFeedback;
       const aiMultiAreaHtml = (isAiPowered && af) ? `
         <div class="mt-2 pt-2.5 border-t border-white/10 space-y-2">
@@ -13816,26 +13790,26 @@ Constraints for aiScores:
               <div>
                 <span class="inline-block px-2 py-0.5 rounded ${diag.isAudioNative ? 'bg-emerald-500/25 border border-emerald-400/50 text-emerald-200' : 'bg-sky-500/25 border border-sky-400/40 text-sky-200'} font-black">${diag.isAudioNative ? '발성 · 발음 (실제 원음 AI 직접 청취)' : '발성 · 발음 (STT 참고 진단)'}</span>
               </div>
-              <div class="text-emerald-300 leading-relaxed"><span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 font-black mr-1">좋은 점</span>${af.vocalPronGood || "전반적인 발성 에너지가 안정적입니다."}</div>
-              <div class="text-rose-300 leading-relaxed"><span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400/30 text-rose-200 font-black mr-1">아쉬운 점</span>${af.vocalPronBad || "특별히 뭉개진 발음 없이 양호합니다."}</div>
+              <div class="text-emerald-300 leading-relaxed"><span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 font-black mr-1">좋은 점</span>${escapeSafeFeedbackHtml(af.vocalPronGood || "전반적인 발성 에너지가 안정적입니다.")}</div>
+              <div class="text-rose-300 leading-relaxed"><span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400/30 text-rose-200 font-black mr-1">아쉬운 점</span>${escapeSafeFeedbackHtml(af.vocalPronBad || "특별히 뭉개진 발음 없이 양호합니다.")}</div>
             </div>
             <div class="p-2.5 rounded-lg bg-slate-950/90 border border-white/10 space-y-1.5">
               <div>
                 <span class="inline-block px-2 py-0.5 rounded bg-amber-500/25 border border-amber-400/40 text-amber-200 font-black">유창성 · 호흡 흐름</span>
               </div>
-              <div class="text-emerald-300 leading-relaxed"><span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 font-black mr-1">좋은 점</span>${af.fluencyGood || "문장 이어 말하기 속도가 자연스럽습니다."}</div>
-              <div class="text-rose-300 leading-relaxed"><span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400/30 text-rose-200 font-black mr-1">아쉬운 점</span>${af.fluencyBad || "불필요한 끊김 없이 매끄럽습니다."}</div>
+              <div class="text-emerald-300 leading-relaxed"><span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 font-black mr-1">좋은 점</span>${escapeSafeFeedbackHtml(af.fluencyGood || "문장 이어 말하기 속도가 자연스럽습니다.")}</div>
+              <div class="text-rose-300 leading-relaxed"><span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400/30 text-rose-200 font-black mr-1">아쉬운 점</span>${escapeSafeFeedbackHtml(af.fluencyBad || "불필요한 끊김 없이 매끄럽습니다.")}</div>
             </div>
             <div class="p-2.5 rounded-lg bg-slate-950/90 border border-white/10 space-y-1.5">
               <div>
                 <span class="inline-block px-2 py-0.5 rounded bg-purple-500/25 border border-purple-400/40 text-purple-200 font-black">어휘 다양성 · 표현력</span>
               </div>
-              <div class="text-emerald-300 leading-relaxed"><span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 font-black mr-1">좋은 점</span>${af.vocabGood || "주제에 맞는 핵심 어휘를 사용했습니다."}</div>
-              <div class="text-rose-300 leading-relaxed"><span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400/30 text-rose-200 font-black mr-1">아쉬운 점</span>${af.vocabBad || "어휘 반복 없이 적절히 구사했습니다."}</div>
+              <div class="text-emerald-300 leading-relaxed"><span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 font-black mr-1">좋은 점</span>${escapeSafeFeedbackHtml(af.vocabGood || "주제에 맞는 핵심 어휘를 사용했습니다.")}</div>
+              <div class="text-rose-300 leading-relaxed"><span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400/30 text-rose-200 font-black mr-1">아쉬운 점</span>${escapeSafeFeedbackHtml(af.vocabBad || "어휘 반복 없이 적절히 구사했습니다.")}</div>
             </div>
           </div>
-          ${diag.isAudioNative && diag.pronunciationFeedback ? `<div class="p-2.5 rounded-lg bg-emerald-950/35 border border-emerald-400/35 text-emerald-100 text-[11px] leading-relaxed"><span class="px-1.5 py-0.5 rounded bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 font-black mr-1.5"><i class="fa-solid fa-waveform-lines mr-1"></i>실제 원음 발음·억양 정밀 코칭</span>${diag.pronunciationFeedback}</div>` : ''}
-          ${af.taskComment ? `<div class="p-2 rounded-lg bg-indigo-950/40 border border-indigo-500/30 text-indigo-200 text-[11px]"><span class="px-1.5 py-0.5 rounded bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 font-black mr-1.5">AI 파트 과업 총평</span>${af.taskComment}</div>` : ''}
+          ${nativePronPanelHtml}
+          ${af.taskComment ? `<div class="p-2 rounded-lg bg-indigo-950/40 border border-indigo-500/30 text-indigo-200 text-[11px]"><span class="px-1.5 py-0.5 rounded bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 font-black mr-1.5">AI 파트 과업 총평</span>${escapeSafeFeedbackHtml(af.taskComment)}</div>` : ''}
         </div>
       ` : '';
 
@@ -13868,17 +13842,125 @@ Constraints for aiScores:
         modelCardsHtml = `<div class="grid ${gridCols} gap-2 mt-2">${verAHtml}${verBHtml}</div>`;
       }
 
-      listEl.innerHTML = itemsHtml + sttSuspectHtml + aiMultiAreaHtml + modelCardsHtml;
+      listEl.innerHTML = audioTranscriptDiffHtml + itemsHtml + sttSuspectHtml + aiMultiAreaHtml + modelCardsHtml;
     }
 
     let manualRescoreCooldown = 0;
     let manualRescoreCooldownTimer = null;
+    let isManualRescoreRunning = false;
+    let manualRescoreProgressTimer = null;
+    let manualRescoreCurrentPct = 0;
+
+    function shouldUseAudioForRescore(rec) {
+      if (!rec || !rec.audioBlob || rec.audioBlob.size <= 0) return false;
+      if (typeof rec.audioAnalyzeOverride === 'boolean') return rec.audioAnalyzeOverride;
+      return !rec.manualEditedSinceRecord;
+    }
+
+    function syncAiRescoreAudioOptionUI() {
+      const toggleEl = document.getElementById('aiRescoreUseAudioToggle');
+      const labelEl = document.getElementById('aiRescoreAudioOptionLabel');
+      const wrapEl = document.getElementById('aiRescoreAudioOptionWrap');
+      if (!toggleEl || !labelEl || !wrapEl) return;
+
+      const rec = getQuestionResponseRecord(currentPart, currentQuestionIndex);
+      const hasAudio = Boolean(rec && rec.audioBlob && rec.audioBlob.size > 0);
+      const useAudio = shouldUseAudioForRescore(rec);
+
+      toggleEl.disabled = !hasAudio || isManualRescoreRunning;
+      toggleEl.checked = useAudio;
+
+      if (!hasAudio) {
+        labelEl.innerText = "녹음 파일 없음 (텍스트 채점)";
+        wrapEl.className = "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900/60 border border-slate-800 text-[11px] text-slate-500 cursor-not-allowed select-none transition";
+      } else if (useAudio) {
+        labelEl.innerText = "내 목소리 원음 발음 분석";
+        wrapEl.className = "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-950/40 border border-emerald-500/45 text-[11px] text-emerald-200 cursor-pointer select-none transition hover:border-emerald-400";
+      } else {
+        labelEl.innerText = rec.manualEditedSinceRecord
+          ? "원음 분석 꺼짐 (수정한 글자 채점)"
+          : "원음 분석 꺼짐 (텍스트만 채점)";
+        wrapEl.className = "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-amber-500/35 text-[11px] text-amber-200 cursor-pointer select-none transition hover:border-emerald-400/60";
+      }
+    }
+
+    function onToggleAiRescoreAudioOption(checked) {
+      const rec = getQuestionResponseRecord(currentPart, currentQuestionIndex);
+      if (!rec || !rec.audioBlob || rec.audioBlob.size <= 0) {
+        syncAiRescoreAudioOptionUI();
+        return;
+      }
+      rec.audioAnalyzeOverride = Boolean(checked);
+      syncAiRescoreAudioOptionUI();
+    }
+
+    function applyAiHeardTranscriptToScript() {
+      const rec = getQuestionResponseRecord(currentPart, currentQuestionIndex);
+      const heard = String(rec && rec.aiGrammarResult && rec.aiGrammarResult.transcript || "").trim();
+      if (!heard) return;
+
+      rec.transcript = heard;
+      rec.rawRecordedTranscript = heard;
+      rec.manualEditedSinceRecord = false;
+      rec.audioAnalyzeOverride = null;
+      rec.aiGrammarCacheText = heard;
+
+      const manualInput = document.getElementById('manualTranscriptInput');
+      if (manualInput) manualInput.value = heard;
+      if (currentPart === 3) {
+        part3UserTranscripts[currentQuestionIndex] = heard;
+      }
+      const liveDisplay = document.getElementById('liveTranscriptDisplay');
+      const liveWordsEl = document.getElementById('liveLiveWords');
+      if (liveDisplay) liveDisplay.innerHTML = `<span class="text-white">${escapeHtmlAttr(heard)}</span>`;
+      if (liveWordsEl) liveWordsEl.innerText = countWords(heard);
+
+      syncAiRescoreAudioOptionUI();
+      evaluateTranscriptAndScore(true);
+      showToast("AI가 실제 원음에서 들은 문장을 스크립트에 반영했습니다!");
+    }
+
+    function setManualRescoreProgress(percent, label) {
+      const safePct = Math.max(0, Math.min(100, Math.round(percent)));
+      manualRescoreCurrentPct = safePct;
+      const fills = document.querySelectorAll('.btn-ai-rescore-fill');
+      const txts = document.querySelectorAll('.btn-ai-rescore-text');
+      fills.forEach(f => { f.style.width = `${safePct}%`; });
+      if (typeof label === 'string') {
+        txts.forEach(t => { t.innerText = label; });
+      }
+    }
+
+    function stopManualRescoreSmoothCrawl() {
+      if (manualRescoreProgressTimer) {
+        clearInterval(manualRescoreProgressTimer);
+        manualRescoreProgressTimer = null;
+      }
+    }
+
+    function startManualRescoreSmoothCrawl(startPct, maxPct, baseLabel) {
+      stopManualRescoreSmoothCrawl();
+      setManualRescoreProgress(startPct, `${baseLabel} ${Math.round(startPct)}%`);
+      manualRescoreProgressTimer = setInterval(() => {
+        if (!isManualRescoreRunning) {
+          stopManualRescoreSmoothCrawl();
+          return;
+        }
+        const remaining = maxPct - manualRescoreCurrentPct;
+        if (remaining <= 0.5) return;
+        const step = remaining > 25 ? 4 : (remaining > 10 ? 2 : 1);
+        const nextPct = Math.min(maxPct, manualRescoreCurrentPct + step);
+        setManualRescoreProgress(nextPct, `${baseLabel} ${Math.round(nextPct)}%`);
+      }, 420);
+    }
 
     function startManualRescoreCooldown(sec = 8) {
       manualRescoreCooldown = sec;
       const btns = document.querySelectorAll('.btn-ai-rescore');
       const txts = document.querySelectorAll('.btn-ai-rescore-text');
+      const fills = document.querySelectorAll('.btn-ai-rescore-fill');
 
+      fills.forEach(f => { f.style.width = '0%'; });
       btns.forEach(b => { b.disabled = true; });
       txts.forEach(t => { t.innerText = `구글 ai 전용 재채점 실행 (${manualRescoreCooldown}초)`; });
 
@@ -13898,37 +13980,153 @@ Constraints for aiScores:
     }
 
     async function runManualAnalysis() {
+      if (isManualRescoreRunning) {
+        showToast("Google AI 재채점이 이미 진행 중입니다...");
+        return;
+      }
       if (manualRescoreCooldown > 0) {
         showToast(`재채점 쿨타임 중입니다. (${manualRescoreCooldown}초 후 가능)`);
         return;
       }
-      startManualRescoreCooldown(8);
 
-      const txt = document.getElementById('manualTranscriptInput').value.trim();
-      saveCurrentQuestionTranscript(txt);
+      const targetPart = currentPart;
+      const targetIdx = currentQuestionIndex;
+      const rec = getQuestionResponseRecord(targetPart, targetIdx);
+      const manualInput = document.getElementById('manualTranscriptInput');
+      const txt = manualInput ? manualInput.value.trim() : "";
+      const useAudioMode = shouldUseAudioForRescore(rec);
 
+      if (String(rec.transcript || "").trim() !== txt) {
+        rec.transcript = txt;
+        if (txt.length > 0) rec.hasResult = true;
+        if (targetPart === 3) part3UserTranscripts[targetIdx] = txt;
+      }
+
+      isManualRescoreRunning = true;
+      const btns = document.querySelectorAll('.btn-ai-rescore');
+      btns.forEach(b => { b.disabled = true; });
+      syncAiRescoreAudioOptionUI();
+
+      let usedAiApi = false;
       const hasHarper = Boolean(window.EnglishGrammar && typeof window.EnglishGrammar.checkGrammarErrors === 'function');
       const localEngineLabel = hasHarper ? "Harper v10.1" : "내장 문법 엔진";
 
-      // harper_js_v10_1.js의 비동기 Harper WASM 하이브리드 검사기(checkGrammarErrorsWithHarper)까지 실행하여 정밀 반영
-      if (window.EnglishGrammar && typeof window.EnglishGrammar.checkGrammarErrorsWithHarper === 'function' && txt.length >= 2) {
-        try {
-          await window.EnglishGrammar.checkGrammarErrorsWithHarper(txt, { mode: 'toeic_speaking' });
-        } catch (e) {}
-      }
+      try {
+        setManualRescoreProgress(12, "문법 엔진 1차 검사 중... 12%");
 
-      evaluateTranscriptAndScore(true);
-      if (getActiveApiKey() && txt.length >= 4) {
-        showToast(`Google AI + ${localEngineLabel}가 문법 오류와 문맥 정확도를 정밀 첨삭 중입니다...`);
-        const aiOutcome = await requestAiGrammarCorrectionIfVerified(txt, true);
-        evaluateTranscriptAndScore(true);
-        if (aiOutcome && aiOutcome.ok) {
-          showToast(`[${aiOutcome.model}] AI + ${localEngineLabel} 문법 첨삭 및 점수 반영이 완료되었습니다!`);
-        } else {
-          showToast(`AI 채점 실패 (${aiOutcome?.error || "연결 오류"}) — ${localEngineLabel} 검사 결과만 반영되었습니다.`);
+        // harper_js_v10_1.js의 비동기 Harper WASM 하이브리드 검사기(checkGrammarErrorsWithHarper)까지 실행하여 정밀 반영
+        if (window.EnglishGrammar && typeof window.EnglishGrammar.checkGrammarErrorsWithHarper === 'function' && txt.length >= 2) {
+          try {
+            await window.EnglishGrammar.checkGrammarErrorsWithHarper(txt, { mode: 'toeic_speaking' });
+          } catch (e) {}
         }
-      } else {
-        showToast(`${localEngineLabel} 정밀 문법 검사 및 재채점 점수 반영이 완료되었습니다.`);
+
+        setManualRescoreProgress(25, "기본 점수 산출 중... 25%");
+        if (currentPart === targetPart && currentQuestionIndex === targetIdx) {
+          evaluateTranscriptAndScore(true);
+        }
+
+        if (getActiveApiKey() && (useAudioMode || txt.length >= 4)) {
+          usedAiApi = true;
+
+          if (useAudioMode && rec.audioBlob && rec.audioBlob.size > 0) {
+            startManualRescoreSmoothCrawl(34, 90, "AI 원음 발음 분석 중...");
+            showToast("녹음된 내 목소리 원음을 Google AI가 직접 듣고 발음·억양·문법을 정밀 분석 중입니다...");
+
+            let audioDiag = null;
+            let audioErr = null;
+            try {
+              audioDiag = await transcribeAndAnalyzeAudioWithGemini(rec.audioBlob, rec.audioMimeType, {
+                partNum: targetPart,
+                qIdx: targetIdx,
+                recordedSec: rec.durationSec || totalRecordingSeconds,
+                chromeTranscript: txt
+              });
+            } catch (err) {
+              console.warn("Manual audio-native grading error:", err);
+              audioErr = err;
+            }
+
+            if (audioDiag && audioDiag.transcript) {
+              let effectiveScriptText = txt;
+              if (!effectiveScriptText) {
+                effectiveScriptText = audioDiag.transcript;
+                rec.transcript = effectiveScriptText;
+                rec.rawRecordedTranscript = effectiveScriptText;
+                rec.manualEditedSinceRecord = false;
+                rec.hasResult = true;
+                if (targetPart === 3) part3UserTranscripts[targetIdx] = effectiveScriptText;
+                if (currentPart === targetPart && currentQuestionIndex === targetIdx) {
+                  if (manualInput) manualInput.value = effectiveScriptText;
+                  const liveDisplay = document.getElementById('liveTranscriptDisplay');
+                  const liveWordsEl = document.getElementById('liveLiveWords');
+                  if (liveDisplay) liveDisplay.innerHTML = `<span class="text-white">${escapeHtmlAttr(effectiveScriptText)}</span>`;
+                  if (liveWordsEl) liveWordsEl.innerText = countWords(effectiveScriptText);
+                }
+              }
+
+              rec.aiAudioFillerCount = audioDiag.fillerCount || 0;
+              rec.aiAudioMidPauseCount = audioDiag.midPauseCount || 0;
+              rec.aiGrammarCacheText = effectiveScriptText;
+              rec.aiGrammarResult = audioDiag;
+
+              stopManualRescoreSmoothCrawl();
+              setManualRescoreProgress(100, "원음 발음·채점 완료! 100%");
+              if (currentPart === targetPart && currentQuestionIndex === targetIdx) {
+                evaluateTranscriptAndScore(true);
+              }
+              const usedModel = audioDiag.usedModel || window.lastUsedGeminiModel || GEMINI_TEXT_MODEL_PRIORITY[0];
+              showToast(`[${usedModel}] 내 목소리 원음 발음·억양 및 정밀 채점이 완료되었습니다!`);
+            } else if (audioDiag && !audioDiag.transcript && txt.length < 4) {
+              stopManualRescoreSmoothCrawl();
+              setManualRescoreProgress(100, "발화 미감지 100%");
+              showToast("녹음된 오디오에서 영어 발화가 감지되지 않았습니다. 마이크 상태를 확인 후 다시 녹음해 주세요.");
+            } else if (txt.length >= 4) {
+              // 원음 전송 실패 시 기존 텍스트 AI 채점으로 안전 자동 전환
+              startManualRescoreSmoothCrawl(Math.max(55, manualRescoreCurrentPct), 92, "텍스트 AI 채점 전환 중...");
+              const aiOutcome = await requestAiGrammarCorrectionIfVerified(txt, true);
+              stopManualRescoreSmoothCrawl();
+              setManualRescoreProgress(100, aiOutcome && aiOutcome.ok ? "텍스트 채점 완료! 100%" : "검사 완료 100%");
+              if (currentPart === targetPart && currentQuestionIndex === targetIdx) {
+                evaluateTranscriptAndScore(true);
+              }
+              if (aiOutcome && aiOutcome.ok) {
+                showToast(`[${aiOutcome.model}] 원음 전송에 실패해 텍스트 기준 Google AI 재채점으로 완료했습니다.`);
+              } else {
+                const errMsg = audioErr ? formatShortGeminiError(audioErr) : (aiOutcome?.error || "연결 오류");
+                showToast(`AI 채점 실패 (${errMsg}) — ${localEngineLabel} 검사 결과만 반영되었습니다.`);
+              }
+            } else {
+              stopManualRescoreSmoothCrawl();
+              setManualRescoreProgress(100, "분석 실패");
+              showToast(`AI 원음 분석 실패 (${audioErr ? formatShortGeminiError(audioErr) : "연결 오류"}) — 잠시 후 다시 시도해 주세요.`);
+            }
+          } else {
+            startManualRescoreSmoothCrawl(36, 90, "Google AI 정밀 채점 중...");
+            showToast(`Google AI + ${localEngineLabel}가 문법 오류와 문맥 정확도를 정밀 첨삭 중입니다...`);
+            const aiOutcome = await requestAiGrammarCorrectionIfVerified(txt, true);
+            stopManualRescoreSmoothCrawl();
+            setManualRescoreProgress(100, aiOutcome && aiOutcome.ok ? "채점 완료! 100%" : "검사 완료 100%");
+            if (currentPart === targetPart && currentQuestionIndex === targetIdx) {
+              evaluateTranscriptAndScore(true);
+            }
+            if (aiOutcome && aiOutcome.ok) {
+              showToast(`[${aiOutcome.model}] AI + ${localEngineLabel} 문법 첨삭 및 점수 반영이 완료되었습니다!`);
+            } else {
+              showToast(`AI 채점 실패 (${aiOutcome?.error || "연결 오류"}) — ${localEngineLabel} 검사 결과만 반영되었습니다.`);
+            }
+          }
+        } else {
+          setManualRescoreProgress(100, "기본 검사 완료! 100%");
+          showToast(`${localEngineLabel} 정밀 문법 검사 및 재채점 점수 반영이 완료되었습니다.`);
+        }
+
+        await new Promise(resolve => setTimeout(resolve, 650));
+      } finally {
+        stopManualRescoreSmoothCrawl();
+        isManualRescoreRunning = false;
+        syncAiRescoreAudioOptionUI();
+        startManualRescoreCooldown(usedAiApi ? 8 : 3);
       }
     }
 
@@ -14554,6 +14752,7 @@ Constraints for aiScores:
 
       const gList = document.getElementById('grammarCorrectionList');
       if (gList) gList.innerHTML = "";
+      if (typeof syncAiRescoreAudioOptionUI === 'function') syncAiRescoreAudioOptionUI();
       const gSummary = document.getElementById('grammarStatusSummary');
       if (gSummary) gSummary.innerText = "답변 녹음 완료 또는 [구글 ai 전용 재채점 실행]을 누르면 문법상 틀린 위치와 올바른 교정 문장을 진단해 드립니다.";
       const gBadge = document.getElementById('grammarPenaltyBadge');
@@ -15658,10 +15857,8 @@ Return ONLY valid JSON:
       }
       stopTTS();
       const btn = document.getElementById('btnBatchGenerate');
-      const icon = document.getElementById('batchGenerateIcon');
       const text = document.getElementById('batchGenerateText');
 
-      if (icon) icon.className = "fa-solid fa-circle-notch fa-spin text-amber-200";
       if (text) text.innerText = "AI 3.8 생성 중...";
       if (btn) btn.disabled = true;
 
@@ -15890,25 +16087,27 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
     function initSpeechRecognition() {
       resetCalibrationMetrics();
 
-      // Safari / iOS / iPadOS: 마이크 독점 충돌을 막기 위해 브라우저 내장 STT 대신 녹음 완료 후 Gemini API 전사만 사용
-      if (isSafariOrIOSWebKit()) {
+      // 모바일(삼성 인터넷·모바일 크롬·Safari/iOS·인앱 브라우저) 및 STT 미지원 브라우저:
+      // 안드로이드·iOS 마이크 독점 충돌을 막기 위해 브라우저 내장 STT 대신 녹음 완료 즉시 Gemini AI 원음 전사·채점 사용
+      if (shouldUseAiAudioSttMode()) {
+        const envLabel = getAiAudioSttEnvLabel() || "모바일";
         const badge = document.getElementById('sttStatusBadge');
         const displayEl = document.getElementById('liveTranscriptDisplay');
         if (getActiveApiKey()) {
           if (badge) {
-            badge.innerText = "Safari AI 전사 대기";
+            badge.innerText = `${envLabel} AI 전사 대기`;
             badge.className = "px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 text-[11px] font-semibold";
           }
           if (displayEl) {
-            displayEl.innerHTML = `<span class="text-indigo-200/90 italic">녹음 중입니다. 답변 완료를 누르면 Google AI가 발화 텍스트를 자동으로 변환해 드립니다.</span>`;
+            displayEl.innerHTML = `<span class="text-indigo-200/90 italic">녹음 중입니다. 답변 완료를 누르면 Google AI가 내 목소리 원음을 자동으로 텍스트 변환 + 발음·문법 채점해 드립니다.</span>`;
           }
         } else {
           if (badge) {
-            badge.innerText = "API 키 필요 (Safari)";
+            badge.innerText = `API 키 필요 (${envLabel})`;
             badge.className = "px-2 py-0.5 rounded bg-amber-500/20 text-amber-200 text-[11px] font-semibold";
           }
           if (displayEl) {
-            displayEl.innerHTML = `<span class="text-amber-200/90 italic">Safari 환경에서는 API 키를 사용해야 실시간 발화 텍스트 기능을 사용할 수 있습니다.</span>`;
+            displayEl.innerHTML = `<span class="text-amber-200/90 italic">${envLabel} 환경에서는 무료 API 키를 등록해야 녹음 후 발화 텍스트 자동 변환 기능을 사용할 수 있습니다.</span>`;
           }
         }
         return;
@@ -15926,6 +16125,12 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
       recognition.interimResults = true;
       recognition.lang = 'en-US';
 
+      // 안드로이드·태블릿 크롬에서 onend 자동 재시작 시 앞 문장이 덮어씌워져 증발하는 현상 방지용 누적 버퍼
+      let sttCommittedTranscript = "";
+      let sessionFinalStr = "";
+      let sessionInterimStr = "";
+      let sttZeroWordErrorCount = 0;
+
       recognition.onstart = () => {
         isSttActive = true;
         const badge = document.getElementById('sttStatusBadge');
@@ -15937,26 +16142,28 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
 
       recognition.onresult = (event) => {
         const nowMs = Date.now();
-        let finalStr = "";
-        let interimStr = "";
+        sessionFinalStr = "";
+        sessionInterimStr = "";
 
         for (let i = 0; i < event.results.length; ++i) {
           const res = event.results[i];
           if (res.isFinal) {
-            finalStr += res[0].transcript + " ";
+            sessionFinalStr += res[0].transcript + " ";
             if (typeof res[0].confidence === 'number' && res[0].confidence > 0) {
               calibrationConfidenceSamples.push(res[0].confidence);
             }
           } else {
-            interimStr += res[0].transcript;
+            sessionInterimStr += res[0].transcript;
           }
         }
 
-        const currentCombined = (finalStr + interimStr).trim();
+        const allFinalStr = (sttCommittedTranscript ? sttCommittedTranscript + " " : "") + sessionFinalStr;
+        const currentCombined = (allFinalStr + sessionInterimStr).replace(/\s+/g, " ").trim();
         const prevWords = countWords(liveTranscript);
         const currentWords = countWords(currentCombined);
 
         if (currentWords > prevWords) {
+          sttZeroWordErrorCount = 0;
           if (calibrationSpeechStartMs === null) {
             calibrationSpeechStartMs = nowMs;
           } else if (calibrationLastSpeechMs !== null) {
@@ -15969,10 +16176,10 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
           calibrationLastSpeechMs = nowMs;
         }
 
-        liveTranscript = finalStr + interimStr;
+        liveTranscript = currentCombined;
         const displayEl = document.getElementById('liveTranscriptDisplay');
         if (displayEl) {
-          displayEl.innerHTML = `<span class="text-white">${escapeHtmlAttr(finalStr)}</span><span class="text-brand-300 italic">${escapeHtmlAttr(interimStr)}</span>`;
+          displayEl.innerHTML = `<span class="text-white">${escapeHtmlAttr(allFinalStr)}</span><span class="text-brand-300 italic">${escapeHtmlAttr(sessionInterimStr)}</span>`;
           displayEl.scrollTop = displayEl.scrollHeight;
         }
 
@@ -15982,11 +16189,37 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
 
       recognition.onerror = (e) => {
         console.warn("STT Error:", e.error);
+        const errCode = e ? e.error : "";
+        const isHardSttBlock = (errCode === 'service-not-allowed' || errCode === 'not-allowed' || errCode === 'audio-capture');
+        const isSoftRetryFail = (errCode === 'aborted' || errCode === 'network');
+        if (isSoftRetryFail && !liveTranscript.trim()) {
+          sttZeroWordErrorCount++;
+        }
+        if (isHardSttBlock || sttZeroWordErrorCount >= 2) {
+          isSttActive = false;
+          const badge = document.getElementById('sttStatusBadge');
+          if (badge) {
+            badge.innerText = getActiveApiKey() ? "녹음 중 (완료 시 AI 자동 복구)" : "브라우저 STT 오류";
+            badge.className = "px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200 text-[11px] font-semibold";
+          }
+        }
       };
 
       recognition.onend = () => {
+        const chunkToCommit = (sessionFinalStr || sessionInterimStr).trim();
+        if (chunkToCommit) {
+          sttCommittedTranscript = (sttCommittedTranscript ? sttCommittedTranscript + " " : "") + chunkToCommit;
+          liveTranscript = sttCommittedTranscript.replace(/\s+/g, " ").trim();
+        }
+        sessionFinalStr = "";
+        sessionInterimStr = "";
+
         if (engineState === 'recording' && isSttActive) {
-          try { recognition.start(); } catch (err) {}
+          setTimeout(() => {
+            if (engineState === 'recording' && isSttActive && recognition) {
+              try { recognition.start(); } catch (err) {}
+            }
+          }, 120);
         }
       };
 
@@ -17004,7 +17237,7 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
         if (typeof ais.grammar === 'number') finalScore5Grammar = Math.max(0, Math.min(maxGrammarPts, Math.round(ais.grammar)));
         if (typeof ais.task === 'number') finalScore6Task = Math.max(0, Math.min(maxTaskPts, Math.round(ais.task)));
         if (rec.aiGrammarResult.areaFeedback && rec.aiGrammarResult.areaFeedback.taskComment) {
-          taskFeedbackHtmlList.unshift(`<span class="px-1.5 py-0.5 rounded bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 font-black mr-1">[구글 AI 과업·맥락 정밀 분석]</span> ${rec.aiGrammarResult.areaFeedback.taskComment}`);
+          taskFeedbackHtmlList.unshift(`<span class="px-1.5 py-0.5 rounded bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 font-black mr-1">[구글 AI 과업·맥락 정밀 분석]</span> ${escapeSafeFeedbackHtml(rec.aiGrammarResult.areaFeedback.taskComment)}`);
         }
       }
 
