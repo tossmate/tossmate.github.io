@@ -7847,16 +7847,256 @@ Constraints for aiScores:
     ];
 
     // Safely extract and parse JSON from Gemini response text
+    function repairMalformedGeminiJson(jsonStr) {
+      const s = String(jsonStr || "").replace(/^\uFEFF/, "").trim();
+      const n = s.length;
+      const out = [];
+      const stack = [];
+      let inStr = false;
+      let isKey = false;
+      let expecting = 'value'; // 'key_or_end' | 'colon' | 'value' | 'value_or_end' | 'comma_or_end'
+
+      const isWs = (ch) => ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r';
+      const skipWs = (idx) => {
+        while (idx < n && isWs(s[idx])) idx++;
+        return idx;
+      };
+      const isStartOfJsonProperty = (quoteIdx) => {
+        if (quoteIdx >= n || s[quoteIdx] !== '"') return false;
+        let k = quoteIdx + 1;
+        const limit = Math.min(n, quoteIdx + 120);
+        while (k < limit) {
+          const ch = s[k];
+          if (ch === '\\') { k += 2; continue; }
+          if (ch === '\n' || ch === '\r') return false;
+          if (ch === '"') {
+            const after = skipWs(k + 1);
+            return after < n && s[after] === ':';
+          }
+          k++;
+        }
+        return false;
+      };
+      const stripTrailingComma = () => {
+        let end = out.length - 1;
+        while (end >= 0 && isWs(out[end])) end--;
+        if (end >= 0 && out[end] === ',') {
+          out.splice(end, 1);
+        }
+      };
+
+      let i = 0;
+      while (i < n) {
+        const c = s[i];
+
+        if (inStr) {
+          if (c === '\\') {
+            const next = i + 1 < n ? s[i + 1] : '';
+            if ('"\\/bfnrt'.includes(next)) {
+              out.push('\\', next);
+              i += 2;
+              continue;
+            }
+            if (next === 'u' && i + 5 < n && /^[0-9a-fA-F]{4}$/.test(s.slice(i + 2, i + 6))) {
+              out.push(s.slice(i, i + 6));
+              i += 6;
+              continue;
+            }
+            // LLM이 자주 틀리는 \' 이스케이프는 순수 ' 로 교정, 그 외 잘못된 역슬래시는 \\로 안전 이스케이프
+            if (next === "'") {
+              out.push("'");
+              i += 2;
+              continue;
+            }
+            out.push('\\\\');
+            if (next) {
+              out.push(next);
+              i += 2;
+            } else {
+              i++;
+            }
+            continue;
+          }
+
+          if (c === '\n') { out.push('\\n'); i++; continue; }
+          if (c === '\r') {
+            if (i + 1 < n && s[i + 1] === '\n') { i++; continue; }
+            out.push('\\n'); i++; continue;
+          }
+          if (c === '\t') { out.push('\\t'); i++; continue; }
+          if (c.charCodeAt(0) < 0x20) { out.push(' '); i++; continue; }
+
+          if (c === '"') {
+            const k = skipWs(i + 1);
+            const nextCh = k < n ? s[k] : '';
+            const container = stack.length > 0 ? stack[stack.length - 1] : '';
+            let isRealClose = false;
+
+            if (isKey) {
+              if (nextCh === ':') {
+                isRealClose = true;
+              } else if (nextCh === '"' || nextCh === '{' || nextCh === '[' || (nextCh && /[-0-9tfn]/.test(nextCh))) {
+                // "key" "value" 처럼 키 뒤 콜론(:)이 누락된 오타 대응
+                const hasNewlineGap = s.slice(i + 1, k).includes('\n');
+                if (!hasNewlineGap) isRealClose = true;
+              }
+            } else {
+              if (k >= n || (container === '{' && nextCh === '}') || (container === '[' && nextCh === ']')) {
+                isRealClose = true;
+              } else if (nextCh === ',') {
+                const m = skipWs(k + 1);
+                const afterComma = m < n ? s[m] : '';
+                if (container === '{') {
+                  isRealClose = (afterComma === '}' || (afterComma === '"' && isStartOfJsonProperty(m)));
+                } else if (container === '[') {
+                  isRealClose = (afterComma === ']' || afterComma === '{' || afterComma === '[' || afterComma === '"' || (afterComma && /[-0-9tfn]/.test(afterComma)));
+                } else {
+                  isRealClose = true;
+                }
+              } else if (nextCh === '"' && s.slice(i + 1, k).includes('\n')) {
+                // 줄바꿈 뒤 쉼표가 빠진 채 다음 속성/항목이 이어지는 오타 대응
+                if (container === '{') {
+                  isRealClose = isStartOfJsonProperty(k);
+                } else if (container === '[') {
+                  isRealClose = true;
+                }
+              }
+            }
+
+            if (isRealClose) {
+              out.push('"');
+              inStr = false;
+              expecting = isKey ? 'colon' : 'comma_or_end';
+            } else {
+              // 문자열 내부의 이스케이프 누락 큰따옴표(")를 안전하게 \" 로 자동 복구
+              out.push('\\"');
+            }
+            i++;
+            continue;
+          }
+
+          out.push(c);
+          i++;
+          continue;
+        }
+
+        // 문자열 외부 영역
+        if (isWs(c)) {
+          out.push(c);
+          i++;
+          continue;
+        }
+
+        const container = stack.length > 0 ? stack[stack.length - 1] : '';
+
+        if (c === '{') {
+          if (expecting === 'comma_or_end') out.push(',');
+          else if (expecting === 'colon') out.push(':');
+          out.push('{');
+          stack.push('{');
+          expecting = 'key_or_end';
+          i++;
+          continue;
+        }
+        if (c === '[') {
+          if (expecting === 'comma_or_end') out.push(',');
+          else if (expecting === 'colon') out.push(':');
+          out.push('[');
+          stack.push('[');
+          expecting = 'value_or_end';
+          i++;
+          continue;
+        }
+        if (c === '}' || c === ']') {
+          stripTrailingComma();
+          out.push(c);
+          if (stack.length > 0) stack.pop();
+          expecting = 'comma_or_end';
+          i++;
+          continue;
+        }
+        if (c === ':') {
+          out.push(':');
+          expecting = 'value';
+          i++;
+          continue;
+        }
+        if (c === ',') {
+          // 중복 쉼표(,,) 방지
+          stripTrailingComma();
+          out.push(',');
+          expecting = container === '{' ? 'key_or_end' : 'value_or_end';
+          i++;
+          continue;
+        }
+        if (c === '"') {
+          if (expecting === 'comma_or_end') {
+            out.push(',');
+            expecting = container === '{' ? 'key_or_end' : 'value_or_end';
+          } else if (expecting === 'colon') {
+            out.push(':');
+            expecting = 'value';
+          }
+          isKey = (container === '{' && expecting === 'key_or_end');
+          out.push('"');
+          inStr = true;
+          i++;
+          continue;
+        }
+
+        // 숫자 / true / false / null
+        if (expecting === 'comma_or_end') {
+          out.push(',');
+          expecting = container === '{' ? 'key_or_end' : 'value_or_end';
+        } else if (expecting === 'colon') {
+          out.push(':');
+          expecting = 'value';
+        }
+        const primMatch = s.slice(i).match(/^(?:true|false|null|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/);
+        if (primMatch) {
+          out.push(primMatch[0]);
+          expecting = 'comma_or_end';
+          i += primMatch[0].length;
+          continue;
+        }
+
+        out.push(c);
+        i++;
+      }
+
+      if (inStr) out.push('"');
+      stripTrailingComma();
+      while (stack.length > 0) {
+        const open = stack.pop();
+        out.push(open === '{' ? '}' : ']');
+      }
+      return out.join('');
+    }
+
     function safeParseGeminiJson(rawText) {
       if (!rawText) throw new Error("Empty AI response");
-      let cleaned = rawText.trim();
+      let cleaned = String(rawText).replace(/^\uFEFF/, "").trim();
       cleaned = cleaned.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/, "").trim();
       const firstBrace = cleaned.indexOf('{');
       const lastBrace = cleaned.lastIndexOf('}');
       if (firstBrace !== -1 && lastBrace !== -1) {
         cleaned = cleaned.substring(firstBrace, lastBrace + 1);
       }
-      return JSON.parse(cleaned);
+
+      // 1차: 정상 JSON이면 0ms 원본 그대로 즉시 파싱
+      try {
+        return JSON.parse(cleaned);
+      } catch (firstErr) {
+        // 2차: 전 모델 공통 자동 복구기 (내부 큰따옴표·잘못된 \'·줄바꿈·끝 쉼표·콜론/쉼표 누락 보정)
+        try {
+          const repaired = repairMalformedGeminiJson(cleaned);
+          const parsed = JSON.parse(repaired);
+          console.info("Gemini JSON auto-repaired cleanly after minor syntax typo:", firstErr.message);
+          return parsed;
+        } catch (secondErr) {
+          throw firstErr;
+        }
+      }
     }
 
     /* Multi-Model Gemini Text JSON Generator (1. gemini-3.8-flash -> 2. gemini-3.6-flash -> 3. gemini-3.5-flash-lite -> 4. gemini-4-hydrogen -> 5. gemini-helium -> 6. gemini-3-flash-preview -> 7. gemini-3.1-flash-lite) */
