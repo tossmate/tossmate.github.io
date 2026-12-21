@@ -288,11 +288,17 @@
       padding: 0 !important;
       border-radius: 0 !important;
     }
+    .hl-off-red .p1-wave-stress-pin {
+      opacity: 0.12 !important;
+    }
     .hl-off-yellow .cp-en-sentence [class*="text-amber-"],
     .hl-off-yellow .p1-chunk-sentence [class*="text-amber-"] {
       color: #ffffff !important;
       font-weight: 500 !important;
       background-color: transparent !important;
+    }
+    .hl-off-yellow .p1-wave-tone-pin {
+      opacity: 0.12 !important;
     }
     .hl-off-cyan .cp-en-sentence [class*="text-cyan-"],
     .hl-off-cyan .cp-en-sentence [class*="text-sky-"],
@@ -300,6 +306,9 @@
       color: #ffffff !important;
       font-weight: 500 !important;
       background-color: transparent !important;
+    }
+    .hl-off-cyan .p1-wave-pause-sep {
+      opacity: 0.12 !important;
     }
     .hl-off-purple .cp-en-sentence [class*="text-purple-"],
     .hl-off-purple .p1-chunk-sentence [class*="text-purple-"] {
@@ -395,6 +404,32 @@
       padding: 2px 4px;
       -webkit-box-decoration-break: clone;
       box-decoration-break: clone;
+    }
+    .p1-wave-word {
+      display: inline-block;
+      position: relative;
+      padding-top: 32px;
+      margin-right: 0.30em;
+      line-height: 1.3;
+      vertical-align: bottom;
+    }
+    .p1-wave-svg-wrap {
+      position: absolute;
+      top: 0;
+      left: -0.16em;
+      right: -0.16em;
+      height: 30px;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .p1-wave-slash {
+      display: inline-block;
+      vertical-align: bottom;
+      padding-top: 32px;
+      margin-right: 0.30em;
+      line-height: 1.3;
+      pointer-events: none;
+      user-select: none;
     }
     .reading-highlight:hover {
       background-color: rgba(255, 255, 255, 0.16);
@@ -841,16 +876,16 @@
 
             <!-- Color Legend (체크 해제 시 해당 색 강조 숨김) -->
             <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
-              <label class="hl-toggle-pill px-2 py-0.5 rounded bg-red-500/20 border border-red-400/40 text-red-300 font-black"><input type="checkbox" checked data-hl-part="p1" data-hl-color="red" class="accent-red-400" onchange="toggleCopyPasteColorFilter('p1','red',this)"><span>빨간 굵은글씨: 강세(세게 또박또박)</span></label>
-              <label class="hl-toggle-pill px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 font-bold"><input type="checkbox" checked data-hl-part="p1" data-hl-color="cyan" class="accent-cyan-400" onchange="toggleCopyPasteColorFilter('p1','cyan',this)"><span>하늘색 /: 짧은 호흡 끊어읽기</span></label>
-              <label class="hl-toggle-pill px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/35 text-amber-300 font-bold"><input type="checkbox" checked data-hl-part="p1" data-hl-color="yellow" class="accent-amber-400" onchange="toggleCopyPasteColorFilter('p1','yellow',this)"><span>노란색 ↗ / ↘: 나열 올림·내림 억양</span></label>
+              <label class="hl-toggle-pill px-2 py-0.5 rounded bg-red-500/20 border border-red-400/40 text-red-300 font-black"><input type="checkbox" checked data-hl-part="p1" data-hl-color="red" class="accent-red-400" onchange="toggleCopyPasteColorFilter('p1','red',this)"><span>빨간 봉우리: 강세(높고 세게)</span></label>
+              <label class="hl-toggle-pill px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 font-bold"><input type="checkbox" checked data-hl-part="p1" data-hl-color="cyan" class="accent-cyan-400" onchange="toggleCopyPasteColorFilter('p1','cyan',this)"><span>하늘색 /: 짧은 숨 끊어읽기</span></label>
+              <label class="hl-toggle-pill px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/35 text-amber-300 font-bold"><input type="checkbox" checked data-hl-part="p1" data-hl-color="yellow" class="accent-amber-400" onchange="toggleCopyPasteColorFilter('p1','yellow',this)"><span>노란색 ↗ / ↘: 올림·내림 억양 곡선</span></label>
             </div>
 
             <!-- 1. 4-Sentence Chunking & Stress Guide -->
             <div class="space-y-1.5">
               <div class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
-                <i class="fa-solid fa-sliders"></i>
-                <span>문장별 끊어읽기(/) · 강세 · 억양 실전 가이드 (4문장)</span>
+                <i class="fa-solid fa-wave-square"></i>
+                <span>문장별 억양 높낮이 파형 · 끊어읽기 · 강세 가이드 (4문장)</span>
               </div>
               <div id="p1ChunkingGuideList" class="space-y-2 text-xs">
                 <!-- Dynamically populated by renderPart1Guide() -->
@@ -2191,6 +2226,10 @@
     // Audio & STT State
     let audioContext = null;
     let analyser = null;
+    let activeMicSourceNode = null;
+    let activeSilentGainNode = null;
+    let hasPrewarmedMicPermission = false;
+    let isPrewarmingMic = false;
     let mediaRecorder = null;
     let audioStream = null;
     let recordedChunks = [];
@@ -3117,15 +3156,30 @@
       }
     ];
 
+    function cleanPart1ExamSentence(str) {
+      return String(str || "")
+        .replace(/[↗↘↑↓]/g, "")
+        .replace(/\[([^\]]{1,60})\]/g, "$1")
+        .replace(/\s+\/\s+/g, " ")
+        .replace(/\s+([,.;:!?])/g, "$1")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
     function renderPart1CurrentPassage() {
       const pBox = document.getElementById('part1ParagraphBox');
       if (!pBox) return;
       const qData = PART1_QUESTIONS_DATA[currentQuestionIndex] || PART1_QUESTIONS_DATA[0];
+      const s1 = cleanPart1ExamSentence(qData.sentence1);
+      const s2 = cleanPart1ExamSentence(qData.sentence2);
+      const s3 = cleanPart1ExamSentence(qData.sentence3);
+      const s4 = cleanPart1ExamSentence(qData.sentence4);
+      pBox.dataset.plainText = [s1, s2, s3, s4].filter(Boolean).join(" ");
       pBox.innerHTML = `
-        <span id="p1-s1" class="reading-highlight" onclick="speakSentence('p1-s1')">${escapeHtmlAttr(qData.sentence1)}</span>
-        <span id="p1-s2" class="reading-highlight" onclick="speakSentence('p1-s2')">${escapeHtmlAttr(qData.sentence2)}</span>
-        <span id="p1-s3" class="reading-highlight" onclick="speakSentence('p1-s3')">${escapeHtmlAttr(qData.sentence3)}</span>
-        <span id="p1-s4" class="reading-highlight" onclick="speakSentence('p1-s4')">${escapeHtmlAttr(qData.sentence4)}</span>
+        <span id="p1-s1" class="reading-highlight" data-tts="${escapeHtmlAttr(s1)}" onclick="speakSentence('p1-s1')">${escapeHtmlAttr(s1)}</span>
+        <span id="p1-s2" class="reading-highlight" data-tts="${escapeHtmlAttr(s2)}" onclick="speakSentence('p1-s2')">${escapeHtmlAttr(s2)}</span>
+        <span id="p1-s3" class="reading-highlight" data-tts="${escapeHtmlAttr(s3)}" onclick="speakSentence('p1-s3')">${escapeHtmlAttr(s3)}</span>
+        <span id="p1-s4" class="reading-highlight" data-tts="${escapeHtmlAttr(s4)}" onclick="speakSentence('p1-s4')">${escapeHtmlAttr(s4)}</span>
       `;
       // 화면이 뜨자마자 백그라운드에서 4문장 음성을 미리 생성(Preload)하여 클릭 시 0초 즉시 재생
       setTimeout(() => {
@@ -3906,10 +3960,119 @@ Return ONLY valid JSON:
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
+      // 반드시 HTML 태그(<span ...>, </span>, bg-red-500/20)를 넣기 전에 '/'를 먼저 치환해야 태그가 깨지지 않음
+      h = h.replace(/\s*\/\s*/g, " §§P1_SLASH§§ ");
       h = h.replace(/\[([^\]]{1,45})\]/g, `<span class="text-red-400 font-black bg-red-500/20 px-1 py-0.5 rounded">$1</span>`);
-      h = h.replace(/\s*\/\s*/g, ` <span class="text-cyan-300 font-black px-0.5">/</span> `);
       h = h.replace(/(↗|↘)/g, `<span class="text-amber-300 font-black text-sm">$1</span>`);
+      h = h.replace(/§§P1_SLASH§§/g, `<span class="text-cyan-300 font-black px-0.5">/</span>`);
       return h;
+    }
+
+    function buildPart1PitchWaveHtml(markedText, sentenceIdx = 0) {
+      if (!markedText) return "";
+      const lightFuncWordRe = /^(a|an|the|to|of|in|on|at|for|from|with|by|and|or|as|is|are|was|were|be|your|our|my|his|her|their|its|this|that|if|any|all|you|we|it|will|can|up|into|over)$/i;
+
+      const normalized = String(markedText)
+        .replace(/\s+(↗|↘)/g, "$1")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      const rawBreathChunks = normalized.split(/\s*\/\s*/).map(s => s.trim()).filter(Boolean);
+      if (rawBreathChunks.length === 0) return formatPart1ChunkHtml(markedText);
+
+      // 각 호흡 덩어리 안의 단어별 높낮이(Y: 0=위쪽 높음, 30=아래쪽 낮음) 계산 후 글자 위에 30px 선명한 연속 곡선으로 연결
+      const pitchToY = (p) => Number((26.5 - Math.max(0, Math.min(1, p)) * 23.0).toFixed(1));
+
+      const chunksHtml = rawBreathChunks.map((chunkStr, chunkIdx) => {
+        const isLastBreathChunk = (chunkIdx === rawBreathChunks.length - 1);
+        const taggedStr = chunkStr.replace(/\[([^\]]{1,60})\]/g, (_, inner) => {
+          return inner.trim().split(/\s+/).map(w => `§§ST§§${w}`).join(" ");
+        });
+        const rawWords = taggedStr.split(/\s+/).filter(Boolean);
+        const tokens = rawWords.map((rw, wIdx) => {
+          const isStress = rw.startsWith("§§ST§§");
+          const cleanRaw = isStress ? rw.slice(6) : rw;
+          const hasUp = cleanRaw.includes("↗");
+          const hasDown = cleanRaw.includes("↘");
+          const display = cleanRaw.replace(/[↗↘]/g, "").trim();
+          const bareWord = display.replace(/[^A-Za-z0-9'-]/g, "");
+          const isFuncWord = !isStress && lightFuncWordRe.test(bareWord);
+          const isVeryLastWord = isLastBreathChunk && (wIdx === rawWords.length - 1);
+
+          let pitch = 0.45;
+          if (isStress) pitch = 0.96;
+          else if (isFuncWord) pitch = 0.14;
+
+          let endPitch = null;
+          if (hasUp) {
+            pitch = isStress ? 0.80 : 0.46;
+            endPitch = 1.0;
+          } else if (hasDown) {
+            pitch = isStress ? 0.86 : 0.54;
+            endPitch = 0.0;
+          } else if (isVeryLastWord && /[.!]$/.test(display)) {
+            endPitch = 0.04;
+          } else if (isVeryLastWord && /\?$/.test(display)) {
+            const firstWordBare = (rawWords[0] || "").replace(/^§§ST§§/, "").replace(/[^A-Za-z]/g, "").toLowerCase();
+            const isWhQ = /^(what|when|where|who|whom|whose|which|why|how)$/.test(firstWordBare);
+            endPitch = isWhQ ? 0.08 : 0.94;
+          } else if (wIdx === rawWords.length - 1 && /,$/.test(display)) {
+            endPitch = 0.64;
+          }
+
+          return { display, isStress, isFuncWord, hasUp, hasDown, pitch, endPitch };
+        }).filter(t => t.display.length > 0);
+
+        if (tokens.length === 0) return "";
+
+        const wordsHtml = tokens.map((t, idx) => {
+          const prev = idx > 0 ? tokens[idx - 1] : null;
+          const next = idx < tokens.length - 1 ? tokens[idx + 1] : null;
+
+          const curY = pitchToY(t.pitch);
+          const prevRightY = prev ? pitchToY(typeof prev.endPitch === 'number' ? prev.endPitch : prev.pitch) : curY;
+          const leftY = prev ? Number(((prevRightY + curY) / 2).toFixed(1)) : curY;
+          const rightY = (typeof t.endPitch === 'number')
+            ? pitchToY(t.endPitch)
+            : (next ? Number(((curY + pitchToY(next.pitch)) / 2).toFixed(1)) : curY);
+
+          const xStart = idx === 0 ? 6 : 0;
+          const xEnd = idx === tokens.length - 1 ? 94 : 100;
+          const c1x = Math.round((xStart + 50) / 2);
+          const c2x = Math.round((50 + xEnd) / 2);
+          const pathD = `M ${xStart},${leftY} C ${c1x},${leftY} ${c1x},${curY} 50,${curY} C ${c2x},${curY} ${c2x},${rightY} ${xEnd},${rightY}`;
+
+          let strokeColor = "#60a5fa";
+          if (t.isStress) strokeColor = "#f87171";
+          else if (t.hasUp || t.hasDown) strokeColor = "#fbbf24";
+          else if (t.isFuncWord) strokeColor = "rgba(148,163,184,0.65)";
+
+          let pinHtml = "";
+          if (t.isStress) {
+            const topPct = ((curY / 30) * 100).toFixed(1);
+            pinHtml += `<span class="p1-wave-stress-pin absolute -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-red-400 border border-white/85 shadow-[0_0_8px_rgba(248,113,113,0.95)]" style="left:50%;top:${topPct}%;"></span>`;
+          }
+          if (t.hasUp || t.hasDown) {
+            const topPct = (((t.hasUp ? Math.max(4, rightY) : Math.min(26, rightY)) / 30) * 100).toFixed(1);
+            const arrow = t.hasUp ? "↗" : "↘";
+            pinHtml += `<span class="p1-wave-tone-pin absolute -translate-x-1/2 -translate-y-1/2 text-[11px] font-black text-amber-300 leading-none drop-shadow" style="left:90%;top:${topPct}%;">${arrow}</span>`;
+          }
+
+          let wordCls = "";
+          if (t.isStress) wordCls = "text-red-400 font-bold";
+          else if (t.hasUp || t.hasDown) wordCls = "text-amber-300 font-bold";
+
+          return `<span class="p1-wave-word"><span class="p1-wave-svg-wrap"><svg viewBox="0 0 100 30" preserveAspectRatio="none" class="w-full h-full block overflow-visible"><line x1="0" y1="16" x2="100" y2="16" stroke="rgba(148,163,184,0.18)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" /><path d="${pathD}" fill="none" stroke="${strokeColor}" stroke-width="2.6" stroke-linecap="round" vector-effect="non-scaling-stroke" /></svg>${pinHtml}</span><span class="${wordCls}">${escapeHtmlAttr(t.display)}</span></span>`;
+        }).join('');
+
+        const pauseSlash = !isLastBreathChunk
+          ? `<span class="p1-wave-pause-sep p1-wave-slash text-cyan-300 font-black text-sm">/</span>`
+          : "";
+
+        return wordsHtml + pauseSlash;
+      }).join('');
+
+      return chunksHtml;
     }
 
     function buildFallbackPart1Guide(qData) {
@@ -3999,7 +4162,7 @@ Return ONLY valid JSON:
               <span>문장 ${idx + 1} ${idx === 2 ? '· 나열 억양 핵심 구간' : ''}</span>
               <span class="text-[10px] text-slate-400"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
             </div>
-            <div class="p1-chunk-sentence text-xs sm:text-sm font-serif text-white leading-relaxed">${formatPart1ChunkHtml(marked)}</div>
+            <div class="p1-chunk-sentence text-xs sm:text-sm font-serif text-white leading-relaxed">${buildPart1PitchWaveHtml(marked, idx)}</div>
             ${item.tipKo ? `<div class="text-[11px] text-slate-300 leading-relaxed"><b class="text-amber-300">낭독 요령:</b> ${formatCoachingTipHtml(item.tipKo)}</div>` : ''}
           </div>
           `;
@@ -4198,7 +4361,12 @@ Return ONLY valid JSON:
       if (currentPart === 1) {
         const qData = PART1_QUESTIONS_DATA[currentQuestionIndex] || PART1_QUESTIONS_DATA[0];
         if (qData) {
-          textsToPreload.push(qData.sentence1, qData.sentence2, qData.sentence3, qData.sentence4);
+          textsToPreload.push(
+            cleanPart1ExamSentence(qData.sentence1),
+            cleanPart1ExamSentence(qData.sentence2),
+            cleanPart1ExamSentence(qData.sentence3),
+            cleanPart1ExamSentence(qData.sentence4)
+          );
         }
       } else if (currentPart === 3) {
         const scEl = document.getElementById("part3ScenarioText");
@@ -4226,7 +4394,8 @@ Return ONLY valid JSON:
     }
 
     function speakSentence(elementId, customText = null, onEndCallback = null) {
-      const textToSpeak = customText || (elementId ? document.getElementById(elementId)?.innerText : "");
+      const targetEl = elementId ? document.getElementById(elementId) : null;
+      const textToSpeak = customText || (targetEl ? (targetEl.dataset.tts || targetEl.innerText) : "");
       if (!textToSpeak) {
         if (onEndCallback) onEndCallback();
         return;
@@ -12678,9 +12847,52 @@ Return ONLY valid JSON:
       if (p3Help) p3Help.innerText = "시험 시작 시 상황 청취 후 질문이 공개됩니다";
     }
 
-    function toggleEngine() {
+    function ensureUnlockedRecordingAudioContext() {
+      const AudioCtxCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtxCtor) return null;
+      try {
+        if (!sharedBeepAudioCtx || sharedBeepAudioCtx.state === 'closed') {
+          sharedBeepAudioCtx = new AudioCtxCtor();
+        }
+        if (sharedBeepAudioCtx.state === 'suspended') {
+          sharedBeepAudioCtx.resume().catch(() => {});
+        }
+      } catch (e) {}
+      try {
+        if (!audioContext || audioContext.state === 'closed') {
+          audioContext = new AudioCtxCtor();
+        }
+        if (audioContext.state === 'suspended') {
+          audioContext.resume().catch(() => {});
+        }
+        return audioContext;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function prewarmMicPermissionOnce() {
+      if (hasPrewarmedMicPermission || isPrewarmingMic) return;
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') return;
+      isPrewarmingMic = true;
+      try {
+        const tempStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        hasPrewarmedMicPermission = true;
+        if (tempStream) {
+          tempStream.getTracks().forEach(track => { try { track.stop(); } catch (e) {} });
+        }
+      } catch (err) {
+        console.warn("Mic permission prewarm failed:", err);
+        showToast("마이크 권한이 허용되지 않았습니다. 브라우저 설정에서 마이크를 허용해야 녹음과 파형이 작동합니다.");
+      } finally {
+        isPrewarmingMic = false;
+      }
+    }
+
+    async function toggleEngine() {
       unlockSafariSharedAudio();
-      if (engineState === 'finalizing') {
+      ensureUnlockedRecordingAudioContext();
+      if (engineState === 'finalizing' || isPrewarmingMic) {
         return;
       }
       if (engineState === 'listening' || engineState === 'preparing') {
@@ -12690,6 +12902,10 @@ Return ONLY valid JSON:
       if (engineState === 'recording') {
         completeResponse();
       } else {
+        if (currentPart >= 3 && !hasPrewarmedMicPermission) {
+          await prewarmMicPermissionOnce();
+          if (engineState !== 'idle') return;
+        }
         if (currentPart === 3) {
           startPart3RealExamFlow();
         } else if (currentPart === 4) {
@@ -12940,8 +13156,9 @@ Return ONLY valid JSON:
       });
     }
 
-    function startResponsePhase() {
+    async function startResponsePhase() {
       stopTTS();
+      const myStartToken = ++responseSessionToken;
       engineState = 'recording';
       totalRecordingSeconds = 0;
       liveTranscript = "";
@@ -12966,8 +13183,14 @@ Return ONLY valid JSON:
       if (btnText) btnText.innerText = "답변 완료 (녹음 종료)";
       if (btn) btn.className = "w-full sm:w-auto px-7 py-4 rounded-2xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-extrabold text-base shadow-xl shadow-rose-600/30 transition transform active:scale-95 flex items-center justify-center space-x-2";
 
-      playBeep(920, 450);
-      initAudioRecording();
+      // 삐- 소리(280ms)와 동시에 마이크·녹음기를 먼저 완전히 열어 첫 음절 잘림과 타이머 손실 방지
+      playBeep(920, 280);
+      await initAudioRecording();
+      if (myStartToken !== responseSessionToken || engineState !== 'recording') {
+        stopAudioRecording();
+        return;
+      }
+
       initSpeechRecognition();
 
       clearInterval(timerInterval);
@@ -12982,9 +13205,9 @@ Return ONLY valid JSON:
       }, 1000);
     }
 
-    function flushSpeechRecognitionAndWait(tailMs = 350, maxWaitMs = 1100) {
+    function flushSpeechRecognitionAndWait(tailMs = 450, maxWaitMs = 1500) {
       return new Promise((resolve) => {
-        // 버튼 클릭 직후 마지막 음절까지 마이크·STT 버퍼에 들어오도록 짧은 여유(350ms) 확보
+        // 버튼 클릭·타이머 종료 직후 마지막 음절까지 마이크·STT 버퍼에 들어오도록 450ms 여유 확보
         setTimeout(() => {
           isSttActive = false;
           const badge = document.getElementById('sttStatusBadge');
@@ -13017,7 +13240,7 @@ Return ONLY valid JSON:
               try { prevOnEnd(); } catch (e) {}
             }
             // 마지막 onresult 반영 직후 깔끔하게 마무리
-            setTimeout(finish, 80);
+            setTimeout(finish, 120);
           };
 
           try {
@@ -13056,9 +13279,12 @@ Return ONLY valid JSON:
 
         if (shouldUseAiAudioSttMode()) {
           const envLabel = getAiAudioSttEnvLabel() || "모바일";
-          if (phaseLabel) phaseLabel.innerText = `${envLabel} 녹음 저장 중...`;
+          if (phaseLabel) phaseLabel.innerText = `${envLabel} 마지막 음절 저장 중...`;
           if (btnText) btnText.innerText = "녹음 정리 중...";
-          const audioResult = await stopAudioRecordingAndGetBlob(2000);
+          // 마지막 단어·끝음절 잘림 방지를 위해 450ms 꼬리 녹음 여유 확보 후 종료
+          await new Promise(resolve => setTimeout(resolve, 450));
+          if (myToken !== responseSessionToken) return;
+          const audioResult = await stopAudioRecordingAndGetBlob(2200);
           audioStoppedAlready = true;
           if (myToken !== responseSessionToken) return;
 
@@ -13104,7 +13330,7 @@ Return ONLY valid JSON:
           if (phaseLabel) phaseLabel.innerText = "마지막 발화 정리 중...";
           if (btnText) btnText.innerText = "발화 마무리 중...";
           // STT 버퍼에 남은 마지막 ~1초 음성이 텍스트로 완전히 출력될 때까지 대기
-          await flushSpeechRecognitionAndWait(350, 1100);
+          await flushSpeechRecognitionAndWait(450, 1500);
           if (myToken !== responseSessionToken) return;
 
           // 안전망: PC/모바일/태블릿 크롬에서 브라우저 STT가 먹통(0글자)으로 끝났을 때 녹음 원음으로 자동 복구
@@ -13288,15 +13514,46 @@ Return ONLY valid JSON:
       try {
         recordedChunks = [];
         audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        hasPrewarmedMicPermission = true;
 
-        audioContext = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioContext.state === 'suspended') {
-          try { await audioContext.resume(); } catch (e) {}
+        if (engineState !== 'recording') {
+          if (audioStream) {
+            audioStream.getTracks().forEach(track => { try { track.stop(); } catch (e) {} });
+            audioStream = null;
+          }
+          return false;
         }
-        analyser = audioContext.createAnalyser();
-        analyser.fftSize = 64;
-        const source = audioContext.createMediaStreamSource(audioStream);
-        source.connect(analyser);
+
+        // 파형 분석기 초기화 (실패하더라도 아래 MediaRecorder 녹음은 반드시 진행되도록 독립 예외 처리)
+        try {
+          const ctx = ensureUnlockedRecordingAudioContext();
+          if (ctx) {
+            if (ctx.state === 'suspended') {
+              // 삼성 인터넷에서 resume()이 무한 대기(데드락)하지 않도록 300ms 제한
+              await Promise.race([
+                ctx.resume().catch(() => {}),
+                new Promise(resolve => setTimeout(resolve, 300))
+              ]);
+            }
+            if (activeMicSourceNode) { try { activeMicSourceNode.disconnect(); } catch (e) {} activeMicSourceNode = null; }
+            if (analyser) { try { analyser.disconnect(); } catch (e) {} analyser = null; }
+            if (activeSilentGainNode) { try { activeSilentGainNode.disconnect(); } catch (e) {} activeSilentGainNode = null; }
+
+            analyser = ctx.createAnalyser();
+            analyser.fftSize = 128;
+            analyser.smoothingTimeConstant = 0.72;
+            activeMicSourceNode = ctx.createMediaStreamSource(audioStream);
+            activeSilentGainNode = ctx.createGain();
+            activeSilentGainNode.gain.value = 0;
+
+            // 삼성 인터넷에서 AnalyserNode가 출력 그래프 미연결로 0값만 뱉거나 GC되는 현상 방지 (볼륨 0이라 하울링 없음)
+            activeMicSourceNode.connect(analyser);
+            analyser.connect(activeSilentGainNode);
+            activeSilentGainNode.connect(ctx.destination);
+          }
+        } catch (visErr) {
+          console.warn("Audio visualizer init warning:", visErr);
+        }
 
         const micText = document.getElementById('micStatusText');
         if (micText) micText.innerText = "마이크 활성화됨 (입력 중)";
@@ -13365,22 +13622,24 @@ Return ONLY valid JSON:
             resolveFn({ blob, mimeType: activeMime, ext: activeExt });
           }
         };
-        // 500ms 단위 청크 저장으로 안드로이드 크롬·삼성 인터넷에서도 끝부분 음성 유실 방지
+        // 250ms 단위 청크 저장으로 시작·종료 구간 음성 유실 최소화
         try {
-          mediaRecorder.start(500);
+          mediaRecorder.start(250);
         } catch (startErr) {
           mediaRecorder.start();
         }
+        return true;
       } catch (err) {
         console.warn("Microphone access failed:", err);
         const micText = document.getElementById('micStatusText');
         if (micText) micText.innerText = "마이크 권한 필요";
+        return false;
       }
     }
 
     // (drawVisualizer는 하단 200점 보정 엔진 섹션에서 정의됨)
 
-    function stopAudioRecordingAndGetBlob(timeoutMs = 2000) {
+    function stopAudioRecordingAndGetBlob(timeoutMs = 2200) {
       return new Promise((resolve) => {
         if (!mediaRecorder || mediaRecorder.state === 'inactive') {
           stopAudioRecording();
@@ -13411,14 +13670,20 @@ Return ONLY valid JSON:
           }
         }, timeoutMs);
         window.lastMediaRecorderStopResolver = done;
-        stopAudioRecording();
+        try {
+          if (mediaRecorder.state === 'recording' && typeof mediaRecorder.requestData === 'function') {
+            mediaRecorder.requestData();
+          }
+        } catch (e) {}
+        setTimeout(() => {
+          stopAudioRecording();
+        }, 60);
       });
     }
 
     function stopAudioRecording() {
       const wasActiveRecorder = Boolean(mediaRecorder && mediaRecorder.state !== 'inactive');
       if (wasActiveRecorder) {
-        try { if (typeof mediaRecorder.requestData === 'function') mediaRecorder.requestData(); } catch (e) {}
         try { mediaRecorder.stop(); } catch (e) {}
       }
       if (audioStream) {
@@ -13433,13 +13698,22 @@ Return ONLY valid JSON:
           streamToRelease.getTracks().forEach(track => { try { track.stop(); } catch (e) {} });
         }
       }
-      if (audioContext && audioContext.state !== 'closed') {
-        try { audioContext.close(); } catch (e) {}
-        audioContext = null;
+      // 잠금 해제된 AudioContext는 닫지 않고 유지하고, 연결된 마이크 노드만 깔끔하게 해제 (삼성 인터넷 연속 문항 파형 유지)
+      if (activeMicSourceNode) {
+        try { activeMicSourceNode.disconnect(); } catch (e) {}
+        activeMicSourceNode = null;
+      }
+      if (analyser) {
+        try { analyser.disconnect(); } catch (e) {}
         analyser = null;
+      }
+      if (activeSilentGainNode) {
+        try { activeSilentGainNode.disconnect(); } catch (e) {}
+        activeSilentGainNode = null;
       }
       if (visualizerAnimationId) {
         cancelAnimationFrame(visualizerAnimationId);
+        visualizerAnimationId = null;
       }
       const canvas = document.getElementById('visualizerCanvas');
       if (canvas) {
@@ -14277,7 +14551,7 @@ Constraints for aiScores:
       const pBox = document.getElementById('part1ParagraphBox');
       if (!pBox) return;
 
-      const originalText = pBox.innerText.replace(/[↗↘]/g, "");
+      const originalText = (pBox.dataset.plainText || pBox.innerText).replace(/[↗↘]/g, "");
       const cleanOriginalWords = originalText.toLowerCase().replace(/[^\w\s]/g, "").split(/\s+/).filter(w => w.length > 2);
       const cleanSpokenWords = spokenText.toLowerCase().replace(/[^\w\s]/g, "").split(/\s+/).filter(w => w.length > 2);
 
@@ -14779,10 +15053,20 @@ Constraints for aiScores:
     function applyVerifiedFullMockSet(mockSet) {
       resetAllSimulatorAiChats();
       resetAllQuestionResponsesAndScores();
-      // 1. Part 1 (Q1 & Q2 distinct passages)
+      // 1. Part 1 (Q1 & Q2 distinct passages — 시험지 원문 sentence1~4에서 억양 기호 혼입 완전 제거, 해설지 chunking은 보존)
       if (Array.isArray(mockSet.part1) && mockSet.part1.length >= 2) {
-        PART1_QUESTIONS_DATA[0] = mockSet.part1[0];
-        PART1_QUESTIONS_DATA[1] = mockSet.part1[1];
+        const sanitizeP1Item = (item) => {
+          if (!item || typeof item !== 'object') return item;
+          return {
+            ...item,
+            sentence1: cleanPart1ExamSentence(item.sentence1),
+            sentence2: cleanPart1ExamSentence(item.sentence2),
+            sentence3: cleanPart1ExamSentence(item.sentence3),
+            sentence4: cleanPart1ExamSentence(item.sentence4)
+          };
+        };
+        PART1_QUESTIONS_DATA[0] = sanitizeP1Item(mockSet.part1[0]);
+        PART1_QUESTIONS_DATA[1] = sanitizeP1Item(mockSet.part1[1]);
       }
 
       // 2. Part 2 (Keep existing Part 2 UI & rotate built-in photo bank for Q3 & Q4 without heavy image API calls)
@@ -15896,8 +16180,9 @@ Return ONLY valid JSON:
 
       // 2개의 고품질 통합 묶음(Part 1+3 동시 호출 / Part 4+5 동시 호출) + 65,536 출력 토큰 상한으로 API 호출 50% 절감 및 최고 정확도 확보
       const promptP1Spec = `Create "part1": an array of 2 completely different ETS TOEIC Speaking Part 1 reading passages (Q1 and Q2, 4 sentences each, sentence 3 MUST have an "A, B, and C" list).
+STRICT EXAM TEXT RULE: "sentence1", "sentence2", "sentence3", "sentence4" MUST be 100% pure plain English exam sentences with NO intonation arrows (↗/↘/↑/↓), NO stress brackets ([ ]), and NO pause slashes (/). Put [ ], /, and ↗/↘ ONLY inside "chunking[].marked"!
 For EACH passage, ALSO include:
-- "chunking": array of 4 objects matching sentence1~4: { "text": "exact clean sentence", "marked": "same sentence with [bracketed stressed words], / pause slashes, and ↗/↘ intonation arrows on lists", "tipKo": "concise Korean delivery/intonation tip" }
+- "chunking": array of 4 objects matching sentence1~4: { "text": "exact clean sentence without marks", "marked": "same sentence with [bracketed stressed words], / pause slashes, and ↗/↘ intonation arrows on lists", "tipKo": "concise Korean delivery/intonation tip" }
 - "pronTraps": array of 4 Korean pronunciation/linking traps copied verbatim from that passage: { "word": "exact word/phrase", "phonetic": "short Korean phonetic/linking cue", "tipKo": "concise Korean fix tip" }
   "part1": [
     { "topic": "Q1 지문 주제(한국어)", "sentence1": "...", "sentence2": "...", "sentence3": "...", "sentence4": "...", "chunking": [ ...4 items... ], "pronTraps": [ ...4 items... ] },
@@ -16053,32 +16338,64 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
       const canvas = document.getElementById('visualizerCanvas');
       if (!canvas || !analyser) return;
       const ctx = canvas.getContext('2d');
-      const bufferLength = analyser.frequencyBinCount;
-      const dataArray = new Uint8Array(bufferLength);
+      const freqLen = analyser.frequencyBinCount;
+      const freqArray = new Uint8Array(freqLen);
+      const timeArray = new Uint8Array(analyser.fftSize);
+      const barCount = 28;
+      let resumeAttemptTick = 0;
 
       function render() {
-        if (engineState !== 'recording') return;
+        if (engineState !== 'recording' || !analyser) return;
         visualizerAnimationId = requestAnimationFrame(render);
-        analyser.getByteFrequencyData(dataArray);
 
-        let sum = 0;
-        for (let i = 0; i < bufferLength; i++) {
-          sum += dataArray[i];
+        if (audioContext && audioContext.state === 'suspended' && (resumeAttemptTick++ % 30 === 0)) {
+          audioContext.resume().catch(() => {});
         }
-        const avgEnergy = sum / bufferLength;
-        if (avgEnergy > 12) {
+
+        const targetW = Math.max(240, Math.round(canvas.clientWidth || 300));
+        const targetH = Math.max(48, Math.round(canvas.clientHeight || 48));
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+
+        analyser.getByteFrequencyData(freqArray);
+        analyser.getByteTimeDomainData(timeArray);
+
+        let freqSum = 0;
+        const voiceBins = Math.min(freqLen, barCount);
+        for (let i = 0; i < voiceBins; i++) {
+          freqSum += freqArray[i];
+        }
+        const freqAvg = voiceBins > 0 ? (freqSum / voiceBins) : 0;
+
+        // 실제 마이크 음파 진폭(RMS) 병행 측정: 삼성 인터넷 등에서 주파수 값이 약할 때도 선명하게 파형 반영
+        let sqSum = 0;
+        for (let i = 0; i < timeArray.length; i++) {
+          const centered = (timeArray[i] - 128) / 128;
+          sqSum += centered * centered;
+        }
+        const rms = Math.sqrt(sqSum / timeArray.length);
+        const rmsScaled = Math.min(255, rms * 520);
+        const avgEnergy = Math.max(freqAvg, rms * 160);
+        if (avgEnergy > 8) {
           calibrationVolumeSamples.push(avgEnergy);
         }
 
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        const barWidth = (canvas.width / bufferLength) * 1.5;
-        let x = 0;
+        const stepW = canvas.width / barCount;
+        const barW = Math.max(2, stepW - 2);
 
-        for (let i = 0; i < bufferLength; i++) {
-          const barHeight = (dataArray[i] / 255) * canvas.height;
-          ctx.fillStyle = `rgb(${dataArray[i] + 70}, 99, 241)`;
-          ctx.fillRect(x, canvas.height - barHeight, barWidth - 1, barHeight);
-          x += barWidth;
+        for (let i = 0; i < barCount; i++) {
+          const binIdx = Math.min(freqLen - 1, Math.floor((i * Math.min(freqLen, 36)) / barCount));
+          const rawFreq = freqArray[binIdx] || 0;
+          // 중앙 대역에 자연스러운 가중치를 둔 시간축 진폭 보조값
+          const centerWeight = 0.55 + 0.45 * Math.sin(((i + 0.5) / barCount) * Math.PI);
+          const timeAssist = rmsScaled * centerWeight * (0.85 + 0.3 * Math.sin(i * 1.7 + performance.now() * 0.012));
+          const level = Math.min(255, Math.max(rawFreq, timeAssist));
+          const barHeight = Math.max(2, (level / 255) * (canvas.height - 2));
+          ctx.fillStyle = `rgb(${Math.min(255, Math.round(level) + 70)}, 99, 241)`;
+          ctx.fillRect(i * stepW + 1, canvas.height - barHeight, barW, barHeight);
         }
       }
       render();
