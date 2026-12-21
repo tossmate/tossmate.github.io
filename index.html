@@ -1490,10 +1490,19 @@
                   <i class="fa-solid fa-microphone-lines text-emerald-400 text-[11px]"></i>
                   <span id="aiRescoreAudioOptionLabel" class="font-bold">내 목소리 원음 발음 분석</span>
                 </label>
-                <button type="button" onclick="runManualAnalysis()" class="btn-ai-rescore relative overflow-hidden px-4 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:brightness-110 disabled:opacity-75 disabled:cursor-not-allowed text-white text-xs font-bold shadow-md shadow-brand-500/20 transition flex items-center space-x-1.5">
+                <button type="button" onclick="runManualAnalysis()" class="btn-ai-rescore relative overflow-hidden px-4 py-2 rounded-xl bg-gradient-to-r from-[#2563eb] via-[#4f46e5] to-[#7c3aed] border border-sky-300/30 hover:brightness-110 disabled:opacity-75 disabled:cursor-not-allowed text-white text-xs font-bold shadow-md shadow-indigo-500/30 transition flex items-center gap-1.5">
                   <span class="btn-ai-rescore-fill pointer-events-none absolute inset-y-0 left-0 bg-emerald-400/40 transition-all duration-300" style="width: 0%;"></span>
-                  <i class="fa-solid fa-bolt relative z-10"></i>
-                  <span class="btn-ai-rescore-text relative z-10">구글 ai 전용 재채점 실행</span>
+                  <svg class="relative z-10 w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 1.5C12 7.3 16.7 12 22.5 12C16.7 12 12 16.7 12 22.5C12 16.7 7.3 12 1.5 12C7.3 12 12 7.3 12 1.5Z" fill="url(#geminiSparkleGradMain)"/>
+                    <defs>
+                      <linearGradient id="geminiSparkleGradMain" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#E0F2FE"/>
+                        <stop offset="0.5" stop-color="#C4B5FD"/>
+                        <stop offset="1" stop-color="#F5D0FE"/>
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                  <span class="btn-ai-rescore-text relative z-10">Gemini AI 정밀 채점 실행</span>
                 </button>
               </div>
             </div>
@@ -1602,16 +1611,25 @@
                     <span>[구글AI분석] 문장 정확성 · 문법 오류 정밀 첨삭 (오류 발견 시 점수 자동 차감 반영)</span>
                   </span>
                   <div class="flex items-center gap-2">
-                    <button type="button" onclick="runManualAnalysis()" class="btn-ai-rescore relative overflow-hidden px-2.5 py-1 rounded-lg bg-gradient-to-r from-brand-600 to-indigo-600 hover:brightness-110 disabled:opacity-75 disabled:cursor-not-allowed text-white text-[11px] font-bold shadow-sm transition flex items-center space-x-1">
+                    <button type="button" onclick="runManualAnalysis()" class="btn-ai-rescore relative overflow-hidden px-2.5 py-1 rounded-lg bg-gradient-to-r from-[#2563eb] via-[#4f46e5] to-[#7c3aed] border border-sky-300/30 hover:brightness-110 disabled:opacity-75 disabled:cursor-not-allowed text-white text-[11px] font-bold shadow-sm shadow-indigo-500/25 transition flex items-center gap-1">
                       <span class="btn-ai-rescore-fill pointer-events-none absolute inset-y-0 left-0 bg-emerald-400/40 transition-all duration-300" style="width: 0%;"></span>
-                      <i class="fa-solid fa-bolt text-[10px] relative z-10"></i>
-                      <span class="btn-ai-rescore-text relative z-10">구글 ai 전용 재채점 실행</span>
+                      <svg class="relative z-10 w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M12 1.5C12 7.3 16.7 12 22.5 12C16.7 12 12 16.7 12 22.5C12 16.7 7.3 12 1.5 12C7.3 12 12 7.3 12 1.5Z" fill="url(#geminiSparkleGradSub)"/>
+                        <defs>
+                          <linearGradient id="geminiSparkleGradSub" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#E0F2FE"/>
+                            <stop offset="0.5" stop-color="#C4B5FD"/>
+                            <stop offset="1" stop-color="#F5D0FE"/>
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                      <span class="btn-ai-rescore-text relative z-10">Gemini AI 정밀 채점 실행</span>
                     </button>
                     <span id="grammarPenaltyBadge" class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[11px] font-bold">문법 감점: 0점</span>
                   </div>
                 </div>
                 <div id="grammarStatusSummary" class="text-slate-200 leading-relaxed">
-                  답변 녹음 완료 또는 [구글 ai 전용 재채점 실행]을 누르면 문법상 틀린 위치와 올바른 교정 문장을 진단해 드립니다.
+                  답변 녹음 완료 또는 [Gemini AI 정밀 채점 실행]을 누르면 문법상 틀린 위치와 올바른 교정 문장을 진단해 드립니다.
                 </div>
                 <div id="grammarCorrectionList" class="space-y-1.5 text-[11px]">
                   <!-- Dynamically populated grammar error breakdown & corrected sentence -->
@@ -2281,8 +2299,10 @@
     const PROVIDED_API_KEYS = [];
     const GEMINI_TEXT_MODEL_PRIORITY = [
       "gemini-3.8-flash",
+      "gemini-3.6-flash",
       "gemini-3.5-flash-lite",
       "gemini-4-hydrogen",
+      "gemini-helium",
       "gemini-3.1-flash-lite"
     ];
     let currentKeyIndex = 0;
@@ -7325,72 +7345,85 @@ Return ONLY valid JSON:
 
       const triedInThisCall = new Set();
       const sleepMs = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+      const invokeSingleModelOnce = async (modelName) => {
+        const urlBase = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
+        const data = await fetchGeminiWithRetry(urlBase, payload);
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (rawText) {
+          const parsedVal = safeParseGeminiJson(rawText);
+          // 정상 응답에 성공한 모델은 직전 일시 쿨다운이 남아 있더라도 즉시 해제 (살아있는 상위 모델 오인 스킵 방지)
+          delete geminiModelCooldownUntil[modelName];
+          window.lastUsedGeminiModel = modelName;
+          if (typeof onModelSelected === 'function') {
+            try { onModelSelected(modelName); } catch (cbErr) {}
+          }
+          return { ok: true, value: parsedVal };
+        }
+        throw new Error("Empty Gemini response text");
+      };
+
       const tryCandidateList = async (models, allowCooled = false) => {
         let lastErr = null;
         const runnableModels = models.filter(m => m && !triedInThisCall.has(m) && (allowCooled || !isGeminiModelOnCooldown(m)));
+        if (runnableModels.length === 0) {
+          return { ok: false, error: new Error("All Gemini models failed") };
+        }
 
-        for (let idx = 0; idx < runnableModels.length; idx++) {
-          const modelName = runnableModels[idx];
-          if (!modelName || triedInThisCall.has(modelName)) continue;
-          if (!allowCooled && isGeminiModelOnCooldown(modelName)) {
-            continue;
-          }
-          triedInThisCall.add(modelName);
+        // 가로 3바퀴 순환 정책:
+        // - 상위 모델군(3.8 -> 3.6 -> 3.5 -> 4.0 -> Helium)은 같은 바퀴 안에서 0초 즉시 순차 확인 (1개 성공 즉시 종료)
+        // - 503(일시 혼잡)이 난 상위 모델만 바퀴 사이 2초 대기 후 최대 3바퀴까지 재도전
+        // - 404/429 모델은 다음 바퀴에서 자동 제외, 503 재도전 대상이 없으면 즉시 최후 안전망(3.1)으로 직행
+        const upperTierModels = runnableModels.filter(m => !/3\.1/i.test(m));
+        const fallback31Models = runnableModels.filter(m => /3\.1/i.test(m));
+        const maxUpperRounds = allowCooled ? 1 : 3;
+        const roundGapMs = 2000;
 
-          // 503(일시 혼잡) 재시도 정책:
-          // - 1순위 3.8: 2.7초 대기 후 1회 재시도 (총 2회 시도)
-          // - 2순위 3.5 / 3순위 4.0(4-hydrogen): 2초 간격으로 2회 재시도 (총 3회 시도)
-          // - 4순위 3.1 등 기타: 재시도 없음 (1회 시도)
-          const isPrimary38 = /3\.8/i.test(modelName);
-          const isMidTier35Or40 = /3\.5|4(?:\.0|-hydrogen)/i.test(modelName);
-          const maxAttempts = isPrimary38 ? 2 : (isMidTier35Or40 ? 3 : 1);
-          const retryDelayMs = isPrimary38 ? 2700 : 2000;
-          let failedWith503 = false;
-
-          for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-            if (attempt > 1 && !allowCooled && isGeminiModelOnCooldown(modelName)) {
-              failedWith503 = false;
-              break;
-            }
+        let activeUpperList = upperTierModels.slice();
+        for (let round = 1; round <= maxUpperRounds && activeUpperList.length > 0; round++) {
+          const nextRound503Models = [];
+          for (const modelName of activeUpperList) {
+            if (!modelName) continue;
+            if (!allowCooled && isGeminiModelOnCooldown(modelName)) continue;
+            triedInThisCall.add(modelName);
             try {
-              const urlBase = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
-              const data = await fetchGeminiWithRetry(urlBase, payload);
-              const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-              if (rawText) {
-                const parsedVal = safeParseGeminiJson(rawText);
-                // 정상 응답에 성공한 모델은 직전 일시 쿨다운이 남아 있더라도 즉시 해제 (살아있는 상위 모델 오인 스킵 방지)
-                delete geminiModelCooldownUntil[modelName];
-                window.lastUsedGeminiModel = modelName;
-                if (typeof onModelSelected === 'function') {
-                  try { onModelSelected(modelName); } catch (cbErr) {}
-                }
-                return { ok: true, value: parsedVal };
-              }
-              throw new Error("Empty Gemini response text");
+              const res = await invokeSingleModelOnce(modelName);
+              if (res.ok) return res;
             } catch (err) {
               recordGeminiModelFailureCooldown(modelName, err);
               lastErr = err;
-              failedWith503 = isGemini503OverloadError(err);
-
-              if (failedWith503 && attempt < maxAttempts) {
-                console.warn(`Gemini model ${modelName} overloaded (503), retrying in ${(retryDelayMs / 1000).toFixed(1)}s (retry ${attempt}/${maxAttempts - 1}):`, err.message);
-                await sleepMs(retryDelayMs);
-                continue;
+              const is503 = isGemini503OverloadError(err);
+              if (is503 && round < maxUpperRounds && (allowCooled || !isGeminiModelOnCooldown(modelName))) {
+                nextRound503Models.push(modelName);
+                console.warn(`[Round ${round}/${maxUpperRounds}] Gemini model ${modelName} overloaded (503), moving to next model immediately:`, err.message);
+              } else {
+                console.warn(`[Round ${round}/${maxUpperRounds}] Gemini model ${modelName} failed, skipping next rounds:`, err.message);
               }
-
-              console.warn(`Gemini model ${modelName} failed, trying next model:`, err.message);
-              break;
             }
           }
 
-          // 503으로 실패했고 다음 시도할 모델이 남아 있으면 2초 대기 후 전환 (404/429 등은 0초 즉시 패스)
-          const hasNextRunnable = runnableModels.slice(idx + 1).some(
-            m => m && !triedInThisCall.has(m) && (allowCooled || !isGeminiModelOnCooldown(m))
-          );
-          if (failedWith503 && hasNextRunnable) {
-            await sleepMs(2000);
+          activeUpperList = nextRound503Models;
+          if (activeUpperList.length > 0 && round < maxUpperRounds) {
+            console.warn(`Upper Gemini models overloaded (503). Waiting 2.0s before round ${round + 1}/${maxUpperRounds} (${activeUpperList.join(' -> ')})...`);
+            await sleepMs(roundGapMs);
           }
         }
+
+        // 최후 안전망(3.1): 상위 3바퀴가 모두 막혔거나 503 재도전 대상이 없을 때 0초 즉시 1회 시도
+        for (const modelName of fallback31Models) {
+          if (!modelName) continue;
+          if (!allowCooled && isGeminiModelOnCooldown(modelName)) continue;
+          triedInThisCall.add(modelName);
+          try {
+            const res = await invokeSingleModelOnce(modelName);
+            if (res.ok) return res;
+          } catch (err) {
+            recordGeminiModelFailureCooldown(modelName, err);
+            lastErr = err;
+            console.warn(`Gemini fallback model ${modelName} failed:`, err.message);
+          }
+        }
+
         return { ok: false, error: lastErr || new Error("All Gemini models failed") };
       };
 
@@ -7529,11 +7562,11 @@ Return ONLY valid JSON matching this exact schema:
     }
   ],
   "aiScores": {
-    "vocalPron": 24,
-    "fluency": 28,
-    "vocab": 22,
-    "grammar": 25,
-    "task": 30
+    "vocalPron": 19,
+    "fluency": 22,
+    "vocab": 17,
+    "grammar": 24,
+    "task": 26
   },
   "areaFeedback": {
     "vocalPronGood": "실제 원음에서 발음·강세·억양이 명확하고 좋았던 부분 (한국어)",
@@ -7558,11 +7591,22 @@ Return ONLY valid JSON matching this exact schema:
     }
   ]
 }
+STRICT ETS TOEIC SPEAKING SCORING CALIBRATION (CRITICAL — REALISTIC, DO NOT INFLATE):
+Real ETS TOEIC Speaking scores are strict. Most Korean learners score in IM2~IH (120~155 / 200). Reserve AL (160~179) for clearly strong, natural, well-developed responses, and reserve AM/AH (180~200) ONLY for rare near-native mastery (top ~5%). Remember word-count adds up to +25 pts separately, so keep these 5 areas realistic:
+- NL/NM/NH/IL (total ~20~109): fragmented words, very short, heavy breakdowns -> vocalPron 4~14, fluency 5~15, vocab 3~11, grammar 5~16, task 5~18.
+- IM1~IM3 (total ~110~139): basic message gets across using simple/repetitive sentences ("I like it. It is good."), flat Korean-accent rhythm or noticeable hesitation -> vocalPron 15~19, fluency 17~22, vocab 12~17, grammar 18~26, task 20~27.
+- IH (total ~140~159): clear answer & reasons, intelligible delivery with minor pronunciation/stress/phrasing slips -> vocalPron 20~23, fluency 23~27, vocab 18~22, grammar 27~32, task 28~33.
+- AL (total ~160~179): confident natural prosody & stress, clear logical structure with specific details/examples, varied natural vocabulary & smooth complex clauses -> vocalPron 24~26, fluency 28~31, vocab 23~26, grammar 33~36, task 34~36.
+- AM/AH (total ~180~200 — RARE): effortless near-native prosody, rich idiomatic control, zero awkward phrasing, fully nuanced answer -> vocalPron 27~30, fluency 32~35, vocab 27~30, grammar 37~40, task 37~40.
+(For Part 2, scale vocab to 0~25, grammar to 0~35, task to 0~50 proportionally.)
+GRAMMAR & PART 1 STRICTNESS RULES:
+- Even when errorCount is 0, simple elementary sentences MUST NOT get 36~40/${maxGrammarPts}! Cap basic 0-error sentences around 23~29/${maxGrammarPts}; give 33+ ONLY when accurate complex/varied clauses are used. Deduct ~12~15 pts per genuine grammar error.
+- For Part 1 (Read Aloud), the passage is printed: score vocalPron, fluency, and task strictly on real acoustic pronunciation/stress/intonation/reading accuracy, and scale vocab & grammar proportionally to spoken intelligibility & accuracy rather than awarding free full marks for printed words!
 Constraints for aiScores:
-- vocalPron: 0 to 30 (based on actual audio clarity, pronunciation, stress, intonation)
-- fluency: 0 to 35
+- vocalPron: 0 to 30 (strict acoustic clarity, pronunciation, stress, intonation)
+- fluency: 0 to 35 (pace, linking, hesitation fillers, natural rhythm)
 - vocab: 0 to ${maxVocabPts}
-- grammar: 0 to ${maxGrammarPts} (deduct 15 pts per real grammar/syntax error)
+- grammar: 0 to ${maxGrammarPts} (range/complexity + deduct 15 pts per real grammar/syntax error)
 - task: 0 to ${maxTaskPts}`;
 
       const audioModelPriority = Array.isArray(meta.modelPriorityOverride) && meta.modelPriorityOverride.length > 0
@@ -7582,7 +7626,11 @@ Constraints for aiScores:
       const errArr = Array.isArray(parsed.errors) ? parsed.errors : [];
       const errCnt = errArr.length;
       const penaltyPoints = transcript ? Math.min(maxGrammarPts, errCnt * 15) : maxGrammarPts;
-      const grammarScore = Math.max(0, maxGrammarPts - penaltyPoints);
+      const errorCapGrammar = Math.max(0, maxGrammarPts - penaltyPoints);
+      const rawAiGrammar = (parsed.aiScores && typeof parsed.aiScores.grammar === 'number' && !Number.isNaN(parsed.aiScores.grammar))
+        ? Math.max(0, Math.min(maxGrammarPts, Math.round(parsed.aiScores.grammar)))
+        : errorCapGrammar;
+      const grammarScore = transcript ? Math.min(errorCapGrammar, rawAiGrammar) : 0;
 
       const rawSummary = parsed.pronunciationSummary && typeof parsed.pronunciationSummary === 'object'
         ? parsed.pronunciationSummary
@@ -7789,7 +7837,7 @@ Constraints for aiScores:
       return JSON.parse(cleaned);
     }
 
-    /* Multi-Model Gemini Text JSON Generator (1. gemini-3.8-flash -> 2. gemini-3.5-flash-lite -> 3. gemini-4-hydrogen -> 4. gemini-3.1-flash-lite) */
+    /* Multi-Model Gemini Text JSON Generator (1. gemini-3.8-flash -> 2. gemini-3.6-flash -> 3. gemini-3.5-flash-lite -> 4. gemini-4-hydrogen -> 5. gemini-helium -> 6. gemini-3.1-flash-lite) */
     async function fetchGeminiTextJson(promptText, options = {}) {
       return runGeminiJsonWithModelPriority(promptText, { temperature: 0.85, maxOutputTokens: 65536, ...options });
     }
@@ -14025,11 +14073,11 @@ Fairness & Accuracy Rules (CRITICAL):
 Return ONLY valid JSON matching this exact schema:
 {
   "aiScores": {
-    "vocalPron": 25,
-    "fluency": 30,
-    "vocab": 22,
-    "grammar": 25,
-    "task": 32
+    "vocalPron": 19,
+    "fluency": 22,
+    "vocab": 17,
+    "grammar": 24,
+    "task": 26
   },
   "areaFeedback": {
     "vocalPronGood": "STT 텍스트·음량 지표 기준 전달이 명확했던 부분 (텍스트 기반 한계 반영, 한국어)",
@@ -14060,11 +14108,20 @@ Return ONLY valid JSON matching this exact schema:
     }
   ]
 }
+STRICT ETS TOEIC SPEAKING SCORING CALIBRATION (CRITICAL — REALISTIC, DO NOT INFLATE):
+Real ETS TOEIC Speaking scores are strict. Most Korean learners score in IM2~IH (120~155 / 200). Reserve AL (160~179) for clearly strong, natural, well-developed responses, and reserve AM/AH (180~200) ONLY for rare near-native mastery (top ~5%). Remember word-count adds up to +25 pts separately, so score conservatively:
+- NL/NM/NH/IL (total ~20~109): fragmented/short/repetitive -> vocalPron 4~14, fluency 5~15, vocab 3~11, grammar 5~16, task 5~18.
+- IM1~IM3 (total ~110~139): simple repetitive sentences ("I like it. It is good."), limited vocabulary -> vocalPron 15~19, fluency 17~22, vocab 12~17, grammar 18~26, task 20~27.
+- IH (total ~140~159): clear main point & reasons with minor slips or basic phrasing -> vocalPron 20~23, fluency 23~27, vocab 18~22, grammar 27~32, task 28~33.
+- AL (total ~160~179): fluent natural phrasing, clear logical development with specific details, varied vocabulary & smooth complex clauses -> vocalPron 24~26, fluency 28~31, vocab 23~26, grammar 33~36, task 34~36.
+- AM/AH (total ~180~200 — RARE): near-native richness, effortless control, zero awkward phrasing -> vocalPron 27~30, fluency 32~35, vocab 27~30, grammar 37~40, task 37~40.
+(For Part 2, scale vocab to 0~25, grammar to 0~35, task to 0~50 proportionally. Since this is STT text without raw audio, keep vocalPron conservative around 16~24 unless STT metrics indicate clear issues.)
+GRAMMAR RANGE RULE: Even if errorCount is 0, simple elementary sentences MUST NOT get 36~40/${maxGrammarPts}! Cap basic 0-error sentences around 23~29/${maxGrammarPts}; give 33+ ONLY for varied, natural compound/complex clauses. Deduct ~12~15 pts per genuine grammar error.
 Constraints for aiScores:
 - vocalPron: 0 to 30
 - fluency: 0 to 35
 - vocab: 0 to ${maxVocabPts}
-- grammar: 0 to ${maxGrammarPts} (deduct 15 pts per real grammar/syntax error; do NOT count STT suspects or acceptable phrasing)
+- grammar: 0 to ${maxGrammarPts} (range/complexity + deduct 15 pts per real grammar/syntax error; do NOT count STT suspects or acceptable phrasing)
 - task: 0 to ${maxTaskPts}`;
 
       try {
@@ -14076,16 +14133,20 @@ Constraints for aiScores:
           const errCnt = Array.isArray(aiRes.errors) ? aiRes.errors.length : (aiRes.errorCount || 0);
           aiRes.errorCount = errCnt;
           aiRes.penaltyPoints = Math.min(maxGrammarPts, errCnt * 15);
-          aiRes.grammarScore = Math.max(0, maxGrammarPts - aiRes.penaltyPoints);
+          const errorCapGrammar = Math.max(0, maxGrammarPts - aiRes.penaltyPoints);
+          const rawAiGrammar = (aiRes.aiScores && typeof aiRes.aiScores.grammar === 'number' && !Number.isNaN(aiRes.aiScores.grammar))
+            ? Math.max(0, Math.min(maxGrammarPts, Math.round(aiRes.aiScores.grammar)))
+            : errorCapGrammar;
+          aiRes.grammarScore = Math.min(errorCapGrammar, rawAiGrammar);
           aiRes.maxGrammarPoints = maxGrammarPts;
           aiRes.hasVerb = true;
 
           if (aiRes.aiScores) {
-            aiRes.aiScores.vocalPron = Math.max(0, Math.min(30, Number(aiRes.aiScores.vocalPron) || 0));
-            aiRes.aiScores.fluency = Math.max(0, Math.min(35, Number(aiRes.aiScores.fluency) || 0));
-            aiRes.aiScores.vocab = Math.max(0, Math.min(maxVocabPts, Number(aiRes.aiScores.vocab) || 0));
+            aiRes.aiScores.vocalPron = Math.max(0, Math.min(30, Math.round(Number(aiRes.aiScores.vocalPron) || 0)));
+            aiRes.aiScores.fluency = Math.max(0, Math.min(35, Math.round(Number(aiRes.aiScores.fluency) || 0)));
+            aiRes.aiScores.vocab = Math.max(0, Math.min(maxVocabPts, Math.round(Number(aiRes.aiScores.vocab) || 0)));
             aiRes.aiScores.grammar = aiRes.grammarScore;
-            aiRes.aiScores.task = Math.max(0, Math.min(maxTaskPts, Number(aiRes.aiScores.task) || 0));
+            aiRes.aiScores.task = Math.max(0, Math.min(maxTaskPts, Math.round(Number(aiRes.aiScores.task) || 0)));
           }
 
           rec.aiAudioFillerCount = null;
@@ -14149,11 +14210,11 @@ Constraints for aiScores:
         badgeEl.className = "px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-mono text-[11px] font-bold";
         summaryEl.innerHTML = isAiPowered
           ? `<span class="text-emerald-300 font-bold">문법 및 문장 구조가 정확합니다!</span> (${activeModelLabel} ${diag.isAudioNative ? '실제 원음 청취 · ' : ''}전 영역 정밀 분석 완료) 감점 없이 발화량과 유창성 점수가 온전히 반영되었습니다.`
-          : `<span class="text-emerald-300 font-bold">지금 [구글 ai 전용 재채점 실행]을 누르고 Google AI의 심층 피드백을 확인해 보세요!</span>`;
+          : `<span class="text-emerald-300 font-bold">지금 [Gemini AI 정밀 채점 실행]을 누르고 Google AI의 심층 피드백을 확인해 보세요!</span>`;
       } else {
         badgeEl.innerText = `문법·완성도 감점: -${penalty}점 (${errCount}건 감지)`;
         badgeEl.className = "px-2 py-0.5 rounded bg-rose-500/25 border border-rose-400/50 text-rose-200 font-mono text-[11px] font-bold";
-        summaryEl.innerHTML = `<span class="text-rose-300 font-bold">총 ${errCount}개의 문법/문장 오류가 감지되어 예상 등급에서 -${penalty}점 감점 반영되었습니다.</span> 아래 수정 포인트를 고친 뒤 <b>[구글 ai 전용 재채점 실행]</b>을 누르면 점수가 즉시 회복됩니다!`;
+        summaryEl.innerHTML = `<span class="text-rose-300 font-bold">총 ${errCount}개의 문법/문장 오류가 감지되어 예상 등급에서 -${penalty}점 감점 반영되었습니다.</span> 아래 수정 포인트를 고친 뒤 <b>[Gemini AI 정밀 채점 실행]</b>을 누르면 점수가 즉시 회복됩니다!`;
       }
 
       const itemsHtml = (diag.errors || []).map((err, idx) => `
@@ -14452,7 +14513,7 @@ Constraints for aiScores:
 
       fills.forEach(f => { f.style.width = '0%'; });
       btns.forEach(b => { b.disabled = true; });
-      txts.forEach(t => { t.innerText = `구글 ai 전용 재채점 실행 (${manualRescoreCooldown}초)`; });
+      txts.forEach(t => { t.innerText = `Gemini AI 정밀 채점 실행 (${manualRescoreCooldown}초)`; });
 
       if (manualRescoreCooldownTimer) clearInterval(manualRescoreCooldownTimer);
       manualRescoreCooldownTimer = setInterval(() => {
@@ -14462,9 +14523,9 @@ Constraints for aiScores:
           manualRescoreCooldownTimer = null;
           manualRescoreCooldown = 0;
           btns.forEach(b => { b.disabled = false; });
-          txts.forEach(t => { t.innerText = '구글 ai 전용 재채점 실행'; });
+          txts.forEach(t => { t.innerText = 'Gemini AI 정밀 채점 실행'; });
         } else {
-          txts.forEach(t => { t.innerText = `구글 ai 전용 재채점 실행 (${manualRescoreCooldown}초)`; });
+          txts.forEach(t => { t.innerText = `Gemini AI 정밀 채점 실행 (${manualRescoreCooldown}초)`; });
         }
       }, 1000);
     }
@@ -15245,7 +15306,7 @@ Constraints for aiScores:
       if (gList) gList.innerHTML = "";
       if (typeof syncAiRescoreAudioOptionUI === 'function') syncAiRescoreAudioOptionUI();
       const gSummary = document.getElementById('grammarStatusSummary');
-      if (gSummary) gSummary.innerText = "답변 녹음 완료 또는 [구글 ai 전용 재채점 실행]을 누르면 문법상 틀린 위치와 올바른 교정 문장을 진단해 드립니다.";
+      if (gSummary) gSummary.innerText = "답변 녹음 완료 또는 [Gemini AI 정밀 채점 실행]을 누르면 문법상 틀린 위치와 올바른 교정 문장을 진단해 드립니다.";
       const gBadge = document.getElementById('grammarPenaltyBadge');
       if (gBadge) {
         gBadge.innerText = "문법 감점: 0점";
@@ -17589,6 +17650,10 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
           </span>
           <div class="flex items-center flex-wrap gap-1.5">
             ${quickSubQButtonsHtml}
+            ${data.finalScore > 0 ? (data.isAiVerified
+              ? `<span class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold text-[10px]">Gemini AI 정밀 채점</span>`
+              : `<span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600/70 text-slate-300 font-bold text-[10px]">임시 추정 · AI 채점 전 (최대 150점)</span>`
+            ) : ''}
             <span class="px-2.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-200 font-mono font-black text-xs">
               최종 ${data.finalScore}점 / 200점
             </span>
@@ -17615,9 +17680,9 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
             <div class="text-[10px] text-slate-300 mt-0.5 truncate">${data.vocabEval.comment}</div>
           </div>
           <div class="p-2.5 rounded-lg bg-white/[0.03] border border-white/10">
-            <div class="text-slate-400 font-medium">⑤ 문법 정확성 (-15점/건)</div>
-            <div class="text-sm font-black ${data.computedGrammarPenalty > 0 ? 'text-rose-400' : 'text-emerald-400'} font-mono mt-0.5">${data.score5Grammar} <span class="text-xs text-slate-400">/ ${data.maxGrammarPts}점</span></div>
-            <div class="text-[10px] text-slate-300 mt-0.5">${data.computedGrammarPenalty > 0 ? `문법 감점 -${data.computedGrammarPenalty}점` : '문법 무결점'}</div>
+            <div class="text-slate-400 font-medium">⑤ 문법 정확성 · 구문 범위</div>
+            <div class="text-sm font-black ${data.computedGrammarPenalty > 0 ? 'text-rose-400' : (data.isAiVerified ? 'text-emerald-400' : 'text-amber-300')} font-mono mt-0.5">${data.score5Grammar} <span class="text-xs text-slate-400">/ ${data.maxGrammarPts}점</span></div>
+            <div class="text-[10px] text-slate-300 mt-0.5">${data.computedGrammarPenalty > 0 ? `문법 감점 -${data.computedGrammarPenalty}점` : (data.isAiVerified ? (data.score5Grammar < data.maxGrammarPts ? '오류 0건 · 구문 다양성 반영' : '문법·구문 최상위') : 'AI 미검증 (보수 임시 추정)')}</div>
           </div>
           <div class="p-2.5 rounded-lg bg-white/[0.03] border border-white/10">
             <div class="text-slate-400 font-medium">⑥ 파트 핵심 정답 · 팩트체크</div>
@@ -17723,25 +17788,25 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
         if (p3FeedbackBox) p3FeedbackBox.classList.add('hidden');
       }
 
-      // ① 발성 · 발음 (30점)
-      let volumeScore = 12;
+      // ① 발성 · 발음 (30점 — AI 채점 전 로컬 추정은 원음 미청취이므로 보수적으로 최대 21점 제한)
+      let volumeScore = 8;
       if (calibrationVolumeSamples.length > 0) {
         const avgVol = calibrationVolumeSamples.reduce((a, b) => a + b, 0) / calibrationVolumeSamples.length;
-        if (avgVol >= 42) volumeScore = 15;
-        else if (avgVol >= 28) volumeScore = 12;
-        else if (avgVol >= 18) volumeScore = 8;
-        else volumeScore = 4;
+        if (avgVol >= 42) volumeScore = 11;
+        else if (avgVol >= 28) volumeScore = 9;
+        else if (avgVol >= 18) volumeScore = 6;
+        else volumeScore = 3;
       } else if (words === 0) {
         volumeScore = 0;
       }
 
-      let pronClarityScore = 12;
+      let pronClarityScore = 7;
       if (calibrationConfidenceSamples.length > 0) {
         const avgConf = calibrationConfidenceSamples.reduce((a, b) => a + b, 0) / calibrationConfidenceSamples.length;
-        if (avgConf >= 0.88) pronClarityScore = 15;
-        else if (avgConf >= 0.75) pronClarityScore = 12;
-        else if (avgConf >= 0.60) pronClarityScore = 8;
-        else pronClarityScore = 5;
+        if (avgConf >= 0.88) pronClarityScore = 10;
+        else if (avgConf >= 0.75) pronClarityScore = 8;
+        else if (avgConf >= 0.60) pronClarityScore = 6;
+        else pronClarityScore = 4;
       } else if (words === 0) {
         pronClarityScore = 0;
       }
@@ -17751,32 +17816,33 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
       const wordRatio = Math.min(1, words / idealTargetWords);
       const score2WordCount = Math.round(wordRatio * 25);
 
-      // ③ 유창성 · 중간 침묵 (35점)
+      // ③ 유창성 · 중간 침묵 (35점 — AI 채점 전 로컬 추정은 STT 필러 누락 등을 감안해 최대 27점 보수 산정)
       let wpmScore = 0;
       if (words === 0) wpmScore = 0;
-      else if (wpm >= 95 && wpm <= 150) wpmScore = 15;
-      else if ((wpm >= 75 && wpm < 95) || (wpm > 150 && wpm <= 170)) wpmScore = 11;
-      else if (wpm >= 55 && wpm < 75) wpmScore = 7;
+      else if (wpm >= 95 && wpm <= 150) wpmScore = 12;
+      else if ((wpm >= 75 && wpm < 95) || (wpm > 150 && wpm <= 170)) wpmScore = 9;
+      else if (wpm >= 55 && wpm < 75) wpmScore = 6;
       else wpmScore = 3;
 
       const midPausePenalty = calibrationMidPauseCount * 10;
-      const pauseScore = words === 0 ? 0 : Math.max(0, 12 - midPausePenalty);
+      const pauseScore = words === 0 ? 0 : Math.max(0, 10 - midPausePenalty);
 
-      let fillerScore = 8;
+      let fillerScore = 5;
       if (words === 0) fillerScore = 0;
-      else if (fillerCount === 0) fillerScore = 8;
-      else if (fillerCount <= 2) fillerScore = 5;
+      else if (fillerCount === 0) fillerScore = 5;
+      else if (fillerCount <= 2) fillerScore = 3;
       else fillerScore = 1;
 
       const score3Fluency = wpmScore + pauseScore + fillerScore;
 
-      // ④ 어휘 다양성 · 구문 수준 (Part 2는 25점, 타 파트는 30점)
+      // ④ 어휘 다양성 · 구문 수준 (Part 2는 25점, 타 파트는 30점 — 로컬 추정은 0.85 보수 계수 적용)
       const maxVocabPts = currentPart === 2 ? 25 : 30;
       const vocabEval = analyzeVocabularyDiversity(sourceText, maxVocabPts);
-      const score4Vocab = vocabEval.score;
+      const score4Vocab = Math.round(vocabEval.score * 0.85);
 
-      // ⑤ 문법 정확성 (Part 2는 35점, 타 파트는 40점)
-      const score5Grammar = computedGrammarScore;
+      // ⑤ 문법 정확성 (Part 2는 35점, 타 파트는 40점 — 로컬 규칙은 세밀한 문법 미감지 한계로 70% 기본 상한에서 감점)
+      const localGrammarBaseCap = Math.round(maxGrammarPts * 0.70);
+      const score5Grammar = words === 0 ? 0 : Math.max(0, localGrammarBaseCap - computedGrammarPenalty);
 
       // ⑥ 파트별 핵심 정답 · 팩트체크 (Part 2는 50점, 타 파트는 40점)
       const maxTaskPts = currentPart === 2 ? 50 : 40;
@@ -17845,14 +17911,15 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
         );
       }
 
-      // Google AI 재채점 결과가 캐시에 존재하면 발성·발음, 유창성, 어휘 다양성, 문법, 파트 과업 점수를 AI 정밀 분석 점수로 동기화
+      // Google AI 정밀 채점 결과가 캐시에 존재하면 발성·발음, 유창성, 어휘 다양성, 문법, 파트 과업 점수를 ETS 엄격 기준 AI 점수로 동기화
       let finalScore1VocalPron = score1VocalPron;
       let finalScore3Fluency = score3Fluency;
       let finalScore4Vocab = score4Vocab;
       let finalScore5Grammar = score5Grammar;
       let finalScore6Task = score6Task;
+      const isAiVerified = Boolean(rec.aiGrammarCacheText === sourceText && rec.aiGrammarResult && rec.aiGrammarResult.aiScores && words > 0);
 
-      if (rec.aiGrammarCacheText === sourceText && rec.aiGrammarResult && rec.aiGrammarResult.aiScores && words > 0) {
+      if (isAiVerified) {
         const ais = rec.aiGrammarResult.aiScores;
         if (typeof ais.vocalPron === 'number') finalScore1VocalPron = Math.max(0, Math.min(30, Math.round(ais.vocalPron)));
         if (typeof ais.fluency === 'number') finalScore3Fluency = Math.max(0, Math.min(35, Math.round(ais.fluency)));
@@ -17864,50 +17931,72 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
         }
       }
 
-      // ① 발성·발음 + ② 단어수 + ③ 유창성·침묵 + ④ 어휘 다양성 + ⑤ 문법 정확성(AI 감점 반영) + ⑥ 파트 핵심 정답
-      // 포기 발화("I don't know", 2단어 이하 등)는 Novice 최하위 점수로 보정
+      // ① 발성·발음 + ② 단어수 + ③ 유창성·침묵 + ④ 어휘 다양성 + ⑤ 문법 정확성 + ⑥ 파트 핵심 정답
+      // AI 미검증(로컬 추정) 상태에서는 거품 고등급 방지를 위해 최대 150점(IH) 상한 적용 (AL 160+는 AI 정밀 채점 통과 시 부여)
       if (isGiveUp && words > 0) {
         taskFeedbackHtmlList.unshift(`<b>[발화 포기 / 극단적 단답 감지]</b> "${escapeHtmlAttr(sourceText)}"와 같이 답변을 포기하거나 2단어 이하로 종료하여 최하위(Novice) 구간으로 제한되었습니다.`);
       }
       const rawTotal200 = finalScore1VocalPron + score2WordCount + finalScore3Fluency + finalScore4Vocab + finalScore5Grammar + finalScore6Task;
+      const cappedTotal200 = isAiVerified ? rawTotal200 : Math.min(150, rawTotal200);
       const finalScore = words === 0
         ? 0
         : isGiveUp
           ? Math.min(25, Math.round(rawTotal200 * 0.2))
-          : Math.max(0, Math.min(200, Math.round(rawTotal200)));
+          : Math.max(0, Math.min(200, Math.round(cappedTotal200)));
 
+      // 한국토익위원회(ETS) 공식 ACTFL 11단계 등급표 (1점 단위 표시)
+      const tempSuffix = (!isAiVerified && words > 0) ? " · 임시 추정" : "";
+      const tempGuideSuffix = (!isAiVerified && words > 0)
+        ? ` <span class="text-sky-300 font-semibold">(임시 추정치는 최대 IH 150점 제한 — <b>[Gemini AI 정밀 채점 실행]</b>을 누르면 AL~AH 포함 실제 ETS 정밀 점수가 산출됩니다.)</span>`
+        : "";
       let levelBadge = "";
       let levelColor = "text-amber-400";
       let advice = "";
 
-      if (finalScore >= 190) {
-        levelBadge = `Advanced High (${finalScore}점)`;
+      if (finalScore >= 195) {
+        levelBadge = `Advanced High (AH · ${finalScore}점${tempSuffix})`;
         levelColor = "text-emerald-400";
-        advice = `<b>[최상위권 달성]</b> 문법·팩트체크를 모두 통과하고 <b>${finalScore}점(AH)</b>을 기록했습니다! 실전에서도 만점이 기대됩니다.`;
-      } else if (finalScore >= 175) {
-        levelBadge = `Advanced Mid (${finalScore}점)`;
+        advice = `<b>[최상위 AH 달성]</b> 원어민에 준하는 발음·억양·문법·논리 전개로 <b>${finalScore}점(AH)</b>을 기록했습니다! 실전 만점 구간입니다.`;
+      } else if (finalScore >= 180) {
+        levelBadge = `Advanced Mid (AM · ${finalScore}점${tempSuffix})`;
         levelColor = "text-indigo-400";
-        advice = `<b>[고득점 AM 달성]</b> 문법 정확성과 파트 핵심 과업 수행이 매우 뛰어납니다. 아래 세부 감점 요인만 1개 보완하면 AH로 올라갑니다.`;
+        advice = `<b>[최상급 AM 달성]</b> 복잡한 질문에도 자연스럽고 논리적으로 답하는 <b>${finalScore}점(AM)</b> 수준입니다! 아래 세부 피드백에서 미세한 표현만 다듬으면 AH(200점)에 도달합니다.`;
       } else if (finalScore >= 160) {
-        levelBadge = `Advanced Low (${finalScore}점)`;
+        levelBadge = `Advanced Low (AL · ${finalScore}점${tempSuffix})`;
         levelColor = "text-blue-400";
-        advice = `<b>[목표 등급 AL 달성]</b> 대기업·공기업 가산점 최고 구간인 AL 등급입니다! 아래 6대 항목 채점표에서 감점된 영역을 확인해 보세요.`;
+        advice = `<b>[목표 등급 AL 달성]</b> 대기업·공기업 최고 우대 구간인 <b>AL(${finalScore}점)</b>입니다! 전달력·이유 연결·문법이 모두 안정적입니다.`;
       } else if (finalScore >= 140) {
-        levelBadge = `Intermediate High (${finalScore}점)`;
+        levelBadge = `Intermediate High (IH · ${finalScore}점${tempSuffix})`;
         levelColor = "text-amber-300";
-        advice = `<b>[IH 등급 (${finalScore}점)]</b> 의사소통은 가능하나 <b>문법 오류(-${computedGrammarPenalty}점)</b> 또는 <b>복합 전치사·표 팩트 디테일</b>에서 점수가 깎였습니다.`;
-      } else if (finalScore >= 110) {
-        levelBadge = `Intermediate Mid (${finalScore}점)`;
+        advice = `<b>[중상급 IH (${finalScore}점)]</b> 핵심 의사와 이유는 명확히 전달되나, <b>발음·억양 디테일</b>이나 <b>문법·어휘 다양성</b>을 보완하면 AL(160+)로 도약합니다.${tempGuideSuffix}`;
+      } else if (finalScore >= 130) {
+        levelBadge = `Intermediate Mid 3 (IM3 · ${finalScore}점${tempSuffix})`;
         levelColor = "text-amber-400";
-        advice = `<b>[IM 등급 (${finalScore}점)]</b> 단어 수만 채우거나 단문 위주로 말하면 IM 구간(110~130점)에 머뭅니다. 아래 <b>파트 핵심 감점 사유</b>를 꼭 확인하세요!`;
-      } else if (finalScore >= 65) {
-        levelBadge = `Intermediate Low (${finalScore}점)`;
+        advice = `<b>[중급 상 IM3 (${finalScore}점)]</b> 기본 문장으로 답변을 끝까지 채웠으나 이유·예시가 다소 단조롭거나 반복이 있습니다. 구체적 이유 1문장만 더하면 IH(140+)입니다.${tempGuideSuffix}`;
+      } else if (finalScore >= 120) {
+        levelBadge = `Intermediate Mid 2 (IM2 · ${finalScore}점${tempSuffix})`;
+        levelColor = "text-amber-400";
+        advice = `<b>[중급 중 IM2 (${finalScore}점)]</b> 기본 문장으로 답하고 있으나 문장 구조가 단순하거나 중간 머뭇거림·문법 실수가 감지되었습니다.${tempGuideSuffix}`;
+      } else if (finalScore >= 110) {
+        levelBadge = `Intermediate Mid 1 (IM1 · ${finalScore}점${tempSuffix})`;
+        levelColor = "text-orange-400";
+        advice = `<b>[중급 초 IM1 (${finalScore}점)]</b> 답변을 시작했지만 발화량이 짧거나 발음·문법 오류로 흐름이 간헐적으로 끊겼습니다.${tempGuideSuffix}`;
+      } else if (finalScore >= 90) {
+        levelBadge = `Intermediate Low (IL · ${finalScore}점${tempSuffix})`;
         levelColor = "text-rose-400";
-        advice = `<b>[초보 IL 등급 (${finalScore}점)]</b> 문법 실수, 짧은 단문, 또는 핵심 필수 요소(-ing/공간전치사/표 정답) 누락으로 감점이 컸습니다.`;
-      } else {
-        levelBadge = `Novice (${finalScore}점 / 최하위 구간)`;
+        advice = `<b>[중급 하 IL (${finalScore}점)]</b> 짧은 단문·단어 위주 답변이거나 문법·과업 핵심 요소 누락으로 감점이 컸습니다.${tempGuideSuffix}`;
+      } else if (finalScore >= 60) {
+        levelBadge = `Novice High (NH · ${finalScore}점${tempSuffix})`;
+        levelColor = "text-rose-400";
+        advice = `<b>[초급 상 NH (${finalScore}점)]</b> 단편적인 단어·짧은 구절 위주로 전달되어 시간과 내용 보강이 필요합니다. 아래 <b>[초보자 쉬운 문장 가이드]</b>부터 소리 내어 연습해 보세요!${tempGuideSuffix}`;
+      } else if (finalScore >= 30) {
+        levelBadge = `Novice Mid (NM · ${finalScore}점${tempSuffix})`;
         levelColor = "text-rose-500";
-        advice = `<b>[Novice 등급 (${finalScore}점)]</b> 침묵이 길었거나 동사 없는 단어 나열에 그쳤습니다. 아래 <b>[초보자 쉬운 문장 가이드]</b>의 1~3번 문장부터 소리 내어 읽어보세요!`;
+        advice = `<b>[초급 중 NM (${finalScore}점)]</b> 단어 단위 발화이거나 문장이 완성되지 않았습니다. 아래 <b>[머리가 하얘질 때 복붙 치트키]</b> 1~2단계부터 읽어보세요!${tempGuideSuffix}`;
+      } else {
+        levelBadge = `Novice Low (NL · ${finalScore}점${tempSuffix})`;
+        levelColor = "text-rose-500";
+        advice = `<b>[초급 하 NL (${finalScore}점)]</b> 발화가 거의 감지되지 않았거나 포기 답변으로 판정되었습니다. 아래 <b>[초보자 쉬운 문장 가이드]</b>의 1~3번 문장부터 소리 내어 읽어보세요!`;
       }
 
       const levelEl = document.getElementById('metricPredictedLevel');
@@ -17922,6 +18011,7 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
       renderDetailed200RubricCard({
         finalScore,
         rawTotal200,
+        isAiVerified,
         score1VocalPron: finalScore1VocalPron,
         score2WordCount,
         score3Fluency: finalScore3Fluency,
@@ -24201,7 +24291,9 @@ Return ONLY valid JSON:
       const m = String(modelName || "").trim();
       if (!m) return "3.8";
       if (/3\.8/i.test(m)) return "3.8";
+      if (/3\.6/i.test(m)) return "3.6";
       if (/3\.5/i.test(m)) return "3.5";
+      if (/helium/i.test(m)) return "Helium";
       if (/4(?:\.0|-hydrogen)/i.test(m)) return "4.0";
       if (/3\.1/i.test(m)) return "3.1";
       const numMatch = m.match(/(\d+\.\d+)/);
@@ -24228,8 +24320,10 @@ Return ONLY valid JSON:
     }
 
     function getAiVersionBadgeClass(ver) {
+      if (ver === "Helium") return "bg-fuchsia-500/20 border-fuchsia-400/50 text-fuchsia-200";
       if (ver === "4.0") return "bg-emerald-500/20 border-emerald-400/50 text-emerald-200";
       if (ver === "3.8") return "bg-indigo-500/25 border-indigo-400/50 text-indigo-200";
+      if (ver === "3.6") return "bg-violet-500/20 border-violet-400/50 text-violet-200";
       if (ver === "3.5") return "bg-sky-500/20 border-sky-400/50 text-sky-200";
       if (ver === "3.1") return "bg-amber-500/20 border-amber-400/50 text-amber-200";
       return "bg-slate-700/60 border-slate-500/50 text-slate-200";
