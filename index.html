@@ -633,14 +633,18 @@
           </button>
         </div>
 
-        <!-- Separated Right Action Button 1: 구글 3.8 AI 문제 생성기 -->
-        <div class="ios-glass-dock p-0.5 sm:p-1 shrink-0">
+        <!-- Separated Right Action Button 1: 구글 3.8 AI 문제 생성기 + 히스토리 접기/펼치기 -->
+        <div class="ios-glass-dock p-0.5 sm:p-1 shrink-0 flex items-center gap-0.5">
           <button type="button" id="btnBatchGenerate" onclick="generateFullMockExamBatch()" class="ios-dock-item relative overflow-hidden px-3 sm:px-3.5 py-1.5 flex items-center justify-center gap-1.5 text-white disabled:opacity-80 disabled:cursor-not-allowed active:scale-95">
             <span id="batchProgressFill" class="pointer-events-none absolute inset-y-0 left-0 bg-indigo-500/35 transition-all duration-300" style="width: 0%;"></span>
             <span id="batchGenerateText" class="relative z-10 text-xs font-bold tracking-tight whitespace-nowrap">구글 3.8 AI 문제 생성기</span>
             <span id="batchCooldownBadge" class="relative z-10 hidden px-1.5 py-0.5 rounded-full bg-white/[0.06] border border-amber-400/40 text-amber-300 font-mono text-[10px] font-bold">
               <span id="batchCooldownTimerText">02:00</span>
             </span>
+          </button>
+          <button type="button" id="btnAiHistoryToggle" onclick="toggleAiMockHistoryPanel()" title="AI로 생성했던 문제 히스토리 열기/접기 (최대 10개 내장 저장)" class="ios-dock-item px-2 py-1.5 flex items-center justify-center gap-1 text-slate-200 hover:text-white active:scale-95 border-l border-white/10">
+            <i id="aiHistoryToggleIcon" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i>
+            <span id="aiHistoryCountBadge" class="px-1.5 py-0.2 rounded-full bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 font-mono text-[10px] font-bold">0</span>
           </button>
         </div>
 
@@ -655,6 +659,28 @@
         <div class="ios-glass-dock hidden lg:flex w-8 h-8 items-center justify-center shrink-0 select-none" title="실시간 영어 음성인식(STT) 연동됨">
           <span class="text-[10px] font-extrabold tracking-wider text-white/95">STT</span>
         </div>
+      </div>
+    </div>
+
+    <!-- Compact Floating AI Generated Mock Exam History Popover (Max 10 saved in localStorage) -->
+    <div id="aiMockHistoryPanel" class="hidden fixed z-50 w-[370px] max-w-[calc(100vw-24px)] rounded-2xl bg-slate-950/95 backdrop-blur-xl border border-slate-700/80 shadow-2xl shadow-black/60 p-3 space-y-2">
+      <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-800">
+        <div class="flex items-center gap-1.5 text-xs font-bold text-indigo-200">
+          <i class="fa-solid fa-clock-rotate-left text-indigo-400 text-[11px]"></i>
+          <span>Gemini Ai 생성 히스토리</span>
+          <span id="aiHistorySubCount" class="text-[10px] font-mono text-slate-400">(0/10)</span>
+        </div>
+        <div class="flex items-center gap-1">
+          <button type="button" id="btnAiHistoryClearAll" onclick="clearAllAiMockHistory()" class="hidden px-1.5 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/35 text-rose-200 text-[10px] font-bold transition">
+            전체 비우기
+          </button>
+          <button type="button" onclick="toggleAiMockHistoryPanel(false)" title="닫기" class="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] flex items-center justify-center transition">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+      <div id="aiMockHistoryList" class="space-y-1.5 max-h-[260px] overflow-y-auto custom-scroll pr-0.5">
+        <!-- Dynamically populated by renderAiMockHistoryUI() -->
       </div>
     </div>
   </header>
@@ -2128,6 +2154,18 @@
     <span id="toastMessage">알림 내용이 들어갑니다.</span>
   </div>
 
+  <!-- Google AI Server Slow Delay Notice Toast (Bottom-right pill style, auto-shown after 1m 30s) -->
+  <div id="aiSlowServerModal" class="fixed bottom-6 right-6 z-50 hidden max-w-[calc(100vw-32px)] sm:max-w-xl px-4 py-3 rounded-2xl bg-slate-900/95 backdrop-blur-md border border-amber-400/50 shadow-2xl text-xs sm:text-sm text-white flex items-center gap-2.5">
+    <i class="fa-solid fa-bell text-amber-300 shrink-0 animate-pulse"></i>
+    <div class="min-w-0 leading-snug">
+      <span>현재 구글 AI 서버가 일시적으로 혼잡해 평소보다 응답이 느려지고 있습니다. 조금만 더 기다려 주세요 지금도 만드는 중입니다.</span>
+      <span id="aiSlowServerElapsedText" class="ml-1.5 text-[11px] font-mono text-amber-300 font-bold">(10초 후 닫힘)</span>
+    </div>
+    <button type="button" onclick="closeAiSlowServerModal()" title="닫기" class="shrink-0 w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs flex items-center justify-center transition">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
   <!-- API Key Setting Modal (Optional) -->
   <div id="apiKeyModal" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border-2 border-amber-500/40 rounded-3xl p-6 max-w-lg w-full shadow-2xl space-y-4 text-left">
@@ -2253,6 +2291,50 @@
     let availableGeminiModels = [];
     let hasRefreshedGeminiModelsThisSession = false;
     window.lastUsedGeminiModel = "";
+    const GEMINI_RPM_COOLDOWN_MS = 65000;
+    const geminiModelCooldownUntil = Object.create(null);
+
+    function clearGeminiModelCooldowns() {
+      for (const k of Object.keys(geminiModelCooldownUntil)) {
+        delete geminiModelCooldownUntil[k];
+      }
+      window.lastUsedGeminiModel = "";
+    }
+
+    function isGeminiModelOnCooldown(modelName) {
+      if (!modelName) return false;
+      const until = geminiModelCooldownUntil[modelName];
+      if (!until) return false;
+      if (until === Infinity) return true;
+      if (Date.now() < until) return true;
+      delete geminiModelCooldownUntil[modelName];
+      return false;
+    }
+
+    function recordGeminiModelFailureCooldown(modelName, err) {
+      if (!modelName || !err) return;
+      const msg = String(err.message || err || "");
+      // 404 / 모델 미지원: 이번 세션에서 해당 모델은 자동 스킵 (API 키 변경·새로고침 시 초기화)
+      if (/HTTP\s*404|NOT_FOUND|is not found|not supported for generateContent/i.test(msg)) {
+        geminiModelCooldownUntil[modelName] = Infinity;
+        return;
+      }
+      // 429 / 할당량 초과: 일일 한도(RPD)는 세션 스킵, 분당 한도(RPM/TPM)는 65초 쿨다운 후 자동 1순위 복귀
+      if (/HTTP\s*429|RESOURCE_EXHAUSTED|quota|rate\s*limit|too many requests/i.test(msg)) {
+        if (/PerDay|Daily|daily_limit|requests_per_day|GenerateRequestsPerDay/i.test(msg)) {
+          geminiModelCooldownUntil[modelName] = Infinity;
+        } else {
+          geminiModelCooldownUntil[modelName] = Date.now() + GEMINI_RPM_COOLDOWN_MS;
+        }
+      }
+    }
+
+    function isGemini503OverloadError(err) {
+      if (!err) return false;
+      const msg = String(err.message || err || "");
+      if (/HTTP\s*(404|429)|NOT_FOUND|RESOURCE_EXHAUSTED/i.test(msg)) return false;
+      return /HTTP\s*503|\bUNAVAILABLE\b|high demand|overloaded/i.test(msg);
+    }
     try {
       const savedLocalKey = localStorage.getItem('TOSSMATE_USER_GEMINI_API_KEY');
       const savedVerified = localStorage.getItem('TOSSMATE_USER_GEMINI_KEY_VERIFIED');
@@ -2431,6 +2513,7 @@
         isCustomApiKeyVerified = true;
         availableGeminiModels = extractSupportedGeminiModels(data.models);
         hasRefreshedGeminiModelsThisSession = true;
+        clearGeminiModelCooldowns();
         try {
           localStorage.setItem('TOSSMATE_USER_GEMINI_API_KEY', userCustomApiKey);
           localStorage.setItem('TOSSMATE_USER_GEMINI_KEY_VERIFIED', 'true');
@@ -2456,6 +2539,7 @@
       isCustomApiKeyVerified = false;
       availableGeminiModels = [];
       hasRefreshedGeminiModelsThisSession = false;
+      clearGeminiModelCooldowns();
       try {
         localStorage.removeItem('TOSSMATE_USER_GEMINI_API_KEY');
         localStorage.removeItem('TOSSMATE_USER_GEMINI_KEY_VERIFIED');
@@ -7182,8 +7266,8 @@ Return ONLY valid JSON:
       });
     }
 
-    /* 공통 Gemini JSON 생성 엔진 (우선순위: gemini-3.8-flash -> gemini-3.5-flash-lite -> gemini-4-hydrogen -> gemini-3.1-flash-lite) */
-    async function runGeminiJsonWithModelPriority(promptText, { base64Image = null, audioInlineData = null, temperature = 0.75, maxOutputTokens = 65536, modelPriorityOverride = null } = {}) {
+    /* 공통 Gemini JSON 생성 엔진 (항상 gemini-3.8-flash 1순위 복구 + 429/404 스마트 쿨다운 스킵 + 요청별 모델명 개별 콜백) */
+    async function runGeminiJsonWithModelPriority(promptText, { base64Image = null, audioInlineData = null, temperature = 0.75, maxOutputTokens = 65536, modelPriorityOverride = null, onModelSelected = null } = {}) {
       const parts = [{ text: promptText }];
       if (base64Image) {
         parts.unshift({
@@ -7210,45 +7294,107 @@ Return ONLY valid JSON:
         }
       };
 
-      const tryCandidateList = async (models) => {
+      const triedInThisCall = new Set();
+      const sleepMs = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+      const tryCandidateList = async (models, allowCooled = false) => {
         let lastErr = null;
-        for (const modelName of models) {
-          try {
-            const urlBase = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
-            const data = await fetchGeminiWithRetry(urlBase, payload);
-            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (rawText) {
-              window.lastUsedGeminiModel = modelName;
-              return { ok: true, value: safeParseGeminiJson(rawText) };
+        const runnableModels = models.filter(m => m && !triedInThisCall.has(m) && (allowCooled || !isGeminiModelOnCooldown(m)));
+
+        for (let idx = 0; idx < runnableModels.length; idx++) {
+          const modelName = runnableModels[idx];
+          if (!modelName || triedInThisCall.has(modelName)) continue;
+          if (!allowCooled && isGeminiModelOnCooldown(modelName)) {
+            continue;
+          }
+          triedInThisCall.add(modelName);
+
+          // 1순위 3.8 모델은 503(일시 혼잡) 발생 시 2.7초 대기 후 1회 재시도
+          const isPrimary38 = /3\.8/i.test(modelName);
+          const maxAttempts = isPrimary38 ? 2 : 1;
+          let failedWith503 = false;
+
+          for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+            if (attempt > 1 && !allowCooled && isGeminiModelOnCooldown(modelName)) {
+              failedWith503 = false;
+              break;
             }
-          } catch (err) {
-            console.warn(`Gemini model ${modelName} failed, trying next model:`, err.message);
-            lastErr = err;
+            try {
+              const urlBase = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
+              const data = await fetchGeminiWithRetry(urlBase, payload);
+              const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+              if (rawText) {
+                const parsedVal = safeParseGeminiJson(rawText);
+                // 정상 응답에 성공한 모델은 직전 일시 쿨다운이 남아 있더라도 즉시 해제 (살아있는 상위 모델 오인 스킵 방지)
+                delete geminiModelCooldownUntil[modelName];
+                window.lastUsedGeminiModel = modelName;
+                if (typeof onModelSelected === 'function') {
+                  try { onModelSelected(modelName); } catch (cbErr) {}
+                }
+                return { ok: true, value: parsedVal };
+              }
+              throw new Error("Empty Gemini response text");
+            } catch (err) {
+              recordGeminiModelFailureCooldown(modelName, err);
+              lastErr = err;
+              failedWith503 = isGemini503OverloadError(err);
+
+              if (failedWith503 && attempt < maxAttempts) {
+                console.warn(`Gemini model ${modelName} overloaded (503), retrying in 2.7s (attempt ${attempt + 1}/${maxAttempts}):`, err.message);
+                await sleepMs(2700);
+                continue;
+              }
+
+              console.warn(`Gemini model ${modelName} failed, trying next model:`, err.message);
+              break;
+            }
+          }
+
+          // 503으로 실패했고 다음 시도할 모델이 남아 있으면 2초 대기 후 전환 (404/429 등은 0초 즉시 패스)
+          const hasNextRunnable = runnableModels.slice(idx + 1).some(
+            m => m && !triedInThisCall.has(m) && (allowCooled || !isGeminiModelOnCooldown(m))
+          );
+          if (failedWith503 && hasNextRunnable) {
+            await sleepMs(2000);
           }
         }
         return { ok: false, error: lastErr || new Error("All Gemini models failed") };
       };
 
+      // 항상 지정된 우선순위(1순위 gemini-3.8-flash) 순서 유지 — 이전 실패로 하위 모델이 1순위로 고정되지 않도록 개선
       const baseCandidates = Array.isArray(modelPriorityOverride) && modelPriorityOverride.length > 0
         ? resolveGeminiModelCandidates(modelPriorityOverride)
         : resolveGeminiModelCandidates();
-      const firstCandidates = (!modelPriorityOverride && window.lastUsedGeminiModel && baseCandidates.includes(window.lastUsedGeminiModel))
-        ? [window.lastUsedGeminiModel, ...baseCandidates.filter(m => m !== window.lastUsedGeminiModel)]
-        : baseCandidates;
-      const firstRun = await tryCandidateList(firstCandidates);
-      if (firstRun.ok) return firstRun.value;
+      const readyCandidates = baseCandidates.filter(m => !isGeminiModelOnCooldown(m));
+      const tempCooledCandidates = baseCandidates.filter(
+        m => isGeminiModelOnCooldown(m) && geminiModelCooldownUntil[m] !== Infinity
+      );
+
+      let firstRun = { ok: false, error: null };
+      if (readyCandidates.length > 0) {
+        firstRun = await tryCandidateList(readyCandidates, false);
+        if (firstRun.ok) return firstRun.value;
+      }
 
       // 404 등 모델 ID 불일치로 전부 실패했다면 /v1beta/models를 1회 갱신해 preview/버전 접미사 모델을 재시도
       const refreshed = await refreshAvailableGeminiModelsOnce();
       if (refreshed) {
-        const refreshedCandidates = resolveGeminiModelCandidates(modelPriorityOverride || GEMINI_TEXT_MODEL_PRIORITY).filter(m => !firstCandidates.includes(m));
+        const refreshedCandidates = resolveGeminiModelCandidates(modelPriorityOverride || GEMINI_TEXT_MODEL_PRIORITY)
+          .filter(m => !triedInThisCall.has(m) && !isGeminiModelOnCooldown(m));
         if (refreshedCandidates.length > 0) {
-          const secondRun = await tryCandidateList(refreshedCandidates);
+          const secondRun = await tryCandidateList(refreshedCandidates, false);
           if (secondRun.ok) return secondRun.value;
-          throw secondRun.error;
+          firstRun.error = secondRun.error || firstRun.error;
         }
       }
-      throw firstRun.error;
+
+      // 가용 모델이 모두 실패했고 일시적(65초) 쿨다운 모델이 남아 있다면 최후 수단으로 1회 재확인 (영구 404/일일한도 모델 제외)
+      if (tempCooledCandidates.length > 0) {
+        const lastResortRun = await tryCandidateList(tempCooledCandidates, true);
+        if (lastResortRun.ok) return lastResortRun.value;
+        firstRun.error = firstRun.error || lastResortRun.error;
+      }
+
+      throw firstRun.error || new Error("All Gemini models failed");
     }
 
     /* Part 2·개별 파트 전용 Gemini 텍스트/비전 JSON 생성기 (4단계 우선순위 자동 폴백) */
@@ -7376,11 +7522,13 @@ Constraints for aiScores:
       const audioModelPriority = Array.isArray(meta.modelPriorityOverride) && meta.modelPriorityOverride.length > 0
         ? meta.modelPriorityOverride
         : GEMINI_TEXT_MODEL_PRIORITY;
+      let audioUsedModel = "";
       const parsed = await runGeminiJsonWithModelPriority(promptText, {
         audioInlineData: { mimeType: cleanMime, data: base64Audio },
         temperature: 0.1,
         maxOutputTokens: 65536,
-        modelPriorityOverride: audioModelPriority
+        modelPriorityOverride: audioModelPriority,
+        onModelSelected: (m) => { audioUsedModel = m; }
       });
       if (!parsed || typeof parsed !== 'object') return null;
 
@@ -7418,7 +7566,7 @@ Constraints for aiScores:
         pronunciationFeedback: String(parsed.pronunciationFeedback || "").trim(),
         pronunciationSummary: hasSummaryContent ? pronunciationSummary : null,
         pronunciationIssues,
-        usedModel: window.lastUsedGeminiModel || audioModelPriority[0],
+        usedModel: audioUsedModel || window.lastUsedGeminiModel || audioModelPriority[0],
         isAudioNative: true,
         errorCount: errCnt,
         penaltyPoints,
@@ -13871,7 +14019,10 @@ Constraints for aiScores:
 - task: 0 to ${maxTaskPts}`;
 
       try {
-        const aiRes = await fetchGeminiTextJson(prompt);
+        let rescoreUsedModel = "";
+        const aiRes = await fetchGeminiTextJson(prompt, {
+          onModelSelected: (m) => { rescoreUsedModel = m; }
+        });
         if (aiRes && typeof aiRes.errorCount === 'number') {
           const errCnt = Array.isArray(aiRes.errors) ? aiRes.errors.length : (aiRes.errorCount || 0);
           aiRes.errorCount = errCnt;
@@ -13893,7 +14044,7 @@ Constraints for aiScores:
           rec.aiGrammarCacheText = sourceText.trim();
           rec.aiGrammarResult = aiRes;
           renderGrammarDiagnosisUI(aiRes, sourceText, true);
-          return { ok: true, model: window.lastUsedGeminiModel || GEMINI_TEXT_MODEL_PRIORITY[0] };
+          return { ok: true, model: rescoreUsedModel || window.lastUsedGeminiModel || GEMINI_TEXT_MODEL_PRIORITY[0] };
         }
         return { ok: false, error: "AI 응답 형식 불일치" };
       } catch (e) {
@@ -15217,6 +15368,8 @@ Constraints for aiScores:
         part5: randomPart5 || baseSet.part5
       };
       applyVerifiedFullMockSet(selectedSet);
+      window.activeAiMockHistoryId = null;
+      if (typeof renderAiMockHistoryUI === 'function') renderAiMockHistoryUI();
       showToast(`[${selectedSet.setName}] 중복 없는 랜덤 실전 세트가 적용되었습니다!`);
     }
 
@@ -16229,6 +16382,9 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
 }`;
 
       let batchSucceeded = false;
+      let aiSlowServerDelayTimer = setTimeout(() => {
+        openAiSlowServerModal(10);
+      }, 90000);
       try {
         let completedBundles = 0;
         const pendingBundles = ["Part 1·3", "Part 4·5"];
@@ -16243,17 +16399,29 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
           updateBatchProgressUI(pct, nextLabel);
         };
 
-        // 1라운드 동시 병렬 호출: [Part 1 + Part 3] & [Part 4 + Part 5] (총 2회 API 호출, 각 65,536 토큰 상한)
-        updateBatchProgressUI(15, "Part 1·3 & Part 4·5 동시 생성 중 (15%)");
-        const runBundleTask = (label, promptStr) =>
-          fetchGeminiTextJson(promptStr, { maxOutputTokens: 65536 })
-            .then(val => { markBundleDone(label); return { ok: true, value: val }; })
+        // 1라운드 시차 병렬 호출: Part 1·3 먼저 시작 후 3초 간격으로 Part 4·5 호출 (순간 동시 요청 429 충돌 방지 및 요청별 모델명 개별 추적)
+        updateBatchProgressUI(15, "Part 1·3 먼저 시작 중 (15%)");
+        const runBundleTask = (label, promptStr) => {
+          let bundleUsedModel = "";
+          return fetchGeminiTextJson(promptStr, {
+            maxOutputTokens: 65536,
+            onModelSelected: (m) => { bundleUsedModel = m; }
+          })
+            .then(val => {
+              const usedModel = bundleUsedModel || window.lastUsedGeminiModel || GEMINI_TEXT_MODEL_PRIORITY[0];
+              markBundleDone(label);
+              return { ok: true, value: val, model: usedModel };
+            })
             .catch(err => { markBundleDone(label); return { ok: false, error: err }; });
+        };
 
-        const [res13, res45] = await Promise.all([
-          runBundleTask("Part 1·3", promptBundle13),
-          runBundleTask("Part 4·5", promptBundle45)
-        ]);
+        const task13 = runBundleTask("Part 1·3", promptBundle13);
+        await new Promise(resolve => setTimeout(resolve, 3000));
+        if (completedBundles === 0) {
+          updateBatchProgressUI(20, "Part 1·3 & Part 4·5 생성 중 (20%)");
+        }
+        const task45 = runBundleTask("Part 4·5", promptBundle45);
+        const [res13, res45] = await Promise.all([task13, task45]);
 
         const dataP1 = (res13.ok && Array.isArray(res13.value?.part1) && res13.value.part1.length >= 2) ? res13.value.part1 : null;
         const dataP3 = (res13.ok && res13.value?.part3 && Array.isArray(res13.value.part3.questions)) ? res13.value.part3 : null;
@@ -16272,8 +16440,16 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
           dataP5 ? "5" : null
         ].filter(Boolean);
 
+        const usedModelsForBatch = [
+          (dataP1 || dataP3) && res13.ok ? res13.model : null,
+          (dataP4 || dataP5) && res45.ok ? res45.model : null
+        ].filter(Boolean);
+        const uniqueRawModels = Array.from(new Set(usedModelsForBatch));
+        const batchModelMeta = buildAiHistoryModelMeta(uniqueRawModels);
+        const toastModelLabel = String(batchModelMeta.versionTag || "Gemini 3.8 생성").replace(/^Gemini\s+/i, "gemini ");
+
         const combinedAiSet = {
-          setName: `AI 실시간 생성 (${window.lastUsedGeminiModel || GEMINI_TEXT_MODEL_PRIORITY[0]})`,
+          setName: `AI 실시간 생성 (${uniqueRawModels.join(' · ') || GEMINI_TEXT_MODEL_PRIORITY[0]})`,
           part1: dataP1 || fallbackSet.part1,
           part2: fallbackSet.part2,
           part3: dataP3 || fallbackSet.part3,
@@ -16283,9 +16459,13 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
 
         applyVerifiedFullMockSet(combinedAiSet);
         batchSucceeded = true;
-        const usedModelLabel = window.lastUsedGeminiModel || GEMINI_TEXT_MODEL_PRIORITY[0];
+        const savedHistEntry = addAiMockHistoryEntry(combinedAiSet, usedModelsForBatch, generatedParts);
+        if (savedHistEntry) {
+          window.activeAiMockHistoryId = savedHistEntry.id;
+          renderAiMockHistoryUI();
+        }
         updateBatchProgressUI(100, `생성 완료 (100%)`);
-        showToast(`[${usedModelLabel} 생성 완료] Part ${generatedParts.join('·')} 새 문제와 8단계 해설지가 생성되었습니다!`);
+        showToast(`[${toastModelLabel} 완료] Part ${generatedParts.join('·')} 새 문제와 8단계 해설지가 생성되어 히스토리에 저장되었습니다!`);
       } catch (err) {
         console.error("AI Full Batch error:", err);
         cancelBatchCooldown();
@@ -16293,6 +16473,11 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
         applyVerifiedFullMockSet(selectedMockSet);
         showToast(`AI 생성 실패 (${formatShortGeminiError(err)}) — 예비 모의고사 세트로 대체되었습니다.`);
       } finally {
+        if (aiSlowServerDelayTimer) {
+          clearTimeout(aiSlowServerDelayTimer);
+          aiSlowServerDelayTimer = null;
+        }
+        closeAiSlowServerModal();
         if (batchSucceeded) {
           setTimeout(() => {
             updateBatchProgressUI(0, "구글 3.8 AI 문제 생성기");
@@ -16302,6 +16487,61 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
           updateBatchProgressUI(0, "구글 3.8 AI 문제 생성기");
           if (btn && batchCooldownRemaining <= 0) btn.disabled = false;
         }
+      }
+    }
+
+    let aiSlowServerElapsedInterval = null;
+    let aiSlowServerAutoCloseTimer = null;
+
+    function openAiSlowServerModal(autoCloseSeconds = 10) {
+      const modal = document.getElementById('aiSlowServerModal');
+      const elapsedEl = document.getElementById('aiSlowServerElapsedText');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+
+      if (aiSlowServerElapsedInterval) {
+        clearInterval(aiSlowServerElapsedInterval);
+        aiSlowServerElapsedInterval = null;
+      }
+      if (aiSlowServerAutoCloseTimer) {
+        clearTimeout(aiSlowServerAutoCloseTimer);
+        aiSlowServerAutoCloseTimer = null;
+      }
+
+      const durationSec = (typeof autoCloseSeconds === 'number' && autoCloseSeconds > 0 && autoCloseSeconds <= 120)
+        ? Math.floor(autoCloseSeconds)
+        : 10;
+      const closeAtMs = Date.now() + durationSec * 1000;
+
+      const updateCountdown = () => {
+        const remaining = Math.max(0, Math.ceil((closeAtMs - Date.now()) / 1000));
+        if (elapsedEl) {
+          elapsedEl.innerText = `(${remaining}초 후 닫힘)`;
+        }
+        if (remaining <= 0) {
+          closeAiSlowServerModal();
+        }
+      };
+
+      if (elapsedEl) {
+        elapsedEl.innerText = `(${durationSec}초 후 닫힘)`;
+      }
+      aiSlowServerElapsedInterval = setInterval(updateCountdown, 250);
+      aiSlowServerAutoCloseTimer = setTimeout(() => {
+        closeAiSlowServerModal();
+      }, durationSec * 1000);
+    }
+
+    function closeAiSlowServerModal() {
+      const modal = document.getElementById('aiSlowServerModal');
+      if (modal) modal.classList.add('hidden');
+      if (aiSlowServerElapsedInterval) {
+        clearInterval(aiSlowServerElapsedInterval);
+        aiSlowServerElapsedInterval = null;
+      }
+      if (aiSlowServerAutoCloseTimer) {
+        clearTimeout(aiSlowServerAutoCloseTimer);
+        aiSlowServerAutoCloseTimer = null;
       }
     }
 
@@ -23885,10 +24125,244 @@ Return ONLY valid JSON:
     }
 
     /* =====================================================================
+       AI GENERATED MOCK EXAM HISTORY MANAGER (localStorage, Max 10)
+       ===================================================================== */
+    const AI_MOCK_HISTORY_STORAGE_KEY = 'TOSSMATE_AI_MOCK_HISTORY_V1';
+    const MAX_AI_MOCK_HISTORY = 10;
+    window.activeAiMockHistoryId = null;
+
+    function extractGeminiVersionLabel(modelName) {
+      const m = String(modelName || "").trim();
+      if (!m) return "3.8";
+      if (/3\.8/i.test(m)) return "3.8";
+      if (/3\.5/i.test(m)) return "3.5";
+      if (/4(?:\.0|-hydrogen)/i.test(m)) return "4.0";
+      if (/3\.1/i.test(m)) return "3.1";
+      const numMatch = m.match(/(\d+\.\d+)/);
+      return numMatch ? numMatch[1] : m;
+    }
+
+    function buildAiHistoryModelMeta(rawModelsList) {
+      const cleaned = (Array.isArray(rawModelsList) ? rawModelsList : [])
+        .map(m => String(m || "").trim())
+        .filter(Boolean);
+      const uniqueVersions = [];
+      cleaned.forEach(m => {
+        const ver = extractGeminiVersionLabel(m);
+        if (ver && !uniqueVersions.includes(ver)) uniqueVersions.push(ver);
+      });
+      if (uniqueVersions.length === 0) {
+        uniqueVersions.push(extractGeminiVersionLabel(window.lastUsedGeminiModel || GEMINI_TEXT_MODEL_PRIORITY[0]));
+      }
+      const primaryVer = uniqueVersions[0];
+      const versionTag = uniqueVersions.length === 1
+        ? `Gemini ${primaryVer} 생성`
+        : `Gemini ${uniqueVersions.join(' · ')} 생성`;
+      return { primaryVer, versionTag };
+    }
+
+    function getAiVersionBadgeClass(ver) {
+      if (ver === "4.0") return "bg-emerald-500/20 border-emerald-400/50 text-emerald-200";
+      if (ver === "3.8") return "bg-indigo-500/25 border-indigo-400/50 text-indigo-200";
+      if (ver === "3.5") return "bg-sky-500/20 border-sky-400/50 text-sky-200";
+      if (ver === "3.1") return "bg-amber-500/20 border-amber-400/50 text-amber-200";
+      return "bg-slate-700/60 border-slate-500/50 text-slate-200";
+    }
+
+    function formatAiHistoryDate(ts) {
+      const d = new Date(ts || Date.now());
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function loadAiMockHistory() {
+      try {
+        const raw = localStorage.getItem(AI_MOCK_HISTORY_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.filter(item => item && item.id && item.mockSet) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveAiMockHistory(list) {
+      const trimmed = Array.isArray(list) ? list.slice(0, MAX_AI_MOCK_HISTORY) : [];
+      while (trimmed.length >= 0) {
+        try {
+          localStorage.setItem(AI_MOCK_HISTORY_STORAGE_KEY, JSON.stringify(trimmed));
+          return trimmed;
+        } catch (err) {
+          if (trimmed.length <= 1) {
+            console.warn("AI mock history localStorage save failed:", err);
+            return trimmed;
+          }
+          // 브라우저 내장 저장소 용량 부족 시 가장 오래된 기록부터 자동 정리
+          trimmed.pop();
+        }
+      }
+      return trimmed;
+    }
+
+    function addAiMockHistoryEntry(mockSet, usedModelsList, generatedParts = []) {
+      if (!mockSet || typeof mockSet !== 'object') return null;
+      const now = Date.now();
+      const modelMeta = buildAiHistoryModelMeta(usedModelsList);
+      const entry = {
+        id: `aihist_${now}_${Math.random().toString(36).slice(2, 6)}`,
+        createdAt: now,
+        createdAtLabel: formatAiHistoryDate(now),
+        primaryVer: modelMeta.primaryVer,
+        versionTag: modelMeta.versionTag,
+        generatedParts: Array.isArray(generatedParts) ? generatedParts : [],
+        mockSet
+      };
+      const existing = loadAiMockHistory();
+      existing.unshift(entry);
+      saveAiMockHistory(existing);
+      return entry;
+    }
+
+    function positionAiMockHistoryPopover() {
+      const panel = document.getElementById('aiMockHistoryPanel');
+      const toggleBtn = document.getElementById('btnAiHistoryToggle');
+      if (!panel || !toggleBtn || panel.classList.contains('hidden')) return;
+      const rect = toggleBtn.getBoundingClientRect();
+      const panelW = Math.min(370, window.innerWidth - 24);
+      const topPos = Math.round(rect.bottom + 8);
+      const leftPos = Math.max(12, Math.min(window.innerWidth - panelW - 12, Math.round(rect.right - panelW)));
+      panel.style.top = `${topPos}px`;
+      panel.style.left = `${leftPos}px`;
+    }
+
+    function toggleAiMockHistoryPanel(forceState) {
+      const panel = document.getElementById('aiMockHistoryPanel');
+      const icon = document.getElementById('aiHistoryToggleIcon');
+      if (!panel) return;
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : panel.classList.contains('hidden');
+      if (shouldOpen) {
+        renderAiMockHistoryUI();
+        panel.classList.remove('hidden');
+        positionAiMockHistoryPopover();
+        if (icon) icon.classList.add('rotate-180');
+      } else {
+        panel.classList.add('hidden');
+        if (icon) icon.classList.remove('rotate-180');
+      }
+    }
+
+    // 팝업 바깥 클릭 또는 ESC 키로 자동 닫기
+    document.addEventListener('click', function (e) {
+      const panel = document.getElementById('aiMockHistoryPanel');
+      const toggleBtn = document.getElementById('btnAiHistoryToggle');
+      if (!panel || panel.classList.contains('hidden')) return;
+      if (panel.contains(e.target) || (toggleBtn && toggleBtn.contains(e.target))) return;
+      toggleAiMockHistoryPanel(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        const panel = document.getElementById('aiMockHistoryPanel');
+        if (panel && !panel.classList.contains('hidden')) {
+          toggleAiMockHistoryPanel(false);
+        }
+      }
+    });
+    window.addEventListener('resize', positionAiMockHistoryPopover);
+
+    function formatAiHistoryShortDate(ts) {
+      const d = new Date(ts || Date.now());
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function renderAiMockHistoryUI() {
+      const list = loadAiMockHistory();
+      const countBadge = document.getElementById('aiHistoryCountBadge');
+      const subCount = document.getElementById('aiHistorySubCount');
+      const clearBtn = document.getElementById('btnAiHistoryClearAll');
+      const listEl = document.getElementById('aiMockHistoryList');
+
+      if (countBadge) countBadge.innerText = String(list.length);
+      if (subCount) subCount.innerText = `(${list.length}/${MAX_AI_MOCK_HISTORY})`;
+      if (clearBtn) clearBtn.classList.toggle('hidden', list.length === 0);
+      if (!listEl) return;
+
+      if (list.length === 0) {
+        listEl.innerHTML = `
+          <div class="py-3 px-2.5 rounded-xl bg-slate-900/70 border border-slate-800 text-center text-[11px] text-slate-400 leading-relaxed">
+            저장된 기록이 없습니다.<br>AI 문제 생성 시 최대 ${MAX_AI_MOCK_HISTORY}개 자동 저장됩니다.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = list.map((item, idx) => {
+        const isActive = Boolean(window.activeAiMockHistoryId && window.activeAiMockHistoryId === item.id);
+        const verClass = getAiVersionBadgeClass(item.primaryVer);
+        const safeId = escapeHtmlAttr(item.id);
+        const rawVerNums = String(item.versionTag || "3.8").replace(/^Gemini\s+/i, "").replace(/\s*생성$/, "");
+        const displayModelBadge = escapeHtmlAttr(`gemini ${rawVerNums} 생성`);
+        const fullDate = escapeHtmlAttr(item.createdAtLabel || formatAiHistoryDate(item.createdAt));
+        const shortDate = escapeHtmlAttr(formatAiHistoryShortDate(item.createdAt));
+        return `
+          <div onclick="loadAiMockFromHistory('${safeId}')" title="${displayModelBadge} · ${fullDate}" class="px-2 py-1.5 rounded-xl ${isActive ? 'bg-indigo-950/70 border-indigo-400/60' : 'bg-slate-900/80 border-slate-800/90 hover:border-indigo-400/45'} border cursor-pointer transition flex items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-[10px] font-mono font-bold text-slate-500 w-4 shrink-0">#${idx + 1}</span>
+              <span class="px-1.5 py-0.5 rounded border text-[10px] font-extrabold shrink-0 ${verClass}">${displayModelBadge}</span>
+              <span class="text-[11px] font-mono text-slate-300 truncate">${shortDate}</span>
+              ${isActive ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" title="현재 적용 중"></span>` : ''}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="event.stopPropagation(); loadAiMockFromHistory('${safeId}')" class="px-1.5 py-0.5 rounded-md bg-indigo-600/35 hover:bg-indigo-600/65 border border-indigo-400/40 text-indigo-100 text-[10px] font-bold transition">
+                불러오기
+              </button>
+              <button type="button" onclick="event.stopPropagation(); deleteAiMockHistoryItem('${safeId}')" title="삭제" class="w-5 h-5 rounded-md bg-slate-800 hover:bg-rose-500/30 border border-slate-700 hover:border-rose-400/50 text-slate-400 hover:text-rose-200 text-[10px] flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function loadAiMockFromHistory(historyId) {
+      const list = loadAiMockHistory();
+      const target = list.find(item => item.id === historyId);
+      if (!target || !target.mockSet) {
+        showToast("저장된 문제 데이터를 찾을 수 없습니다.");
+        return;
+      }
+      stopTTS();
+      applyVerifiedFullMockSet(target.mockSet);
+      window.activeAiMockHistoryId = target.id;
+      renderAiMockHistoryUI();
+      toggleAiMockHistoryPanel(false);
+      showToast(`[${target.versionTag} · ${target.createdAtLabel}] 저장된 AI 모의고사 세트를 불러왔습니다!`);
+    }
+
+    function deleteAiMockHistoryItem(historyId) {
+      const filtered = loadAiMockHistory().filter(item => item.id !== historyId);
+      saveAiMockHistory(filtered);
+      if (window.activeAiMockHistoryId === historyId) {
+        window.activeAiMockHistoryId = null;
+      }
+      renderAiMockHistoryUI();
+      showToast("선택한 AI 문제 기록을 삭제했습니다.");
+    }
+
+    function clearAllAiMockHistory() {
+      saveAiMockHistory([]);
+      window.activeAiMockHistoryId = null;
+      renderAiMockHistoryUI();
+      showToast("저장된 AI 문제 히스토리를 모두 비웠습니다.");
+    }
+
+    /* =====================================================================
        9. INITIALIZATION
        ===================================================================== */
     document.addEventListener('DOMContentLoaded', function () {
       updateApiKeyStatusUI();
+      renderAiMockHistoryUI();
       applyRandomBuiltInPart5OnInit();
       loadPart(1);
     });
