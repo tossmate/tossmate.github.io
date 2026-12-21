@@ -2386,12 +2386,42 @@
       return candidates;
     }
 
+    let geminiHeaderAuthBlocked = false;
+
+    /* API 키 URL/콘솔 노출 방지: x-goog-api-key HTTP 헤더 우선 전송 (+ CORS 차단 환경에서만 안전 폴백) */
+    async function fetchGeminiAuthed(urlBase, keyStr, options = {}) {
+      const cleanKey = String(keyStr || "").trim();
+      const baseHeaders = { ...(options.headers || {}) };
+      if (!geminiHeaderAuthBlocked) {
+        try {
+          return await fetch(urlBase, {
+            ...options,
+            headers: {
+              ...baseHeaders,
+              "x-goog-api-key": cleanKey
+            }
+          });
+        } catch (err) {
+          if (err && err.name === "TypeError") {
+            geminiHeaderAuthBlocked = true;
+          } else {
+            throw err;
+          }
+        }
+      }
+      const sep = urlBase.includes("?") ? "&" : "?";
+      return fetch(`${urlBase}${sep}key=${encodeURIComponent(cleanKey)}`, {
+        ...options,
+        headers: baseHeaders
+      });
+    }
+
     async function refreshAvailableGeminiModelsOnce() {
       const activeKey = getActiveApiKey();
       if (!activeKey || hasRefreshedGeminiModelsThisSession) return false;
       hasRefreshedGeminiModelsThisSession = true;
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(activeKey)}`);
+        const res = await fetchGeminiAuthed("https://generativelanguage.googleapis.com/v1beta/models", activeKey);
         if (!res.ok) return false;
         const data = await res.json();
         const found = extractSupportedGeminiModels(data?.models);
@@ -2499,8 +2529,8 @@
 
       showToast("입력하신 Google Gemini API Key의 유효성을 확인하고 있습니다...");
       try {
-        const verifyUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(rawKey)}`;
-        const res = await fetch(verifyUrl);
+        const verifyUrl = "https://generativelanguage.googleapis.com/v1beta/models";
+        const res = await fetchGeminiAuthed(verifyUrl, rawKey);
         if (!res.ok) {
           throw new Error(`Invalid API Key (HTTP ${res.status})`);
         }
@@ -2566,8 +2596,7 @@
         throw new Error("NO_VERIFIED_API_KEY");
       }
 
-      const url = `${urlBase}?key=${encodeURIComponent(activeKey)}`;
-      const res = await fetch(url, {
+      const res = await fetchGeminiAuthed(urlBase, activeKey, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
@@ -7308,9 +7337,14 @@ Return ONLY valid JSON:
           }
           triedInThisCall.add(modelName);
 
-          // 1순위 3.8 모델은 503(일시 혼잡) 발생 시 2.7초 대기 후 1회 재시도
+          // 503(일시 혼잡) 재시도 정책:
+          // - 1순위 3.8: 2.7초 대기 후 1회 재시도 (총 2회 시도)
+          // - 2순위 3.5 / 3순위 4.0(4-hydrogen): 2초 간격으로 2회 재시도 (총 3회 시도)
+          // - 4순위 3.1 등 기타: 재시도 없음 (1회 시도)
           const isPrimary38 = /3\.8/i.test(modelName);
-          const maxAttempts = isPrimary38 ? 2 : 1;
+          const isMidTier35Or40 = /3\.5|4(?:\.0|-hydrogen)/i.test(modelName);
+          const maxAttempts = isPrimary38 ? 2 : (isMidTier35Or40 ? 3 : 1);
+          const retryDelayMs = isPrimary38 ? 2700 : 2000;
           let failedWith503 = false;
 
           for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -7339,8 +7373,8 @@ Return ONLY valid JSON:
               failedWith503 = isGemini503OverloadError(err);
 
               if (failedWith503 && attempt < maxAttempts) {
-                console.warn(`Gemini model ${modelName} overloaded (503), retrying in 2.7s (attempt ${attempt + 1}/${maxAttempts}):`, err.message);
-                await sleepMs(2700);
+                console.warn(`Gemini model ${modelName} overloaded (503), retrying in ${(retryDelayMs / 1000).toFixed(1)}s (retry ${attempt}/${maxAttempts - 1}):`, err.message);
+                await sleepMs(retryDelayMs);
                 continue;
               }
 
@@ -7433,23 +7467,33 @@ Return ONLY valid JSON:
       const contextStr = typeof getCurrentQuestionPromptContext === 'function' ? getCurrentQuestionPromptContext() : `Part ${partNum} (${qId})`;
 
       const partFairnessGuide = {
-        1: "Part 1 (Read Aloud): Listen carefully to pronunciation, word stress, linking, and listing intonation (A↗, B↗, and C↘). Do NOT invent grammar errors for the printed passage, and return an empty string for alModelAnswer.",
+        1: "Part 1 (Read Aloud): Listen strictly to acoustic pronunciation, dropped word endings (-s/-ed), skipped/substituted words, word stress, linking, and listing intonation (A↗, B↗, and C↘). Report every genuinely mispronounced, mumbled, or substituted word in pronunciationIssues and lower vocalPron honestly when pronunciation is unclear. Do NOT invent grammar errors for the printed passage, and return an empty string for alModelAnswer.",
         2: "Part 2 (Describe a Picture): Evaluate pronunciation, delivery, grammar, and picture relevance. Do NOT penalize for omitting minor background objects if the main scene and key actions are clearly described.",
         3: "Part 3 (Respond to Questions): For Q5 and Q6 (15s), a short, clear answer that fully answers the question should NOT be penalized for brevity. For Q7 (30s), one well-explained reason is also acceptable.",
         4: "Part 4 (Using Information): Prioritize accuracy of the requested table facts. Do NOT penalize for omitting details the caller did not ask for.",
         5: "Part 5 (Express an Opinion): Evaluate clarity of opinion, relevance, and sufficient explanation. Do NOT penalize solely for not following a rigid formula."
       }[partNum] || "";
 
-      const chromeRefText = String(meta.chromeTranscript || "").trim();
-      const chromeRefNote = chromeRefText
-        ? `\nReference Browser STT (may contain misrecognitions): "${chromeRefText.replace(/"/g, "'")}"\nIMPORTANT: Always trust the ACTUAL AUDIO over the browser STT. If browser STT misheard a word, put what the speaker ACTUALLY said in "transcript" and do NOT penalize them for browser STT mistakes.`
+      const part1StrictAcousticRule = partNum === 1
+        ? `\n   - STRICT PART 1 ANTI-AUTOCORRECT RULE (CRITICAL): You MUST transcribe ONLY what you actually hear acoustically in the audio recording — NEVER copy, fill in, or silently auto-correct words from the reference passage below!
+     * If the speaker skipped, omitted, or failed to finish a word/phrase (including small words like "the", "a", "and", or plural "-s" / past "-ed" endings), DO NOT insert it — leave it out of "transcript".
+     * If the speaker misread, substituted, stumbled, or mispronounced a word so that it acoustically sounded like a different English word or mumbled fragment (e.g., "work" instead of "walk", "free" instead of "three", "lice" instead of "rice"), write what was ACTUALLY HEARD rather than the printed target word, and list that word in "pronunciationIssues" explaining exactly how it sounded vs. the target word.
+     * Keep repetitions, false starts, or stutters if clearly spoken. ONLY AFTER finishing this raw acoustic "transcript", compare it against the Reference Passage below for grading.`
         : "";
 
-      const promptText = `You are an official ETS TOEIC Speaking rater and pronunciation/grammar coach listening directly to the student's actual English audio recording.
-Question/Context (Part ${partNum} - ${qId}, Time limit: ${respSec}s, Recording Duration: ${recordedSec}s): ${contextStr}${chromeRefNote}
+      const chromeRefText = String(meta.chromeTranscript || "").trim();
+      const chromeRefNote = chromeRefText
+        ? `\nReference Browser STT (for comparison only — may contain misrecognitions): "${chromeRefText.replace(/"/g, "'")}"\nIMPORTANT: NEVER copy browser STT blindly. Always trust ONLY the ACTUAL AUDIO waveform over browser STT.`
+        : "";
 
-Perform a SINGLE unified high-precision analysis of the attached audio:
-1. "transcript": Transcribe the spoken English accurately and verbatim. Keep natural punctuation and capitalization. Do NOT silently fix the speaker's grammar mistakes (write what they actually said). If there is only silence/noise with no intelligible English speech, return "".
+      const contextBlock = partNum === 1
+        ? `Exam Info: Part 1 - ${qId}, Time limit: ${respSec}s, Recording Duration: ${recordedSec}s.${chromeRefNote}\nReference Passage (FOR GRADING & PRONUNCIATION COMPARISON ONLY — DO NOT COPY OR AUTO-CORRECT "transcript" FROM THIS TEXT): ${contextStr}`
+        : `Question/Context (Part ${partNum} - ${qId}, Time limit: ${respSec}s, Recording Duration: ${recordedSec}s): ${contextStr}${chromeRefNote}`;
+
+      const promptText = `You are an official ETS TOEIC Speaking rater and strict acoustic pronunciation/grammar coach listening directly to the student's actual English audio recording.
+
+Perform a SINGLE unified high-precision analysis of the attached audio in STRICT TWO-STEP ORDER (Step 1: Raw Acoustic Transcription -> Step 2: Grading & Coaching):
+1. "transcript" (RAW ACOUSTIC TRANSCRIPTION FIRST): Transcribe ONLY the spoken English actually heard in the audio accurately and verbatim. Keep natural punctuation and capitalization. Do NOT silently fix the speaker's grammar mistakes, pronunciation substitutions, or omitted words (write strictly what they actually said). If there is only silence/noise with no intelligible English speech, return "".${part1StrictAcousticRule}
 2. "midPauseCount": Integer count of noticeable mid-speech silent pauses lasting 3+ seconds BETWEEN spoken phrases (do NOT count trailing silence after the speaker finishes).
 3. "fillerCount": Integer count of spoken hesitation fillers (um, uh, er, ah, umm, you know) heard in the audio.
 4. "pronunciationFeedback": Concrete Korean coaching (2~3 sentences) based on DIRECTLY HEARING the student's voice: highlight strengths and key areas to fix in pronunciation, word stress, and intonation.
@@ -7457,12 +7501,14 @@ Perform a SINGLE unified high-precision analysis of the attached audio:
    - "clarity": Consonants, vowels, final endings (-s/-ed), r/l, th, f/p, v/b clarity.
    - "stressIntonation": Word stress, sentence-final pitch, and for Part 1 listing intonation (A↗, B↗, and C↘).
    - "rhythmDelivery": Pace, phrasing/breathing, trailing voice fade, hesitation fillers.
-6. "pronunciationIssues": Up to 4 genuinely unclear or mispronounced English words ACTUALLY heard in the recording. Each item needs "word" (exact English word), "heardAs" (how it actually sounded awkward/unclear in Korean), and "tip" (practical, easy Korean pronunciation tip). If pronunciation was clear with no notable mispronounced words, return an empty array []. Do NOT invent fake issues.
+6. "pronunciationIssues": Up to 4 genuinely unclear, mumbled, substituted, or mispronounced English words ACTUALLY heard in the recording. Each item needs "word" (exact target English word), "heardAs" (how it actually sounded awkward/unclear/different in Korean), and "tip" (practical, easy Korean pronunciation tip). If pronunciation was clear with no notable mispronounced words, return an empty array []. Do NOT invent fake issues.
 7. Full 6-area evaluation & grammar diagnosis:
    - ${partFairnessGuide}
    - Do NOT mark a grammatically correct sentence as an error simply because a fancier phrasing exists.
    - "correctedFull" (Version A): Preserve the student's exact opinion and ideas; fix ONLY genuine grammar/meaning errors.
    - "alModelAnswer" (Version B): A practical, easy-to-speak AL (160+) model answer tailored to this question and ${respSec}s limit (empty string "" for Part 1).
+
+${contextBlock}
 
 Return ONLY valid JSON matching this exact schema:
 {
@@ -7912,7 +7958,7 @@ Return ONLY a valid JSON object matching this schema:
       if (titleEl) titleEl.innerText = `Part 2: ${photo.title}`;
       if (tagsEl) {
         tagsEl.innerHTML = photo.tags.map(t => `
-          <span class="px-2 py-0.5 rounded-full bg-slate-900/80 backdrop-blur border border-slate-700 text-[10px] text-slate-200">${t}</span>
+          <span class="px-2 py-0.5 rounded-full bg-slate-900/80 backdrop-blur border border-slate-700 text-[10px] text-slate-200">${escapeHtmlAttr(t)}</span>
         `).join('');
       }
 
@@ -7926,11 +7972,11 @@ Return ONLY a valid JSON object matching this schema:
           return `
           <div class="p-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/40 transition cursor-pointer" data-tts="${escapeHtmlAttr(verifiedText)}" onclick="speakSentence(null, this.dataset.tts)">
             <div class="flex items-center justify-between text-amber-400 font-semibold text-[11px] mb-0.5">
-              <span>${item.step}</span>
+              <span>${escapeHtmlAttr(item.step)}</span>
               <span class="text-[10px] text-slate-500"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
             </div>
-            <div class="font-sans text-slate-100 font-medium">${verifiedText}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">${item.ko}</div>
+            <div class="font-sans text-slate-100 font-medium">${escapeHtmlAttr(verifiedText)}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtmlAttr(item.ko)}</div>
           </div>
         `;
         }).join('');
@@ -7946,11 +7992,11 @@ Return ONLY a valid JSON object matching this schema:
           return `
           <div class="p-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-indigo-500/40 transition cursor-pointer" data-tts="${escapeHtmlAttr(verifiedText)}" onclick="speakSentence(null, this.dataset.tts)">
             <div class="flex items-center justify-between text-indigo-400 font-semibold text-[11px] mb-0.5">
-              <span>${item.step}</span>
+              <span>${escapeHtmlAttr(item.step)}</span>
               <span class="text-[10px] text-slate-500"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
             </div>
-            <div class="font-sans text-slate-100 font-medium">${verifiedText}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">${item.ko}</div>
+            <div class="font-sans text-slate-100 font-medium">${escapeHtmlAttr(verifiedText)}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtmlAttr(item.ko)}</div>
           </div>
         `;
         }).join('');
@@ -7983,9 +8029,12 @@ Return ONLY a valid JSON object matching this schema:
       if (!rawTip) return "";
       const str = sanitizeCoachingTipPlain(rawTip);
       if (!str) return "";
-      // 이미 HTML 색상 태그가 적용된 내장 공식은 괄호만 정리하고 유지
+      // 이미 HTML 색상 태그가 적용된 내장 공식도 화이트리스트 태그(b/span/br + 안전 class)만 허용해 XSS 우회 원천 차단
       if (/<b\s+class=|<span\s+class=/i.test(str)) {
-        return str.replace(/\[([^\]]{1,45})\]/g, `<b class="text-red-400 font-black">$1</b>`);
+        return sanitizeInlineStyleHtml(str)
+          .split(/(<[^>]+>)/g)
+          .map(seg => seg.startsWith('<') ? seg : seg.replace(/\[([^\]]{1,45})\]/g, `<b class="text-red-400 font-black">$1</b>`))
+          .join('');
       }
 
       let h = str
@@ -10318,10 +10367,10 @@ Return ONLY a valid JSON object matching this schema:
       const keyPointEl = document.getElementById('p3KeyPointText');
       const keyFormulaEl = document.getElementById('p3KeyFormulaBox');
       if (keyPointEl) {
-        keyPointEl.innerHTML = (isDefaultQuestion && guideData.keyPoint) ? guideData.keyPoint : dynamicMeta.keyPoint;
+        keyPointEl.innerHTML = sanitizeInlineStyleHtml((isDefaultQuestion && guideData.keyPoint) ? guideData.keyPoint : dynamicMeta.keyPoint);
       }
       if (keyFormulaEl) {
-        keyFormulaEl.innerHTML = (isDefaultQuestion && guideData.keyFormula) ? guideData.keyFormula : dynamicMeta.keyFormula;
+        keyFormulaEl.innerHTML = sanitizeInlineStyleHtml((isDefaultQuestion && guideData.keyFormula) ? guideData.keyFormula : dynamicMeta.keyFormula);
       }
 
       // 2-3. Render 18-Type Auto-Classified Alternative Sentences for current Part 3 Question
@@ -10432,7 +10481,7 @@ Return ONLY a valid JSON object matching this schema:
           return `
           <div class="p-2.5 rounded-lg bg-slate-950/90 border border-rose-500/20 hover:border-rose-400/60 transition cursor-pointer" data-tts="${escapeHtmlAttr(verifiedSpoken)}" onclick="speakSentence(null, this.dataset.tts)">
             <div class="p3-cp-badge-row ${cpBadgeVisible[3] ? '' : 'hidden'} flex items-center justify-between text-[11px] font-bold text-rose-300 mb-1">
-              <span>${stepBadge}</span>
+              <span>${sanitizeInlineStyleHtml(stepBadge)}</span>
               <span class="text-[10px] text-slate-400"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
             </div>
             ${step1ControlBarHtml}
@@ -10441,7 +10490,7 @@ Return ONLY a valid JSON object matching this schema:
             <div class="p3-cp-trans-row ${isPart3TranslationVisible ? '' : 'hidden'} mt-1.5 pt-1.5 border-t border-white/10 flex items-start justify-between gap-2 text-[11px]">
               <div class="text-sky-200 leading-relaxed">
                 <span class="inline-block px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/35 text-sky-300 font-bold text-[10px] mr-1.5">번역</span>
-                <span id="p3-cp-trans-${idx}">${transText || verifiedSpoken}</span>
+                <span id="p3-cp-trans-${idx}">${escapeHtmlAttr(transText || verifiedSpoken)}</span>
               </div>
               <button type="button" onclick="event.stopPropagation(); triggerPartCopyPasteSingleTranslation(3, ${idx}, this);" class="shrink-0 px-2 py-0.5 rounded bg-white/[0.06] hover:bg-sky-500/25 border border-white/15 text-[10px] text-sky-200 font-semibold transition flex items-center gap-1" title="영어 원문을 실시간으로 직역 번역합니다">
                 <i class="fa-solid fa-language text-[10px]"></i>
@@ -10460,9 +10509,9 @@ Return ONLY a valid JSON object matching this schema:
       const nounsEl = document.getElementById('p3PosNouns');
       const verbsEl = document.getElementById('p3PosVerbs');
       const prepsEl = document.getElementById('p3PosPreps');
-      if (nounsEl && pos.nouns) nounsEl.innerHTML = pos.nouns.map(n => `<div>• ${n}</div>`).join('');
-      if (verbsEl && pos.verbs) verbsEl.innerHTML = pos.verbs.map(v => `<div>• ${v}</div>`).join('');
-      if (prepsEl && pos.prepositions) prepsEl.innerHTML = pos.prepositions.map(p => `<div>• ${p}</div>`).join('');
+      if (nounsEl && pos.nouns) nounsEl.innerHTML = pos.nouns.map(n => `<div>• ${escapeHtmlAttr(n)}</div>`).join('');
+      if (verbsEl && pos.verbs) verbsEl.innerHTML = pos.verbs.map(v => `<div>• ${escapeHtmlAttr(v)}</div>`).join('');
+      if (prepsEl && pos.prepositions) prepsEl.innerHTML = pos.prepositions.map(p => `<div>• ${escapeHtmlAttr(p)}</div>`).join('');
 
       // 4-2. Render IL -> AL Expression Upgrades & Scoring Traps
       const p3UpTrapFb = buildFallbackPart3UpgradesAndTraps(currentQuestionIndex, curQEn);
@@ -10483,11 +10532,11 @@ Return ONLY a valid JSON object matching this schema:
           return `
           <div class="p-2.5 rounded-lg bg-slate-900 border border-amber-500/20 hover:border-amber-500/60 transition cursor-pointer" data-tts="${escapeHtmlAttr(verifiedText)}" onclick="speakSentence(null, this.dataset.tts)">
             <div class="flex items-center justify-between text-amber-400 font-bold text-[11px] mb-0.5">
-              <span>${item.step}</span>
+              <span>${escapeHtmlAttr(item.step)}</span>
               <span class="text-[10px] text-slate-400"><i class="fa-solid fa-volume-high mr-1"></i>원어민 발음 듣기</span>
             </div>
-            <div class="font-sans text-white font-semibold text-sm">${verifiedText}</div>
-            <div class="text-[11px] text-amber-200/80 mt-0.5">${item.ko}</div>
+            <div class="font-sans text-white font-semibold text-sm">${escapeHtmlAttr(verifiedText)}</div>
+            <div class="text-[11px] text-amber-200/80 mt-0.5">${escapeHtmlAttr(item.ko)}</div>
           </div>
         `;
         }).join('');
@@ -10503,11 +10552,11 @@ Return ONLY a valid JSON object matching this schema:
           return `
           <div class="p-2.5 rounded-lg bg-slate-900 border border-indigo-500/30 hover:border-indigo-400 transition cursor-pointer" data-tts="${escapeHtmlAttr(verifiedText)}" onclick="speakSentence(null, this.dataset.tts)">
             <div class="flex items-center justify-between text-indigo-400 font-bold text-[11px] mb-0.5">
-              <span>${item.step}</span>
+              <span>${escapeHtmlAttr(item.step)}</span>
               <span class="text-[10px] text-slate-400"><i class="fa-solid fa-volume-high mr-1"></i>원어민 발음 듣기</span>
             </div>
-            <div class="font-sans text-white font-semibold text-sm">${verifiedText}</div>
-            <div class="text-[11px] text-indigo-200/80 mt-0.5">${item.ko}</div>
+            <div class="font-sans text-white font-semibold text-sm">${escapeHtmlAttr(verifiedText)}</div>
+            <div class="text-[11px] text-indigo-200/80 mt-0.5">${escapeHtmlAttr(item.ko)}</div>
           </div>
         `;
         }).join('');
@@ -10941,8 +10990,8 @@ Return ONLY a valid JSON object matching this schema:
 
       const keyPointEl = document.getElementById('p4KeyPointText');
       const keyFormulaEl = document.getElementById('p4KeyFormulaBox');
-      if (keyPointEl) keyPointEl.innerHTML = dynamicP4Meta.keyPoint;
-      if (keyFormulaEl) keyFormulaEl.innerHTML = dynamicP4Meta.keyFormula;
+      if (keyPointEl) keyPointEl.innerHTML = sanitizeInlineStyleHtml(dynamicP4Meta.keyPoint);
+      if (keyFormulaEl) keyFormulaEl.innerHTML = sanitizeInlineStyleHtml(dynamicP4Meta.keyFormula);
 
       const p4TransLbl = document.getElementById('textToggleP4CpTrans');
       if (p4TransLbl) p4TransLbl.innerText = isPart4TranslationVisible ? "번역 숨기기" : "번역 보기";
@@ -10965,7 +11014,7 @@ Return ONLY a valid JSON object matching this schema:
           return `
           <div class="p-2.5 rounded-lg bg-slate-950/90 border border-rose-500/20 hover:border-rose-400/60 transition cursor-pointer" data-tts="${escapeHtmlAttr(verifiedSpoken)}" onclick="speakSentence(null, this.dataset.tts)">
             <div class="p4-cp-badge-row ${cpBadgeVisible[4] ? '' : 'hidden'} flex items-center justify-between text-[11px] font-bold text-rose-300 mb-1">
-              <span>${c.badge}</span>
+              <span>${sanitizeInlineStyleHtml(c.badge)}</span>
               <span class="text-[10px] text-slate-400"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
             </div>
             <div class="cp-en-sentence text-[14px] text-white font-semibold leading-relaxed my-1.5">${c.html}</div>
@@ -10973,7 +11022,7 @@ Return ONLY a valid JSON object matching this schema:
             <div class="p4-cp-trans-row ${isPart4TranslationVisible ? '' : 'hidden'} mt-1.5 pt-1.5 border-t border-white/10 flex items-start justify-between gap-2 text-[11px]">
               <div class="text-sky-200 leading-relaxed">
                 <span class="inline-block px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/35 text-sky-300 font-bold text-[10px] mr-1.5">번역</span>
-                <span id="p4-cp-trans-${idx}">${transText || verifiedSpoken}</span>
+                <span id="p4-cp-trans-${idx}">${escapeHtmlAttr(transText || verifiedSpoken)}</span>
               </div>
               <button type="button" onclick="event.stopPropagation(); triggerPartCopyPasteSingleTranslation(4, ${idx}, this);" class="shrink-0 px-2 py-0.5 rounded bg-white/[0.06] hover:bg-sky-500/25 border border-white/15 text-[10px] text-sky-200 font-semibold transition flex items-center gap-1" title="영어 원문을 실시간으로 직역 번역합니다">
                 <i class="fa-solid fa-language text-[10px]"></i>
@@ -10991,9 +11040,9 @@ Return ONLY a valid JSON object matching this schema:
       const nounsEl = document.getElementById('p4PosNouns');
       const verbsEl = document.getElementById('p4PosVerbs');
       const prepsEl = document.getElementById('p4PosPreps');
-      if (nounsEl && pos.nouns) nounsEl.innerHTML = pos.nouns.map(n => `<div>• ${n}</div>`).join('');
-      if (verbsEl && pos.verbs) verbsEl.innerHTML = pos.verbs.map(v => `<div>• ${v}</div>`).join('');
-      if (prepsEl && pos.prepositions) prepsEl.innerHTML = pos.prepositions.map(p => `<div>• ${p}</div>`).join('');
+      if (nounsEl && pos.nouns) nounsEl.innerHTML = pos.nouns.map(n => `<div>• ${escapeHtmlAttr(n)}</div>`).join('');
+      if (verbsEl && pos.verbs) verbsEl.innerHTML = pos.verbs.map(v => `<div>• ${escapeHtmlAttr(v)}</div>`).join('');
+      if (prepsEl && pos.prepositions) prepsEl.innerHTML = pos.prepositions.map(p => `<div>• ${escapeHtmlAttr(p)}</div>`).join('');
 
       const p4FcType = window.customPart4Data?.factCheck?.q9Type || "cancelled";
       const p4UpTrapFb = buildFallbackPart4UpgradesAndTraps(currentQuestionIndex, p4FcType);
@@ -11013,11 +11062,11 @@ Return ONLY a valid JSON object matching this schema:
           return `
           <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/40 transition cursor-pointer" data-tts="${escapeHtmlAttr(verifiedText)}" onclick="speakSentence(null, this.dataset.tts)">
             <div class="flex items-center justify-between text-amber-400 font-semibold text-[11px] mb-0.5">
-              <span>${item.step}</span>
+              <span>${escapeHtmlAttr(item.step)}</span>
               <span class="text-[10px] text-slate-500"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
             </div>
-            <div class="font-sans text-slate-100 font-medium">${verifiedText}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">${item.ko}</div>
+            <div class="font-sans text-slate-100 font-medium">${escapeHtmlAttr(verifiedText)}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtmlAttr(item.ko)}</div>
           </div>
         `;
         }).join('');
@@ -11033,11 +11082,11 @@ Return ONLY a valid JSON object matching this schema:
           return `
           <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-indigo-500/40 transition cursor-pointer" data-tts="${escapeHtmlAttr(verifiedText)}" onclick="speakSentence(null, this.dataset.tts)">
             <div class="flex items-center justify-between text-indigo-400 font-semibold text-[11px] mb-0.5">
-              <span>${item.step}</span>
+              <span>${escapeHtmlAttr(item.step)}</span>
               <span class="text-[10px] text-slate-500"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
             </div>
-            <div class="font-sans text-slate-100 font-medium">${verifiedText}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">${item.ko}</div>
+            <div class="font-sans text-slate-100 font-medium">${escapeHtmlAttr(verifiedText)}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtmlAttr(item.ko)}</div>
           </div>
         `;
         }).join('');
@@ -12359,8 +12408,8 @@ Return ONLY valid JSON:
 
       const keyPointEl = document.getElementById('p5KeyPointText');
       const keyFormulaEl = document.getElementById('p5KeyFormulaBox');
-      if (keyPointEl && guideData.keyPoint) keyPointEl.innerHTML = guideData.keyPoint;
-      if (keyFormulaEl && guideData.keyFormula) keyFormulaEl.innerHTML = guideData.keyFormula;
+      if (keyPointEl && guideData.keyPoint) keyPointEl.innerHTML = sanitizeInlineStyleHtml(guideData.keyPoint);
+      if (keyFormulaEl && guideData.keyFormula) keyFormulaEl.innerHTML = sanitizeInlineStyleHtml(guideData.keyFormula);
 
       const toggleLabelEl = document.getElementById('textToggleP5CpTrans');
       if (toggleLabelEl) {
@@ -12754,7 +12803,7 @@ Return ONLY valid JSON:
           return `
           <div class="p-2.5 rounded-lg bg-slate-950/90 border border-rose-500/20 hover:border-rose-400/60 transition cursor-pointer" onclick="speakSentence(null, window.p5CopyPasteSpokenList[${idx}])">
             <div class="p5-cp-badge-row ${cpBadgeVisible[5] ? '' : 'hidden'} flex items-center justify-between text-[11px] font-bold text-rose-300 mb-1">
-              <span>${c.badge}</span>
+              <span>${sanitizeInlineStyleHtml(c.badge)}</span>
               <span class="text-[10px] text-slate-400"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
             </div>
             <div class="cp-en-sentence text-[14px] text-white font-semibold leading-relaxed my-1.5">${c.html}</div>
@@ -12762,7 +12811,7 @@ Return ONLY valid JSON:
             <div class="p5-cp-trans-row ${isPart5TranslationVisible ? '' : 'hidden'} mt-1.5 pt-1.5 border-t border-white/10 flex items-start justify-between gap-2 text-[11px]">
               <div class="text-sky-200 leading-relaxed">
                 <span class="inline-block px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/35 text-sky-300 font-bold text-[10px] mr-1.5">번역</span>
-                <span id="p5-cp-trans-${idx}">${displayTrans}</span>
+                <span id="p5-cp-trans-${idx}">${escapeHtmlAttr(displayTrans)}</span>
               </div>
               <button type="button" onclick="event.stopPropagation(); triggerPart5SingleTranslation(${idx}, this);" class="shrink-0 px-2 py-0.5 rounded bg-white/[0.06] hover:bg-sky-500/25 border border-white/15 text-[10px] text-sky-200 font-semibold transition flex items-center gap-1" title="영어 원문을 실시간으로 직역 번역합니다">
                 <i class="fa-solid fa-language text-[10px]"></i>
@@ -12787,9 +12836,9 @@ Return ONLY valid JSON:
       const nounsEl = document.getElementById('p5PosNouns');
       const verbsEl = document.getElementById('p5PosVerbs');
       const prepsEl = document.getElementById('p5PosPreps');
-      if (nounsEl && pos.nouns) nounsEl.innerHTML = pos.nouns.map(n => `<div>• ${n}</div>`).join('');
-      if (verbsEl && pos.verbs) verbsEl.innerHTML = pos.verbs.map(v => `<div>• ${v}</div>`).join('');
-      if (prepsEl && pos.prepositions) prepsEl.innerHTML = pos.prepositions.map(p => `<div>• ${p}</div>`).join('');
+      if (nounsEl && pos.nouns) nounsEl.innerHTML = pos.nouns.map(n => `<div>• ${escapeHtmlAttr(n)}</div>`).join('');
+      if (verbsEl && pos.verbs) verbsEl.innerHTML = pos.verbs.map(v => `<div>• ${escapeHtmlAttr(v)}</div>`).join('');
+      if (prepsEl && pos.prepositions) prepsEl.innerHTML = pos.prepositions.map(p => `<div>• ${escapeHtmlAttr(p)}</div>`).join('');
 
       const p5UpTrapFb = buildFallbackPart5UpgradesAndTraps(promptType, activeChoice.targetEn);
       renderUpgradeAndTrapSection(
@@ -12811,11 +12860,11 @@ Return ONLY valid JSON:
           return `
           <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/40 transition cursor-pointer" data-tts="${escapeHtmlAttr(verifiedText)}" onclick="speakSentence(null, this.dataset.tts)">
             <div class="flex items-center justify-between text-amber-400 font-semibold text-[11px] mb-0.5">
-              <span>${item.step}</span>
+              <span>${escapeHtmlAttr(item.step)}</span>
               <span class="text-[10px] text-slate-500"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
             </div>
-            <div class="font-sans text-slate-100 font-medium">${verifiedText}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">${item.ko}</div>
+            <div class="font-sans text-slate-100 font-medium">${escapeHtmlAttr(verifiedText)}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtmlAttr(item.ko)}</div>
           </div>
         `;
         }).join('');
@@ -12831,11 +12880,11 @@ Return ONLY valid JSON:
           return `
           <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-indigo-500/40 transition cursor-pointer" data-tts="${escapeHtmlAttr(verifiedText)}" onclick="speakSentence(null, this.dataset.tts)">
             <div class="flex items-center justify-between text-indigo-400 font-semibold text-[11px] mb-0.5">
-              <span>${item.step}</span>
+              <span>${escapeHtmlAttr(item.step)}</span>
               <span class="text-[10px] text-slate-500"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
             </div>
-            <div class="font-sans text-slate-100 font-medium">${verifiedText}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5">${item.ko}</div>
+            <div class="font-sans text-slate-100 font-medium">${escapeHtmlAttr(verifiedText)}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtmlAttr(item.ko)}</div>
           </div>
         `;
         }).join('');
@@ -14057,6 +14106,7 @@ Constraints for aiScores:
       return String(str || "")
         .replace(/&/g, "&amp;")
         .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
     }
@@ -14067,6 +14117,21 @@ Constraints for aiScores:
         .replace(/&lt;b&gt;([\s\S]*?)&lt;\/b&gt;/gi, '<b class="font-bold text-white">$1</b>')
         .replace(/&lt;strong&gt;([\s\S]*?)&lt;\/strong&gt;/gi, '<b class="font-bold text-white">$1</b>')
         .replace(/\*\*([^*\n]+)\*\*/g, '<b class="font-bold text-white">$1</b>');
+    }
+
+    // 내장 컬러 공식(<b>, <span class="...">, <br>)만 화이트리스트로 복원하고 모든 스크립트/이벤트/위험 태그를 완전 차단
+    function sanitizeInlineStyleHtml(rawHtml) {
+      if (!rawHtml) return "";
+      return escapeHtmlAttr(rawHtml)
+        .replace(/&lt;br\s*\/?&gt;/gi, "<br>")
+        .replace(/&lt;b&gt;/gi, "<b>")
+        .replace(/&lt;\/b&gt;/gi, "</b>")
+        .replace(/&lt;strong&gt;/gi, "<strong>")
+        .replace(/&lt;\/strong&gt;/gi, "</strong>")
+        .replace(/&lt;\/span&gt;/gi, "</span>")
+        .replace(/&lt;(b|span)\s+class=(?:&quot;|&#39;)([a-zA-Z0-9_\s\-:/.\[\]%!]+)(?:&quot;|&#39;)&gt;/gi, (m, tag, cls) => {
+          return `<${tag.toLowerCase()} class="${cls}">`;
+        });
     }
 
     function renderGrammarDiagnosisUI(diag, originalText, isAiPowered = false) {
@@ -14659,7 +14724,7 @@ Constraints for aiScores:
           consScoreEl.className = "font-bold text-rose-400 mt-0.5 block";
         }
         if (consDetailEl) {
-          consDetailEl.innerHTML = `<span class="text-rose-300 font-bold">감점 발생:</span> ${contradictionReason}`;
+          consDetailEl.innerHTML = `<span class="text-rose-300 font-bold">감점 발생:</span> ${sanitizeInlineStyleHtml(contradictionReason)}`;
         }
       } else {
         if (consBadge) {
@@ -14680,7 +14745,8 @@ Constraints for aiScores:
           const txt = part3UserTranscripts[idx];
           if (!txt) return `<div>• <b>${label}:</b> (아직 녹음 전)</div>`;
           const stanceTag = detectStance(txt) === "positive" ? "긍정/선호" : detectStance(txt) === "negative" ? "부정/비선호" : "중립";
-          return `<div>• <b>${label} [${stanceTag}]:</b> "${txt.slice(0, 65)}${txt.length > 65 ? '...' : ''}"</div>`;
+          const safePreview = escapeHtmlAttr(txt.slice(0, 65));
+          return `<div>• <b>${label} [${stanceTag}]:</b> "${safePreview}${txt.length > 65 ? '...' : ''}"</div>`;
         };
         historyEl.innerHTML = [
           formatHist(0, "Q5(3-1)"),
@@ -14862,8 +14928,8 @@ Constraints for aiScores:
                   : '';
               return `
               <div class="flex justify-between ${idx < window.customPart4Data.tableRows.length - 1 ? 'border-b border-slate-800/80' : ''} py-1 ${rowStatusClass}">
-                <span>${r.time}</span>
-                <span>${titleStr}${r.speaker ? ` (Speaker: ${r.speaker})` : ''}</span>
+                <span>${escapeHtmlAttr(r.time)}</span>
+                <span>${escapeHtmlAttr(titleStr)}${r.speaker ? ` (Speaker: ${escapeHtmlAttr(r.speaker)})` : ''}</span>
               </div>
             `;
             }).join('');
@@ -14884,7 +14950,7 @@ Constraints for aiScores:
         if (optsBoxEl) {
           if (Array.isArray(qOpts) && qOpts.length >= 2) {
             optsBoxEl.classList.remove('hidden');
-            optsBoxEl.innerHTML = qOpts.map(o => `<div>• ${o}</div>`).join('');
+            optsBoxEl.innerHTML = qOpts.map(o => `<div>• ${escapeHtmlAttr(o)}</div>`).join('');
           } else {
             optsBoxEl.classList.add('hidden');
             optsBoxEl.innerHTML = '';
@@ -24305,7 +24371,7 @@ Return ONLY valid JSON:
         const fullDate = escapeHtmlAttr(item.createdAtLabel || formatAiHistoryDate(item.createdAt));
         const shortDate = escapeHtmlAttr(formatAiHistoryShortDate(item.createdAt));
         return `
-          <div onclick="loadAiMockFromHistory('${safeId}')" title="${displayModelBadge} · ${fullDate}" class="px-2 py-1.5 rounded-xl ${isActive ? 'bg-indigo-950/70 border-indigo-400/60' : 'bg-slate-900/80 border-slate-800/90 hover:border-indigo-400/45'} border cursor-pointer transition flex items-center justify-between gap-1.5">
+          <div data-history-id="${safeId}" onclick="loadAiMockFromHistory(this.dataset.historyId)" title="${displayModelBadge} · ${fullDate}" class="px-2 py-1.5 rounded-xl ${isActive ? 'bg-indigo-950/70 border-indigo-400/60' : 'bg-slate-900/80 border-slate-800/90 hover:border-indigo-400/45'} border cursor-pointer transition flex items-center justify-between gap-1.5">
             <div class="flex items-center gap-1.5 min-w-0">
               <span class="text-[10px] font-mono font-bold text-slate-500 w-4 shrink-0">#${idx + 1}</span>
               <span class="px-1.5 py-0.5 rounded border text-[10px] font-extrabold shrink-0 ${verClass}">${displayModelBadge}</span>
@@ -24313,10 +24379,10 @@ Return ONLY valid JSON:
               ${isActive ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" title="현재 적용 중"></span>` : ''}
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              <button type="button" onclick="event.stopPropagation(); loadAiMockFromHistory('${safeId}')" class="px-1.5 py-0.5 rounded-md bg-indigo-600/35 hover:bg-indigo-600/65 border border-indigo-400/40 text-indigo-100 text-[10px] font-bold transition">
+              <button type="button" data-history-id="${safeId}" onclick="event.stopPropagation(); loadAiMockFromHistory(this.dataset.historyId)" class="px-1.5 py-0.5 rounded-md bg-indigo-600/35 hover:bg-indigo-600/65 border border-indigo-400/40 text-indigo-100 text-[10px] font-bold transition">
                 불러오기
               </button>
-              <button type="button" onclick="event.stopPropagation(); deleteAiMockHistoryItem('${safeId}')" title="삭제" class="w-5 h-5 rounded-md bg-slate-800 hover:bg-rose-500/30 border border-slate-700 hover:border-rose-400/50 text-slate-400 hover:text-rose-200 text-[10px] flex items-center justify-center transition">
+              <button type="button" data-history-id="${safeId}" onclick="event.stopPropagation(); deleteAiMockHistoryItem(this.dataset.historyId)" title="삭제" class="w-5 h-5 rounded-md bg-slate-800 hover:bg-rose-500/30 border border-slate-700 hover:border-rose-400/50 text-slate-400 hover:text-rose-200 text-[10px] flex items-center justify-center transition">
                 <i class="fa-solid fa-xmark"></i>
               </button>
             </div>
