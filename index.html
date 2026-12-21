@@ -4118,14 +4118,124 @@ Return ONLY valid JSON:
       return h;
     }
 
+    function isGenuinePart1ListingMatch(aPart, bPart, cPart) {
+      const stripMarks = (str) => String(str || "").replace(/[\[\]\/↗↘]/g, "").replace(/\s+/g, " ").trim();
+      const aClean = stripMarks(aPart);
+      const bClean = stripMarks(bPart);
+      const cClean = stripMarks(cPart);
+      if (!aClean || !bClean || !cClean) return false;
+
+      const bWords = bClean.split(/\s+/).filter(Boolean);
+      const cWords = cClean.split(/\s+/).filter(Boolean);
+      if (bWords.length < 1 || bWords.length > 4) return false;
+      if (cWords.length < 1 || cWords.length > 6) return false;
+
+      const clauseStarterRe = /^(please|you|we|they|he|she|it|there|visitors|guests|passengers|customers|members|students|employees|staff|all|our|your|this|that|if|when|while|before|after)\b/i;
+      if (clauseStarterRe.test(bClean) || /^(please|you\s+(?:can|will|should|may)|we\s+(?:will|can|offer|invite))\b/i.test(cClean)) {
+        return false;
+      }
+
+      const introOnlyRe = /^(however|therefore|moreover|furthermore|in addition|for example|starting today|starting tomorrow|before leaving|after the \w+|during the \w+|for more \w+|if you\b.*|when you\b.*|while you\b.*|as a reminder|please note)$/i;
+      if (introOnlyRe.test(aClean)) return false;
+
+      return true;
+    }
+
+    function normalizePart1MarkedForWave(markedText, sentenceIdx = 0) {
+      if (!markedText) return "";
+      const lightFuncWordRe = /^(a|an|the|to|of|in|on|at|for|from|with|by|and|or|as|is|are|was|were|be|your|our|my|his|her|their|its|this|that|if|any|all|you|we|it|will|can|up|into|over)$/i;
+
+      // 1) 쉼표 뒤 공백 누락(collections,and) 및 화살표/기호 주변 공백 정리
+      let s = String(markedText)
+        .replace(/,([A-Za-z\[])/g, ", $1")
+        .replace(/\s+(↗|↘)/g, "$1")
+        .replace(/\s+([,.!?])/g, "$1")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      // 2) AI가 구절 전체를 [ ... ] 하나로 통째로 묶어 빨간 직선이 되는 현상 자동 분해
+      //    (핵심 내용어 1단어씩만 봉우리로 지정하고 and/the 등 기능어 및 과도한 연속 강세 제거)
+      s = s.replace(/\[([^\]]{1,160})\]/g, (_, inner) => {
+        const cleanedInner = inner.trim();
+        if (!cleanedInner) return "";
+        const rawParts = cleanedInner.split(/\s+/).filter(Boolean);
+        if (rawParts.length === 1) {
+          const w = rawParts[0];
+          const bare = w.replace(/[^A-Za-z0-9'-]/g, "");
+          if (lightFuncWordRe.test(bare) || /[↗↘]/.test(w)) return w;
+          return `[${w}]`;
+        }
+
+        // 쉼표·접속사(and/or) 단위로 하위 구절 분리 후, 각 하위 구절에서 핵심 내용어만 1개(긴 구절은 3~4단어 간격으로 최대 2개) 선택
+        const segments = cleanedInner.split(/(\s*,\s*|\s+\b(?:and|or)\b\s+)/i);
+        return segments.map(seg => {
+          if (/^\s*,\s*$/.test(seg)) return ", ";
+          if (/^\s*\b(?:and|or)\b\s*$/i.test(seg)) return ` ${seg.trim()} `;
+          const segWords = seg.trim().split(/\s+/).filter(Boolean);
+          if (segWords.length === 0) return "";
+          if (segWords.length === 1) {
+            const w = segWords[0];
+            const bare = w.replace(/[^A-Za-z0-9'-]/g, "");
+            return (lightFuncWordRe.test(bare) || /[↗↘]/.test(w)) ? w : `[${w}]`;
+          }
+
+          let lastStressedIdx = -99;
+          let stressCount = 0;
+          const maxPeaks = segWords.length >= 4 ? 2 : 1;
+          return segWords.map((w, idx) => {
+            const bare = w.replace(/[^A-Za-z0-9'-]/g, "");
+            const hasTone = /[↗↘]/.test(w);
+            const isFunc = lightFuncWordRe.test(bare);
+            const isLastOfMulti = (idx === segWords.length - 1 && segWords.length >= 2 && /[,.;:!?]$/.test(w));
+            if (!isFunc && !hasTone && !isLastOfMulti && stressCount < maxPeaks && (idx - lastStressedIdx >= 3)) {
+              lastStressedIdx = idx;
+              stressCount++;
+              return `[${w}]`;
+            }
+            return w;
+          }).join(" ");
+        }).join("").replace(/\s+,/g, ",").replace(/\s+/g, " ").trim();
+      });
+
+      // 3) 실제 3항목 나열 구문(A, B, and/or C)일 때만 누락·깨진 ↗/↘ 및 / 자동 복원 (비나열 문장은 건드리지 않음)
+      const upCount = (s.match(/↗/g) || []).length;
+      const downCount = (s.match(/↘/g) || []).length;
+      const listPattern = /([^,\/]+),\s*(?:\/\s*)?([^,\/]+),\s*(?:\/\s*)?(and|or)\s+([^.!?]+)([.!?]?)$/i;
+      if (upCount < 2 || downCount < 1) {
+        const strippedArrows = s.replace(/[↗↘]/g, "");
+        const listMatch = strippedArrows.match(listPattern);
+        if (listMatch && isGenuinePart1ListingMatch(listMatch[1], listMatch[2], listMatch[4])) {
+          s = strippedArrows.replace(listPattern, (_, a, b, conj, c, punc) => {
+            const cleanA = a.trim().replace(/\[([^\]]+)\]$/, "$1");
+            const cleanB = b.trim().replace(/\[([^\]]+)\]$/, "$1");
+            const cleanC = c.trim().replace(/\[([^\]]+)\]$/, "$1");
+            return `${cleanA}↗, / ${cleanB}↗, / ${conj} ${cleanC}↘${punc}`;
+          });
+        }
+      }
+
+      // 4) 호흡 끊어읽기(/)가 하나도 없는 긴 문장(9단어 이상)에 자연스러운 / 1~2곳 자동 보강
+      const plainWordCnt = s.replace(/[\[\]\/↗↘]/g, "").trim().split(/\s+/).filter(Boolean).length;
+      if (!s.includes("/") && plainWordCnt >= 9) {
+        s = s.replace(/,\s+(?!\/)/g, ", / ");
+        if (!s.includes("/")) {
+          let added = 0;
+          s = s.replace(/\s+(at the|to the|in the|on the|from the|about|before|during|after|for all|with)\s+/gi, (m, prep, offset) => {
+            if (added >= 2 || offset < 12) return m;
+            added++;
+            return ` / ${prep} `;
+          });
+        }
+      }
+
+      return s.replace(/(\/\s*){2,}/g, "/ ").replace(/\s+/g, " ").trim();
+    }
+
     function buildPart1PitchWaveHtml(markedText, sentenceIdx = 0) {
       if (!markedText) return "";
       const lightFuncWordRe = /^(a|an|the|to|of|in|on|at|for|from|with|by|and|or|as|is|are|was|were|be|your|our|my|his|her|their|its|this|that|if|any|all|you|we|it|will|can|up|into|over)$/i;
 
-      const normalized = String(markedText)
-        .replace(/\s+(↗|↘)/g, "$1")
-        .replace(/\s+/g, " ")
-        .trim();
+      const normalized = normalizePart1MarkedForWave(markedText, sentenceIdx);
 
       const rawBreathChunks = normalized.split(/\s*\/\s*/).map(s => s.trim()).filter(Boolean);
       if (rawBreathChunks.length === 0) return formatPart1ChunkHtml(markedText);
@@ -4140,13 +4250,15 @@ Return ONLY valid JSON:
         });
         const rawWords = taggedStr.split(/\s+/).filter(Boolean);
         const tokens = rawWords.map((rw, wIdx) => {
-          const isStress = rw.startsWith("§§ST§§");
-          const cleanRaw = isStress ? rw.slice(6) : rw;
+          const rawIsStress = rw.startsWith("§§ST§§");
+          const cleanRaw = rawIsStress ? rw.slice(6) : rw;
           const hasUp = cleanRaw.includes("↗");
           const hasDown = cleanRaw.includes("↘");
           const display = cleanRaw.replace(/[↗↘]/g, "").trim();
           const bareWord = display.replace(/[^A-Za-z0-9'-]/g, "");
-          const isFuncWord = !isStress && lightFuncWordRe.test(bareWord);
+          // 올림/내림(↗/↘) 나열 억양 단어는 빨간 강세보다 노란 억양 곡선을 최우선 표시
+          const isStress = rawIsStress && !hasUp && !hasDown && !lightFuncWordRe.test(bareWord);
+          const isFuncWord = !isStress && !hasUp && !hasDown && lightFuncWordRe.test(bareWord);
           const isVeryLastWord = isLastBreathChunk && (wIdx === rawWords.length - 1);
 
           let pitch = 0.45;
@@ -4155,10 +4267,10 @@ Return ONLY valid JSON:
 
           let endPitch = null;
           if (hasUp) {
-            pitch = isStress ? 0.80 : 0.46;
+            pitch = 0.48;
             endPitch = 1.0;
           } else if (hasDown) {
-            pitch = isStress ? 0.86 : 0.54;
+            pitch = 0.56;
             endPitch = 0.0;
           } else if (isVeryLastWord && /[.!]$/.test(display)) {
             endPitch = 0.04;
@@ -4181,10 +4293,16 @@ Return ONLY valid JSON:
 
           const curY = pitchToY(t.pitch);
           const prevRightY = prev ? pitchToY(typeof prev.endPitch === 'number' ? prev.endPitch : prev.pitch) : curY;
-          const leftY = prev ? Number(((prevRightY + curY) / 2).toFixed(1)) : curY;
+          // 연속 강세 단어가 붙어도 평평한 빨간 직선이 되지 않도록 사이에 자연스러운 골짜기(dip) 부여
+          const dipBetweenStressY = pitchToY(0.58);
+          const leftY = prev
+            ? ((prev.isStress && t.isStress) ? dipBetweenStressY : Number(((prevRightY + curY) / 2).toFixed(1)))
+            : curY;
           const rightY = (typeof t.endPitch === 'number')
             ? pitchToY(t.endPitch)
-            : (next ? Number(((curY + pitchToY(next.pitch)) / 2).toFixed(1)) : curY);
+            : (next
+                ? ((t.isStress && next.isStress) ? dipBetweenStressY : Number(((curY + pitchToY(next.pitch)) / 2).toFixed(1)))
+                : curY);
 
           const xStart = idx === 0 ? 6 : 0;
           const xEnd = idx === tokens.length - 1 ? 94 : 100;
@@ -4193,8 +4311,8 @@ Return ONLY valid JSON:
           const pathD = `M ${xStart},${leftY} C ${c1x},${leftY} ${c1x},${curY} 50,${curY} C ${c2x},${curY} ${c2x},${rightY} ${xEnd},${rightY}`;
 
           let strokeColor = "#60a5fa";
-          if (t.isStress) strokeColor = "#f87171";
-          else if (t.hasUp || t.hasDown) strokeColor = "#fbbf24";
+          if (t.hasUp || t.hasDown) strokeColor = "#fbbf24";
+          else if (t.isStress) strokeColor = "#f87171";
           else if (t.isFuncWord) strokeColor = "rgba(148,163,184,0.65)";
 
           let pinHtml = "";
@@ -4209,8 +4327,8 @@ Return ONLY valid JSON:
           }
 
           let wordCls = "";
-          if (t.isStress) wordCls = "text-red-400 font-bold";
-          else if (t.hasUp || t.hasDown) wordCls = "text-amber-300 font-bold";
+          if (t.hasUp || t.hasDown) wordCls = "text-amber-300 font-bold";
+          else if (t.isStress) wordCls = "text-red-400 font-bold";
 
           return `<span class="p1-wave-word"><span class="p1-wave-svg-wrap"><svg viewBox="0 0 100 30" preserveAspectRatio="none" class="w-full h-full block overflow-visible"><line x1="0" y1="16" x2="100" y2="16" stroke="rgba(148,163,184,0.18)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" /><path d="${pathD}" fill="none" stroke="${strokeColor}" stroke-width="2.6" stroke-linecap="round" vector-effect="non-scaling-stroke" /></svg>${pinHtml}</span><span class="${wordCls}">${escapeHtmlAttr(t.display)}</span></span>`;
         }).join('');
@@ -4231,8 +4349,12 @@ Return ONLY valid JSON:
 
       const chunking = rawSentences.map((sent, idx) => {
         let marked = sent.trim();
-        if (idx === 2 || /,[^,]+,\s*(?:and|or)\s+/i.test(marked)) {
-          marked = marked.replace(/([^,]+),\s+([^,]+),\s+(and|or)\s+([^.!?]+)([.!?]?)/i, (m, a, b, conj, c, punc) => {
+        let hasList = false;
+        const fallbackListRe = /([^,]+),\s+([^,]+),\s+(and|or)\s+([^.!?]+)([.!?]?)$/i;
+        const listMatch = marked.match(fallbackListRe);
+        if (listMatch && isGenuinePart1ListingMatch(listMatch[1], listMatch[2], listMatch[4])) {
+          hasList = true;
+          marked = marked.replace(fallbackListRe, (m, a, b, conj, c, punc) => {
             return `${a}↗, / ${b}↗, / ${conj} ${c}↘${punc}`;
           });
         }
@@ -4243,8 +4365,10 @@ Return ONLY valid JSON:
         marked = marked.replace(/(\/\s*){2,}/g, "/ ");
 
         let tipKo = "첫 문장부터 또박또박 밝은 톤으로 속도를 일정하게 유지하세요.";
-        if (idx === 1) tipKo = "핵심 명사·형용사(빨간 글씨)에 강세를 주고 전치사 앞에서 짧게 숨을 고르세요.";
-        else if (idx === 2) tipKo = "나열 구간(A↗, B↗, and C↘)에서 앞 두 항목은 끝을 올리고 마지막 항목만 확실히 내리세요!";
+        if (hasList) tipKo = "나열 구간(A↗, B↗, and C↘)에서 앞 두 항목은 끝을 올리고 마지막 항목만 확실히 내리세요!";
+        else if (sent.trim().endsWith("?")) tipKo = "의문문은 Yes/No 질문이면 끝을 올리고, Wh- 의문문이면 끝을 자연스럽게 내려 읽으세요.";
+        else if (idx === 1) tipKo = "핵심 명사·형용사(빨간 글씨)에 강세를 주고 전치사 앞에서 짧게 숨을 고르세요.";
+        else if (idx === 2) tipKo = "접속사·전치사 앞에서 짧게 숨을 고르고 핵심 동사·명사에 강세를 실어 자연스럽게 이어 읽으세요.";
         else if (idx === 3) tipKo = "마지막 문장은 급하게 빨라지지 않게 끝자음까지 또박또박 닫아 마무리하세요.";
 
         return { text: sent, marked, tipKo };
@@ -4306,13 +4430,15 @@ Return ONLY valid JSON:
         chunkEl.innerHTML = chunking.slice(0, 4).map((item, idx) => {
           const spoken = (item.text || cleanSentences[idx] || "").trim();
           const marked = item.marked || spoken;
+          const normalizedMarked = normalizePart1MarkedForWave(marked, idx);
+          const hasListIntonation = (normalizedMarked.match(/↗/g) || []).length >= 2 || (normalizedMarked.includes("↗") && normalizedMarked.includes("↘"));
           return `
           <div class="p-3 rounded-lg bg-slate-950/90 border border-white/10 transition cursor-pointer space-y-1" data-tts="${escapeHtmlAttr(spoken)}" onclick="speakSentence(null, this.dataset.tts)">
             <div class="flex items-center justify-between text-[11px] font-bold text-indigo-300">
-              <span>문장 ${idx + 1} ${idx === 2 ? '· 나열 억양 핵심 구간' : ''}</span>
+              <span>문장 ${idx + 1}${hasListIntonation ? ' · 나열 억양 핵심 구간' : ''}</span>
               <span class="text-[10px] text-slate-400"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
             </div>
-            <div class="p1-chunk-sentence text-xs sm:text-sm font-serif text-white leading-relaxed">${buildPart1PitchWaveHtml(marked, idx)}</div>
+            <div class="p1-chunk-sentence text-xs sm:text-sm font-serif text-white leading-relaxed">${buildPart1PitchWaveHtml(normalizedMarked, idx)}</div>
             ${item.tipKo ? `<div class="text-[11px] text-slate-300 leading-relaxed"><b class="text-amber-300">낭독 요령:</b> ${formatCoachingTipHtml(item.tipKo)}</div>` : ''}
           </div>
           `;
@@ -16721,10 +16847,29 @@ Return ONLY valid JSON:
       const chosenTheme = pickedThemeBase + ` (고유시드:${Date.now() % 100000})`;
 
       // 2개의 고품질 통합 묶음(Part 1+3 동시 호출 / Part 4+5 동시 호출) + 65,536 출력 토큰 상한으로 API 호출 50% 절감 및 최고 정확도 확보
-      const promptP1Spec = `Create "part1": an array of 2 completely different ETS TOEIC Speaking Part 1 reading passages (Q1 and Q2, 4 sentences each, sentence 3 MUST have an "A, B, and C" list).
+      // Part 1은 문항별 70% 정통 ETS 유형 + 30% 자유 창작(신선한 일상·비즈니스 상황/어조/문장 구성)으로 출제 다양성 확보
+      const p1Q1Freestyle = Math.random() < 0.30;
+      const p1Q2Freestyle = Math.random() < 0.30;
+      const p1StyleGuidance = [
+        p1Q1Freestyle
+          ? `- Q1 Mode [30% CREATIVE FREESTYLE]: Freely invent a fresh, realistic ETS-style everyday or business reading scenario outside the Theme Context (e.g., podcast/radio intro, award/conference MC welcome, cafe/gym/bookstore/hotel/tech-launch notice, customer appreciation, or community briefing) with varied natural sentence rhythms (polite question, conditional "If you...", contrast, or direct invitation).`
+          : `- Q1 Mode [70% CLASSIC ETS]: Follow a classic ETS Part 1 format (public announcement, commercial/ad, tour guide, voicemail, or weather/traffic report) naturally connected to the Theme Context.`,
+        p1Q2Freestyle
+          ? `- Q2 Mode [30% CREATIVE FREESTYLE]: Freely invent a completely different, fresh realistic ETS-style reading passage outside the Theme Context (distinct scenario, tone, and sentence flow from Q1 — e.g., workshop/event MC intro, airline/train service notice, company internal briefing, gallery/museum talk, or promotional spot).`
+          : `- Q2 Mode [70% CLASSIC ETS]: Follow a classic ETS Part 1 format (different genre & setting from Q1 — e.g., if Q1 is an announcement, make Q2 a commercial, voicemail, tour guide, or weather/traffic broadcast).`
+      ].join("\n");
+
+      const promptP1Spec = `Create "part1": an array of 2 completely different ETS TOEIC Speaking Part 1 reading passages (Q1 and Q2, ~50~65 words total per passage, 4 natural sentences each of ~12~17 words).
+PART 1 VARIETY & CREATIVITY RULES:
+${p1StyleGuidance}
+- OPTIONAL LISTING RULE: Do NOT force an "A, B, and C" listing structure into every passage or lock it to sentence 3. Include a 3-item list ONLY when it genuinely fits the passage naturally (at most one of Q1/Q2, or neither if non-list flow sounds more natural). When not using a list, use authentic varied ETS Part 1 structures (polite opening/closing questions, "If you..." conditional clauses, time/location/benefit details, or natural contrasts).
 STRICT EXAM TEXT RULE: "sentence1", "sentence2", "sentence3", "sentence4" MUST be 100% pure plain English exam sentences with NO intonation arrows (↗/↘/↑/↓), NO stress brackets ([ ]), and NO pause slashes (/). Put [ ], /, and ↗/↘ ONLY inside "chunking[].marked"!
+STRICT PITCH-WAVE MARKING RULES FOR "chunking[].marked" (CRITICAL):
+- Put [ ] around SINGLE primary stressed content words ONLY (2~3 single words per sentence, spaced apart — e.g. "Welcome to the [annual] museum [audio] tour."). NEVER bracket multi-word phrases like "[national art museum audio guide]" or "[modern paintings, sculpture collections]" and NEVER bracket function words (the, a, to, of, and, in, on, at).
+- ALWAYS insert 1~3 natural "/" breath pause slashes per sentence (after commas and before long prepositional phrases).
+- ONLY when a sentence actually contains an "A, B, and/or C" 3-item list (on whichever sentence it occurs), put ↗ and ↘ OUTSIDE [ ] on the final word of each list item with "/" after each comma: e.g. "You can enjoy [modern] paintings↗, / [sculpture] collections↗, / and [historical] artifacts↘." Do NOT add fake ↗/↘ list arrows to non-list sentences.
 For EACH passage, ALSO include:
-- "chunking": array of 4 objects matching sentence1~4: { "text": "exact clean sentence without marks", "marked": "same sentence with [bracketed stressed words], / pause slashes, and ↗/↘ intonation arrows on lists", "tipKo": "concise Korean delivery/intonation tip" }
+- "chunking": array of 4 objects matching sentence1~4: { "text": "exact clean sentence without marks", "marked": "same sentence following the STRICT PITCH-WAVE MARKING RULES above", "tipKo": "concise Korean delivery/intonation tip matching the actual sentence structure" }
 - "pronTraps": array of 4 Korean pronunciation/linking traps copied verbatim from that passage: { "word": "exact word/phrase", "phonetic": "short Korean phonetic/linking cue", "tipKo": "concise Korean fix tip" }
   "part1": [
     { "topic": "Q1 지문 주제(한국어)", "sentence1": "...", "sentence2": "...", "sentence3": "...", "sentence4": "...", "chunking": [ ...4 items... ], "pronTraps": [ ...4 items... ] },
