@@ -2205,10 +2205,6 @@
               <span>불러오기</span>
             </button>
             <input type="file" id="scoreLogImportInput" accept="application/json,.json" class="hidden" onchange="importScoreLogJson(event)">
-            <button type="button" id="btnScoreLogDeleteSelected" onclick="deleteSelectedScoreLogs()" disabled class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 disabled:opacity-40 disabled:cursor-not-allowed border border-rose-400/40 text-[11px] font-bold text-rose-200 transition flex items-center gap-1">
-              <i class="fa-solid fa-trash-can"></i>
-              <span id="scoreLogDeleteSelectedLabel">선택 삭제</span>
-            </button>
             <button type="button" id="btnScoreLogClearAll" onclick="clearAllScoreLogs()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-500/25 border border-white/10 hover:border-rose-400/40 text-[11px] font-bold text-slate-300 hover:text-rose-200 transition">
               전체 비우기
             </button>
@@ -2220,7 +2216,21 @@
           <!-- Populated by renderScoreLogView() -->
         </div>
 
-        <!-- 2. Trend SVG Chart + 6-Area Average Bars -->
+        <!-- 1-B. Top Analysis Scope Filter Bar (Syncs with bottom list filter) -->
+        <div class="flex items-center justify-between flex-wrap gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-950/80 border border-white/10">
+          <div class="flex items-center flex-wrap gap-1.5">
+            <span class="text-[11px] font-bold text-slate-400 mr-1"><i class="fa-solid fa-filter text-sky-400 mr-1"></i>분석 범위:</span>
+            <button type="button" data-part-filter="all" onclick="setScoreLogPartFilter('all')" class="slog-filter-btn px-2.5 py-1 rounded-lg bg-brand-600 text-white text-[11px] font-bold transition">전체</button>
+            <button type="button" data-part-filter="1" onclick="setScoreLogPartFilter('1')" class="slog-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-[11px] font-bold transition">Part 1</button>
+            <button type="button" data-part-filter="2" onclick="setScoreLogPartFilter('2')" class="slog-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-[11px] font-bold transition">Part 2</button>
+            <button type="button" data-part-filter="3" onclick="setScoreLogPartFilter('3')" class="slog-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-[11px] font-bold transition">Part 3</button>
+            <button type="button" data-part-filter="4" onclick="setScoreLogPartFilter('4')" class="slog-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-[11px] font-bold transition">Part 4</button>
+            <button type="button" data-part-filter="5" onclick="setScoreLogPartFilter('5')" class="slog-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-[11px] font-bold transition">Part 5</button>
+          </div>
+          <span id="scoreLogScopeMeta" class="text-[11px] font-mono text-slate-400"></span>
+        </div>
+
+        <!-- 2. Trend SVG Chart + 6-Area Balance Radar (SVG Hexagon) -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="p-4 rounded-2xl bg-slate-950/90 border border-white/10 space-y-2">
             <div class="flex items-center justify-between">
@@ -2230,22 +2240,49 @@
               </span>
               <span class="text-[10px] text-slate-400">점선: IH(140) · AL(160)</span>
             </div>
-            <div id="scoreLogTrendChart" class="w-full min-h-[150px] flex items-center justify-center">
+            <div id="scoreLogTrendChart" class="w-full min-h-[215px] flex items-center justify-center">
               <!-- Populated by renderScoreLogView() -->
             </div>
           </div>
 
-          <div class="p-4 rounded-2xl bg-slate-950/90 border border-white/10 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
-                <i class="fa-solid fa-sliders"></i>
-                <span>6대 채점 영역별 내 평균 점수</span>
+          <div class="p-4 rounded-2xl bg-slate-950/90 border border-white/10 space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-1">
+              <span class="text-xs font-extrabold text-emerald-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-diagram-project"></i>
+                <span>6대 영역 밸런스 레이더</span>
               </span>
-              <span id="scoreLogWeakAreaBadge" class="text-[10px] text-slate-400"></span>
+              <span class="text-[10px] text-slate-400">파란 점선: AL(80점) · 꼭짓점 클릭 시 상세 진단</span>
             </div>
-            <div id="scoreLogAreaBars" class="space-y-2">
+            <div id="scoreLogRadarChart" class="w-full min-h-[215px] flex items-center justify-center">
               <!-- Populated by renderScoreLogView() -->
             </div>
+          </div>
+        </div>
+
+        <!-- 2-B. Precision 6-Area Average Bars + Goal Roadmap + Interactive Area Coaching Drilldown -->
+        <div class="p-4 rounded-2xl bg-slate-950/90 border border-white/10 space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-sliders"></i>
+                <span>6대 채점 영역별 정밀 평균 & 약점 진단 (100점 만점)</span>
+              </span>
+              <span class="text-[10px] text-slate-400">영역 클릭 시 전용 추이 그래프 · 파트 비교 · AI 코칭 열기</span>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap text-[10px]">
+              <span class="text-amber-300/90">| IH(70점)</span>
+              <span class="text-sky-300/90">| AL(80점)</span>
+              <span id="scoreLogWeakAreaBadge" class="text-slate-400"></span>
+            </div>
+          </div>
+          <div id="scoreLogGoalRoadmap" class="hidden">
+            <!-- Populated by renderScoreLogView() -->
+          </div>
+          <div id="scoreLogAreaBars" class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <!-- Populated by renderScoreLogView() -->
+          </div>
+          <div id="scoreLogAreaDrilldown" class="hidden">
+            <!-- Populated when an area is selected -->
           </div>
         </div>
       </div>
@@ -2292,10 +2329,16 @@
             <button type="button" data-part-filter="4" onclick="setScoreLogPartFilter('4')" class="slog-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-xs font-bold transition">Part 4</button>
             <button type="button" data-part-filter="5" onclick="setScoreLogPartFilter('5')" class="slog-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-xs font-bold transition">Part 5</button>
           </div>
-          <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none">
-            <input type="checkbox" id="scoreLogSelectAllCheckbox" onchange="toggleSelectAllScoreLogs(this.checked)" class="w-3.5 h-3.5 accent-rose-400 rounded cursor-pointer">
-            <span>현재 목록 전체 선택</span>
-          </label>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none">
+              <input type="checkbox" id="scoreLogSelectAllCheckbox" onchange="toggleSelectAllScoreLogs(this.checked)" class="w-3.5 h-3.5 accent-rose-400 rounded cursor-pointer">
+              <span>현재 목록 전체 선택</span>
+            </label>
+            <button type="button" id="btnScoreLogDeleteSelected" onclick="deleteSelectedScoreLogs()" disabled class="px-2.5 py-1 rounded-lg bg-rose-500/25 hover:bg-rose-500/40 disabled:opacity-40 disabled:cursor-not-allowed border border-rose-400/45 text-[11px] font-bold text-rose-100 transition flex items-center gap-1">
+              <i class="fa-solid fa-trash-can"></i>
+              <span id="scoreLogDeleteSelectedLabel">선택 삭제</span>
+            </button>
+          </div>
         </div>
 
         <div id="scoreLogListContainer" class="space-y-2.5">
@@ -8203,9 +8246,7 @@ Return ONLY valid JSON:
       const qMeta = TOS_EXAM_STRUCTURE[partNum]?.questions?.[qIdx];
       const qId = qMeta ? qMeta.qId : `Part ${partNum}`;
       const respSec = qMeta ? qMeta.respSec : 30;
-      const maxVocabPts = partNum === 2 ? 25 : 30;
-      const maxGrammarPts = partNum === 2 ? 35 : 40;
-      const maxTaskPts = partNum === 2 ? 50 : 40;
+      const maxGrammarPts = 100;
       const contextStr = typeof getCurrentQuestionPromptContext === 'function' ? getCurrentQuestionPromptContext() : `Part ${partNum} (${qId})`;
 
       const partFairnessGuide = {
@@ -8271,11 +8312,11 @@ Return ONLY valid JSON matching this exact schema:
     }
   ],
   "aiScores": {
-    "vocalPron": 21,
-    "fluency": 25,
-    "vocab": 19,
-    "grammar": 27,
-    "task": 29
+    "vocalPron": 62,
+    "fluency": 64,
+    "vocab": 58,
+    "grammar": 63,
+    "task": 66
   },
   "areaFeedback": {
     "vocalPronGood": "실제 원음에서 발음·강세·억양이 명확하고 좋았던 부분 (한국어)",
@@ -8300,23 +8341,23 @@ Return ONLY valid JSON matching this exact schema:
     }
   ]
 }
-BALANCED ETS TOEIC SPEAKING SCORING CALIBRATION (FAIR & REALISTIC — NEITHER INFLATED NOR HARSH):
-Match real ETS TOEIC Speaking scoring accurately. Most prepared Korean test takers score IM3~IH (130~159 / 200), strong fluent speakers fairly earn AL (160~179), and AM/AH (180~200) remains strictly reserved for rare near-native mastery (top ~5%). Do NOT artificially under-score clear, intelligible answers, and remember word-count adds up to +25 pts separately:
-- NL/NM/NH/IL (total ~20~109): fragmented words, very short, heavy breakdowns -> vocalPron 4~14, fluency 5~15, vocab 3~11, grammar 5~16, task 5~18.
-- IM1~IM3 (total ~110~139): basic message gets across using simple/repetitive sentences ("I like it. It is good."), flat rhythm or noticeable hesitation -> vocalPron 16~20, fluency 18~23, vocab 13~18, grammar 20~27, task 21~28.
-- IH (total ~140~159): clear answer & reasons, intelligible delivery even with minor pronunciation/stress/grammar slips -> vocalPron 20~24, fluency 24~28, vocab 19~23, grammar 28~33, task 29~34.
-- AL (total ~160~179): confident natural delivery & stress, clear logical structure with specific details/examples, varied vocabulary & smooth clauses -> vocalPron 24~27, fluency 28~32, vocab 23~26, grammar 33~37, task 34~37.
-- AM/AH (total ~180~200 — RARE & STRICT): effortless near-native prosody, rich idiomatic control, zero awkward phrasing, fully nuanced answer -> vocalPron 27~30, fluency 32~35, vocab 27~30, grammar 37~40, task 37~40.
-(For Part 2, scale vocab to 0~25, grammar to 0~35, task to 0~50 proportionally.)
-GRAMMAR & PART 1 FAIRNESS RULES:
-- When errorCount is 0, give simple accurate sentences a fair IH range around 27~32/${maxGrammarPts} (NOT 38~40); give 33~37 for varied natural compound/complex clauses, and 38~40 only for near-native mastery. Deduct ~8~10 pts per genuine grammar error (do NOT over-penalize a single minor article/plural slip if overall meaning and delivery are clear).
-- For Part 1 (Read Aloud), the passage is printed: score vocalPron, fluency, and task honestly on real acoustic pronunciation/stress/intonation/reading accuracy. If the passage is read clearly, accurately, and naturally, award fair proportional IH~AL (or AM if truly near-native) marks across vocab & grammar instead of artificially penalizing them.
-Constraints for aiScores:
-- vocalPron: 0 to 30 (fair acoustic clarity, pronunciation, stress, intonation)
-- fluency: 0 to 35 (pace, linking, hesitation fillers, natural rhythm)
-- vocab: 0 to ${maxVocabPts}
-- grammar: 0 to ${maxGrammarPts} (range/complexity + deduct ~10 pts per real grammar/syntax error)
-- task: 0 to ${maxTaskPts}`;
+REALISTIC ETS TOEIC SPEAKING SCORING CALIBRATION (UNIFIED 0~100 SCALE PER CATEGORY — STRICT REAL-EXAM STANDARD):
+Score ALL 5 categories on a unified 0 to 100 scale (the app computes a weighted average out of 100 and multiplies by 2 for the 200-point TOEIC Speaking score, with 10% weight coming separately from spoken word count).
+Real ETS raters are noticeably stricter (~5 pts lower per 100-pt category) than generous ESL teachers. Do NOT inflate scores for basic, formulaic, flat-intonation, or hesitant answers. Most prepared Korean test takers earn IM2~IH (120~155 / 200), strong fluent speakers with concrete details earn AL (160~179 / 200), and AM/AH (180~200 / 200) is strictly reserved for rare near-native mastery (top ~3~5%):
+- NL/NM/NH/IL (total 20~109 / 200): fragmented words, very short, heavy breakdowns -> 10~52 / 100 per area.
+- IM1~IM3 (total 110~139 / 200): basic message gets across using simple/repetitive sentences ("I like it. It is good."), flat Korean-accented rhythm, or noticeable hesitation/errors -> vocalPron 48~64, fluency 50~65, vocab 45~62, grammar 50~65, task 52~67.
+- IH (total 140~159 / 200): clear answer & reasons, intelligible delivery even with minor pronunciation/stress/grammar slips or somewhat predictable phrasing -> vocalPron 64~74, fluency 66~76, vocab 62~72, grammar 65~75, task 68~77.
+- AL (total 160~179 / 200 — EARNED ONLY BY STRONG FLUENCY & SPECIFICS): confident natural delivery & word stress, smooth pace with minimal hesitation, concrete details/examples, varied natural vocabulary & smooth complex clauses -> vocalPron 76~85, fluency 77~86, vocab 75~84, grammar 77~86, task 78~87.
+- AM/AH (total 180~200 — VERY RARE & STRICT): effortless near-native prosody, rich idiomatic control, zero awkward phrasing, fully nuanced answer -> vocalPron 88~100, fluency 88~100, vocab 88~100, grammar 88~100, task 88~100.
+GRAMMAR & PART 1 FAIRNESS RULES (0~100 SCALE):
+- When errorCount is 0, give simple accurate sentences a realistic IH range around 64~73 / 100 (NOT 85~100); give 76~86 / 100 for varied natural compound/complex clauses, and 88~100 only for near-native mastery. Deduct ~20~25 pts (out of 100) per genuine grammar error (do NOT over-penalize a single minor slip if meaning is clear, but do NOT hand out AL grammar scores for repetitive simple sentences).
+- For Part 1 (Read Aloud), the passage is printed: score vocalPron, fluency, and task honestly on real acoustic pronunciation, stress, listing intonation, and reading accuracy. Do NOT give 85+ for flat/robotic reading or dropped word endings; award proportional IH~AL marks across vocab & grammar matching the actual acoustic reading quality.
+Constraints for aiScores (ALL 0 to 100 integers):
+- vocalPron: 0 to 100 (strict real-ETS acoustic clarity, pronunciation, stress, intonation)
+- fluency: 0 to 100 (pace, linking, hesitation fillers, pauses, natural rhythm)
+- vocab: 0 to 100 (precision, natural phrasing, variety, avoiding repetition)
+- grammar: 0 to 100 (range/complexity + deduct ~20~25 pts per real grammar/syntax error)
+- task: 0 to 100 (relevance, completeness, specific details/table fact accuracy)`;
 
       const audioModelPriority = Array.isArray(meta.modelPriorityOverride) && meta.modelPriorityOverride.length > 0
         ? meta.modelPriorityOverride
@@ -8331,13 +8372,19 @@ Constraints for aiScores:
       });
       if (!parsed || typeof parsed !== 'object') return null;
 
+      // LLM 낙관 편향 완화용 실전 ETS 미세 보정 (중상위 구간 100점 기준 -2점)
+      const calibrateAi100 = (val) => {
+        const n = Math.max(0, Math.min(100, Math.round(Number(val) || 0)));
+        return (n >= 35 && n <= 96) ? Math.max(0, n - 2) : n;
+      };
+
       const transcript = String(parsed.transcript || "").trim();
       const errArr = Array.isArray(parsed.errors) ? parsed.errors : [];
       const errCnt = errArr.length;
-      const penaltyPoints = transcript ? Math.min(maxGrammarPts, errCnt * 10) : maxGrammarPts;
+      const penaltyPoints = transcript ? Math.min(maxGrammarPts, errCnt * 25) : maxGrammarPts;
       const errorCapGrammar = Math.max(0, maxGrammarPts - penaltyPoints);
       const rawAiGrammar = (parsed.aiScores && typeof parsed.aiScores.grammar === 'number' && !Number.isNaN(parsed.aiScores.grammar))
-        ? Math.max(0, Math.min(maxGrammarPts, Math.round(parsed.aiScores.grammar)))
+        ? calibrateAi100(parsed.aiScores.grammar)
         : errorCapGrammar;
       const grammarScore = transcript ? Math.min(errorCapGrammar, rawAiGrammar) : 0;
 
@@ -8371,6 +8418,7 @@ Constraints for aiScores:
         pronunciationIssues,
         usedModel: audioUsedModel || window.lastUsedGeminiModel || audioModelPriority[0],
         isAudioNative: true,
+        scoreScale: 100,
         errorCount: errCnt,
         penaltyPoints,
         grammarScore,
@@ -8383,11 +8431,11 @@ Constraints for aiScores:
         errors: errArr,
         areaFeedback: parsed.areaFeedback || null,
         aiScores: parsed.aiScores ? {
-          vocalPron: Math.max(0, Math.min(30, Math.round(Number(parsed.aiScores.vocalPron) || 0))),
-          fluency: Math.max(0, Math.min(35, Math.round(Number(parsed.aiScores.fluency) || 0))),
-          vocab: Math.max(0, Math.min(maxVocabPts, Math.round(Number(parsed.aiScores.vocab) || 0))),
+          vocalPron: calibrateAi100(parsed.aiScores.vocalPron),
+          fluency: calibrateAi100(parsed.aiScores.fluency),
+          vocab: calibrateAi100(parsed.aiScores.vocab),
           grammar: grammarScore,
-          task: Math.max(0, Math.min(maxTaskPts, Math.round(Number(parsed.aiScores.task) || 0)))
+          task: calibrateAi100(parsed.aiScores.task)
         } : null
       };
       return resultObj;
@@ -14987,9 +15035,7 @@ Return ONLY valid JSON:
       }
 
       const contextStr = getCurrentQuestionPromptContext();
-      const maxVocabPts = currentPart === 2 ? 25 : 30;
-      const maxGrammarPts = currentPart === 2 ? 35 : 40;
-      const maxTaskPts = currentPart === 2 ? 50 : 40;
+      const maxGrammarPts = 100;
       const qMeta = TOS_EXAM_STRUCTURE[currentPart]?.questions?.[currentQuestionIndex];
       const qId = qMeta ? qMeta.qId : `Part ${currentPart}`;
       const respSec = qMeta ? qMeta.respSec : 30;
@@ -15026,11 +15072,11 @@ Fairness & Accuracy Rules (CRITICAL):
 Return ONLY valid JSON matching this exact schema:
 {
   "aiScores": {
-    "vocalPron": 21,
-    "fluency": 25,
-    "vocab": 19,
-    "grammar": 27,
-    "task": 29
+    "vocalPron": 62,
+    "fluency": 64,
+    "vocab": 58,
+    "grammar": 63,
+    "task": 66
   },
   "areaFeedback": {
     "vocalPronGood": "STT 텍스트·음량 지표 기준 전달이 명확했던 부분 (텍스트 기반 한계 반영, 한국어)",
@@ -15061,21 +15107,22 @@ Return ONLY valid JSON matching this exact schema:
     }
   ]
 }
-BALANCED ETS TOEIC SPEAKING SCORING CALIBRATION (FAIR & REALISTIC — NEITHER INFLATED NOR HARSH):
-Match real ETS TOEIC Speaking scoring accurately. Most prepared Korean test takers score IM3~IH (130~159 / 200), strong fluent speakers fairly earn AL (160~179), and AM/AH (180~200) remains strictly reserved for rare near-native mastery (top ~5%). Do NOT artificially under-score clear, well-structured answers, and remember word-count adds up to +25 pts separately:
-- NL/NM/NH/IL (total ~20~109): fragmented/short/repetitive -> vocalPron 4~14, fluency 5~15, vocab 3~11, grammar 5~16, task 5~18.
-- IM1~IM3 (total ~110~139): simple repetitive sentences ("I like it. It is good."), limited vocabulary -> vocalPron 16~20, fluency 18~23, vocab 13~18, grammar 20~27, task 21~28.
-- IH (total ~140~159): clear main point & reasons even with minor slips or straightforward phrasing -> vocalPron 20~24, fluency 24~28, vocab 19~23, grammar 28~33, task 29~34.
-- AL (total ~160~179): fluent natural phrasing, clear logical development with specific details, varied vocabulary & smooth clauses -> vocalPron 24~27, fluency 28~32, vocab 23~26, grammar 33~37, task 34~37.
-- AM/AH (total ~180~200 — RARE & STRICT): near-native richness, effortless control, zero awkward phrasing -> vocalPron 27~30, fluency 32~35, vocab 27~30, grammar 37~40, task 37~40.
-(For Part 2, scale vocab to 0~25, grammar to 0~35, task to 0~50 proportionally. Since this is STT text without raw audio, keep vocalPron reasonable around 17~25 unless STT metrics indicate clear issues.)
-GRAMMAR RANGE RULE: When errorCount is 0, give simple accurate sentences a fair IH range around 27~32/${maxGrammarPts} (NOT 38~40); give 33~37 for varied natural compound/complex clauses, and 38~40 only for near-native mastery. Deduct ~8~10 pts per genuine grammar error (do NOT over-penalize a single minor article/plural slip).
-Constraints for aiScores:
-- vocalPron: 0 to 30
-- fluency: 0 to 35
-- vocab: 0 to ${maxVocabPts}
-- grammar: 0 to ${maxGrammarPts} (range/complexity + deduct ~10 pts per real grammar/syntax error; do NOT count STT suspects or acceptable phrasing)
-- task: 0 to ${maxTaskPts}`;
+REALISTIC ETS TOEIC SPEAKING SCORING CALIBRATION (UNIFIED 0~100 SCALE PER CATEGORY — STRICT REAL-EXAM STANDARD):
+Score ALL 5 categories on a unified 0 to 100 scale (the app computes a weighted average out of 100 and multiplies by 2 for the 200-point TOEIC Speaking score, with 10% weight coming separately from spoken word count).
+Real ETS raters are noticeably stricter (~5 pts lower per 100-pt category) than generous ESL teachers. Do NOT inflate scores for basic, formulaic, or repetitive answers. Most prepared Korean test takers score IM2~IH (120~155 / 200), strong fluent speakers with concrete specifics earn AL (160~179 / 200), and AM/AH (180~200 / 200) is strictly reserved for rare near-native mastery (top ~3~5%):
+- NL/NM/NH/IL (total 20~109 / 200): fragmented/short/repetitive -> 10~52 / 100 per area.
+- IM1~IM3 (total 110~139 / 200): simple repetitive sentences ("I like it. It is good."), limited vocabulary -> vocalPron 48~64, fluency 50~65, vocab 45~62, grammar 50~65, task 52~67.
+- IH (total 140~159 / 200): clear main point & reasons even with minor slips or straightforward phrasing -> vocalPron 64~74, fluency 66~76, vocab 62~72, grammar 65~75, task 68~77.
+- AL (total 160~179 / 200 — EARNED ONLY BY STRONG FLUENCY & SPECIFICS): fluent natural phrasing, clear logical development with specific details, varied vocabulary & smooth clauses -> vocalPron 76~85, fluency 77~86, vocab 75~84, grammar 77~86, task 78~87.
+- AM/AH (total 180~200 — VERY RARE & STRICT): near-native richness, effortless control, zero awkward phrasing -> vocalPron 88~100, fluency 88~100, vocab 88~100, grammar 88~100, task 88~100.
+(Since this is STT text without raw audio, keep vocalPron conservative around 50~72 unless STT metrics clearly indicate severe issues.)
+GRAMMAR RANGE RULE (0~100 SCALE): When errorCount is 0, give simple accurate sentences a realistic IH range around 64~73 / 100 (NOT 85~100); give 76~86 / 100 for varied natural compound/complex clauses, and 88~100 only for near-native mastery. Deduct ~20~25 pts (out of 100) per genuine grammar error (do NOT over-penalize a single minor slip).
+Constraints for aiScores (ALL 0 to 100 integers):
+- vocalPron: 0 to 100
+- fluency: 0 to 100
+- vocab: 0 to 100
+- grammar: 0 to 100 (range/complexity + deduct ~20~25 pts per real grammar/syntax error; do NOT count STT suspects or acceptable phrasing)
+- task: 0 to 100`;
 
       try {
         let rescoreUsedModel = "";
@@ -15083,23 +15130,28 @@ Constraints for aiScores:
           onModelSelected: (m) => { rescoreUsedModel = m; }
         });
         if (aiRes && typeof aiRes.errorCount === 'number') {
+          const calibrateAi100 = (val) => {
+            const n = Math.max(0, Math.min(100, Math.round(Number(val) || 0)));
+            return (n >= 35 && n <= 96) ? Math.max(0, n - 2) : n;
+          };
           const errCnt = Array.isArray(aiRes.errors) ? aiRes.errors.length : (aiRes.errorCount || 0);
           aiRes.errorCount = errCnt;
-          aiRes.penaltyPoints = Math.min(maxGrammarPts, errCnt * 10);
+          aiRes.scoreScale = 100;
+          aiRes.penaltyPoints = Math.min(maxGrammarPts, errCnt * 25);
           const errorCapGrammar = Math.max(0, maxGrammarPts - aiRes.penaltyPoints);
           const rawAiGrammar = (aiRes.aiScores && typeof aiRes.aiScores.grammar === 'number' && !Number.isNaN(aiRes.aiScores.grammar))
-            ? Math.max(0, Math.min(maxGrammarPts, Math.round(aiRes.aiScores.grammar)))
+            ? calibrateAi100(aiRes.aiScores.grammar)
             : errorCapGrammar;
           aiRes.grammarScore = Math.min(errorCapGrammar, rawAiGrammar);
           aiRes.maxGrammarPoints = maxGrammarPts;
           aiRes.hasVerb = true;
 
           if (aiRes.aiScores) {
-            aiRes.aiScores.vocalPron = Math.max(0, Math.min(30, Math.round(Number(aiRes.aiScores.vocalPron) || 0)));
-            aiRes.aiScores.fluency = Math.max(0, Math.min(35, Math.round(Number(aiRes.aiScores.fluency) || 0)));
-            aiRes.aiScores.vocab = Math.max(0, Math.min(maxVocabPts, Math.round(Number(aiRes.aiScores.vocab) || 0)));
+            aiRes.aiScores.vocalPron = calibrateAi100(aiRes.aiScores.vocalPron);
+            aiRes.aiScores.fluency = calibrateAi100(aiRes.aiScores.fluency);
+            aiRes.aiScores.vocab = calibrateAi100(aiRes.aiScores.vocab);
             aiRes.aiScores.grammar = aiRes.grammarScore;
-            aiRes.aiScores.task = Math.max(0, Math.min(maxTaskPts, Math.round(Number(aiRes.aiScores.task) || 0)));
+            aiRes.aiScores.task = calibrateAi100(aiRes.aiScores.task);
           }
 
           aiRes._gradingStamp = createScoreGradingStamp();
@@ -15166,9 +15218,9 @@ Constraints for aiScores:
           ? `<span class="text-emerald-300 font-bold">문법 및 문장 구조가 정확합니다!</span> (${activeModelLabel} ${diag.isAudioNative ? '실제 원음 청취 · ' : ''}전 영역 정밀 분석 완료) 감점 없이 발화량과 유창성 점수가 온전히 반영되었습니다.`
           : `<span class="text-emerald-300 font-bold">지금 [Gemini AI 정밀 채점 실행]을 누르고 Google AI의 심층 피드백을 확인해 보세요!</span>`;
       } else {
-        badgeEl.innerText = `문법·완성도 감점: -${penalty}점 (${errCount}건 감지)`;
+        badgeEl.innerText = `문법 영역 감점: -${penalty}점/100 (${errCount}건 감지)`;
         badgeEl.className = "px-2 py-0.5 rounded bg-rose-500/25 border border-rose-400/50 text-rose-200 font-mono text-[11px] font-bold";
-        summaryEl.innerHTML = `<span class="text-rose-300 font-bold">총 ${errCount}개의 문법/문장 오류가 감지되어 예상 등급에서 -${penalty}점 감점 반영되었습니다.</span> 아래 수정 포인트를 고친 뒤 <b>[Gemini AI 정밀 채점 실행]</b>을 누르면 점수가 즉시 회복됩니다!`;
+        summaryEl.innerHTML = `<span class="text-rose-300 font-bold">총 ${errCount}개의 문법/문장 오류가 감지되어 문법 영역(100점 만점)에서 -${penalty}점 감점 상한이 적용되었습니다.</span> 아래 수정 포인트를 고친 뒤 <b>[Gemini AI 정밀 채점 실행]</b>을 누르면 점수가 즉시 회복됩니다!`;
       }
 
       const itemsHtml = (diag.errors || []).map((err, idx) => `
@@ -17907,7 +17959,7 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
       }
     };
 
-    function analyzeVocabularyDiversity(text, maxPoints = 30) {
+    function analyzeVocabularyDiversity(text, maxPoints = 100) {
       const words = (text || "")
         .toLowerCase()
         .replace(/[^\w\s']/g, " ")
@@ -17951,9 +18003,9 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
       let diversityScore = Math.round(diversityMax * Math.min(1, uniqueRatio / 0.62));
       let repetitionPenalty = 0;
       if (repeatedWords.length >= 2) {
-        repetitionPenalty = 10;
+        repetitionPenalty = Math.round(maxPoints * 0.25);
       } else if (repeatedWords.length === 1) {
-        repetitionPenalty = 5;
+        repetitionPenalty = Math.round(maxPoints * 0.14);
       }
       diversityScore = Math.max(0, diversityScore - repetitionPenalty);
 
@@ -17961,7 +18013,7 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
       const advMarkers = (lower.match(/\b(according to|furthermore|moreover|therefore|however|in addition|for example|for instance|unfortunately|specifically|overall|consequently|nevertheless|although|whereas|while)\b/g) || []).length;
       const midMarkers = (lower.match(/\b(first|second|third|because|since|instead|actually|usually|especially|recently|currently)\b/g) || []).length;
 
-      let structureScore = 3;
+      let structureScore = Math.round(maxPoints * 0.12);
       let discourseLevel = "초급 단문 위주";
       if (advMarkers >= 2 || (advMarkers >= 1 && midMarkers >= 2)) {
         structureScore = structureMax;
@@ -17970,7 +18022,7 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
         structureScore = Math.round(structureMax * 0.68);
         discourseLevel = "중급 연결어(First/Because 등) 구사";
       } else if (words.length < 6) {
-        structureScore = 1;
+        structureScore = Math.round(maxPoints * 0.04);
         discourseLevel = "단어·구절 나열 수준";
       }
 
@@ -17987,7 +18039,7 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
     }
 
     function analyzeGrammarAndSentenceValidity(text, partNum) {
-      const maxGrammarPoints = partNum === 2 ? 35 : 40;
+      const maxGrammarPoints = 100;
       const clean = (text || "").trim();
 
       if (!clean) {
@@ -18265,7 +18317,7 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
         .replace(/\ba\s+(apple|office|hour|event|evening|afternoon|outdoor|expensive|important|easy|interesting)\b/gi, "an $1");
 
       const uniqueErrors = errors.slice(0, 5);
-      const penaltyPoints = Math.min(maxGrammarPoints, uniqueErrors.length * 15);
+      const penaltyPoints = Math.min(maxGrammarPoints, uniqueErrors.length * 25);
       const grammarScore = Math.max(0, maxGrammarPoints - penaltyPoints);
 
       // EnglishGrammar v10.1 (harper_js_v10_1.js) 추가 문법 규칙 자동 병합
@@ -18290,7 +18342,7 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
         }
       }
 
-      const finalPenaltyPoints = Math.min(maxGrammarPoints, uniqueErrors.length * 15);
+      const finalPenaltyPoints = Math.min(maxGrammarPoints, uniqueErrors.length * 25);
       const finalGrammarScore = Math.max(0, maxGrammarPoints - finalPenaltyPoints);
 
       return {
@@ -18597,6 +18649,18 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
       };
     }
 
+    function getSixAreaWeights(partNum) {
+      const isPart2 = Number(partNum) === 2;
+      return {
+        vocalPron: 15,
+        wordCount: 10,
+        fluency: 20,
+        vocab: 15,
+        grammar: isPart2 ? 15 : 20,
+        task: isPart2 ? 25 : 20
+      };
+    }
+
     function renderDetailed200RubricCard(data) {
       const reportContainer = document.getElementById('aiReportCard');
       const grammarBox = document.getElementById('grammarDiagnosisBox');
@@ -18635,56 +18699,105 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
           </div>`
         : '';
 
+      const w = data.weights || getSixAreaWeights(currentPart);
+      const avg100Txt = typeof data.weightedAvg100 === 'number' ? data.weightedAvg100.toFixed(1) : ((data.finalScore || 0) / 2).toFixed(1);
+      const scoreToneCls = (sc) => {
+        if (sc <= 0) return "text-slate-400";
+        if (sc >= 80) return "text-sky-300";
+        if (sc >= 70) return "text-amber-300";
+        return "text-rose-300";
+      };
+      const barToneCls = (sc) => {
+        if (sc >= 80) return "bg-sky-400";
+        if (sc >= 70) return "bg-amber-400";
+        return "bg-rose-400";
+      };
+      const miniBarHtml = (sc) => `
+        <div class="relative w-full h-1.5 rounded-full bg-slate-800/95 mt-1.5 overflow-visible">
+          <div class="h-full rounded-full ${barToneCls(sc)} transition-all duration-300" style="width: ${Math.max(0, Math.min(100, sc))}%;"></div>
+          <span title="IH 70점" class="pointer-events-none absolute top-[-1px] bottom-[-1px] w-[1px] bg-amber-300/75" style="left: 70%;"></span>
+          <span title="AL 80점" class="pointer-events-none absolute top-[-1px] bottom-[-1px] w-[1px] bg-sky-300/85" style="left: 80%;"></span>
+        </div>
+      `;
+
       rubricBox.innerHTML = `
         <div class="flex items-center justify-between flex-wrap gap-2 border-b border-white/10 pb-2">
           <span class="font-extrabold text-amber-300 flex items-center gap-1.5">
             <i class="fa-solid fa-sliders"></i>
-            <span>200점 만점 6대 영역 정밀 채점표</span>
+            <span>6대 영역 정밀 채점표 (100점 → 토스 200점 환산)</span>
           </span>
           <div class="flex items-center flex-wrap gap-1.5">
             ${quickSubQButtonsHtml}
             ${data.finalScore > 0 ? (data.isAiVerified
               ? `<span class="px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold text-[10px]">Gemini AI 정밀 채점</span>`
-              : `<span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600/70 text-slate-300 font-bold text-[10px]">임시 추정 · AI 채점 전 (최대 150점)</span>`
+              : `<span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-600/70 text-slate-300 font-bold text-[10px]">임시 추정 · AI 채점 전 (최대 140점)</span>`
             ) : ''}
+            <span class="px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/35 text-indigo-200 font-mono font-bold text-[11px]">
+              평균 ${avg100Txt}/100
+            </span>
             <span class="px-2.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-200 font-mono font-black text-xs">
-              최종 ${data.finalScore}점 / 200점
+              토스 ${data.finalScore}점 / 200점
             </span>
           </div>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
           <div class="p-2.5 rounded-lg bg-white/[0.03] border border-white/10">
-            <div class="text-slate-400 font-medium">① 발성 · 발음 명확도</div>
-            <div class="text-sm font-black text-white font-mono mt-0.5">${data.score1VocalPron} <span class="text-xs text-slate-400">/ 30점</span></div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-slate-300 font-semibold">① 발성 · 발음</span>
+              <span class="text-[9.5px] font-mono text-slate-400">비중 ${w.vocalPron}%</span>
+            </div>
+            <div class="text-sm font-black ${scoreToneCls(data.score1VocalPron)} font-mono mt-0.5">${data.score1VocalPron} <span class="text-xs text-slate-400">/ 100점</span></div>
+            ${miniBarHtml(data.score1VocalPron)}
           </div>
           <div class="p-2.5 rounded-lg bg-white/[0.03] border border-white/10">
-            <div class="text-slate-400 font-medium">② 단어 수 (발화량 배점 하향)</div>
-            <div class="text-sm font-black text-white font-mono mt-0.5">${data.score2WordCount} <span class="text-xs text-slate-400">/ 25점</span></div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-slate-300 font-semibold">② 발화량 · 단어 수</span>
+              <span class="text-[9.5px] font-mono text-slate-400">비중 ${w.wordCount}%</span>
+            </div>
+            <div class="text-sm font-black ${scoreToneCls(data.score2WordCount)} font-mono mt-0.5">${data.score2WordCount} <span class="text-xs text-slate-400">/ 100점</span></div>
+            ${miniBarHtml(data.score2WordCount)}
           </div>
           <div class="p-2.5 rounded-lg bg-white/[0.03] border border-white/10">
-            <div class="text-slate-400 font-medium">③ 유창성 · 중간 침묵</div>
-            <div class="text-sm font-black text-white font-mono mt-0.5">${data.score3Fluency} <span class="text-xs text-slate-400">/ 35점</span></div>
-            <div class="text-[10px] mt-0.5">${pauseText}</div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-slate-300 font-semibold">③ 유창성 · 침묵</span>
+              <span class="text-[9.5px] font-mono text-slate-400">비중 ${w.fluency}%</span>
+            </div>
+            <div class="text-sm font-black ${scoreToneCls(data.score3Fluency)} font-mono mt-0.5">${data.score3Fluency} <span class="text-xs text-slate-400">/ 100점</span></div>
+            ${miniBarHtml(data.score3Fluency)}
+            <div class="text-[10px] mt-1">${pauseText}</div>
           </div>
           <div class="p-2.5 rounded-lg bg-white/[0.03] border border-white/10">
-            <div class="text-slate-400 font-medium">④ 어휘 다양성 · 구문 수준</div>
-            <div class="text-sm font-black text-white font-mono mt-0.5">${data.score4Vocab} <span class="text-xs text-slate-400">/ ${data.maxVocabPts}점</span></div>
-            <div class="text-[10px] text-slate-300 mt-0.5 truncate">${data.vocabEval.comment}</div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-slate-300 font-semibold">④ 어휘 다양성</span>
+              <span class="text-[9.5px] font-mono text-slate-400">비중 ${w.vocab}%</span>
+            </div>
+            <div class="text-sm font-black ${scoreToneCls(data.score4Vocab)} font-mono mt-0.5">${data.score4Vocab} <span class="text-xs text-slate-400">/ 100점</span></div>
+            ${miniBarHtml(data.score4Vocab)}
+            <div class="text-[10px] text-slate-300 mt-1 truncate">${data.vocabEval.comment}</div>
           </div>
           <div class="p-2.5 rounded-lg bg-white/[0.03] border border-white/10">
-            <div class="text-slate-400 font-medium">⑤ 문법 정확성 · 구문 범위</div>
-            <div class="text-sm font-black ${data.computedGrammarPenalty > 0 ? 'text-rose-400' : (data.isAiVerified ? 'text-emerald-400' : 'text-amber-300')} font-mono mt-0.5">${data.score5Grammar} <span class="text-xs text-slate-400">/ ${data.maxGrammarPts}점</span></div>
-            <div class="text-[10px] text-slate-300 mt-0.5">${data.computedGrammarPenalty > 0 ? `문법 감점 -${data.computedGrammarPenalty}점` : (data.isAiVerified ? (data.score5Grammar < data.maxGrammarPts ? '오류 0건 · 구문 다양성 반영' : '문법·구문 최상위') : 'AI 미검증 (보수 임시 추정)')}</div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-slate-300 font-semibold">⑤ 문법 · 구문</span>
+              <span class="text-[9.5px] font-mono text-slate-400">비중 ${w.grammar}%</span>
+            </div>
+            <div class="text-sm font-black ${data.computedGrammarPenalty > 0 ? 'text-rose-400' : scoreToneCls(data.score5Grammar)} font-mono mt-0.5">${data.score5Grammar} <span class="text-xs text-slate-400">/ 100점</span></div>
+            ${miniBarHtml(data.score5Grammar)}
+            <div class="text-[10px] text-slate-300 mt-1">${data.computedGrammarPenalty > 0 ? `문법 감점 상한 -${data.computedGrammarPenalty}점` : (data.isAiVerified ? (data.score5Grammar < 90 ? '오류 0건 · 구문 다양성 반영' : '문법·구문 최상위') : 'AI 미검증 (보수 임시 추정)')}</div>
           </div>
           <div class="p-2.5 rounded-lg bg-white/[0.03] border border-white/10">
-            <div class="text-slate-400 font-medium">⑥ 파트 핵심 정답 · 팩트체크</div>
-            <div class="text-sm font-black text-indigo-300 font-mono mt-0.5">${data.score6Task} <span class="text-xs text-slate-400">/ ${data.maxTaskPts}점</span></div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-slate-300 font-semibold">⑥ 파트 핵심 과업</span>
+              <span class="text-[9.5px] font-mono text-slate-400">비중 ${w.task}%</span>
+            </div>
+            <div class="text-sm font-black ${scoreToneCls(data.score6Task)} font-mono mt-0.5">${data.score6Task} <span class="text-xs text-slate-400">/ 100점</span></div>
+            ${miniBarHtml(data.score6Task)}
           </div>
         </div>
 
         <div class="flex items-center justify-between flex-wrap gap-1 pt-1">
           ${trailingNote}
+          <span class="text-[10px] font-mono text-slate-400">환산: 가중 평균 ${avg100Txt}점 × 2 = ${data.rawTotal200}점 (IH 70+ · AL 80+)</span>
         </div>
 
         ${taskNotesHtml ? `<div class="space-y-1.5 pt-1 border-t border-white/10"><div class="font-bold text-indigo-300 text-[11px]">파트별 핵심 정답 · 팩트체크 상세 해설:</div>${taskNotesHtml}</div>` : ''}
@@ -18712,7 +18825,15 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
       const respSec = qMeta ? qMeta.respSec : 30;
 
       let idealTargetWords = 45;
-      if (respSec === 15) idealTargetWords = 28;
+      if (currentPart === 1) {
+        // Part 1(지문 낭독)은 고정 75단어가 아니라 현재 화면 지문의 실제 단어 수를 100% 만점 기준으로 자동 계산
+        const p1Data = PART1_QUESTIONS_DATA[currentQuestionIndex] || PART1_QUESTIONS_DATA[0];
+        const p1PassageText = p1Data
+          ? [p1Data.sentence1, p1Data.sentence2, p1Data.sentence3, p1Data.sentence4].map(cleanPart1ExamSentence).filter(Boolean).join(" ")
+          : (document.getElementById('part1ParagraphBox')?.dataset?.plainText || "");
+        const p1ExactWords = countWords(p1PassageText);
+        idealTargetWords = p1ExactWords >= 20 ? p1ExactWords : 60;
+      } else if (respSec === 15) idealTargetWords = 28;
       else if (respSec === 30) idealTargetWords = 52;
       else if (respSec === 45) idealTargetWords = 75;
       else if (respSec === 60) idealTargetWords = 105;
@@ -18736,7 +18857,7 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
       const wpmEl = document.getElementById('metricWpm');
       const fillerEl = document.getElementById('metricFillerCount');
       if (wordCountEl) wordCountEl.innerText = words;
-      if (targetWordsEl) targetWordsEl.innerText = `/ ${idealTargetWords}단어 권장`;
+      if (targetWordsEl) targetWordsEl.innerText = currentPart === 1 ? `/ ${idealTargetWords}단어 (지문 원문)` : `/ ${idealTargetWords}단어 권장`;
       if (wpmEl) wpmEl.innerText = wpm;
       if (fillerEl) fillerEl.innerText = fillerCount;
 
@@ -18746,14 +18867,16 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
         ? rec.aiGrammarResult
         : analyzeGrammarAndSentenceValidity(sourceText, currentPart);
 
-      const maxGrammarPts = currentPart === 2 ? 35 : 40;
+      const weights = getSixAreaWeights(currentPart);
+      const maxGrammarPts = 100;
       const errCnt = Array.isArray(grammarDiag.errors) ? grammarDiag.errors.length : (grammarDiag.errorCount || 0);
       const computedGrammarPenalty = grammarDiag.hasVerb === false
         ? maxGrammarPts
-        : Math.min(maxGrammarPts, typeof grammarDiag.penaltyPoints === 'number' && grammarDiag.penaltyPoints > 0 ? grammarDiag.penaltyPoints : errCnt * 10);
+        : Math.min(maxGrammarPts, typeof grammarDiag.penaltyPoints === 'number' && grammarDiag.penaltyPoints > 0 ? grammarDiag.penaltyPoints : errCnt * 25);
       const computedGrammarScore = Math.max(0, maxGrammarPts - computedGrammarPenalty);
       grammarDiag.penaltyPoints = computedGrammarPenalty;
       grammarDiag.grammarScore = computedGrammarScore;
+      grammarDiag.maxGrammarPoints = maxGrammarPts;
 
       renderGrammarDiagnosisUI(grammarDiag, sourceText, Boolean(rec.aiGrammarCacheText === sourceText && rec.aiGrammarResult));
 
@@ -18781,103 +18904,103 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
         if (p3FeedbackBox) p3FeedbackBox.classList.add('hidden');
       }
 
-      // ① 발성 · 발음 (30점 — AI 채점 전 로컬 추정은 원음 미청취이므로 보수적으로 최대 21점 제한)
-      let volumeScore = 8;
+      // ① 발성 · 발음 (100점 만점 — AI 채점 전 로컬 추정은 원음 미청취이므로 최대 65점 보수 제한)
+      let volumeScore = 24;
       if (calibrationVolumeSamples.length > 0) {
         const avgVol = calibrationVolumeSamples.reduce((a, b) => a + b, 0) / calibrationVolumeSamples.length;
-        if (avgVol >= 42) volumeScore = 11;
-        else if (avgVol >= 28) volumeScore = 9;
-        else if (avgVol >= 18) volumeScore = 6;
-        else volumeScore = 3;
+        if (avgVol >= 42) volumeScore = 34;
+        else if (avgVol >= 28) volumeScore = 28;
+        else if (avgVol >= 18) volumeScore = 20;
+        else volumeScore = 10;
       } else if (words === 0) {
         volumeScore = 0;
       }
 
-      let pronClarityScore = 7;
+      let pronClarityScore = 22;
       if (calibrationConfidenceSamples.length > 0) {
         const avgConf = calibrationConfidenceSamples.reduce((a, b) => a + b, 0) / calibrationConfidenceSamples.length;
-        if (avgConf >= 0.88) pronClarityScore = 10;
-        else if (avgConf >= 0.75) pronClarityScore = 8;
-        else if (avgConf >= 0.60) pronClarityScore = 6;
-        else pronClarityScore = 4;
+        if (avgConf >= 0.88) pronClarityScore = 31;
+        else if (avgConf >= 0.75) pronClarityScore = 25;
+        else if (avgConf >= 0.60) pronClarityScore = 18;
+        else pronClarityScore = 12;
       } else if (words === 0) {
         pronClarityScore = 0;
       }
-      const score1VocalPron = words === 0 ? 0 : (volumeScore + pronClarityScore);
+      const score1VocalPron = words === 0 ? 0 : Math.min(100, volumeScore + pronClarityScore);
 
-      // ② 단어 수 (25점)
+      // ② 발화량 · 단어 수 (100점 만점)
       const wordRatio = Math.min(1, words / idealTargetWords);
-      const score2WordCount = Math.round(wordRatio * 25);
+      const score2WordCount = Math.round(wordRatio * 100);
 
-      // ③ 유창성 · 중간 침묵 (35점 — AI 채점 전 로컬 추정은 STT 필러 누락 등을 감안해 최대 27점 보수 산정)
+      // ③ 유창성 · 중간 침묵 (100점 만점 — AI 채점 전 로컬 추정은 최대 72점 보수 산정)
       let wpmScore = 0;
       if (words === 0) wpmScore = 0;
-      else if (wpm >= 95 && wpm <= 150) wpmScore = 12;
-      else if ((wpm >= 75 && wpm < 95) || (wpm > 150 && wpm <= 170)) wpmScore = 9;
-      else if (wpm >= 55 && wpm < 75) wpmScore = 6;
-      else wpmScore = 3;
+      else if (wpm >= 95 && wpm <= 150) wpmScore = 34;
+      else if ((wpm >= 75 && wpm < 95) || (wpm > 150 && wpm <= 170)) wpmScore = 26;
+      else if (wpm >= 55 && wpm < 75) wpmScore = 18;
+      else wpmScore = 10;
 
-      const midPausePenalty = calibrationMidPauseCount * 10;
-      const pauseScore = words === 0 ? 0 : Math.max(0, 10 - midPausePenalty);
+      const midPausePenalty = calibrationMidPauseCount * 24;
+      const pauseScore = words === 0 ? 0 : Math.max(0, 24 - midPausePenalty);
 
-      let fillerScore = 5;
+      let fillerScore = 14;
       if (words === 0) fillerScore = 0;
-      else if (fillerCount === 0) fillerScore = 5;
-      else if (fillerCount <= 2) fillerScore = 3;
-      else fillerScore = 1;
+      else if (fillerCount === 0) fillerScore = 14;
+      else if (fillerCount <= 2) fillerScore = 9;
+      else fillerScore = 4;
 
-      const score3Fluency = wpmScore + pauseScore + fillerScore;
+      const score3Fluency = Math.min(100, wpmScore + pauseScore + fillerScore);
 
-      // ④ 어휘 다양성 · 구문 수준 (Part 2는 25점, 타 파트는 30점 — 로컬 추정은 0.85 보수 계수 적용)
-      const maxVocabPts = currentPart === 2 ? 25 : 30;
-      const vocabEval = analyzeVocabularyDiversity(sourceText, maxVocabPts);
-      const score4Vocab = Math.round(vocabEval.score * 0.85);
+      // ④ 어휘 다양성 · 구문 수준 (100점 만점 — 로컬 추정은 0.78 보수 계수 적용)
+      const maxVocabPts = 100;
+      const vocabEval = analyzeVocabularyDiversity(sourceText, 100);
+      const score4Vocab = Math.round(vocabEval.score * 0.78);
 
-      // ⑤ 문법 정확성 (Part 2는 35점, 타 파트는 40점 — 로컬 규칙은 세밀한 문법 미감지 한계로 70% 기본 상한에서 감점)
-      const localGrammarBaseCap = Math.round(maxGrammarPts * 0.70);
+      // ⑤ 문법 정확성 (100점 만점 — 로컬 규칙은 세밀한 문법 미감지 한계로 66점 기본 상한에서 감점)
+      const localGrammarBaseCap = 66;
       const score5Grammar = words === 0 ? 0 : Math.max(0, localGrammarBaseCap - computedGrammarPenalty);
 
-      // ⑥ 파트별 핵심 정답 · 팩트체크 (Part 2는 50점, 타 파트는 40점)
-      const maxTaskPts = currentPart === 2 ? 50 : 40;
+      // ⑥ 파트별 핵심 정답 · 팩트체크 (100점 만점 통일)
+      const maxTaskPts = 100;
       let score6Task = 0;
       let taskFeedbackHtmlList = [];
 
       if (currentPart === 1) {
         const acc = window.lastP1Accuracy || 0;
         const missedCnt = window.lastP1MissedCount || 0;
-        const missedPenalty = missedCnt * 1; // 누락/발음 불인식 단어 1개당 -1점 감점
-        const baseP1Task = Math.round((acc / 100) * 40);
-        score6Task = Math.max(0, baseP1Task - missedPenalty);
+        const missedPenalty = missedCnt * 3; // 누락/발음 불인식 단어 1개당 -3점(100점 기준) 감점
+        const baseP1Task = Math.round(acc);
+        score6Task = Math.max(0, Math.min(100, baseP1Task - missedPenalty));
         taskFeedbackHtmlList.push(
           missedCnt > 0
-            ? `<b>Part 1 지문 원문 일치율 (${acc}%):</b> 기본 ${baseP1Task}점 - 누락/불인식 단어 ${missedCnt}개 감점(-${missedPenalty}점, 개당 -1점) = <b>${score6Task}점 / 40점</b>`
-            : `<b>Part 1 지문 원문 일치율 (${acc}%):</b> 누락 단어 없음 (감점 0점) = <b>${score6Task}점 / 40점</b>`
+            ? `<b>Part 1 지문 원문 일치율 (${acc}%):</b> 기본 ${baseP1Task}점 - 누락/불인식 단어 ${missedCnt}개 감점(-${missedPenalty}점, 개당 -3점) = <b>${score6Task}점 / 100점</b>`
+            : `<b>Part 1 지문 원문 일치율 (${acc}%):</b> 누락 단어 없음 (감점 0점) = <b>${score6Task}점 / 100점</b>`
         );
       } else if (currentPart === 2) {
         const p2Task = evaluatePart2TaskFulfillment(sourceText);
-        score6Task = p2Task.totalTaskScore;
+        score6Task = Math.max(0, Math.min(100, Math.round((p2Task.totalTaskScore / (p2Task.maxTaskScore || 50)) * 100)));
         taskFeedbackHtmlList = p2Task.feedbackNotes;
       } else if (currentPart === 3) {
         const hasConnector = /\b(because|since|so|first|second|also|for example|when|if)\b/i.test(sourceText);
         let p3TaskScore = 0;
-        if (words >= 8 && grammarDiag.isContextMatched !== false) p3TaskScore += 20;
-        else if (words >= 4) p3TaskScore += 10;
-        if (hasConnector) p3TaskScore += 10;
+        if (words >= 8 && grammarDiag.isContextMatched !== false) p3TaskScore += 50;
+        else if (words >= 4) p3TaskScore += 25;
+        if (hasConnector) p3TaskScore += 25;
         if (p3EvalResult && !p3EvalResult.hasContradiction) {
-          p3TaskScore += 10;
-          taskFeedbackHtmlList.push(`<b>Q5↔Q6↔Q7 답변 일관성 유지 (+10점):</b> 앞뒤 문항 간 입장 모순이 없습니다.`);
+          p3TaskScore += 25;
+          taskFeedbackHtmlList.push(`<b>Q5↔Q6↔Q7 답변 일관성 유지 (+25점):</b> 앞뒤 문항 간 입장 모순이 없습니다.`);
         } else if (p3EvalResult && p3EvalResult.hasContradiction) {
-          p3TaskScore = Math.max(0, p3TaskScore - 15);
-          taskFeedbackHtmlList.push(`<b>문항 간 일관성 위배 감점 (-15점):</b> ${p3EvalResult.contradictionReason}`);
+          p3TaskScore = Math.max(0, p3TaskScore - 35);
+          taskFeedbackHtmlList.push(`<b>문항 간 일관성 위배 감점 (-35점):</b> ${p3EvalResult.contradictionReason}`);
         }
         if (p3EvalResult && p3EvalResult.currentStance === "neutral" && words > 0) {
-          p3TaskScore = Math.max(0, p3TaskScore - 10);
-          taskFeedbackHtmlList.push(`<b>입장 표명 모호 (중립 판정 -10점 감점):</b> 선호/비선호(like, prefer, enjoy 등) 입장이 명확하지 않아 -10점 감점되었습니다.`);
+          p3TaskScore = Math.max(0, p3TaskScore - 25);
+          taskFeedbackHtmlList.push(`<b>입장 표명 모호 (중립 판정 -25점 감점):</b> 선호/비선호(like, prefer, enjoy 등) 입장이 명확하지 않아 감점되었습니다.`);
         }
-        score6Task = Math.min(40, p3TaskScore);
+        score6Task = Math.max(0, Math.min(100, p3TaskScore));
       } else if (currentPart === 4) {
         const p4Task = evaluatePart4TableFactCheck(sourceText, currentQuestionIndex);
-        score6Task = p4Task.totalTaskScore;
+        score6Task = Math.max(0, Math.min(100, Math.round((p4Task.totalTaskScore / (p4Task.maxTaskScore || 40)) * 100)));
         taskFeedbackHtmlList = p4Task.feedbackNotes;
       } else if (currentPart === 5) {
         const qMain = window.customPart5Question || PART5_ANSWER_GUIDE.question || "";
@@ -18891,20 +19014,20 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
         const hasTwoReasons = /\b(first|second|furthermore|moreover|in addition|also)\b/i.test(lower);
         const hasConclusion = /\b(therefore|for these reasons|in conclusion|overall|for example|for instance)\b/i.test(lower);
 
-        score6Task = (mentionedOption ? 15 : 4) + (hasTwoReasons ? 15 : 5) + (hasConclusion ? 10 : 2);
+        score6Task = (mentionedOption ? 38 : 10) + (hasTwoReasons ? 37 : 12) + (hasConclusion ? 25 : 5);
         taskFeedbackHtmlList.push(
           mentionedOption
-            ? `<b>핵심 입장(동의/반대·선택) 명확히 제시 (+15점)</b>`
-            : `<b>입장 표명 불분명 (+4점 / 15점):</b> 첫 문장에서 동의·반대(I agree/disagree) 또는 내 선택(I think/prefer)을 명확히 밝혀주세요.`
+            ? `<b>핵심 입장(동의/반대·선택) 명확히 제시 (+38점)</b>`
+            : `<b>입장 표명 불분명 (+10점 / 38점):</b> 첫 문장에서 동의·반대(I agree/disagree) 또는 내 선택(I think/prefer)을 명확히 밝혀주세요.`
         );
         taskFeedbackHtmlList.push(
           hasTwoReasons
-            ? `<b>논리적 근거 연결어 사용 (+15점)</b>`
-            : `<b>근거 연결어 부족 (+5점 / 15점):</b> <code>First, ~ Second, ~</code>로 두 가지 이유를 구분해 주세요.`
+            ? `<b>논리적 근거 연결어 사용 (+37점)</b>`
+            : `<b>근거 연결어 부족 (+12점 / 37점):</b> <code>First, ~ Second, ~</code>로 두 가지 이유를 구분해 주세요.`
         );
       }
 
-      // Google AI 정밀 채점 결과가 캐시에 존재하면 발성·발음, 유창성, 어휘 다양성, 문법, 파트 과업 점수를 ETS 엄격 기준 AI 점수로 동기화
+      // Google AI 정밀 채점 결과가 캐시에 존재하면 5대 AI 영역 점수를 100점 만점 기준으로 동기화
       let finalScore1VocalPron = score1VocalPron;
       let finalScore3Fluency = score3Fluency;
       let finalScore4Vocab = score4Vocab;
@@ -18914,23 +19037,31 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
 
       if (isAiVerified) {
         const ais = rec.aiGrammarResult.aiScores;
-        if (typeof ais.vocalPron === 'number') finalScore1VocalPron = Math.max(0, Math.min(30, Math.round(ais.vocalPron)));
-        if (typeof ais.fluency === 'number') finalScore3Fluency = Math.max(0, Math.min(35, Math.round(ais.fluency)));
-        if (typeof ais.vocab === 'number') finalScore4Vocab = Math.max(0, Math.min(maxVocabPts, Math.round(ais.vocab)));
-        if (typeof ais.grammar === 'number') finalScore5Grammar = Math.max(0, Math.min(maxGrammarPts, Math.round(ais.grammar)));
-        if (typeof ais.task === 'number') finalScore6Task = Math.max(0, Math.min(maxTaskPts, Math.round(ais.task)));
+        if (typeof ais.vocalPron === 'number') finalScore1VocalPron = Math.max(0, Math.min(100, Math.round(ais.vocalPron)));
+        if (typeof ais.fluency === 'number') finalScore3Fluency = Math.max(0, Math.min(100, Math.round(ais.fluency)));
+        if (typeof ais.vocab === 'number') finalScore4Vocab = Math.max(0, Math.min(100, Math.round(ais.vocab)));
+        if (typeof ais.grammar === 'number') finalScore5Grammar = Math.max(0, Math.min(100, Math.round(ais.grammar)));
+        if (typeof ais.task === 'number') finalScore6Task = Math.max(0, Math.min(100, Math.round(ais.task)));
         if (rec.aiGrammarResult.areaFeedback && rec.aiGrammarResult.areaFeedback.taskComment) {
           taskFeedbackHtmlList.unshift(`<span class="px-1.5 py-0.5 rounded bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 font-black mr-1">[구글 AI 과업·맥락 정밀 분석]</span> ${escapeSafeFeedbackHtml(rec.aiGrammarResult.areaFeedback.taskComment)}`);
         }
       }
 
-      // ① 발성·발음 + ② 단어수 + ③ 유창성·침묵 + ④ 어휘 다양성 + ⑤ 문법 정확성 + ⑥ 파트 핵심 정답
-      // AI 미검증(로컬 추정) 상태에서는 거품 고등급 방지를 위해 최대 150점(IH) 상한 적용 (AL 160+는 AI 정밀 채점 통과 시 부여)
+      // 6대 영역(각 100점 만점) 가중 평균 → ×2 토익스피킹 200점 환산
+      // AI 미검증(로컬 추정) 상태에서는 거품 고등급 방지를 위해 최대 140점(IH 입구) 상한 적용
       if (isGiveUp && words > 0) {
         taskFeedbackHtmlList.unshift(`<b>[발화 포기 / 극단적 단답 감지]</b> "${escapeHtmlAttr(sourceText)}"와 같이 답변을 포기하거나 2단어 이하로 종료하여 최하위(Novice) 구간으로 제한되었습니다.`);
       }
-      const rawTotal200 = finalScore1VocalPron + score2WordCount + finalScore3Fluency + finalScore4Vocab + finalScore5Grammar + finalScore6Task;
-      const cappedTotal200 = isAiVerified ? rawTotal200 : Math.min(150, rawTotal200);
+      const weightedAvg100 = words === 0 ? 0 : Number((
+        (finalScore1VocalPron * weights.vocalPron
+          + score2WordCount * weights.wordCount
+          + finalScore3Fluency * weights.fluency
+          + finalScore4Vocab * weights.vocab
+          + finalScore5Grammar * weights.grammar
+          + finalScore6Task * weights.task) / 100
+      ).toFixed(1));
+      const rawTotal200 = Math.round(weightedAvg100 * 2);
+      const cappedTotal200 = isAiVerified ? rawTotal200 : Math.min(140, rawTotal200);
       const finalScore = words === 0
         ? 0
         : isGiveUp
@@ -18940,7 +19071,7 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
       // 한국토익위원회(ETS) 공식 ACTFL 11단계 등급표 (1점 단위 표시)
       const tempSuffix = (!isAiVerified && words > 0) ? " · 임시 추정" : "";
       const tempGuideSuffix = (!isAiVerified && words > 0)
-        ? ` <span class="text-sky-300 font-semibold">(임시 추정치는 최대 IH 150점 제한 — <b>[Gemini AI 정밀 채점 실행]</b>을 누르면 AL~AH 포함 실제 ETS 정밀 점수가 산출됩니다.)</span>`
+        ? ` <span class="text-sky-300 font-semibold">(임시 추정치는 최대 IH 140점 제한 — <b>[Gemini AI 정밀 채점 실행]</b>을 누르면 AL~AH 포함 실제 ETS 정밀 점수가 산출됩니다.)</span>`
         : "";
       let levelBadge = "";
       let levelColor = "text-amber-400";
@@ -19004,6 +19135,8 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
       renderDetailed200RubricCard({
         finalScore,
         rawTotal200,
+        weightedAvg100,
+        weights,
         isAiVerified,
         score1VocalPron: finalScore1VocalPron,
         score2WordCount,
@@ -19031,7 +19164,10 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
             part: currentPart,
             qIdx: currentQuestionIndex,
             finalScore,
+            weightedAvg100,
+            scoreScale: 100,
             words,
+            targetWords: idealTargetWords,
             transcript: sourceText,
             aiResult: rec.aiGrammarResult,
             scores: {
@@ -19039,11 +19175,11 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
               wordCount: score2WordCount,
               fluency: finalScore3Fluency,
               vocab: finalScore4Vocab,
-              maxVocab: maxVocabPts,
+              maxVocab: 100,
               grammar: finalScore5Grammar,
-              maxGrammar: maxGrammarPts,
+              maxGrammar: 100,
               task: finalScore6Task,
-              maxTask: maxTaskPts
+              maxTask: 100
             }
           });
         }
@@ -25566,7 +25702,9 @@ Return ONLY valid JSON:
     const scoreLogUiState = {
       partFilter: 'all',
       selectedIds: new Set(),
-      expandedIds: new Set()
+      expandedIds: new Set(),
+      selectedAreaKey: null,
+      userClosedAreaDrilldown: false
     };
 
     function createScoreGradingStamp() {
@@ -25596,6 +25734,25 @@ Return ONLY valid JSON:
       if (gradeCode === "IM3" || gradeCode === "IM2") return "bg-amber-500/15 border-amber-400/40 text-amber-300";
       if (gradeCode === "IM1" || gradeCode === "IL") return "bg-orange-500/20 border-orange-400/45 text-orange-200";
       return "bg-rose-500/20 border-rose-400/45 text-rose-200";
+    }
+
+    // v154 신규 기록(100점 만점)과 구기록(v149~v153: 30/25/35/30/40/50 만점)을 모두 0~100점으로 자동 통일 환산
+    function getNormalizedScore100(entry, areaKey) {
+      const sc = (entry && entry.scores) || {};
+      const raw = Number(sc[areaKey]) || 0;
+      const isScale100 = entry?.scoreScale === 100 || sc.maxTask === 100 || sc.maxGrammar === 100 || sc.maxVocab === 100;
+      if (isScale100) {
+        return Math.max(0, Math.min(100, Math.round(raw)));
+      }
+      const part = Number(entry?.part) || 1;
+      let legacyMax = 100;
+      if (areaKey === 'vocalPron') legacyMax = 30;
+      else if (areaKey === 'wordCount') legacyMax = 25;
+      else if (areaKey === 'fluency') legacyMax = 35;
+      else if (areaKey === 'vocab') legacyMax = Number(sc.maxVocab) || (part === 2 ? 25 : 30);
+      else if (areaKey === 'grammar') legacyMax = Number(sc.maxGrammar) || (part === 2 ? 35 : 40);
+      else if (areaKey === 'task') legacyMax = Number(sc.maxTask) || (part === 2 ? 50 : 40);
+      return legacyMax > 0 ? Math.max(0, Math.min(100, Math.round((raw / legacyMax) * 100))) : 0;
     }
 
     function loadScoreLogList() {
@@ -25696,6 +25853,17 @@ Return ONLY valid JSON:
           })).filter(p => p.word)
         : [];
 
+      const rawAreaFb = (ai.areaFeedback && typeof ai.areaFeedback === 'object') ? ai.areaFeedback : null;
+      const cleanAreaFeedback = rawAreaFb ? {
+        vocalPronGood: String(rawAreaFb.vocalPronGood || "").trim().slice(0, 260),
+        vocalPronBad: String(rawAreaFb.vocalPronBad || "").trim().slice(0, 260),
+        fluencyGood: String(rawAreaFb.fluencyGood || "").trim().slice(0, 260),
+        fluencyBad: String(rawAreaFb.fluencyBad || "").trim().slice(0, 260),
+        vocabGood: String(rawAreaFb.vocabGood || "").trim().slice(0, 260),
+        vocabBad: String(rawAreaFb.vocabBad || "").trim().slice(0, 260),
+        taskComment: String(rawAreaFb.taskComment || "").trim().slice(0, 260)
+      } : null;
+
       const entry = {
         id: `slog_${now}_${Math.random().toString(36).slice(2, 6)}`,
         createdAt: now,
@@ -25704,25 +25872,29 @@ Return ONLY valid JSON:
         qId,
         questionSnippet: extractCurrentQuestionSnippet(partNum, qIdx),
         finalScore: score,
+        weightedAvg100: typeof payload.weightedAvg100 === 'number' ? Number(payload.weightedAvg100.toFixed(1)) : Number((score / 2).toFixed(1)),
+        scoreScale: 100,
         gradeCode,
         isAudioNative: Boolean(ai.isAudioNative),
         usedModel: String(ai.usedModel || window.lastUsedGeminiModel || GEMINI_TEXT_MODEL_PRIORITY[0]),
         words: Number(payload.words) || 0,
+        targetWords: Number(payload.targetWords) || 0,
         scores: {
-          vocalPron: Number(payload.scores?.vocalPron) || 0,
-          wordCount: Number(payload.scores?.wordCount) || 0,
-          fluency: Number(payload.scores?.fluency) || 0,
-          vocab: Number(payload.scores?.vocab) || 0,
-          maxVocab: Number(payload.scores?.maxVocab) || (partNum === 2 ? 25 : 30),
-          grammar: Number(payload.scores?.grammar) || 0,
-          maxGrammar: Number(payload.scores?.maxGrammar) || (partNum === 2 ? 35 : 40),
-          task: Number(payload.scores?.task) || 0,
-          maxTask: Number(payload.scores?.maxTask) || (partNum === 2 ? 50 : 40)
+          vocalPron: Math.max(0, Math.min(100, Math.round(Number(payload.scores?.vocalPron) || 0))),
+          wordCount: Math.max(0, Math.min(100, Math.round(Number(payload.scores?.wordCount) || 0))),
+          fluency: Math.max(0, Math.min(100, Math.round(Number(payload.scores?.fluency) || 0))),
+          vocab: Math.max(0, Math.min(100, Math.round(Number(payload.scores?.vocab) || 0))),
+          maxVocab: 100,
+          grammar: Math.max(0, Math.min(100, Math.round(Number(payload.scores?.grammar) || 0))),
+          maxGrammar: 100,
+          task: Math.max(0, Math.min(100, Math.round(Number(payload.scores?.task) || 0))),
+          maxTask: 100
         },
         transcript: String(payload.transcript || "").trim().slice(0, 1400),
         correctedFull: String(ai.correctedFull || "").trim().slice(0, 1400),
         alModelAnswer: String(ai.alModelAnswer || "").trim().slice(0, 1400),
         pronunciationFeedback: String(ai.pronunciationFeedback || "").trim().slice(0, 500),
+        areaFeedback: cleanAreaFeedback,
         errors: cleanErrors,
         pronunciationIssues: cleanPron
       };
@@ -25891,25 +26063,37 @@ Return ONLY valid JSON:
               qId: String(raw.qId || `P${part}`).slice(0, 12),
               questionSnippet: String(raw.questionSnippet || `Part ${part}`).slice(0, 95),
               finalScore: score,
+              weightedAvg100: typeof raw.weightedAvg100 === 'number' ? Number(raw.weightedAvg100.toFixed(1)) : Number((score / 2).toFixed(1)),
+              scoreScale: 100,
               gradeCode: getScoreGradeCode(score),
               isAudioNative: Boolean(raw.isAudioNative),
               usedModel: String(raw.usedModel || "Google AI").slice(0, 40),
               words: Math.max(0, Math.round(Number(raw.words) || 0)),
+              targetWords: Math.max(0, Math.round(Number(raw.targetWords) || 0)),
               scores: {
-                vocalPron: Math.max(0, Math.min(30, Math.round(Number(raw.scores?.vocalPron) || 0))),
-                wordCount: Math.max(0, Math.min(25, Math.round(Number(raw.scores?.wordCount) || 0))),
-                fluency: Math.max(0, Math.min(35, Math.round(Number(raw.scores?.fluency) || 0))),
-                vocab: Math.max(0, Math.min(30, Math.round(Number(raw.scores?.vocab) || 0))),
-                maxVocab: Number(raw.scores?.maxVocab) || (part === 2 ? 25 : 30),
-                grammar: Math.max(0, Math.min(40, Math.round(Number(raw.scores?.grammar) || 0))),
-                maxGrammar: Number(raw.scores?.maxGrammar) || (part === 2 ? 35 : 40),
-                task: Math.max(0, Math.min(50, Math.round(Number(raw.scores?.task) || 0))),
-                maxTask: Number(raw.scores?.maxTask) || (part === 2 ? 50 : 40)
+                vocalPron: getNormalizedScore100(raw, 'vocalPron'),
+                wordCount: getNormalizedScore100(raw, 'wordCount'),
+                fluency: getNormalizedScore100(raw, 'fluency'),
+                vocab: getNormalizedScore100(raw, 'vocab'),
+                maxVocab: 100,
+                grammar: getNormalizedScore100(raw, 'grammar'),
+                maxGrammar: 100,
+                task: getNormalizedScore100(raw, 'task'),
+                maxTask: 100
               },
               transcript: String(raw.transcript || "").slice(0, 1400),
               correctedFull: String(raw.correctedFull || "").slice(0, 1400),
               alModelAnswer: String(raw.alModelAnswer || "").slice(0, 1400),
               pronunciationFeedback: String(raw.pronunciationFeedback || "").slice(0, 500),
+              areaFeedback: (raw.areaFeedback && typeof raw.areaFeedback === 'object') ? {
+                vocalPronGood: String(raw.areaFeedback.vocalPronGood || "").slice(0, 260),
+                vocalPronBad: String(raw.areaFeedback.vocalPronBad || "").slice(0, 260),
+                fluencyGood: String(raw.areaFeedback.fluencyGood || "").slice(0, 260),
+                fluencyBad: String(raw.areaFeedback.fluencyBad || "").slice(0, 260),
+                vocabGood: String(raw.areaFeedback.vocabGood || "").slice(0, 260),
+                vocabBad: String(raw.areaFeedback.vocabBad || "").slice(0, 260),
+                taskComment: String(raw.areaFeedback.taskComment || "").slice(0, 260)
+              } : null,
               errors: Array.isArray(raw.errors) ? raw.errors.slice(0, 6).map(e => ({
                 wrong: String(e?.wrong || "").slice(0, 140),
                 fix: String(e?.fix || "").slice(0, 140),
@@ -25985,6 +26169,440 @@ Return ONLY valid JSON:
           <text x="${padL}" y="${H - 4}" fill="#64748b" font-size="8.5">${escapeHtmlAttr(formatAiHistoryShortDate(recent[0].createdAt))}</text>
           <text x="${W - padR}" y="${H - 4}" text-anchor="end" fill="#94a3b8" font-size="8.5">최근 (${recent.length}회)</text>
         </svg>
+      `;
+    }
+
+    function selectScoreLogArea(areaKey) {
+      if (!areaKey) return;
+      if (scoreLogUiState.selectedAreaKey === areaKey && !scoreLogUiState.userClosedAreaDrilldown) {
+        scoreLogUiState.userClosedAreaDrilldown = true;
+      } else {
+        scoreLogUiState.selectedAreaKey = areaKey;
+        scoreLogUiState.userClosedAreaDrilldown = false;
+      }
+      renderScoreLogView();
+    }
+
+    function closeScoreLogAreaDrilldown() {
+      scoreLogUiState.userClosedAreaDrilldown = true;
+      renderScoreLogView();
+    }
+
+    function jumpToWeakPartPractice(partNum) {
+      const targetPart = Math.max(1, Math.min(5, Number(partNum) || 1));
+      switchView('view-simulator');
+      if (typeof loadPart === 'function') loadPart(targetPart);
+      showToast(`Part ${targetPart} 집중 보완 연습으로 이동했습니다!`);
+    }
+
+    function buildScoreAreaGoalRoadmapHtml(computedAreas, filtered) {
+      if (!Array.isArray(computedAreas) || computedAreas.length === 0 || !Array.isArray(filtered) || filtered.length === 0) return "";
+      const avgTotal = Math.round(filtered.reduce((acc, it) => acc + (Number(it.finalScore) || 0), 0) / filtered.length);
+      const curGrade = getScoreGradeCode(avgTotal);
+
+      let nextTargetScore = 140;
+      let nextTargetName = "IH (140점)";
+      let targetPct = 70;
+      if (avgTotal >= 180) {
+        nextTargetScore = 195;
+        nextTargetName = "AH (195점)";
+        targetPct = 95;
+      } else if (avgTotal >= 160) {
+        nextTargetScore = 180;
+        nextTargetName = "AM (180점)";
+        targetPct = 90;
+      } else if (avgTotal >= 140) {
+        nextTargetScore = 160;
+        nextTargetName = "AL (160점)";
+        targetPct = 80;
+      }
+
+      const neededTotal = Math.max(0, nextTargetScore - avgTotal);
+      if (neededTotal === 0) {
+        return `
+          <div class="px-3.5 py-2.5 rounded-xl bg-emerald-950/35 border border-emerald-400/35 flex items-center justify-between flex-wrap gap-2 text-xs">
+            <span class="text-emerald-200 font-bold"><i class="fa-solid fa-crown text-amber-300 mr-1.5"></i>현재 평균 <b>${avgTotal}점 (${curGrade})</b> — 최고 등급 구간을 안정적으로 유지 중입니다!</span>
+          </div>
+        `;
+      }
+
+      // 100점 만점 기준 목표 점수(70/80/90/95) 미달 영역을 낮은 순으로 우선 제시
+      const rankedGaps = computedAreas
+        .map(a => {
+          const curScore = Math.round(a.displayAvg);
+          const gainPts = Math.max(0, targetPct - curScore);
+          return { key: a.key, label: a.label, shortLabel: a.shortLabel, pct: a.pct, curScore, targetScore: targetPct, gainPts };
+        })
+        .filter(g => g.gainPts > 0)
+        .sort((a, b) => a.curScore - b.curScore);
+
+      const picks = rankedGaps.slice(0, 3);
+      const picksHtml = picks.map(p =>
+        `<button type="button" data-area-key="${escapeHtmlAttr(p.key)}" onclick="selectScoreLogArea(this.dataset.areaKey)" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-400/40 text-indigo-100 font-bold text-[11px] transition">${escapeHtmlAttr(p.shortLabel)} <span class="text-sky-300 font-mono">${p.curScore}→${p.targetScore}점</span></button>`
+      ).join(' ');
+
+      return `
+        <div class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-950/55 via-slate-900/80 to-sky-950/45 border border-sky-400/30 flex items-center justify-between flex-wrap gap-2 text-[11px]">
+          <div class="flex items-center flex-wrap gap-1.5 leading-relaxed text-slate-200">
+            <span class="px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-200 font-extrabold">목표 로드맵</span>
+            <span>현재 평균 <b class="text-white font-mono">${avgTotal}점(${curGrade})</b> → <b class="text-sky-300">${nextTargetName}</b>까지 <b class="text-amber-300 font-mono">+${neededTotal}점</b> 필요 <span class="text-slate-400">(영역별 ${targetPct}점+ 목표)</span>:</span>
+            ${picksHtml || '<span class="text-slate-300">전 영역 고르게 보완</span>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function computeSixAreaStats(filtered) {
+      const areaDefs = [
+        { key: 'vocalPron', shortLabel: '발성·발음', label: '① 발성·발음', weightHint: '비중 15%', barCls: 'bg-sky-400', tipLow: "단어 끝 복수(-s)·과거(-ed)와 강세 음절을 또박또박 닫아 읽는 연습이 가장 빠르게 점수를 올려줍니다.", tipMid: "핵심 내용어 강세와 문장 끝 억양 처리(평서문 하강, 나열 ↗·↗·↘)만 살리면 바로 AL(80점+)에 진입합니다." },
+        { key: 'wordCount', shortLabel: '발화량', label: '② 발화량(단어수)', weightHint: '비중 10%', barCls: 'bg-indigo-400', tipLow: "답변이 짧아 감점이 큽니다. 이유 1개당 구체 예시 문장('For example, ...') 1줄만 덧붙여 보세요.", tipMid: "권장 발화량에 거의 근접했습니다. 마지막 5초 여유 시간에 정리 1문장을 추가하면 만점(100/100)입니다." },
+        { key: 'fluency', shortLabel: '유창성', label: '③ 유창성·침묵', weightHint: '비중 20%', barCls: 'bg-violet-400', tipLow: "문장 중간 3초 이상 멈칫거림과 'um/uh' 필러를 줄이는 것이 핵심입니다. 쉬운 단어로 멈추지 않고 이어 말하세요.", tipMid: "전반적 흐름이 좋습니다. 'First / Second / For example' 연결어로 호흡 전환을 더 매끄럽게 다듬어 보세요." },
+        { key: 'vocab', shortLabel: '어휘', label: '④ 어휘 다양성', weightHint: '비중 15%', barCls: 'bg-amber-400', tipLow: "'good / nice / very' 반복을 줄이고 'convenient, effective, practical, save time' 같은 고빈도 동사·형용사를 섞어 보세요.", tipMid: "기본 어휘가 안정적입니다. 파트별 주제 맞춤 명사구·동사구 2~3개만 추가하면 AL(80점+) 어휘 점수를 받을 수 있습니다." },
+        { key: 'grammar', shortLabel: '문법·구문', label: '⑤ 문법·구문', weightHint: '비중 20% (P2 15%)', barCls: 'bg-emerald-400', tipLow: "수일치(is/are)·시제·관사 오류 1건당 -25점(100점 만점 기준)이 깎입니다. 짧은 완벽 문장부터 안정화한 뒤 복문으로 넓히세요.", tipMid: "문법 정확성이 양호합니다. 'because / when / which' 종속절을 1~2문장 자연스럽게 섞으면 80점+(AL)로 도약합니다." },
+        { key: 'task', shortLabel: '핵심 과업', label: '⑥ 파트 핵심 과업', weightHint: '비중 20% (P2 25%)', barCls: 'bg-pink-400', tipLow: "질문이 요구한 핵심 정보(표 시간·취소 여부, 질문 2가지 입장, 근거 2개)를 첫 문장부터 빠뜨리지 않는 것이 최우선입니다.", tipMid: "질문 의도를 잘 짚고 있습니다. 구체적 이유·예시 1~2문장만 더 명확히 연결하면 만점에 가까워집니다." }
+      ];
+
+      return areaDefs.map(def => {
+        const scores100 = filtered.map(it => getNormalizedScore100(it, def.key));
+        const displayAvg = scores100.length > 0
+          ? Number((scores100.reduce((a, b) => a + b, 0) / scores100.length).toFixed(1))
+          : 0;
+        const avgPct = Math.round(displayAvg);
+        const bestPct = scores100.length > 0 ? Math.max(...scores100) : 0;
+        const worstPct = scores100.length > 0 ? Math.min(...scores100) : 0;
+        const displayMax = 100;
+        const scoreLabel = `평균 ${displayAvg} / 100점`;
+        const alGapPts = Math.max(0, Number((80 - displayAvg).toFixed(1)));
+
+        // 최근 추세 (filtered는 최신순: 앞쪽 절반[최대 5건] vs 뒤쪽 나머지 비교)
+        let trendDelta = null;
+        if (scores100.length >= 2) {
+          const splitN = Math.min(5, Math.floor(scores100.length / 2));
+          const recentAvg = scores100.slice(0, splitN).reduce((a, b) => a + b, 0) / splitN;
+          const olderSlice = scores100.slice(splitN, splitN * 2 + 3);
+          const olderAvg = olderSlice.reduce((a, b) => a + b, 0) / olderSlice.length;
+          trendDelta = Math.round(recentAvg - olderAvg);
+        }
+
+        let tierLabel = "집중 연습";
+        let tierCls = "bg-rose-500/20 border-rose-400/45 text-rose-200";
+        if (avgPct >= 80) {
+          tierLabel = "AL 달성";
+          tierCls = "bg-sky-500/20 border-sky-400/45 text-sky-200";
+        } else if (avgPct >= 70) {
+          tierLabel = "IH 안정";
+          tierCls = "bg-amber-500/20 border-amber-400/45 text-amber-200";
+        } else if (avgPct >= 55) {
+          tierLabel = "IM 보완";
+          tierCls = "bg-orange-500/20 border-orange-400/45 text-orange-200";
+        }
+
+        return {
+          ...def,
+          pct: avgPct,
+          bestPct,
+          worstPct,
+          displayAvg,
+          displayMax,
+          scoreLabel,
+          alGapPts,
+          trendDelta,
+          tierLabel,
+          tierCls
+        };
+      });
+    }
+
+    function buildScoreAreaRadarSvgHtml(computedAreas, activeAreaKey) {
+      if (!Array.isArray(computedAreas) || computedAreas.length !== 6) {
+        return `<div class="text-xs text-slate-500 py-8 text-center">채점 기록이 쌓이면 6대 영역 육각형 밸런스 레이더가 표시됩니다.</div>`;
+      }
+      const cx = 190;
+      const cy = 112;
+      const maxR = 68;
+      const angleOf = (i) => (-Math.PI / 2) + (i * Math.PI * 2 / 6);
+      // 데이터 꼭짓점(0.08~1.0 클램프)과 바깥 라벨(클램프 없음) 좌표를 분리해 라벨 겹침 원천 방지
+      const ptData = (i, ratio) => {
+        const a = angleOf(i);
+        const r = maxR * Math.max(0.08, Math.min(1, ratio));
+        return [Number((cx + Math.cos(a) * r).toFixed(1)), Number((cy + Math.sin(a) * r).toFixed(1))];
+      };
+      const ptRaw = (i, ratio) => {
+        const a = angleOf(i);
+        const r = maxR * ratio;
+        return [Number((cx + Math.cos(a) * r).toFixed(1)), Number((cy + Math.sin(a) * r).toFixed(1))];
+      };
+      const ringPoly = (ratio) => [0, 1, 2, 3, 4, 5].map(i => ptData(i, ratio).join(',')).join(' ');
+
+      const avgBalancePct = Math.round(computedAreas.reduce((acc, a) => acc + a.pct, 0) / 6);
+      const userPoly = computedAreas.map((a, i) => ptData(i, a.pct / 100).join(',')).join(' ');
+      const axesHtml = [0, 1, 2, 3, 4, 5].map(i => {
+        const [x2, y2] = ptData(i, 1);
+        return `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="rgba(148,163,184,0.18)" stroke-width="1" />`;
+      }).join('');
+
+      const nodesHtml = computedAreas.map((a, i) => {
+        const [vx, vy] = ptData(i, a.pct / 100);
+        const [lx, ly] = ptRaw(i, 1.32);
+        const isActive = a.key === activeAreaKey;
+        const dotFill = a.pct >= 80 ? "#38bdf8" : (a.pct >= 70 ? "#fbbf24" : "#fb7185");
+        const anchor = Math.abs(lx - cx) < 10 ? "middle" : (lx > cx ? "start" : "end");
+        const labelDy = i === 0 ? -4 : (i === 3 ? 11 : 4);
+        return `
+          <g class="cursor-pointer" data-area-key="${escapeHtmlAttr(a.key)}" onclick="selectScoreLogArea(this.dataset.areaKey)">
+            <circle cx="${vx}" cy="${vy}" r="11" fill="transparent" />
+            <circle cx="${vx}" cy="${vy}" r="${isActive ? 5.5 : 3.8}" fill="${dotFill}" stroke="${isActive ? '#ffffff' : '#0f172a'}" stroke-width="${isActive ? 2 : 1.4}">
+              <title>${escapeHtmlAttr(`${a.label}: ${a.displayAvg} / 100점`)}</title>
+            </circle>
+            <text x="${lx}" y="${(ly + labelDy).toFixed(1)}" text-anchor="${anchor}" fill="${isActive ? '#ffffff' : '#cbd5e1'}" font-size="10.5" font-weight="${isActive ? '800' : '700'}">${escapeHtmlAttr(a.shortLabel)} <tspan fill="${dotFill}" font-family="monospace">${a.pct}점</tspan></text>
+          </g>
+        `;
+      }).join('');
+
+      return `
+        <svg viewBox="0 0 380 225" class="w-full max-w-[390px] h-[215px] overflow-visible">
+          <defs>
+            <radialGradient id="scoreRadarFillGrad" cx="50%" cy="50%" r="55%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.14" />
+              <stop offset="100%" stop-color="#6366f1" stop-opacity="0.34" />
+            </radialGradient>
+          </defs>
+          <polygon points="${ringPoly(1.0)}" fill="rgba(15,23,42,0.45)" stroke="rgba(148,163,184,0.22)" stroke-width="1" />
+          <polygon points="${ringPoly(0.8)}" fill="none" stroke="rgba(56,189,248,0.55)" stroke-width="1.2" stroke-dasharray="3 3" />
+          <polygon points="${ringPoly(0.7)}" fill="none" stroke="rgba(251,191,36,0.38)" stroke-width="1" stroke-dasharray="2 3" />
+          <polygon points="${ringPoly(0.5)}" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="1" />
+          ${axesHtml}
+          <polygon points="${userPoly}" fill="url(#scoreRadarFillGrad)" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round" />
+          <circle cx="${cx}" cy="${cy}" r="18" fill="rgba(15,23,42,0.78)" stroke="rgba(148,163,184,0.2)" stroke-width="1" />
+          <text x="${cx}" y="${cy - 1}" text-anchor="middle" fill="#94a3b8" font-size="7.5" font-weight="700">평균</text>
+          <text x="${cx}" y="${cy + 10}" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="900" font-family="monospace">${avgBalancePct}점</text>
+          ${nodesHtml}
+        </svg>
+      `;
+    }
+
+    function buildSingleAreaSparklineSvgHtml(areaObj, filtered) {
+      const recent = filtered.slice(0, 12).reverse();
+      if (recent.length < 2) {
+        return `<div class="text-[10px] text-slate-500 py-3 text-center">2회 이상 누적되면 이 영역의 변화 추이 그래프가 표시됩니다.</div>`;
+      }
+      const W = 280;
+      const H = 74;
+      const padL = 24;
+      const padR = 10;
+      const padT = 10;
+      const padB = 14;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const yOf = (p) => Number((padT + plotH - (Math.max(0, Math.min(100, p)) / 100) * plotH).toFixed(1));
+      const xOf = (i) => Number((padL + (i / (recent.length - 1)) * plotW).toFixed(1));
+
+      const pts = recent.map((it, i) => {
+        const p = getNormalizedScore100(it, areaObj.key);
+        return { x: xOf(i), y: yOf(p), pct: p, qId: it.qId };
+      });
+      const poly = pts.map(p => `${p.x},${p.y}`).join(' ');
+      const y80 = yOf(80);
+      const y70 = yOf(70);
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-[74px] overflow-visible">
+          <line x1="${padL}" y1="${y80}" x2="${W - padR}" y2="${y80}" stroke="rgba(56,189,248,0.45)" stroke-width="1" stroke-dasharray="2 2" />
+          <text x="${padL - 3}" y="${y80 + 3}" text-anchor="end" fill="#7dd3fc" font-size="7.5" font-weight="700">80</text>
+          <line x1="${padL}" y1="${y70}" x2="${W - padR}" y2="${y70}" stroke="rgba(251,191,36,0.38)" stroke-width="1" stroke-dasharray="2 2" />
+          <text x="${padL - 3}" y="${y70 + 3}" text-anchor="end" fill="#fcd34d" font-size="7.5" font-weight="700">70</text>
+          <polyline points="${poly}" fill="none" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          ${pts.map((p, idx) => {
+            const isLast = idx === pts.length - 1;
+            const c = p.pct >= 80 ? "#38bdf8" : (p.pct >= 70 ? "#fbbf24" : "#fb7185");
+            return `<circle cx="${p.x}" cy="${p.y}" r="${isLast ? 3.8 : 2.6}" fill="${c}" stroke="#0f172a" stroke-width="1.1"><title>${escapeHtmlAttr(`${p.qId}: ${p.pct} / 100점`)}</title></circle>`;
+          }).join('')}
+          <text x="${W - padR}" y="${H - 2}" text-anchor="end" fill="#94a3b8" font-size="7.5">최근 ${recent.length}회 추이 (100점 만점)</text>
+        </svg>
+      `;
+    }
+
+    function buildScoreAreaDrilldownHtml(areaObj, filtered, allList) {
+      if (!areaObj || !Array.isArray(filtered) || filtered.length === 0) return "";
+      const notes = [];
+      const pronQuickWords = [];
+
+      if (areaObj.key === 'vocalPron') {
+        const seenW = new Set();
+        filtered.forEach(it => {
+          const bad = it.areaFeedback?.vocalPronBad || "";
+          const good = it.areaFeedback?.vocalPronGood || "";
+          const fb = it.pronunciationFeedback || "";
+          const sc100 = getNormalizedScore100(it, 'vocalPron');
+          if (bad || fb) {
+            notes.push({ qId: it.qId, ts: it.createdAt, scoreTxt: `${sc100}/100점`, text: bad || fb, good });
+          }
+          (it.pronunciationIssues || []).forEach(pr => {
+            const lw = String(pr.word || "").toLowerCase().trim();
+            if (lw && !seenW.has(lw) && pronQuickWords.length < 4) {
+              seenW.add(lw);
+              pronQuickWords.push(pr);
+            }
+          });
+        });
+      } else if (areaObj.key === 'wordCount') {
+        filtered.forEach(it => {
+          const w = it.words || 0;
+          const tw = it.targetWords || (it.part === 5 ? 105 : (it.part === 2 ? 52 : (it.part === 1 ? 60 : 40)));
+          const diff = tw - w;
+          const sc100 = getNormalizedScore100(it, 'wordCount');
+          const msg = diff > 0
+            ? `실제 ${w}단어 발화 (기준 ${tw}단어 대비 ${diff}단어 부족 — 예시 1문장 추가 권장)`
+            : `실제 ${w}단어 발화 (기준 ${tw}단어 충족 ✓)`;
+          notes.push({ qId: it.qId, ts: it.createdAt, scoreTxt: `${sc100}/100점`, text: msg, good: "" });
+        });
+      } else if (areaObj.key === 'fluency') {
+        filtered.forEach(it => {
+          const bad = it.areaFeedback?.fluencyBad || "";
+          const good = it.areaFeedback?.fluencyGood || "";
+          if (bad || good) {
+            notes.push({ qId: it.qId, ts: it.createdAt, scoreTxt: `${getNormalizedScore100(it, 'fluency')}/100점`, text: bad || good, good: bad ? good : "" });
+          }
+        });
+      } else if (areaObj.key === 'vocab') {
+        filtered.forEach(it => {
+          const bad = it.areaFeedback?.vocabBad || "";
+          const good = it.areaFeedback?.vocabGood || "";
+          if (bad || good) {
+            notes.push({ qId: it.qId, ts: it.createdAt, scoreTxt: `${getNormalizedScore100(it, 'vocab')}/100점`, text: bad || good, good: bad ? good : "" });
+          }
+        });
+      } else if (areaObj.key === 'grammar') {
+        filtered.forEach(it => {
+          const sc100 = getNormalizedScore100(it, 'grammar');
+          if (Array.isArray(it.errors) && it.errors.length > 0) {
+            const firstErr = it.errors[0];
+            notes.push({
+              qId: it.qId,
+              ts: it.createdAt,
+              scoreTxt: `${sc100}/100점`,
+              text: `[오류 ${it.errors.length}건] "${firstErr.wrong}" → "${firstErr.fix}"${firstErr.reason ? ` (${firstErr.reason})` : ''}`,
+              good: ""
+            });
+          } else {
+            notes.push({
+              qId: it.qId,
+              ts: it.createdAt,
+              scoreTxt: `${sc100}/100점`,
+              text: "문법 오류 0건 (구문 다양성·복문 활용도 기준 반영)",
+              good: ""
+            });
+          }
+        });
+      } else if (areaObj.key === 'task') {
+        filtered.forEach(it => {
+          const tc = it.areaFeedback?.taskComment || "";
+          if (tc) {
+            notes.push({ qId: it.qId, ts: it.createdAt, scoreTxt: `${getNormalizedScore100(it, 'task')}/100점`, text: tc, good: "" });
+          }
+        });
+      }
+
+      // 파트별 이 영역 성적 비교 계산 (전체 기록 기준, 100점 통일)
+      const sourceForPartCompare = Array.isArray(allList) && allList.length > 0 ? allList : filtered;
+      const partMap = {};
+      sourceForPartCompare.forEach(it => {
+        const pKey = String(it.part || 1);
+        const sc100 = getNormalizedScore100(it, areaObj.key);
+        if (!partMap[pKey]) partMap[pKey] = { sumPct: 0, cnt: 0 };
+        partMap[pKey].sumPct += sc100;
+        partMap[pKey].cnt++;
+      });
+      const partCompareArr = Object.entries(partMap)
+        .map(([p, v]) => ({ part: Number(p), avgPct: Math.round(v.sumPct / v.cnt), cnt: v.cnt }))
+        .sort((a, b) => a.part - b.part);
+      const weakestPartObj = partCompareArr.length > 0
+        ? partCompareArr.reduce((w, c) => (c.avgPct < w.avgPct ? c : w), partCompareArr[0])
+        : null;
+
+      const recentNotes = notes.slice(0, 4);
+      const trendStr = areaObj.trendDelta === null
+        ? "2회 이상 누적 시 추세 계산"
+        : (areaObj.trendDelta > 0
+            ? `<span class="text-emerald-300 font-bold">▲ +${areaObj.trendDelta}점 상승 중</span>`
+            : (areaObj.trendDelta < 0
+                ? `<span class="text-rose-300 font-bold">▼ ${areaObj.trendDelta}점 하락 주의</span>`
+                : `<span class="text-slate-300 font-bold">─ 안정 유지</span>`));
+      const coachTip = areaObj.pct < 70 ? areaObj.tipLow : areaObj.tipMid;
+
+      return `
+        <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-indigo-400/40 space-y-3 text-xs">
+          <div class="flex items-center justify-between flex-wrap gap-2 border-b border-white/10 pb-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-black text-white">${escapeHtmlAttr(areaObj.label)} 정밀 진단</span>
+              <span class="px-1.5 py-0.5 rounded border text-[10px] font-extrabold ${areaObj.tierCls}">${areaObj.tierLabel} · ${areaObj.displayAvg}/100점</span>
+              <span class="text-[11px] font-mono text-slate-300">최고 ${areaObj.bestPct}점 · 최저 ${areaObj.worstPct}점</span>
+              <span class="text-[11px]">${trendStr}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${weakestPartObj ? `<button type="button" data-part-num="${weakestPartObj.part}" onclick="jumpToWeakPartPractice(this.dataset.partNum)" class="px-2 py-0.5 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-[10px] font-bold transition">Part ${weakestPartObj.part} 바로 연습 →</button>` : ''}
+              <button type="button" onclick="closeScoreLogAreaDrilldown()" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-bold transition">접기 ×</button>
+            </div>
+          </div>
+
+          <!-- 영역 전용 미니 추이 그래프 + 파트별 비교 -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-white/10">
+              <div class="text-[10px] font-bold text-indigo-300 mb-1">${escapeHtmlAttr(areaObj.shortLabel)} 최근 추이</div>
+              ${buildSingleAreaSparklineSvgHtml(areaObj, filtered)}
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-white/10 flex flex-col justify-between gap-2">
+              <div class="text-[10px] font-bold text-sky-300">파트별 ${escapeHtmlAttr(areaObj.shortLabel)} 평균 점수 비교 (100점 만점)</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${partCompareArr.map(pc => {
+                  const isLow = weakestPartObj && pc.part === weakestPartObj.part && partCompareArr.length >= 2 && pc.avgPct < 80;
+                  const cls = isLow
+                    ? "bg-rose-500/20 border-rose-400/50 text-rose-200"
+                    : (pc.avgPct >= 80 ? "bg-sky-500/20 border-sky-400/40 text-sky-200" : "bg-white/[0.05] border-white/15 text-slate-200");
+                  return `<button type="button" data-part-filter="${pc.part}" onclick="setScoreLogPartFilter(this.dataset.partFilter)" class="px-2 py-1 rounded-lg border text-[10px] font-bold font-mono transition hover:brightness-110 ${cls}">P${pc.part}: ${pc.avgPct}점 <span class="opacity-70">(${pc.cnt})</span>${isLow ? ' ↓' : ''}</button>`;
+                }).join('')}
+              </div>
+              <div class="text-[10px] text-slate-400">파트 칩을 누르면 해당 파트 기록만 바로 필터링됩니다.</div>
+            </div>
+          </div>
+
+          <div class="p-2.5 rounded-xl bg-indigo-950/40 border border-indigo-400/25 text-[11px] text-indigo-100 leading-relaxed">
+            <b class="text-amber-300">점수 상승 처방:</b> ${escapeHtmlAttr(coachTip)}
+            ${areaObj.alGapPts > 0 ? ` <span class="text-sky-300 font-bold">(AL 80점 기준까지 평균 +${areaObj.alGapPts}점 필요)</span>` : ` <span class="text-emerald-300 font-bold">(AL 80점 기준 달성 완료 ✓)</span>`}
+          </div>
+
+          ${pronQuickWords.length > 0 ? `
+            <div class="space-y-1">
+              <div class="text-[11px] font-bold text-amber-300">발음 집중 복습 단어 (클릭 시 원어민 발음 듣기)</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${pronQuickWords.map(pw => `
+                  <button type="button" data-tts="${escapeHtmlAttr(pw.word)}" onclick="speakSentence(null, this.dataset.tts)" class="px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/35 text-amber-200 text-[11px] font-mono font-bold transition flex items-center gap-1">
+                    <i class="fa-solid fa-volume-high text-[9px] text-sky-300"></i>
+                    <span>${escapeHtmlAttr(pw.word)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${recentNotes.length > 0 ? `
+            <div class="space-y-1.5">
+              <div class="text-[11px] font-bold text-slate-300">최근 AI 채점 영역별 코칭 (최대 4건)</div>
+              ${recentNotes.map(n => `
+                <div class="p-2 rounded-xl bg-white/[0.03] border border-white/10 text-[11px] space-y-0.5">
+                  <div class="flex items-center justify-between text-[10px] text-slate-400 font-mono">
+                    <span class="font-bold text-slate-200">${escapeHtmlAttr(n.qId)} · ${escapeHtmlAttr(n.scoreTxt)}</span>
+                    <span>${escapeHtmlAttr(formatAiHistoryShortDate(n.ts))}</span>
+                  </div>
+                  <div class="text-slate-200 leading-relaxed">${escapeSafeFeedbackHtml(n.text)}</div>
+                  ${n.good ? `<div class="text-emerald-300/90 text-[10px]">강점: ${escapeSafeFeedbackHtml(n.good)}</div>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="text-[11px] text-slate-400">이전에 저장된 기록에는 세부 영역 코칭 텍스트가 없습니다. 앞으로 새로 <b>[Gemini AI 정밀 채점 실행]</b>을 완료하면 이 영역의 AI 코칭이 여기에 자동 누적됩니다!</div>
+          `}
+        </div>
       `;
     }
 
@@ -26077,52 +26695,96 @@ Return ONLY valid JSON:
         chartEl.innerHTML = buildScoreTrendSvgHtml(filtered);
       }
 
-      // 3) 6대 영역별 평균 바
+      // 3) 6대 영역 밸런스 레이더(SVG) + 목표 로드맵 + 정밀 평균 막대(IH/AL 기준선 · 성장 추세 · 클릭 드릴다운)
+      const scopeMetaEl = document.getElementById('scoreLogScopeMeta');
+      if (scopeMetaEl) {
+        const scopeLabel = scoreLogUiState.partFilter === 'all' ? '전체 파트' : `Part ${scoreLogUiState.partFilter}`;
+        scopeMetaEl.innerText = `${scopeLabel} · ${filtered.length}건 분석 중`;
+      }
+      const radarEl = document.getElementById('scoreLogRadarChart');
+      const roadmapEl = document.getElementById('scoreLogGoalRoadmap');
       const areaEl = document.getElementById('scoreLogAreaBars');
+      const drillEl = document.getElementById('scoreLogAreaDrilldown');
       const weakBadge = document.getElementById('scoreLogWeakAreaBadge');
       if (areaEl) {
         if (filtered.length === 0) {
-          areaEl.innerHTML = `<div class="text-xs text-slate-500 py-6 text-center">선택한 조건에 채점 기록이 없습니다.</div>`;
+          if (radarEl) radarEl.innerHTML = buildScoreAreaRadarSvgHtml([], null);
+          if (roadmapEl) { roadmapEl.innerHTML = ""; roadmapEl.classList.add('hidden'); }
+          areaEl.innerHTML = `<div class="col-span-1 md:col-span-2 text-xs text-slate-500 py-6 text-center">선택한 조건에 채점 기록이 없습니다.</div>`;
+          if (drillEl) { drillEl.innerHTML = ""; drillEl.classList.add('hidden'); }
           if (weakBadge) weakBadge.innerText = "";
         } else {
-          const areaDefs = [
-            { key: 'vocalPron', label: '① 발성·발음', maxFn: () => 30, barCls: 'bg-sky-400' },
-            { key: 'wordCount', label: '② 발화량(단어수)', maxFn: () => 25, barCls: 'bg-indigo-400' },
-            { key: 'fluency', label: '③ 유창성·침묵', maxFn: () => 35, barCls: 'bg-violet-400' },
-            { key: 'vocab', label: '④ 어휘 다양성', maxFn: (s) => s.maxVocab || 30, barCls: 'bg-amber-400' },
-            { key: 'grammar', label: '⑤ 문법·구문', maxFn: (s) => s.maxGrammar || 40, barCls: 'bg-emerald-400' },
-            { key: 'task', label: '⑥ 파트 핵심 과업', maxFn: (s) => s.maxTask || 40, barCls: 'bg-pink-400' }
-          ];
-          const computed = areaDefs.map(def => {
-            let sum = 0;
-            let maxSum = 0;
-            filtered.forEach(it => {
-              const sc = it.scores || {};
-              sum += Number(sc[def.key]) || 0;
-              maxSum += Number(def.maxFn(sc)) || 30;
-            });
-            const avg = Number((sum / filtered.length).toFixed(1));
-            const maxAvg = Math.round(maxSum / filtered.length);
-            const pct = maxSum > 0 ? Math.max(0, Math.min(100, Math.round((sum / maxSum) * 100))) : 0;
-            return { ...def, avg, maxAvg, pct };
-          });
-          const weakestArea = computed.reduce((w, cur) => (cur.pct < w.pct ? cur : w), computed[0]);
-          if (weakBadge) weakBadge.innerHTML = `집중 보완: <b class="text-rose-300">${escapeHtmlAttr(weakestArea.label)} (${weakestArea.pct}%)</b>`;
+          const computed = computeSixAreaStats(filtered);
+          const minPct = Math.min(...computed.map(a => a.pct));
+          const weakestArea = computed.find(a => a.pct === minPct) || computed[0];
+          const isTrulyWeak = minPct < 80;
+          if (weakBadge) weakBadge.innerHTML = isTrulyWeak
+            ? `최우선 보완: <b class="text-rose-300">${escapeHtmlAttr(weakestArea.label)} (${weakestArea.displayAvg}점)</b>`
+            : `전 영역 AL(80점+) 달성 ✓`;
+
+          if (!scoreLogUiState.selectedAreaKey || !computed.some(a => a.key === scoreLogUiState.selectedAreaKey)) {
+            scoreLogUiState.selectedAreaKey = weakestArea.key;
+          }
+          const activeAreaKey = scoreLogUiState.userClosedAreaDrilldown ? null : scoreLogUiState.selectedAreaKey;
+          const activeAreaObj = activeAreaKey ? computed.find(a => a.key === activeAreaKey) : null;
+
+          if (radarEl) {
+            radarEl.innerHTML = buildScoreAreaRadarSvgHtml(computed, activeAreaKey);
+          }
+          if (roadmapEl) {
+            roadmapEl.innerHTML = buildScoreAreaGoalRoadmapHtml(computed, filtered);
+            roadmapEl.classList.remove('hidden');
+          }
 
           areaEl.innerHTML = computed.map(a => {
-            const isWeak = a.key === weakestArea.key;
+            const isWeak = isTrulyWeak && a.pct === minPct;
+            const isActive = a.key === activeAreaKey;
+            const trendBadge = a.trendDelta === null
+              ? ""
+              : (a.trendDelta > 0
+                  ? `<span class="text-[10px] font-mono font-bold text-emerald-300">▲+${a.trendDelta}점</span>`
+                  : (a.trendDelta < 0
+                      ? `<span class="text-[10px] font-mono font-bold text-rose-300">▼${a.trendDelta}점</span>`
+                      : `<span class="text-[10px] font-mono text-slate-400">─</span>`));
+            const gapHint = a.alGapPts > 0
+              ? `<span class="text-[10px] text-slate-400">AL(80)까지 <b class="text-sky-300">+${a.alGapPts}점</b></span>`
+              : `<span class="text-[10px] text-emerald-300 font-bold">AL 달성 ✓</span>`;
+
             return `
-              <div class="space-y-0.5">
-                <div class="flex items-center justify-between text-[11px]">
-                  <span class="${isWeak ? 'text-rose-300 font-extrabold' : 'text-slate-300 font-semibold'}">${a.label}${isWeak ? ' · 보완 추천' : ''}</span>
-                  <span class="font-mono text-slate-200 font-bold">${a.avg} <span class="text-slate-500">/ ${a.maxAvg} (${a.pct}%)</span></span>
+              <div data-area-key="${escapeHtmlAttr(a.key)}" onclick="selectScoreLogArea(this.dataset.areaKey)" class="p-3 rounded-xl bg-white/[0.03] border ${isActive ? 'border-indigo-400/70 bg-indigo-950/30' : (isWeak ? 'border-rose-500/35 hover:border-rose-400/60' : 'border-white/10 hover:border-white/25')} cursor-pointer transition space-y-1.5">
+                <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs ${isWeak ? 'text-rose-200 font-black' : 'text-slate-100 font-bold'}">${a.label}</span>
+                    <span class="px-1.5 py-0.2 rounded border text-[9.5px] font-extrabold ${a.tierCls}">${a.tierLabel}</span>
+                    ${isWeak ? `<span class="px-1.5 py-0.2 rounded bg-rose-500/25 text-rose-200 text-[9.5px] font-extrabold">약점</span>` : ''}
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    ${trendBadge}
+                    <span class="text-xs font-mono font-black text-white">${a.displayAvg}<span class="text-[10px] text-slate-400 font-normal">/100</span></span>
+                  </div>
                 </div>
-                <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                  <div class="h-full rounded-full ${isWeak ? 'bg-rose-400' : a.barCls}" style="width: ${a.pct}%;"></div>
+                <div class="relative w-full h-2 rounded-full bg-slate-800/95 overflow-visible">
+                  <div class="h-full rounded-full ${isWeak ? 'bg-rose-400' : a.barCls} transition-all duration-300" style="width: ${a.pct}%;"></div>
+                  <span title="IH 기준선 (70점)" class="pointer-events-none absolute top-[-2px] bottom-[-2px] w-[1.5px] bg-amber-300/80" style="left: 70%;"></span>
+                  <span title="AL 기준선 (80점)" class="pointer-events-none absolute top-[-2px] bottom-[-2px] w-[1.5px] bg-sky-300/90" style="left: 80%;"></span>
+                </div>
+                <div class="flex items-center justify-between text-[10px]">
+                  <span class="font-mono text-slate-300">${escapeHtmlAttr(a.weightHint)} <span class="text-slate-500">· 최저 ${a.worstPct}점~최고 ${a.bestPct}점</span></span>
+                  ${gapHint}
                 </div>
               </div>
             `;
           }).join('');
+
+          if (drillEl) {
+            if (activeAreaObj) {
+              drillEl.innerHTML = buildScoreAreaDrilldownHtml(activeAreaObj, filtered, allList);
+              drillEl.classList.remove('hidden');
+            } else {
+              drillEl.innerHTML = "";
+              drillEl.classList.add('hidden');
+            }
+          }
         }
       }
 
@@ -26218,16 +26880,28 @@ Return ONLY valid JSON:
         const pronCnt = Array.isArray(it.pronunciationIssues) ? it.pronunciationIssues.length : 0;
         const previewText = it.transcript ? (it.transcript.length > 90 ? it.transcript.slice(0, 90) + "…" : it.transcript) : "(답변 내용 없음)";
 
+        const s1 = getNormalizedScore100(it, 'vocalPron');
+        const s2 = getNormalizedScore100(it, 'wordCount');
+        const s3 = getNormalizedScore100(it, 'fluency');
+        const s4 = getNormalizedScore100(it, 'vocab');
+        const s5 = getNormalizedScore100(it, 'grammar');
+        const s6 = getNormalizedScore100(it, 'task');
+        const miniColor = (v) => v >= 80 ? 'text-sky-300' : (v >= 70 ? 'text-amber-300' : 'text-rose-300');
+        const avg100Display = typeof it.weightedAvg100 === 'number' ? it.weightedAvg100.toFixed(1) : (it.finalScore / 2).toFixed(1);
+
         const detailHtml = isExpanded ? `
           <div class="mt-3 pt-3 border-t border-white/10 space-y-2.5 text-xs" onclick="event.stopPropagation()">
-            <div class="text-[11px] text-slate-400"><b class="text-slate-200">문제:</b> ${escapeHtmlAttr(it.questionSnippet)}</div>
+            <div class="flex items-center justify-between flex-wrap gap-1 text-[11px] text-slate-400">
+              <span><b class="text-slate-200">문제:</b> ${escapeHtmlAttr(it.questionSnippet)}</span>
+              <span class="font-mono text-[10px] text-indigo-300">가중 평균 ${avg100Display}/100 × 2 = ${it.finalScore}점</span>
+            </div>
             <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-[10px] font-mono">
-              <div class="p-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-center"><div class="text-slate-400">발음</div><div class="font-bold text-white">${sc.vocalPron || 0}/30</div></div>
-              <div class="p-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-center"><div class="text-slate-400">단어수</div><div class="font-bold text-white">${sc.wordCount || 0}/25</div></div>
-              <div class="p-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-center"><div class="text-slate-400">유창성</div><div class="font-bold text-white">${sc.fluency || 0}/35</div></div>
-              <div class="p-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-center"><div class="text-slate-400">어휘</div><div class="font-bold text-white">${sc.vocab || 0}/${sc.maxVocab || 30}</div></div>
-              <div class="p-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-center"><div class="text-slate-400">문법</div><div class="font-bold text-white">${sc.grammar || 0}/${sc.maxGrammar || 40}</div></div>
-              <div class="p-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-center"><div class="text-slate-400">과업</div><div class="font-bold text-white">${sc.task || 0}/${sc.maxTask || 40}</div></div>
+              <div class="p-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-center"><div class="text-slate-400">발음</div><div class="font-bold ${miniColor(s1)}">${s1}<span class="text-slate-500 font-normal">/100</span></div></div>
+              <div class="p-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-center"><div class="text-slate-400">발화량</div><div class="font-bold ${miniColor(s2)}">${s2}<span class="text-slate-500 font-normal">/100</span></div></div>
+              <div class="p-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-center"><div class="text-slate-400">유창성</div><div class="font-bold ${miniColor(s3)}">${s3}<span class="text-slate-500 font-normal">/100</span></div></div>
+              <div class="p-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-center"><div class="text-slate-400">어휘</div><div class="font-bold ${miniColor(s4)}">${s4}<span class="text-slate-500 font-normal">/100</span></div></div>
+              <div class="p-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-center"><div class="text-slate-400">문법</div><div class="font-bold ${miniColor(s5)}">${s5}<span class="text-slate-500 font-normal">/100</span></div></div>
+              <div class="p-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-center"><div class="text-slate-400">과업</div><div class="font-bold ${miniColor(s6)}">${s6}<span class="text-slate-500 font-normal">/100</span></div></div>
             </div>
             <div class="p-2.5 rounded-xl bg-slate-900/90 border border-white/10 space-y-1">
               <div class="flex items-center justify-between text-[11px] font-bold text-sky-300">
