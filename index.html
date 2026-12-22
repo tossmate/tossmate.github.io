@@ -291,6 +291,9 @@
     .hl-off-red .p1-wave-stress-pin {
       opacity: 0.12 !important;
     }
+    .hl-off-red .p1-wave-path-stress {
+      stroke: #60a5fa !important;
+    }
     .hl-off-yellow .cp-en-sentence [class*="text-amber-"],
     .hl-off-yellow .p1-chunk-sentence [class*="text-amber-"] {
       color: #ffffff !important;
@@ -299,6 +302,9 @@
     }
     .hl-off-yellow .p1-wave-tone-pin {
       opacity: 0.12 !important;
+    }
+    .hl-off-yellow .p1-wave-path-tone {
+      stroke: #60a5fa !important;
     }
     .hl-off-cyan .cp-en-sentence [class*="text-cyan-"],
     .hl-off-cyan .cp-en-sentence [class*="text-sky-"],
@@ -627,7 +633,13 @@
             <span class="text-xs font-bold tracking-tight whitespace-nowrap">만능문장 템플릿</span>
           </button>
 
-          <!-- 3. 무료 API 키 설정 -->
+          <!-- 4. 내 성적·채점 기록장 -->
+          <button type="button" onclick="switchView('view-scorelog')" id="nav-scorelog" class="nav-btn ios-dock-item px-3 sm:px-3.5 py-1.5 flex items-center justify-center gap-1.5 text-slate-300 hover:text-white">
+            <span class="text-xs font-bold tracking-tight whitespace-nowrap">내 성적 기록장</span>
+            <span id="navScoreLogCount" class="hidden px-1.5 py-0.2 rounded-full bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 font-mono text-[10px] font-bold">0</span>
+          </button>
+
+          <!-- 5. 무료 API 키 설정 -->
           <button type="button" id="headerApiKeyBtn" onclick="openApiKeyModal()" title="무료 Google Gemini API Key 설정" class="ios-dock-item px-3 sm:px-3.5 py-1.5 flex items-center justify-center text-white active:scale-95">
             <span id="headerApiKeyStatusText" class="text-xs font-bold tracking-tight whitespace-nowrap">무료 API키 설정</span>
           </button>
@@ -902,16 +914,16 @@
 
             <!-- Color Legend (체크 해제 시 해당 색 강조 숨김) -->
             <div class="flex flex-wrap items-center gap-1.5 text-[10px]">
-              <label class="hl-toggle-pill px-2 py-0.5 rounded bg-red-500/20 border border-red-400/40 text-red-300 font-black"><input type="checkbox" checked data-hl-part="p1" data-hl-color="red" class="accent-red-400" onchange="toggleCopyPasteColorFilter('p1','red',this)"><span>빨간 봉우리: 강세(높고 세게)</span></label>
+              <label class="hl-toggle-pill px-2 py-0.5 rounded bg-red-500/20 border border-red-400/40 text-red-300 font-black"><input type="checkbox" checked data-hl-part="p1" data-hl-color="red" class="accent-red-400" onchange="toggleCopyPasteColorFilter('p1','red',this)"><span>빨간 봉우리: 핵심 강세</span></label>
               <label class="hl-toggle-pill px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/35 text-cyan-300 font-bold"><input type="checkbox" checked data-hl-part="p1" data-hl-color="cyan" class="accent-cyan-400" onchange="toggleCopyPasteColorFilter('p1','cyan',this)"><span>하늘색 /: 짧은 숨 끊어읽기</span></label>
-              <label class="hl-toggle-pill px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/35 text-amber-300 font-bold"><input type="checkbox" checked data-hl-part="p1" data-hl-color="yellow" class="accent-amber-400" onchange="toggleCopyPasteColorFilter('p1','yellow',this)"><span>노란색 ↗ / ↘: 올림·내림 억양 곡선</span></label>
+              <label class="hl-toggle-pill px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/35 text-amber-300 font-bold"><input type="checkbox" checked data-hl-part="p1" data-hl-color="yellow" class="accent-amber-400" onchange="toggleCopyPasteColorFilter('p1','yellow',this)"><span>노란색 ↗ / ↘: 나열 올림·내림 억양</span></label>
             </div>
 
             <!-- 1. 4-Sentence Chunking & Stress Guide -->
             <div class="space-y-1.5">
               <div class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
                 <i class="fa-solid fa-wave-square"></i>
-                <span>문장별 억양 높낮이 파형 · 끊어읽기 · 강세 가이드 (4문장)</span>
+                <span>문장별 억양 파형 · 끊어읽기 · 핵심 강세 가이드 (4문장)</span>
               </div>
               <div id="p1ChunkingGuideList" class="space-y-2 text-xs">
                 <!-- Dynamically populated by renderPart1Guide() -->
@@ -2164,6 +2176,134 @@
 
     </div>
 
+    <!-- ========================================================================= -->
+    <!-- VIEW 4: MY SCORE & GRADING LOG (LocalStorage, Max 100, Selective Delete) -->
+    <!-- ========================================================================= -->
+    <div id="view-scorelog" class="hidden space-y-5">
+      <!-- Top Header & Actions -->
+      <div class="p-5 sm:p-6 rounded-3xl bg-slate-900/90 border border-white/10 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3.5">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="inline-flex items-center justify-center w-7 h-7 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs">
+                <i class="fa-solid fa-chart-line"></i>
+              </span>
+              <h2 class="text-lg sm:text-xl font-black text-white tracking-tight">내 성적 · 채점 기록장</h2>
+              <span id="scoreLogHeaderCount" class="px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/15 text-[11px] font-mono font-bold text-slate-300">0 / 100</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">
+              <b>[Gemini AI 정밀 채점 실행]</b> 결과가 브라우저 내장 저장소에 자동 누적됩니다 (최대 100건 · AI 문제 히스토리와 별도 저장).
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="exportScoreLogJson()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-[11px] font-bold text-slate-200 transition flex items-center gap-1">
+              <i class="fa-solid fa-download text-sky-300"></i>
+              <span>백업 저장</span>
+            </button>
+            <button type="button" onclick="triggerScoreLogImport()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/10 text-[11px] font-bold text-slate-200 transition flex items-center gap-1">
+              <i class="fa-solid fa-upload text-indigo-300"></i>
+              <span>불러오기</span>
+            </button>
+            <input type="file" id="scoreLogImportInput" accept="application/json,.json" class="hidden" onchange="importScoreLogJson(event)">
+            <button type="button" id="btnScoreLogDeleteSelected" onclick="deleteSelectedScoreLogs()" disabled class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 disabled:opacity-40 disabled:cursor-not-allowed border border-rose-400/40 text-[11px] font-bold text-rose-200 transition flex items-center gap-1">
+              <i class="fa-solid fa-trash-can"></i>
+              <span id="scoreLogDeleteSelectedLabel">선택 삭제</span>
+            </button>
+            <button type="button" id="btnScoreLogClearAll" onclick="clearAllScoreLogs()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-500/25 border border-white/10 hover:border-rose-400/40 text-[11px] font-bold text-slate-300 hover:text-rose-200 transition">
+              전체 비우기
+            </button>
+          </div>
+        </div>
+
+        <!-- 1. Summary KPI Cards (4 cards) -->
+        <div id="scoreLogSummaryGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- Populated by renderScoreLogView() -->
+        </div>
+
+        <!-- 2. Trend SVG Chart + 6-Area Average Bars -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-slate-950/90 border border-white/10 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-sky-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-arrow-trend-up"></i>
+                <span>최근 점수 변화 추이 (최대 20회)</span>
+              </span>
+              <span class="text-[10px] text-slate-400">점선: IH(140) · AL(160)</span>
+            </div>
+            <div id="scoreLogTrendChart" class="w-full min-h-[150px] flex items-center justify-center">
+              <!-- Populated by renderScoreLogView() -->
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-950/90 border border-white/10 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-sliders"></i>
+                <span>6대 채점 영역별 내 평균 점수</span>
+              </span>
+              <span id="scoreLogWeakAreaBadge" class="text-[10px] text-slate-400"></span>
+            </div>
+            <div id="scoreLogAreaBars" class="space-y-2">
+              <!-- Populated by renderScoreLogView() -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Auto Mistake Notebook (Frequent Grammar Errors & Pronunciation Traps) -->
+      <div class="p-5 sm:p-6 rounded-3xl bg-slate-900/90 border border-white/10 space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <span class="text-sm font-black text-rose-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-book-bookmark"></i>
+            <span>내 단골 실수 자동 오답 노트</span>
+          </span>
+          <span class="text-[11px] text-slate-400">기록을 삭제하면 오답 노트도 자동으로 함께 정리됩니다</span>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-white/10 space-y-2">
+            <div class="text-xs font-bold text-rose-300 flex items-center justify-between">
+              <span><i class="fa-solid fa-spell-check mr-1"></i>자주 틀린 문법 · 표현 교정</span>
+              <span id="scoreLogGrammarNoteCount" class="text-[10px] font-mono text-slate-400">0건</span>
+            </div>
+            <div id="scoreLogGrammarNotes" class="space-y-2 max-h-[260px] overflow-y-auto custom-scroll pr-1">
+              <!-- Populated by renderScoreLogView() -->
+            </div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-white/10 space-y-2">
+            <div class="text-xs font-bold text-amber-300 flex items-center justify-between">
+              <span><i class="fa-solid fa-volume-high mr-1"></i>자주 지적된 발음 단어 (클릭 시 원어민 발음)</span>
+              <span id="scoreLogPronNoteCount" class="text-[10px] font-mono text-slate-400">0건</span>
+            </div>
+            <div id="scoreLogPronNotes" class="space-y-2 max-h-[260px] overflow-y-auto custom-scroll pr-1">
+              <!-- Populated by renderScoreLogView() -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Detailed Grading History List (Part Filters + Checkbox Multi-Delete + Single Delete) -->
+      <div class="p-5 sm:p-6 rounded-3xl bg-slate-900/90 border border-white/10 space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-white/10 pb-3">
+          <div class="flex flex-wrap items-center gap-1.5" id="scoreLogFilterBar">
+            <button type="button" data-part-filter="all" onclick="setScoreLogPartFilter('all')" class="slog-filter-btn px-2.5 py-1 rounded-lg bg-brand-600 text-white text-xs font-bold transition">전체</button>
+            <button type="button" data-part-filter="1" onclick="setScoreLogPartFilter('1')" class="slog-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-xs font-bold transition">Part 1</button>
+            <button type="button" data-part-filter="2" onclick="setScoreLogPartFilter('2')" class="slog-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-xs font-bold transition">Part 2</button>
+            <button type="button" data-part-filter="3" onclick="setScoreLogPartFilter('3')" class="slog-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-xs font-bold transition">Part 3</button>
+            <button type="button" data-part-filter="4" onclick="setScoreLogPartFilter('4')" class="slog-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-xs font-bold transition">Part 4</button>
+            <button type="button" data-part-filter="5" onclick="setScoreLogPartFilter('5')" class="slog-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-xs font-bold transition">Part 5</button>
+          </div>
+          <label class="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none">
+            <input type="checkbox" id="scoreLogSelectAllCheckbox" onchange="toggleSelectAllScoreLogs(this.checked)" class="w-3.5 h-3.5 accent-rose-400 rounded cursor-pointer">
+            <span>현재 목록 전체 선택</span>
+          </label>
+        </div>
+
+        <div id="scoreLogListContainer" class="space-y-2.5">
+          <!-- Populated by renderScoreLogView() -->
+        </div>
+      </div>
+    </div>
+
   </main>
 
   <!-- Toast Notification Box -->
@@ -3242,6 +3382,32 @@
           "Over the next three days, you will discover groundbreaking gadgets, innovative robotics, and clean energy solutions from industry leaders.",
           "Before exploring the main pavilion, please make sure to register your badge, pick up an event guide, and silence your mobile devices.",
           "If you need any technical assistance during the sessions, our friendly event staff in navy jackets are ready to help."
+        ],
+        chunking: [
+          {
+            text: "Good morning and welcome to the annual Green Valley Tech Expo!",
+            marked: "Good morning and [welcome] / to the [annual] Green Valley Tech Expo!",
+            pitches: [3, 4, 1, 5, 1, 1, 5, 4, 3, 4, 3],
+            tipKo: "첫 문장부터 밝은 환영 톤으로 'welcome'과 'annual'에 강세를 두고 일정한 속도로 읽으세요."
+          },
+          {
+            text: "Over the next three days, you will discover groundbreaking gadgets, innovative robotics, and clean energy solutions from industry leaders.",
+            marked: "Over the next [three] days, / you will discover groundbreaking gadgets↗, / innovative robotics↗, / and clean energy solutions↘ / from industry leaders.",
+            pitches: [3, 1, 3, 5, 4, 1, 1, 4, 4, 4, 4, 4, 1, 4, 3, 3, 1, 3, 2],
+            tipKo: "3항목 나열 구간(gadgets↗, robotics↗, solutions↘)에서 앞 두 항목 끝을 살짝 올리고 마지막만 내려 읽으세요."
+          },
+          {
+            text: "Before exploring the main pavilion, please make sure to register your badge, pick up an event guide, and silence your mobile devices.",
+            marked: "Before exploring the main pavilion, / please make sure to [register] your badge↗, / pick up an event guide↗, / and [silence] your mobile devices↘.",
+            pitches: [2, 4, 1, 3, 4, 2, 3, 4, 1, 5, 1, 4, 4, 2, 1, 4, 4, 1, 5, 1, 3, 2],
+            tipKo: "쉼표 뒤에서 짧게 숨을 고르고, 3가지 행동 안내를 나열 억양(↗, ↗, ↘)으로 또박또박 구분하세요."
+          },
+          {
+            text: "If you need any technical assistance during the sessions, our friendly event staff in navy jackets are ready to help.",
+            marked: "If you need any [technical] assistance / during the [sessions], / our friendly [event] staff / in [navy] jackets are ready to help.",
+            pitches: [2, 1, 3, 1, 5, 4, 1, 1, 5, 1, 3, 5, 3, 1, 5, 3, 1, 3, 1, 2],
+            tipKo: "전치사 'during'은 힘 빼고 넘기고, 'technical·sessions·event·navy' 핵심 정보어만 선명하게 살려 마무리하세요."
+          }
         ]
       },
       {
@@ -3251,6 +3417,32 @@
           "We are now beginning our final boarding process through Gate B12 for all remaining passengers.",
           "Please have your government-issued ID, boarding pass, and passport ready for inspection.",
           "Once you are on board, make sure your carry-on luggage is safely stowed in the overhead bins or under the seat in front of you."
+        ],
+        chunking: [
+          {
+            text: "Attention all passengers on Global Airways Flight 408 with nonstop service to Seattle.",
+            marked: "[Attention] all passengers / on Global Airways Flight [408] / with [nonstop] service to Seattle.",
+            pitches: [5, 2, 4, 1, 4, 3, 3, 5, 1, 5, 3, 1, 2],
+            tipKo: "공항 안내방송 특유의 차분한 톤으로 편명(408)과 'nonstop'을 또박또박 강조하세요."
+          },
+          {
+            text: "We are now beginning our final boarding process through Gate B12 for all remaining passengers.",
+            marked: "We are now beginning our [final] boarding process / through Gate [B12] / for all [remaining] passengers.",
+            pitches: [1, 1, 2, 4, 1, 5, 4, 3, 1, 3, 5, 1, 2, 5, 2],
+            tipKo: "'final'·'B12'·'remaining' 핵심 단어에 강세를 주고, 'for all'은 힘을 빼고 자연스럽게 연결하세요."
+          },
+          {
+            text: "Please have your government-issued ID, boarding pass, and passport ready for inspection.",
+            marked: "Please have your [government-issued] ID↗, / boarding pass↗, / and passport↘ / ready for inspection.",
+            pitches: [2, 2, 1, 5, 4, 4, 4, 1, 4, 3, 1, 2],
+            tipKo: "준비물 3가지(ID↗, boarding pass↗, passport↘)에 나열 억양을 적용하고 'ready for inspection'은 차분히 내리세요."
+          },
+          {
+            text: "Once you are on board, make sure your carry-on luggage is safely stowed in the overhead bins or under the seat in front of you.",
+            marked: "Once you are on board, / make sure your [carry-on] luggage / is [safely] stowed / in the [overhead] bins / or under the seat in front of you.",
+            pitches: [3, 1, 1, 1, 4, 3, 4, 1, 5, 3, 1, 5, 3, 1, 1, 5, 3, 1, 2, 1, 4, 1, 3, 1, 2],
+            tipKo: "긴 마지막 문장은 '/'마다 짧게 호흡을 나누고 끝자음까지 급해지지 않게 안정적으로 마무리하세요."
+          }
         ]
       },
       {
@@ -3290,14 +3482,16 @@
         sentence1: AI_PASSAGE_PRESETS[0].sentences[0],
         sentence2: AI_PASSAGE_PRESETS[0].sentences[1],
         sentence3: AI_PASSAGE_PRESETS[0].sentences[2],
-        sentence4: AI_PASSAGE_PRESETS[0].sentences[3]
+        sentence4: AI_PASSAGE_PRESETS[0].sentences[3],
+        chunking: AI_PASSAGE_PRESETS[0].chunking
       },
       {
         topic: AI_PASSAGE_PRESETS[1].topic,
         sentence1: AI_PASSAGE_PRESETS[1].sentences[0],
         sentence2: AI_PASSAGE_PRESETS[1].sentences[1],
         sentence3: AI_PASSAGE_PRESETS[1].sentences[2],
-        sentence4: AI_PASSAGE_PRESETS[1].sentences[3]
+        sentence4: AI_PASSAGE_PRESETS[1].sentences[3],
+        chunking: AI_PASSAGE_PRESETS[1].chunking
       }
     ];
 
@@ -4112,9 +4306,11 @@ Return ONLY valid JSON:
         .replace(/>/g, "&gt;");
       // 반드시 HTML 태그(<span ...>, </span>, bg-red-500/20)를 넣기 전에 '/'를 먼저 치환해야 태그가 깨지지 않음
       h = h.replace(/\s*\/\s*/g, " §§P1_SLASH§§ ");
-      h = h.replace(/\[([^\]]{1,45})\]/g, `<span class="text-red-400 font-black bg-red-500/20 px-1 py-0.5 rounded">$1</span>`);
+      // 나열 올림·내림(↗/↘)이 붙은 단어는 노란색 억양 강조로 깔끔하게 묶어 표시
+      h = h.replace(/([A-Za-z0-9'-]+)(↗|↘)([,.!?]?)/g, `<span class="text-amber-300 font-bold">$1<span class="font-black ml-0.5">$2</span>$3</span>`);
+      h = h.replace(/\[([^\]]{1,45})\]/g, `<span class="text-red-400 font-black bg-red-500/15 px-1 py-0.5 rounded">$1</span>`);
       h = h.replace(/(↗|↘)/g, `<span class="text-amber-300 font-black text-sm">$1</span>`);
-      h = h.replace(/§§P1_SLASH§§/g, `<span class="text-cyan-300 font-black px-0.5">/</span>`);
+      h = h.replace(/§§P1_SLASH§§/g, `<span class="p1-wave-pause-sep text-cyan-300 font-black px-0.5">/</span>`);
       return h;
     }
 
@@ -4143,7 +4339,11 @@ Return ONLY valid JSON:
 
     function normalizePart1MarkedForWave(markedText, sentenceIdx = 0) {
       if (!markedText) return "";
-      const lightFuncWordRe = /^(a|an|the|to|of|in|on|at|for|from|with|by|and|or|as|is|are|was|were|be|your|our|my|his|her|their|its|this|that|if|any|all|you|we|it|will|can|up|into|over)$/i;
+      const lightFuncWordRe = /^(a|an|the|to|of|in|on|at|for|from|with|by|near|about|around|through|during|before|after|between|under|without|within|until|across|along|and|or|but|so|nor|yet|as|than|then|is|are|was|were|be|been|being|have|has|had|do|does|did|will|would|can|could|should|may|might|must|shall|your|our|my|his|her|their|its|this|that|these|those|if|any|all|some|each|every|many|much|both|you|we|they|he|she|it|who|which|when|where|while|up|down|out|off|into|onto|over|just|also|very|more|most|here|there|now|please)$/i;
+      // of 는 명사구 내부 결합(Museum of History, front of you)이므로 끊어읽기 시작어로 허용하지 않음
+      const validPauseStarterRe = /^(in|on|at|to|for|from|with|by|near|about|around|through|during|before|after|between|under|without|within|across|along|over|into|until|and|or|but|so|because|while|when|if|unless|although|since|as|than|that|which|who|where|located|featuring|including|designed|starting|beginning|ending|hosted|held|open|available|offered|provided|filled|equipped|led|guided|ready)$/i;
+      const toInfinitiveBinderRe = /^(want|wants|wanted|need|needs|needed|try|tries|tried|plan|plans|planned|able|unable|ready|happy|pleased|glad|proud|sure|free|welcome|encouraged|requested|required|designed|invited|going|used|have|has|had|remember|forget|ask|asked|choose|continue|decide|expect|hope|learn|like|love|prefer|prepare|start|wait|agree|fail|manage|offer|promise|refuse|seem|how|where|when|what)$/i;
+      const awkwardBeforeSlashRe = /^(a|an|the|your|our|my|his|her|their|its|this|that|these|those|any|all|some|very|more|most|in|on|at|to|for|from|with|by|of|and|or|offer|offers|offered|enjoy|bring|visit|need|make|have|has|give|provide|provides|find|check|receive|explore|discover|welcome|complimentary|premium|international|local|national|annual|special|exclusive|free|fresh|new|high|low|modern|quiet|friendly|technical|final|remaining|additional|daily|weekly|monthly|public|private|digital|electronic|mobile|main|central|grand|general|official|important|convenient|comfortable|available)$/i;
 
       // 1) 쉼표 뒤 공백 누락(collections,and) 및 화살표/기호 주변 공백 정리
       let s = String(markedText)
@@ -4153,8 +4353,7 @@ Return ONLY valid JSON:
         .replace(/\s+/g, " ")
         .trim();
 
-      // 2) AI가 구절 전체를 [ ... ] 하나로 통째로 묶어 빨간 직선이 되는 현상 자동 분해
-      //    (핵심 내용어 1단어씩만 봉우리로 지정하고 and/the 등 기능어 및 과도한 연속 강세 제거)
+      // 2) AI가 구절 전체를 [ ... ] 하나로 통째로 묶거나 기능어에 강세를 넣은 경우 자동 분해·정리
       s = s.replace(/\[([^\]]{1,160})\]/g, (_, inner) => {
         const cleanedInner = inner.trim();
         if (!cleanedInner) return "";
@@ -4166,7 +4365,6 @@ Return ONLY valid JSON:
           return `[${w}]`;
         }
 
-        // 쉼표·접속사(and/or) 단위로 하위 구절 분리 후, 각 하위 구절에서 핵심 내용어만 1개(긴 구절은 3~4단어 간격으로 최대 2개) 선택
         const segments = cleanedInner.split(/(\s*,\s*|\s+\b(?:and|or)\b\s+)/i);
         return segments.map(seg => {
           if (/^\s*,\s*$/.test(seg)) return ", ";
@@ -4214,14 +4412,141 @@ Return ONLY valid JSON:
         }
       }
 
-      // 4) 호흡 끊어읽기(/)가 하나도 없는 긴 문장(9단어 이상)에 자연스러운 / 1~2곳 자동 보강
+      // 4) 어색한 명사구·수식어·to부정사·from~to·초단기 조각 끊어읽기 자동 합치기
+      if (s.includes("/")) {
+        const rawSegs = s.split(/\s*\/\s*/).map(x => x.trim()).filter(Boolean);
+        if (rawSegs.length >= 2) {
+          const merged = [rawSegs[0]];
+          for (let i = 1; i < rawSegs.length; i++) {
+            const prevSeg = merged[merged.length - 1];
+            const curSeg = rawSegs[i];
+            const prevEndsPunc = /[,;:↗↘]$/.test(prevSeg);
+            const prevWords = prevSeg.split(/\s+/).filter(Boolean);
+            const lastPrevBare = (prevWords[prevWords.length - 1] || "").replace(/[^A-Za-z0-9'-]/g, "");
+            const curWords = curSeg.split(/\s+/).filter(Boolean);
+            const firstCurBare = (curWords[0] || "").replace(/[^A-Za-z0-9'-]/g, "");
+            const isLastSeg = (i === rawSegs.length - 1);
+
+            const secondCurBare = (curWords[1] || "").replace(/[^A-Za-z0-9'-]/g, "");
+            const isToPrepositionPhrase = /^to$/i.test(firstCurBare) && /^(the|a|an|our|your|my|his|her|their|its|this|that|these|those|all|each|every)$/i.test(secondCurBare);
+            const isFromToSplit = /^to$/i.test(firstCurBare) && /\bfrom\s+[^,\/]{1,24}$/i.test(prevSeg.replace(/[\[\]]/g, ""));
+            const isVerbToSplit = /^to$/i.test(firstCurBare) && !isToPrepositionPhrase && toInfinitiveBinderRe.test(lastPrevBare);
+            const isShortAndOrSplit = !prevEndsPunc && /^(and|or)$/i.test(firstCurBare) && (prevWords.length <= 2 || curWords.length <= 2);
+            const isTinyEdgeFragment = !prevEndsPunc && (
+              (merged.length === 1 && prevWords.length <= 2) ||
+              (isLastSeg && curWords.length <= 2 && !/[↗↘]/.test(prevSeg))
+            );
+            const isValidNextBoundary = validPauseStarterRe.test(firstCurBare);
+            const isAwkwardBreak = isFromToSplit || isVerbToSplit || isShortAndOrSplit || isTinyEdgeFragment || (
+              !prevEndsPunc && !isValidNextBoundary && (
+                awkwardBeforeSlashRe.test(lastPrevBare) ||
+                /(?:ary|ory|ive|ous|ful|less|able|ible|al|ic)$/i.test(lastPrevBare) ||
+                prevWords.length <= 4
+              )
+            );
+            if (isAwkwardBreak) {
+              merged[merged.length - 1] = `${prevSeg} ${curSeg}`;
+            } else {
+              merged.push(curSeg);
+            }
+          }
+
+          // 비나열 문장에서 슬래시가 4개 이상 과도하게 쪼개진 경우, 쉼표 없는 가장 짧은 인접 청크를 합쳐 최대 3개 이하로 정돈
+          const isListSent = (s.match(/↗/g) || []).length >= 2 || (s.includes("↗") && s.includes("↘"));
+          const maxSegCount = isListSent ? 5 : 4;
+          while (merged.length > maxSegCount) {
+            let bestIdx = -1;
+            let bestScore = Infinity;
+            for (let j = 1; j < merged.length; j++) {
+              if (/[,;:↗↘]$/.test(merged[j - 1])) continue;
+              const score = merged[j - 1].split(/\s+/).length + merged[j].split(/\s+/).length;
+              if (score < bestScore) {
+                bestScore = score;
+                bestIdx = j;
+              }
+            }
+            if (bestIdx === -1) break;
+            merged[bestIdx - 1] = `${merged[bestIdx - 1]} ${merged[bestIdx]}`;
+            merged.splice(bestIdx, 1);
+          }
+
+          s = merged.join(" / ");
+        }
+      }
+
+      // 5) 화살표 중복 강세, 문장 맨 끝 부가 명사구(at the [terminal]., for [travelers].) 과다 강세, 인접 연속 강세 정리
+      s = s.replace(/\[([^\]]{1,45})\](↗|↘)/g, "$1$2");
+      const totalStresses = (s.match(/\[[^\]]+\]/g) || []).length;
+      if (totalStresses >= 2) {
+        s = s.replace(
+          /\b(the|a|an|our|your|this|that|to|for|in|on|at|with)\s+(?:\[([a-z][a-z'-]*)\]([.!])|\[([a-z][a-z'-]*)([.!])\])$/i,
+          (m, det, w1, p1, w2, p2) => {
+            const word = w1 || w2 || "";
+            const punc = p1 || p2 || "";
+            // 숫자·대문자 약어(B12, 408 등)가 아닌 일반 문장 끝 소문자 부가어만 강세 해제
+            if (/^[a-z][a-z'-]*$/.test(word)) return `${det} ${word}${punc}`;
+            return m;
+          }
+        );
+      }
+      s = s.replace(/(\[[^\]]+\])\s+\[([^\]]+)\]/g, "$1 $2");
+
+      // 5-b) 한 문장 내 강세가 과도하면(16단어 미만 3개, 16단어 이상 4개 초과) 핵심만 유지, 반대로 0개(나열도 없음)로 증발했으면 핵심 정보어 1~2개 보강
+      const stressMatches = [...s.matchAll(/\[([^\]]+)\]/g)];
+      const curPlainWordCnt = s.replace(/[\[\]\/↗↘]/g, "").trim().split(/\s+/).filter(Boolean).length;
+      const maxAllowedStresses = curPlainWordCnt >= 16 ? 4 : 3;
+      if (stressMatches.length > maxAllowedStresses) {
+        const keepSet = new Set([0, Math.floor((stressMatches.length - 1) / 2), stressMatches.length - 1]);
+        if (maxAllowedStresses >= 4) keepSet.add(1);
+        let mIdx = 0;
+        s = s.replace(/\[([^\]]+)\]/g, (full, inner) => {
+          const keep = keepSet.has(mIdx);
+          mIdx++;
+          return keep ? full : inner;
+        });
+      } else if (stressMatches.length === 0 && !/[↗↘]/.test(s)) {
+        const words = s.split(/\s+/);
+        let picked = 0;
+        let lastPickedIdx = -99;
+        const candidates = words.map((tok, idx) => {
+          if (tok === "/" || /[\[\]↗↘]/.test(tok)) return { idx, score: -1 };
+          const bare = tok.replace(/[^A-Za-z0-9'-]/g, "");
+          if (!bare || lightFuncWordRe.test(bare)) return { idx, score: -1 };
+          const isTrailingEnd = (idx === words.length - 1 && /^[a-z]/.test(bare));
+          if (isTrailingEnd) return { idx, score: -1 };
+          let score = bare.length;
+          if (/\d/.test(bare)) score += 8;
+          else if (idx > 0 && /^[A-Z]/.test(bare)) score += 4;
+          else if (bare.length >= 7) score += 3;
+          return { idx, score };
+        }).filter(c => c.score >= 5).sort((a, b) => b.score - a.score);
+
+        const chosen = [];
+        for (const c of candidates) {
+          if (chosen.every(prevIdx => Math.abs(prevIdx - c.idx) >= 3)) {
+            chosen.push(c.idx);
+            if (chosen.length >= 2) break;
+          }
+        }
+        chosen.forEach(ci => {
+          const tok = words[ci];
+          const m = tok.match(/^([A-Za-z0-9'-]+)([,.;:!?]*)$/);
+          if (m) {
+            words[ci] = `[${m[1]}]${m[2]}`;
+            picked++;
+          }
+        });
+        if (picked > 0) s = words.join(" ");
+      }
+
+      // 6) 호흡 끊어읽기(/)가 하나도 없는 긴 문장(9단어 이상)에 자연스러운 / 1~2곳 자동 보강 (양끝 2단어 조각 방지)
       const plainWordCnt = s.replace(/[\[\]\/↗↘]/g, "").trim().split(/\s+/).filter(Boolean).length;
       if (!s.includes("/") && plainWordCnt >= 9) {
         s = s.replace(/,\s+(?!\/)/g, ", / ");
         if (!s.includes("/")) {
           let added = 0;
-          s = s.replace(/\s+(at the|to the|in the|on the|from the|about|before|during|after|for all|with)\s+/gi, (m, prep, offset) => {
-            if (added >= 2 || offset < 12) return m;
+          s = s.replace(/\s+(at the|to the|in the|on the|from the|about|before|during|after|for all|with|located|featuring|including|while|when|because)\s+/gi, (m, prep, offset, fullStr) => {
+            if (added >= 2 || offset < 12 || (fullStr.length - offset) < 16) return m;
             added++;
             return ` / ${prep} `;
           });
@@ -4231,47 +4556,262 @@ Return ONLY valid JSON:
       return s.replace(/(\/\s*){2,}/g, "/ ").replace(/\s+/g, " ").trim();
     }
 
-    function buildPart1PitchWaveHtml(markedText, sentenceIdx = 0) {
+    function sanitizePart1Pitches(rawPitches, normalizedMarked) {
+      if (!Array.isArray(rawPitches) || rawPitches.length === 0 || !normalizedMarked) return null;
+      const lightFuncWordRe = /^(a|an|the|to|of|in|on|at|for|from|with|by|near|about|around|through|during|before|after|between|under|without|within|until|across|along|and|or|but|so|nor|yet|as|than|then|is|are|was|were|be|been|being|have|has|had|do|does|did|will|would|can|could|should|may|might|must|shall|your|our|my|his|her|their|its|this|that|these|those|if|any|all|some|each|every|many|much|both|you|we|they|he|she|it|who|which|when|where|while|up|down|out|off|into|onto|over|just|also|very|more|most|here|there|now|please)$/i;
+
+      // buildPart1PitchWaveHtml 과 동일한 토큰 분할 기준으로 단어 수·속성 추출
+      const chunks = String(normalizedMarked).split(/\s*\/\s*/).map(s => s.trim()).filter(Boolean);
+      const wordMeta = [];
+      for (const ch of chunks) {
+        const tagged = ch.replace(/\[([^\]]{1,60})\]/g, (_, inner) => {
+          return inner.trim().split(/\s+/).map(w => `§§ST§§${w}`).join(" ");
+        });
+        const rawWords = tagged.split(/\s+/).filter(Boolean);
+        for (const rw of rawWords) {
+          const rawIsStress = rw.startsWith("§§ST§§");
+          const cleanRaw = rawIsStress ? rw.slice(6) : rw;
+          const hasTone = /[↗↘]/.test(cleanRaw);
+          const display = cleanRaw.replace(/[↗↘]/g, "").trim();
+          if (!display) continue;
+          const bare = display.replace(/[^A-Za-z0-9'-]/g, "");
+          const isStress = rawIsStress && !hasTone && !lightFuncWordRe.test(bare);
+          const isFunc = !isStress && !hasTone && lightFuncWordRe.test(bare);
+          wordMeta.push({ display, bare, isFunc, isStress, hasTone });
+        }
+      }
+
+      if (wordMeta.length === 0 || rawPitches.length !== wordMeta.length) return null;
+
+      const parsed = [];
+      for (let i = 0; i < rawPitches.length; i++) {
+        const num = Number(rawPitches[i]);
+        if (!Number.isFinite(num)) return null;
+        let lvl = Math.max(1, Math.min(5, Math.round(num)));
+        const meta = wordMeta[i];
+        const isLastWord = (i === wordMeta.length - 1);
+        // 안전 보정: 기능어에 4~5 오표기 방지, 빨간 강세는 5 정렬, 비강세 일반 단어는 최대 4, 문장 끝 일반 단어는 차분히 하강
+        if (meta.isFunc) {
+          lvl = Math.min(lvl, 2);
+        } else if (meta.isStress) {
+          lvl = 5;
+        } else if (!meta.hasTone) {
+          if (lvl >= 5) lvl = 4;
+          if (isLastWord && /[.!]$/.test(meta.display) && /^[a-z]/.test(meta.bare)) {
+            lvl = Math.min(lvl, 3);
+          }
+        }
+        parsed.push(lvl);
+      }
+
+      // 단조로운 대충 출력(예: 전부 3,3,3,3) 방어: 최소 2단계 이상 굴곡이 있어야 채택
+      const minVal = Math.min(...parsed);
+      const maxVal = Math.max(...parsed);
+      if ((maxVal - minVal) < 2) return null;
+      return parsed;
+    }
+
+    function sanitizePart1Item(item) {
+      if (!item || typeof item !== 'object') return item;
+      const s1 = cleanPart1ExamSentence(item.sentence1);
+      const s2 = cleanPart1ExamSentence(item.sentence2);
+      const s3 = cleanPart1ExamSentence(item.sentence3);
+      const s4 = cleanPart1ExamSentence(item.sentence4);
+      const cleanSentences = [s1, s2, s3, s4];
+      const baseCleanItem = { ...item, sentence1: s1, sentence2: s2, sentence3: s3, sentence4: s4 };
+      const fallback = buildFallbackPart1Guide(baseCleanItem);
+
+      const normalizeWords = (str) => String(str || "")
+        .replace(/[\[\]\/↗↘]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s'-]/g, " ")
+        .split(/\s+/)
+        .filter(Boolean);
+
+      const wordOverlapRatio = (aStr, bStr) => {
+        const aW = normalizeWords(aStr);
+        const bW = normalizeWords(bStr);
+        if (aW.length === 0 || bW.length === 0) return 0;
+        const bSet = new Set(bW);
+        let hits = 0;
+        aW.forEach(w => { if (bSet.has(w)) hits++; });
+        return hits / Math.max(aW.length, bW.length);
+      };
+
+      const rawChunking = Array.isArray(item.chunking) ? item.chunking : [];
+      const sanitizedChunking = cleanSentences.map((sent, idx) => {
+        const fbItem = fallback.chunking[idx] || { text: sent, marked: sent, tipKo: "" };
+        const aiItem = rawChunking[idx];
+        const useAiMarked = aiItem && typeof aiItem.marked === 'string' && wordOverlapRatio(aiItem.marked, sent) >= 0.80;
+        const rawMarked = useAiMarked ? aiItem.marked : fbItem.marked;
+        const normalizedMarked = normalizePart1MarkedForWave(rawMarked, idx);
+
+        // 낭독 요령(tipKo)과 실제 정규화된 마킹(marked)의 정합성 검증 및 자동 동기화
+        const hasList = (normalizedMarked.match(/↗/g) || []).length >= 2 || (normalizedMarked.includes("↗") && normalizedMarked.includes("↘"));
+        const actualStressWords = [...normalizedMarked.matchAll(/\[([A-Za-z0-9'-]+)\]/g)].map(m => m[1]);
+        const stressLowerSet = new Set(actualStressWords.map(w => w.toLowerCase()));
+        let tipKo = (aiItem && typeof aiItem.tipKo === 'string' && aiItem.tipKo.trim()) ? aiItem.tipKo.trim() : fbItem.tipKo;
+
+        const tipMentionsList = /A,\s*B,\s*and\s*C|나열|열거|↗|↘/i.test(tipKo);
+        if (!hasList && tipMentionsList) {
+          tipKo = fbItem.tipKo;
+        } else if (hasList && !tipMentionsList) {
+          tipKo = `나열 구간(↗, ↗, ↘)에서 앞 두 항목 끝을 살짝 올리고 마지막 항목은 차분히 내려 읽으세요.${actualStressWords.length > 0 ? ` 핵심어 '${actualStressWords.slice(0, 2).join("·")}'에 강세를 실어주세요.` : ""}`;
+        } else if (tipKo && actualStressWords.length > 0) {
+          // 정규화 전 rawMarked에서 실제로 [ ] 강세가 찍혀 있었으나 정제 과정에서 제거된 단어만 추출
+          // ("전치사 'during'은 힘 빼고 넘기고..." 처럼 약하게 읽으라고 언급한 단어는 오탐하지 않음)
+          const rawBracketWords = new Set();
+          for (const m of String(rawMarked || "").matchAll(/\[([^\]]{1,160})\]/g)) {
+            m[1].split(/\s+/).forEach(tok => {
+              const b = tok.replace(/[^A-Za-z0-9'-]/g, "").toLowerCase();
+              if (b.length >= 2) rawBracketWords.add(b);
+            });
+          }
+          const actuallyDroppedSet = new Set(
+            [...rawBracketWords].filter(lw =>
+              !stressLowerSet.has(lw) &&
+              !normalizedMarked.toLowerCase().includes(`${lw}↗`) &&
+              !normalizedMarked.toLowerCase().includes(`${lw}↘`)
+            )
+          );
+          const mentionedEnWords = [...new Set((tipKo.match(/\b[A-Za-z][A-Za-z0-9'-]{1,}\b/g) || []))];
+          const droppedStressMentions = mentionedEnWords.filter(w => actuallyDroppedSet.has(w.toLowerCase()));
+          if (droppedStressMentions.length > 0 && /강세|강조|세게|살려/.test(tipKo)) {
+            const stressLabel = actualStressWords.map(w => `'${w}'`).join(", ");
+            if (sent.trim().endsWith("?")) {
+              tipKo = `${stressLabel}에 강세를 두고, 의문문 끝 억양을 자연스럽게 조절해 읽으세요.`;
+            } else if (idx === 0) {
+              tipKo = `${stressLabel}에 강세를 두고, '/' 구간에서 짧게 숨을 고르며 밝고 안정적인 속도로 시작하세요.`;
+            } else if (idx === 3) {
+              tipKo = `${stressLabel}에 강세를 두고, '/'마다 자연스럽게 끊은 뒤 마지막 끝자음까지 차분히 닫아 마무리하세요.`;
+            } else {
+              tipKo = `${stressLabel}에 강세를 주고, '/' 위치(쉼표·전치사구 앞)에서 짧게 호흡을 나누어 읽으세요.`;
+            }
+          }
+        }
+
+        const verifiedPitches = useAiMarked ? sanitizePart1Pitches(aiItem.pitches, normalizedMarked) : null;
+
+        return {
+          text: sent,
+          marked: normalizedMarked,
+          ...(verifiedPitches ? { pitches: verifiedPitches } : {}),
+          tipKo
+        };
+      });
+
+      // pronTraps 실존 검증: 실제 지문(sentence1~4)에 문자 그대로 존재하는 단어/구절만 유지, 부족하면 fallback으로 보충
+      const fullPassageLower = cleanSentences.join(" ").toLowerCase();
+      const trivialTrapRe = /^(a|an|the|to|of|in|on|at|for|and|or|is|are|be|we|you|it)$/i;
+      const seenTrapWords = new Set();
+      const verifiedTraps = [];
+      if (Array.isArray(item.pronTraps)) {
+        for (const tr of item.pronTraps) {
+          if (!tr || typeof tr.word !== 'string') continue;
+          const wClean = tr.word.replace(/[\[\]\/↗↘]/g, "").trim();
+          const wLower = wClean.toLowerCase();
+          if (!wClean || wClean.length < 3 || trivialTrapRe.test(wLower) || seenTrapWords.has(wLower)) continue;
+          if (!fullPassageLower.includes(wLower)) continue;
+          seenTrapWords.add(wLower);
+          verifiedTraps.push({
+            word: wClean,
+            phonetic: String(tr.phonetic || "핵심 발음·강세 주의").trim(),
+            tipKo: String(tr.tipKo || "강세 음절과 끝자음을 또박또박 발음하세요.").trim()
+          });
+          if (verifiedTraps.length >= 4) break;
+        }
+      }
+      if (verifiedTraps.length < 4 && Array.isArray(fallback.pronTraps)) {
+        for (const fbTr of fallback.pronTraps) {
+          const wLower = String(fbTr.word || "").toLowerCase();
+          if (!wLower || seenTrapWords.has(wLower)) continue;
+          seenTrapWords.add(wLower);
+          verifiedTraps.push(fbTr);
+          if (verifiedTraps.length >= 4) break;
+        }
+      }
+
+      return {
+        ...baseCleanItem,
+        chunking: sanitizedChunking,
+        pronTraps: verifiedTraps
+      };
+    }
+
+    function buildPart1PitchWaveHtml(markedText, sentenceIdx = 0, aiPitches = null) {
       if (!markedText) return "";
-      const lightFuncWordRe = /^(a|an|the|to|of|in|on|at|for|from|with|by|and|or|as|is|are|was|were|be|your|our|my|his|her|their|its|this|that|if|any|all|you|we|it|will|can|up|into|over)$/i;
+      const lightFuncWordRe = /^(a|an|the|to|of|in|on|at|for|from|with|by|near|about|around|through|during|before|after|between|under|without|within|until|across|along|and|or|but|so|nor|yet|as|than|then|is|are|was|were|be|been|being|have|has|had|do|does|did|will|would|can|could|should|may|might|must|shall|your|our|my|his|her|their|its|this|that|these|those|if|any|all|some|each|every|many|much|both|you|we|they|he|she|it|who|which|when|where|while|up|down|out|off|into|onto|over|just|also|very|more|most|here|there|now|please)$/i;
+      const numberWordRe = /^(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|first|second|third|fourth|fifth)$/i;
+      const aiLevelToPitch = (lvl) => {
+        const map = { 1: 0.15, 2: 0.30, 3: 0.48, 4: 0.70, 5: 0.94 };
+        return map[lvl] ?? 0.48;
+      };
 
       const normalized = normalizePart1MarkedForWave(markedText, sentenceIdx);
+      const validatedAiPitches = sanitizePart1Pitches(aiPitches, normalized);
 
       const rawBreathChunks = normalized.split(/\s*\/\s*/).map(s => s.trim()).filter(Boolean);
       if (rawBreathChunks.length === 0) return formatPart1ChunkHtml(markedText);
 
-      // 각 호흡 덩어리 안의 단어별 높낮이(Y: 0=위쪽 높음, 30=아래쪽 낮음) 계산 후 글자 위에 30px 선명한 연속 곡선으로 연결
+      // 각 호흡 덩어리 안의 단어별 높낮이(Y: 0=위쪽 높음, 30=아래쪽 낮음) 계산 후 글자 위에 30px 자연 연속 곡선 연결
       const pitchToY = (p) => Number((26.5 - Math.max(0, Math.min(1, p)) * 23.0).toFixed(1));
+      const totalChunks = rawBreathChunks.length;
+      let globalWordCursor = 0;
 
       const chunksHtml = rawBreathChunks.map((chunkStr, chunkIdx) => {
-        const isLastBreathChunk = (chunkIdx === rawBreathChunks.length - 1);
+        const isLastBreathChunk = (chunkIdx === totalChunks - 1);
         const taggedStr = chunkStr.replace(/\[([^\]]{1,60})\]/g, (_, inner) => {
           return inner.trim().split(/\s+/).map(w => `§§ST§§${w}`).join(" ");
         });
         const rawWords = taggedStr.split(/\s+/).filter(Boolean);
-        const tokens = rawWords.map((rw, wIdx) => {
+        const sentenceProgressBase = totalChunks > 1 ? (chunkIdx / (totalChunks - 1)) : 0.4;
+        const rawTokens = rawWords.map((rw, wIdx) => {
           const rawIsStress = rw.startsWith("§§ST§§");
           const cleanRaw = rawIsStress ? rw.slice(6) : rw;
           const hasUp = cleanRaw.includes("↗");
           const hasDown = cleanRaw.includes("↘");
           const display = cleanRaw.replace(/[↗↘]/g, "").trim();
+          if (!display) return null;
+          const myGlobalIdx = globalWordCursor++;
           const bareWord = display.replace(/[^A-Za-z0-9'-]/g, "");
           // 올림/내림(↗/↘) 나열 억양 단어는 빨간 강세보다 노란 억양 곡선을 최우선 표시
           const isStress = rawIsStress && !hasUp && !hasDown && !lightFuncWordRe.test(bareWord);
           const isFuncWord = !isStress && !hasUp && !hasDown && lightFuncWordRe.test(bareWord);
           const isVeryLastWord = isLastBreathChunk && (wIdx === rawWords.length - 1);
+          const isNumberish = /\d/.test(bareWord) || numberWordRe.test(bareWord);
+          const isLongContent = !isFuncWord && bareWord.length >= 7;
+          const isProperMid = !isFuncWord && (chunkIdx > 0 || wIdx > 0) && /^[A-Z]/.test(bareWord);
 
           let pitch = 0.45;
-          if (isStress) pitch = 0.96;
-          else if (isFuncWord) pitch = 0.14;
+          if (validatedAiPitches && myGlobalIdx < validatedAiPitches.length) {
+            // AI(또는 검수 프리셋)가 직접 설계한 1~5단계 문맥 억양 높이 적용
+            pitch = aiLevelToPitch(validatedAiPitches[myGlobalIdx]);
+          } else {
+            // 안전 폴백: 문장 앞→뒤 자연 하강(Declination) + 단어 성격별 음높이 차등으로 수평 파란 직선 방지
+            const chunkProg = rawWords.length > 1 ? (wIdx / (rawWords.length - 1)) : 0.5;
+            const declination = (sentenceProgressBase * 0.07) + (chunkProg * 0.05);
+
+            pitch = 0.45 - declination;
+            if (isStress) {
+              pitch = 0.94;
+            } else if (isFuncWord) {
+              pitch = Math.max(0.12, 0.19 - declination * 0.4);
+            } else if (isNumberish) {
+              pitch = Math.max(0.48, 0.66 - declination * 0.5);
+            } else if (isLongContent || isProperMid) {
+              pitch = Math.max(0.46, 0.60 - declination * 0.6);
+            } else if (bareWord.length <= 3) {
+              pitch = Math.max(0.28, 0.36 - declination * 0.5);
+            }
+          }
 
           let endPitch = null;
           if (hasUp) {
-            pitch = 0.48;
-            endPitch = 1.0;
+            pitch = 0.46;
+            endPitch = 0.98;
           } else if (hasDown) {
             pitch = 0.56;
-            endPitch = 0.0;
+            endPitch = isLastBreathChunk ? 0.02 : 0.14;
           } else if (isVeryLastWord && /[.!]$/.test(display)) {
             endPitch = 0.04;
           } else if (isVeryLastWord && /\?$/.test(display)) {
@@ -4279,13 +4819,25 @@ Return ONLY valid JSON:
             const isWhQ = /^(what|when|where|who|whom|whose|which|why|how)$/.test(firstWordBare);
             endPitch = isWhQ ? 0.08 : 0.94;
           } else if (wIdx === rawWords.length - 1 && /,$/.test(display)) {
-            endPitch = 0.64;
+            endPitch = 0.62;
           }
 
           return { display, isStress, isFuncWord, hasUp, hasDown, pitch, endPitch };
-        }).filter(t => t.display.length > 0);
+        }).filter(Boolean);
 
-        if (tokens.length === 0) return "";
+        if (rawTokens.length === 0) return "";
+
+        // 폴백 모드에서만 연속된 일반 내용어가 평탄해지지 않도록 미세 리듬 굴곡(±0.08) 부여 (AI pitches는 문맥 그대로 존중)
+        const tokens = validatedAiPitches ? rawTokens : rawTokens.map((t, idx) => {
+          if (idx > 0 && !t.isStress && !t.isFuncWord && !t.hasUp && !t.hasDown) {
+            const prev = rawTokens[idx - 1];
+            if (!prev.isStress && !prev.isFuncWord && !prev.hasUp && !prev.hasDown && Math.abs(t.pitch - prev.pitch) < 0.08) {
+              const delta = (idx % 2 === 1) ? 0.09 : -0.07;
+              t.pitch = Math.max(0.26, Math.min(0.72, Number((t.pitch + delta).toFixed(2))));
+            }
+          }
+          return t;
+        });
 
         const wordsHtml = tokens.map((t, idx) => {
           const prev = idx > 0 ? tokens[idx - 1] : null;
@@ -4293,16 +4845,17 @@ Return ONLY valid JSON:
 
           const curY = pitchToY(t.pitch);
           const prevRightY = prev ? pitchToY(typeof prev.endPitch === 'number' ? prev.endPitch : prev.pitch) : curY;
-          // 연속 강세 단어가 붙어도 평평한 빨간 직선이 되지 않도록 사이에 자연스러운 골짜기(dip) 부여
-          const dipBetweenStressY = pitchToY(0.58);
+          const dipBetweenStressY = pitchToY(0.56);
+
+          // 청크 맨 앞·맨 뒤 강세 단어가 천장 수평 막대로 뚝 끊기지 않고 둥근 아치형 봉우리로 이어지도록 보정
           const leftY = prev
             ? ((prev.isStress && t.isStress) ? dipBetweenStressY : Number(((prevRightY + curY) / 2).toFixed(1)))
-            : curY;
+            : (t.isStress ? pitchToY(0.56) : (t.hasUp || t.hasDown ? curY : pitchToY(Math.max(0.14, t.pitch - 0.08))));
           const rightY = (typeof t.endPitch === 'number')
             ? pitchToY(t.endPitch)
             : (next
                 ? ((t.isStress && next.isStress) ? dipBetweenStressY : Number(((curY + pitchToY(next.pitch)) / 2).toFixed(1)))
-                : curY);
+                : (t.isStress ? pitchToY(0.56) : pitchToY(Math.max(0.14, t.pitch - 0.08))));
 
           const xStart = idx === 0 ? 6 : 0;
           const xEnd = idx === tokens.length - 1 ? 94 : 100;
@@ -4311,8 +4864,9 @@ Return ONLY valid JSON:
           const pathD = `M ${xStart},${leftY} C ${c1x},${leftY} ${c1x},${curY} 50,${curY} C ${c2x},${curY} ${c2x},${rightY} ${xEnd},${rightY}`;
 
           let strokeColor = "#60a5fa";
-          if (t.hasUp || t.hasDown) strokeColor = "#fbbf24";
-          else if (t.isStress) strokeColor = "#f87171";
+          let pathCls = "";
+          if (t.hasUp || t.hasDown) { strokeColor = "#fbbf24"; pathCls = "p1-wave-path-tone"; }
+          else if (t.isStress) { strokeColor = "#f87171"; pathCls = "p1-wave-path-stress"; }
           else if (t.isFuncWord) strokeColor = "rgba(148,163,184,0.65)";
 
           let pinHtml = "";
@@ -4330,7 +4884,7 @@ Return ONLY valid JSON:
           if (t.hasUp || t.hasDown) wordCls = "text-amber-300 font-bold";
           else if (t.isStress) wordCls = "text-red-400 font-bold";
 
-          return `<span class="p1-wave-word"><span class="p1-wave-svg-wrap"><svg viewBox="0 0 100 30" preserveAspectRatio="none" class="w-full h-full block overflow-visible"><line x1="0" y1="16" x2="100" y2="16" stroke="rgba(148,163,184,0.18)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" /><path d="${pathD}" fill="none" stroke="${strokeColor}" stroke-width="2.6" stroke-linecap="round" vector-effect="non-scaling-stroke" /></svg>${pinHtml}</span><span class="${wordCls}">${escapeHtmlAttr(t.display)}</span></span>`;
+          return `<span class="p1-wave-word"><span class="p1-wave-svg-wrap"><svg viewBox="0 0 100 30" preserveAspectRatio="none" class="w-full h-full block overflow-visible"><line x1="0" y1="16" x2="100" y2="16" stroke="rgba(148,163,184,0.18)" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" /><path class="${pathCls}" d="${pathD}" fill="none" stroke="${strokeColor}" stroke-width="2.6" stroke-linecap="round" vector-effect="non-scaling-stroke" /></svg>${pinHtml}</span><span class="${wordCls}">${escapeHtmlAttr(t.display)}</span></span>`;
         }).join('');
 
         const pauseSlash = !isLastBreathChunk
@@ -4345,7 +4899,7 @@ Return ONLY valid JSON:
 
     function buildFallbackPart1Guide(qData) {
       const rawSentences = [qData?.sentence1, qData?.sentence2, qData?.sentence3, qData?.sentence4].filter(Boolean);
-      const stressRegex = /\b(welcome|annual|groundbreaking|innovative|solutions|register|silence|assistance|friendly|attention|nonstop|final|boarding|remaining|government-issued|inspection|safely|stowed|celebrate|exclusive|discounts|complimentary|rewards|quarterly|demonstrate|upgraded|simplify|streamline|enhance|immediately|promptly|strictly|photography|knowledgeable|express|platform|handrail|transfer|premier|entertainment|voucher|fastened|upright|beverages|construction|closures|recommend|available|schedule|important|special|please|free|new|all|first|today|tomorrow|before|during|after)\b/gi;
+      const stressRegex = /\b(welcome|annual|groundbreaking|innovative|solutions|register|silence|assistance|technical|sessions|event|navy|friendly|attention|nonstop|final|boarding|remaining|government-issued|inspection|safely|stowed|celebrate|exclusive|discounts|complimentary|rewards|quarterly|demonstrate|upgraded|simplify|streamline|enhance|immediately|promptly|strictly|photography|knowledgeable|express|platform|handrail|transfer|premier|entertainment|voucher|fastened|upright|beverages|construction|closures|recommend|available|schedule|important|special|free|overhead|carry-on)\b/gi;
 
       const chunking = rawSentences.map((sent, idx) => {
         let marked = sent.trim();
@@ -4361,7 +4915,12 @@ Return ONLY valid JSON:
         marked = marked
           .replace(/,\s+(?!\/)/g, ", / ")
           .replace(/\s+(from|during|before|after|through|across|between|for all|with|to receive|to access|to arrive|to pick up|near the|in the|on the|at the)\s+/gi, " / $1 ");
-        marked = marked.replace(stressRegex, (w) => `[${w}]`);
+        let stressPicked = 0;
+        marked = marked.replace(stressRegex, (w) => {
+          if (stressPicked >= 3) return w;
+          stressPicked++;
+          return `[${w}]`;
+        });
         marked = marked.replace(/(\/\s*){2,}/g, "/ ");
 
         let tipKo = "첫 문장부터 또박또박 밝은 톤으로 속도를 일정하게 유지하세요.";
@@ -4438,7 +4997,7 @@ Return ONLY valid JSON:
               <span>문장 ${idx + 1}${hasListIntonation ? ' · 나열 억양 핵심 구간' : ''}</span>
               <span class="text-[10px] text-slate-400"><i class="fa-solid fa-volume-high mr-1"></i>듣기</span>
             </div>
-            <div class="p1-chunk-sentence text-xs sm:text-sm font-serif text-white leading-relaxed">${buildPart1PitchWaveHtml(normalizedMarked, idx)}</div>
+            <div class="p1-chunk-sentence text-xs sm:text-sm font-serif text-white leading-relaxed">${buildPart1PitchWaveHtml(normalizedMarked, idx, item.pitches)}</div>
             ${item.tipKo ? `<div class="text-[11px] text-slate-300 leading-relaxed"><b class="text-amber-300">낭독 요령:</b> ${formatCoachingTipHtml(item.tipKo)}</div>` : ''}
           </div>
           `;
@@ -5276,14 +5835,16 @@ Return ONLY valid JSON:
             sentence1: "Good morning and welcome to the annual Green Valley Tech Expo!",
             sentence2: "Over the next three days, you will discover groundbreaking gadgets, innovative robotics, and clean energy solutions from industry leaders.",
             sentence3: "Before exploring the main pavilion, please make sure to register your badge, pick up an event guide, and silence your mobile devices.",
-            sentence4: "If you need any technical assistance during the sessions, our friendly event staff in navy jackets are ready to help."
+            sentence4: "If you need any technical assistance during the sessions, our friendly event staff in navy jackets are ready to help.",
+            chunking: AI_PASSAGE_PRESETS[0].chunking
           },
           {
             topic: "Q2: 시애틀행 직항 항공편 최종 탑승 방송",
             sentence1: "Attention all passengers on Global Airways Flight 408 with nonstop service to Seattle.",
             sentence2: "We are now beginning our final boarding process through Gate B12 for all remaining passengers.",
             sentence3: "Please have your government-issued ID, boarding pass, and passport ready for inspection.",
-            sentence4: "Once you are on board, make sure your carry-on luggage is safely stowed in the overhead bins or under the seat in front of you."
+            sentence4: "Once you are on board, make sure your carry-on luggage is safely stowed in the overhead bins or under the seat in front of you.",
+            chunking: AI_PASSAGE_PRESETS[1].chunking
           }
         ],
         part2: [
@@ -7710,11 +8271,11 @@ Return ONLY valid JSON matching this exact schema:
     }
   ],
   "aiScores": {
-    "vocalPron": 19,
-    "fluency": 22,
-    "vocab": 17,
-    "grammar": 24,
-    "task": 26
+    "vocalPron": 21,
+    "fluency": 25,
+    "vocab": 19,
+    "grammar": 27,
+    "task": 29
   },
   "areaFeedback": {
     "vocalPronGood": "실제 원음에서 발음·강세·억양이 명확하고 좋았던 부분 (한국어)",
@@ -7739,22 +8300,22 @@ Return ONLY valid JSON matching this exact schema:
     }
   ]
 }
-STRICT ETS TOEIC SPEAKING SCORING CALIBRATION (CRITICAL — REALISTIC, DO NOT INFLATE):
-Real ETS TOEIC Speaking scores are strict. Most Korean learners score in IM2~IH (120~155 / 200). Reserve AL (160~179) for clearly strong, natural, well-developed responses, and reserve AM/AH (180~200) ONLY for rare near-native mastery (top ~5%). Remember word-count adds up to +25 pts separately, so keep these 5 areas realistic:
+BALANCED ETS TOEIC SPEAKING SCORING CALIBRATION (FAIR & REALISTIC — NEITHER INFLATED NOR HARSH):
+Match real ETS TOEIC Speaking scoring accurately. Most prepared Korean test takers score IM3~IH (130~159 / 200), strong fluent speakers fairly earn AL (160~179), and AM/AH (180~200) remains strictly reserved for rare near-native mastery (top ~5%). Do NOT artificially under-score clear, intelligible answers, and remember word-count adds up to +25 pts separately:
 - NL/NM/NH/IL (total ~20~109): fragmented words, very short, heavy breakdowns -> vocalPron 4~14, fluency 5~15, vocab 3~11, grammar 5~16, task 5~18.
-- IM1~IM3 (total ~110~139): basic message gets across using simple/repetitive sentences ("I like it. It is good."), flat Korean-accent rhythm or noticeable hesitation -> vocalPron 15~19, fluency 17~22, vocab 12~17, grammar 18~26, task 20~27.
-- IH (total ~140~159): clear answer & reasons, intelligible delivery with minor pronunciation/stress/phrasing slips -> vocalPron 20~23, fluency 23~27, vocab 18~22, grammar 27~32, task 28~33.
-- AL (total ~160~179): confident natural prosody & stress, clear logical structure with specific details/examples, varied natural vocabulary & smooth complex clauses -> vocalPron 24~26, fluency 28~31, vocab 23~26, grammar 33~36, task 34~36.
-- AM/AH (total ~180~200 — RARE): effortless near-native prosody, rich idiomatic control, zero awkward phrasing, fully nuanced answer -> vocalPron 27~30, fluency 32~35, vocab 27~30, grammar 37~40, task 37~40.
+- IM1~IM3 (total ~110~139): basic message gets across using simple/repetitive sentences ("I like it. It is good."), flat rhythm or noticeable hesitation -> vocalPron 16~20, fluency 18~23, vocab 13~18, grammar 20~27, task 21~28.
+- IH (total ~140~159): clear answer & reasons, intelligible delivery even with minor pronunciation/stress/grammar slips -> vocalPron 20~24, fluency 24~28, vocab 19~23, grammar 28~33, task 29~34.
+- AL (total ~160~179): confident natural delivery & stress, clear logical structure with specific details/examples, varied vocabulary & smooth clauses -> vocalPron 24~27, fluency 28~32, vocab 23~26, grammar 33~37, task 34~37.
+- AM/AH (total ~180~200 — RARE & STRICT): effortless near-native prosody, rich idiomatic control, zero awkward phrasing, fully nuanced answer -> vocalPron 27~30, fluency 32~35, vocab 27~30, grammar 37~40, task 37~40.
 (For Part 2, scale vocab to 0~25, grammar to 0~35, task to 0~50 proportionally.)
-GRAMMAR & PART 1 STRICTNESS RULES:
-- Even when errorCount is 0, simple elementary sentences MUST NOT get 36~40/${maxGrammarPts}! Cap basic 0-error sentences around 23~29/${maxGrammarPts}; give 33+ ONLY when accurate complex/varied clauses are used. Deduct ~12~15 pts per genuine grammar error.
-- For Part 1 (Read Aloud), the passage is printed: score vocalPron, fluency, and task strictly on real acoustic pronunciation/stress/intonation/reading accuracy, and scale vocab & grammar proportionally to spoken intelligibility & accuracy rather than awarding free full marks for printed words!
+GRAMMAR & PART 1 FAIRNESS RULES:
+- When errorCount is 0, give simple accurate sentences a fair IH range around 27~32/${maxGrammarPts} (NOT 38~40); give 33~37 for varied natural compound/complex clauses, and 38~40 only for near-native mastery. Deduct ~8~10 pts per genuine grammar error (do NOT over-penalize a single minor article/plural slip if overall meaning and delivery are clear).
+- For Part 1 (Read Aloud), the passage is printed: score vocalPron, fluency, and task honestly on real acoustic pronunciation/stress/intonation/reading accuracy. If the passage is read clearly, accurately, and naturally, award fair proportional IH~AL (or AM if truly near-native) marks across vocab & grammar instead of artificially penalizing them.
 Constraints for aiScores:
-- vocalPron: 0 to 30 (strict acoustic clarity, pronunciation, stress, intonation)
+- vocalPron: 0 to 30 (fair acoustic clarity, pronunciation, stress, intonation)
 - fluency: 0 to 35 (pace, linking, hesitation fillers, natural rhythm)
 - vocab: 0 to ${maxVocabPts}
-- grammar: 0 to ${maxGrammarPts} (range/complexity + deduct 15 pts per real grammar/syntax error)
+- grammar: 0 to ${maxGrammarPts} (range/complexity + deduct ~10 pts per real grammar/syntax error)
 - task: 0 to ${maxTaskPts}`;
 
       const audioModelPriority = Array.isArray(meta.modelPriorityOverride) && meta.modelPriorityOverride.length > 0
@@ -7773,7 +8334,7 @@ Constraints for aiScores:
       const transcript = String(parsed.transcript || "").trim();
       const errArr = Array.isArray(parsed.errors) ? parsed.errors : [];
       const errCnt = errArr.length;
-      const penaltyPoints = transcript ? Math.min(maxGrammarPts, errCnt * 15) : maxGrammarPts;
+      const penaltyPoints = transcript ? Math.min(maxGrammarPts, errCnt * 10) : maxGrammarPts;
       const errorCapGrammar = Math.max(0, maxGrammarPts - penaltyPoints);
       const rawAiGrammar = (parsed.aiScores && typeof parsed.aiScores.grammar === 'number' && !Number.isNaN(parsed.aiScores.grammar))
         ? Math.max(0, Math.min(maxGrammarPts, Math.round(parsed.aiScores.grammar)))
@@ -8201,27 +8762,30 @@ Constraints for aiScores:
 
     function safeParseGeminiJson(rawText) {
       if (!rawText) throw new Error("Empty AI response");
-      let cleaned = String(rawText).replace(/^\uFEFF/, "").trim();
-      cleaned = cleaned.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/, "").trim();
-      const firstBrace = cleaned.indexOf('{');
-      const lastBrace = cleaned.lastIndexOf('}');
-      if (firstBrace !== -1 && lastBrace !== -1) {
-        cleaned = cleaned.substring(firstBrace, lastBrace + 1);
-      }
+      let rawCleaned = String(rawText).replace(/^\uFEFF/, "").trim();
+      rawCleaned = rawCleaned.replace(/^```json\s*/i, "").replace(/^```\s*/i, "").replace(/\s*```$/, "").trim();
+      const firstBrace = rawCleaned.indexOf('{');
+      const lastBrace = rawCleaned.lastIndexOf('}');
+      const sliced = (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace)
+        ? rawCleaned.substring(firstBrace, lastBrace + 1)
+        : rawCleaned;
+      const fromFirstBrace = firstBrace !== -1 ? rawCleaned.slice(firstBrace) : rawCleaned;
 
       // 1차: 정상 JSON이면 0ms 원본 그대로 즉시 파싱
       try {
-        return JSON.parse(cleaned);
+        return JSON.parse(sliced);
       } catch (firstErr) {
-        // 2차: 전 모델 공통 자동 복구기 (내부 큰따옴표·잘못된 \'·줄바꿈·끝 쉼표·콜론/쉼표 누락 보정)
-        try {
-          const repaired = repairMalformedGeminiJson(cleaned);
-          const parsed = JSON.parse(repaired);
-          console.info("Gemini JSON auto-repaired cleanly after minor syntax typo:", firstErr.message);
-          return parsed;
-        } catch (secondErr) {
-          throw firstErr;
+        // 2차: 전 모델 공통 자동 복구기 (끝 잘림 복구 시 사족 없는 원본도 함께 시도해 데이터 손실 방지)
+        const candidates = fromFirstBrace !== sliced ? [fromFirstBrace, sliced] : [sliced];
+        for (const cand of candidates) {
+          try {
+            const repaired = repairMalformedGeminiJson(cand);
+            const parsed = JSON.parse(repaired);
+            console.info("Gemini JSON auto-repaired cleanly after minor syntax typo:", firstErr.message);
+            return parsed;
+          } catch (secondErr) {}
         }
+        throw firstErr;
       }
     }
 
@@ -14027,6 +14591,7 @@ Return ONLY valid JSON:
       const pendingAudioDiag = window.__pendingSafariAudioDiag || null;
       window.__pendingSafariAudioDiag = null;
       if (pendingAudioDiag && finalSpokenText.length > 0) {
+        pendingAudioDiag._gradingStamp = createScoreGradingStamp();
         completedRec.aiAudioFillerCount = pendingAudioDiag.fillerCount || 0;
         completedRec.aiAudioMidPauseCount = pendingAudioDiag.midPauseCount || 0;
         completedRec.aiGrammarCacheText = finalSpokenText;
@@ -14461,11 +15026,11 @@ Fairness & Accuracy Rules (CRITICAL):
 Return ONLY valid JSON matching this exact schema:
 {
   "aiScores": {
-    "vocalPron": 19,
-    "fluency": 22,
-    "vocab": 17,
-    "grammar": 24,
-    "task": 26
+    "vocalPron": 21,
+    "fluency": 25,
+    "vocab": 19,
+    "grammar": 27,
+    "task": 29
   },
   "areaFeedback": {
     "vocalPronGood": "STT 텍스트·음량 지표 기준 전달이 명확했던 부분 (텍스트 기반 한계 반영, 한국어)",
@@ -14496,20 +15061,20 @@ Return ONLY valid JSON matching this exact schema:
     }
   ]
 }
-STRICT ETS TOEIC SPEAKING SCORING CALIBRATION (CRITICAL — REALISTIC, DO NOT INFLATE):
-Real ETS TOEIC Speaking scores are strict. Most Korean learners score in IM2~IH (120~155 / 200). Reserve AL (160~179) for clearly strong, natural, well-developed responses, and reserve AM/AH (180~200) ONLY for rare near-native mastery (top ~5%). Remember word-count adds up to +25 pts separately, so score conservatively:
+BALANCED ETS TOEIC SPEAKING SCORING CALIBRATION (FAIR & REALISTIC — NEITHER INFLATED NOR HARSH):
+Match real ETS TOEIC Speaking scoring accurately. Most prepared Korean test takers score IM3~IH (130~159 / 200), strong fluent speakers fairly earn AL (160~179), and AM/AH (180~200) remains strictly reserved for rare near-native mastery (top ~5%). Do NOT artificially under-score clear, well-structured answers, and remember word-count adds up to +25 pts separately:
 - NL/NM/NH/IL (total ~20~109): fragmented/short/repetitive -> vocalPron 4~14, fluency 5~15, vocab 3~11, grammar 5~16, task 5~18.
-- IM1~IM3 (total ~110~139): simple repetitive sentences ("I like it. It is good."), limited vocabulary -> vocalPron 15~19, fluency 17~22, vocab 12~17, grammar 18~26, task 20~27.
-- IH (total ~140~159): clear main point & reasons with minor slips or basic phrasing -> vocalPron 20~23, fluency 23~27, vocab 18~22, grammar 27~32, task 28~33.
-- AL (total ~160~179): fluent natural phrasing, clear logical development with specific details, varied vocabulary & smooth complex clauses -> vocalPron 24~26, fluency 28~31, vocab 23~26, grammar 33~36, task 34~36.
-- AM/AH (total ~180~200 — RARE): near-native richness, effortless control, zero awkward phrasing -> vocalPron 27~30, fluency 32~35, vocab 27~30, grammar 37~40, task 37~40.
-(For Part 2, scale vocab to 0~25, grammar to 0~35, task to 0~50 proportionally. Since this is STT text without raw audio, keep vocalPron conservative around 16~24 unless STT metrics indicate clear issues.)
-GRAMMAR RANGE RULE: Even if errorCount is 0, simple elementary sentences MUST NOT get 36~40/${maxGrammarPts}! Cap basic 0-error sentences around 23~29/${maxGrammarPts}; give 33+ ONLY for varied, natural compound/complex clauses. Deduct ~12~15 pts per genuine grammar error.
+- IM1~IM3 (total ~110~139): simple repetitive sentences ("I like it. It is good."), limited vocabulary -> vocalPron 16~20, fluency 18~23, vocab 13~18, grammar 20~27, task 21~28.
+- IH (total ~140~159): clear main point & reasons even with minor slips or straightforward phrasing -> vocalPron 20~24, fluency 24~28, vocab 19~23, grammar 28~33, task 29~34.
+- AL (total ~160~179): fluent natural phrasing, clear logical development with specific details, varied vocabulary & smooth clauses -> vocalPron 24~27, fluency 28~32, vocab 23~26, grammar 33~37, task 34~37.
+- AM/AH (total ~180~200 — RARE & STRICT): near-native richness, effortless control, zero awkward phrasing -> vocalPron 27~30, fluency 32~35, vocab 27~30, grammar 37~40, task 37~40.
+(For Part 2, scale vocab to 0~25, grammar to 0~35, task to 0~50 proportionally. Since this is STT text without raw audio, keep vocalPron reasonable around 17~25 unless STT metrics indicate clear issues.)
+GRAMMAR RANGE RULE: When errorCount is 0, give simple accurate sentences a fair IH range around 27~32/${maxGrammarPts} (NOT 38~40); give 33~37 for varied natural compound/complex clauses, and 38~40 only for near-native mastery. Deduct ~8~10 pts per genuine grammar error (do NOT over-penalize a single minor article/plural slip).
 Constraints for aiScores:
 - vocalPron: 0 to 30
 - fluency: 0 to 35
 - vocab: 0 to ${maxVocabPts}
-- grammar: 0 to ${maxGrammarPts} (range/complexity + deduct 15 pts per real grammar/syntax error; do NOT count STT suspects or acceptable phrasing)
+- grammar: 0 to ${maxGrammarPts} (range/complexity + deduct ~10 pts per real grammar/syntax error; do NOT count STT suspects or acceptable phrasing)
 - task: 0 to ${maxTaskPts}`;
 
       try {
@@ -14520,7 +15085,7 @@ Constraints for aiScores:
         if (aiRes && typeof aiRes.errorCount === 'number') {
           const errCnt = Array.isArray(aiRes.errors) ? aiRes.errors.length : (aiRes.errorCount || 0);
           aiRes.errorCount = errCnt;
-          aiRes.penaltyPoints = Math.min(maxGrammarPts, errCnt * 15);
+          aiRes.penaltyPoints = Math.min(maxGrammarPts, errCnt * 10);
           const errorCapGrammar = Math.max(0, maxGrammarPts - aiRes.penaltyPoints);
           const rawAiGrammar = (aiRes.aiScores && typeof aiRes.aiScores.grammar === 'number' && !Number.isNaN(aiRes.aiScores.grammar))
             ? Math.max(0, Math.min(maxGrammarPts, Math.round(aiRes.aiScores.grammar)))
@@ -14537,6 +15102,7 @@ Constraints for aiScores:
             aiRes.aiScores.task = Math.max(0, Math.min(maxTaskPts, Math.round(Number(aiRes.aiScores.task) || 0)));
           }
 
+          aiRes._gradingStamp = createScoreGradingStamp();
           rec.aiAudioFillerCount = null;
           rec.aiAudioMidPauseCount = null;
           rec.aiGrammarCacheText = sourceText.trim();
@@ -15004,6 +15570,7 @@ Constraints for aiScores:
                 }
               }
 
+              audioDiag._gradingStamp = createScoreGradingStamp();
               rec.aiAudioFillerCount = audioDiag.fillerCount || 0;
               rec.aiAudioMidPauseCount = audioDiag.midPauseCount || 0;
               rec.aiGrammarCacheText = effectiveScriptText;
@@ -15582,8 +16149,13 @@ Constraints for aiScores:
       document.getElementById('view-rubric').classList.add('hidden');
       const tplView = document.getElementById('view-templates');
       if (tplView) tplView.classList.add('hidden');
+      const scoreLogView = document.getElementById('view-scorelog');
+      if (scoreLogView) scoreLogView.classList.add('hidden');
       if (viewId === 'view-templates' && typeof renderMasterTemplates === 'function') {
         renderMasterTemplates(window.currentTemplateFilter || 'all');
+      }
+      if (viewId === 'view-scorelog' && typeof renderScoreLogView === 'function') {
+        renderScoreLogView();
       }
 
       const target = document.getElementById(viewId);
@@ -15719,20 +16291,10 @@ Constraints for aiScores:
     function applyVerifiedFullMockSet(mockSet) {
       resetAllSimulatorAiChats();
       resetAllQuestionResponsesAndScores();
-      // 1. Part 1 (Q1 & Q2 distinct passages — 시험지 원문 sentence1~4에서 억양 기호 혼입 완전 제거, 해설지 chunking은 보존)
+      // 1. Part 1 (Q1 & Q2 distinct passages — 원문 정제 + 끊어읽기/강세/tipKo/발음함정 전수 검증·동기화)
       if (Array.isArray(mockSet.part1) && mockSet.part1.length >= 2) {
-        const sanitizeP1Item = (item) => {
-          if (!item || typeof item !== 'object') return item;
-          return {
-            ...item,
-            sentence1: cleanPart1ExamSentence(item.sentence1),
-            sentence2: cleanPart1ExamSentence(item.sentence2),
-            sentence3: cleanPart1ExamSentence(item.sentence3),
-            sentence4: cleanPart1ExamSentence(item.sentence4)
-          };
-        };
-        PART1_QUESTIONS_DATA[0] = sanitizeP1Item(mockSet.part1[0]);
-        PART1_QUESTIONS_DATA[1] = sanitizeP1Item(mockSet.part1[1]);
+        PART1_QUESTIONS_DATA[0] = sanitizePart1Item(mockSet.part1[0]);
+        PART1_QUESTIONS_DATA[1] = sanitizePart1Item(mockSet.part1[1]);
       }
 
       // 2. Part 2 (Keep existing Part 2 UI & rotate built-in photo bank for Q3 & Q4 without heavy image API calls)
@@ -16864,13 +17426,37 @@ PART 1 VARIETY & CREATIVITY RULES:
 ${p1StyleGuidance}
 - OPTIONAL LISTING RULE: Do NOT force an "A, B, and C" listing structure into every passage or lock it to sentence 3. Include a 3-item list ONLY when it genuinely fits the passage naturally (at most one of Q1/Q2, or neither if non-list flow sounds more natural). When not using a list, use authentic varied ETS Part 1 structures (polite opening/closing questions, "If you..." conditional clauses, time/location/benefit details, or natural contrasts).
 STRICT EXAM TEXT RULE: "sentence1", "sentence2", "sentence3", "sentence4" MUST be 100% pure plain English exam sentences with NO intonation arrows (↗/↘/↑/↓), NO stress brackets ([ ]), and NO pause slashes (/). Put [ ], /, and ↗/↘ ONLY inside "chunking[].marked"!
-STRICT PITCH-WAVE MARKING RULES FOR "chunking[].marked" (CRITICAL):
-- Put [ ] around SINGLE primary stressed content words ONLY (2~3 single words per sentence, spaced apart — e.g. "Welcome to the [annual] museum [audio] tour."). NEVER bracket multi-word phrases like "[national art museum audio guide]" or "[modern paintings, sculpture collections]" and NEVER bracket function words (the, a, to, of, and, in, on, at).
-- ALWAYS insert 1~3 natural "/" breath pause slashes per sentence (after commas and before long prepositional phrases).
-- ONLY when a sentence actually contains an "A, B, and/or C" 3-item list (on whichever sentence it occurs), put ↗ and ↘ OUTSIDE [ ] on the final word of each list item with "/" after each comma: e.g. "You can enjoy [modern] paintings↗, / [sculpture] collections↗, / and [historical] artifacts↘." Do NOT add fake ↗/↘ list arrows to non-list sentences.
+STRICT CHUNKING & STRESS MARKING RULES FOR "chunking[].marked" (CRITICAL — FOLLOW EXAMPLES EXACTLY):
+- Stress [ ]: Bracket ONLY 1~3 SINGLE key content words per sentence (numbers, gate/flight/time info, primary nouns/adjectives/verbs). NEVER bracket multi-word phrases, NEVER bracket prepositions/determiners/function words (during, before, after, near, of, to, all, any, please, the, a, your, our), NEVER put two [ ] brackets back-to-back, and NEVER bracket the final trailing noun of a closing prepositional phrase ("at the terminal.", "for travelers.").
+- Breath Pause "/": Insert ONLY 1~3 natural "/" slashes per sentence at genuine phrase boundaries (after commas, before prepositional phrases like at/in/for/with/during/near, before purpose "to"-infinitives, before participial clauses like "located.../featuring...", or before clause conjunctions).
+  FORBIDDEN "/" POSITIONS:
+  * NEVER between adjective and noun ("complimentary / high speed" ❌, "premium / international lounge" ❌)
+  * NEVER before "of" ("Museum / of History" ❌, "front / of you" ❌)
+  * NEVER between verb/adjective and "to" ("ready / to help" ❌, "make sure / to bring" ❌)
+  * NEVER inside "from A / to B" ("from nine / to five" ❌)
+  * NEVER leaving a 1~2 word fragment at the start or end ("Welcome / to the..." ❌, "... / today." ❌)
+- Listing ↗ / ↘: ONLY when a sentence actually has an "A, B, and/or C" 3-item list, put ↗ and ↘ OUTSIDE [ ] on the final word of each item with "/" after each comma. Do NOT add fake ↗/↘ arrows to non-list sentences.
+- GOOD vs BAD MARKING EXAMPLES (LEARN THIS PATTERN):
+  * BAD: "Welcome to the [premium] / [international] lounge / located near gate twenty two / at the [terminal]."
+  * GOOD: "Welcome to the [premium] international lounge / located near Gate [22] / at the terminal."
+    -> "pitches": [4, 1, 1, 5, 4, 3, 3, 1, 3, 5, 1, 1, 2]
+  * BAD: "We offer [complimentary] / [high] speed wireless internet↗, / [quiet] workspaces↗, / and [fresh] snacks↘ / for [travelers]."
+  * GOOD: "We offer complimentary [high-speed] wireless internet↗, / [quiet] workspaces↗, / and [fresh] snacks↘ / for travelers."
+    -> "pitches": [2, 3, 3, 5, 3, 4, 4, 4, 1, 4, 3, 1, 2]
+  * BAD: "If you need any technical [assistance] / [during] the sessions, / our friendly staff are ready / to [help]."
+  * GOOD: "If you need any [technical] assistance / during the [sessions], / our friendly [event] staff are ready to help."
+- WORD-LEVEL PITCH CONTOUR ("pitches" array — CRITICAL FOR NATURAL INTONATION WAVE):
+  * For EVERY sentence in "chunking", include "pitches": an integer array of length EXACTLY equal to the whitespace-separated word count of "text" (do NOT count "/" slashes).
+  * Scale 1~5 like a native American English announcer:
+    1 = weak function word (the, a, to, of, in, on, at, for, with, near, during, and, or, is, are, your, our)
+    2 = lowered soft closing/trailing word (e.g. "terminal.", "today.", "travelers.")
+    3 = normal mid-level content word
+    4 = secondary prominence / natural rise (numbers, opening greeting, key noun/modifier)
+    5 = primary red stress peak matching [word] in "marked" (1~3 words per sentence)
+  * Vary pitches naturally across the sentence (NEVER flat repeated 3s).
 For EACH passage, ALSO include:
-- "chunking": array of 4 objects matching sentence1~4: { "text": "exact clean sentence without marks", "marked": "same sentence following the STRICT PITCH-WAVE MARKING RULES above", "tipKo": "concise Korean delivery/intonation tip matching the actual sentence structure" }
-- "pronTraps": array of 4 Korean pronunciation/linking traps copied verbatim from that passage: { "word": "exact word/phrase", "phonetic": "short Korean phonetic/linking cue", "tipKo": "concise Korean fix tip" }
+- "chunking": array of 4 objects matching sentence1~4: { "text": "exact clean sentence identical to sentence1~4 without marks", "marked": "same sentence following the STRICT CHUNKING & STRESS MARKING RULES and GOOD examples above", "pitches": [integer 1~5 per word matching exact word count of text], "tipKo": "concise Korean delivery/intonation tip that STRICTLY matches ONLY the words actually marked with [ ], /, or ↗/↘ in that exact sentence (never mention unmarked words as stressed or claim a list when there is none)" }
+- "pronTraps": array of 4 real Korean pronunciation/linking traps copied VERBATIM from that exact passage (must actually appear inside sentence1~4 — e.g. th, f/v, r/l, multi-syllable stress, plural -s/-es, or natural linking chunks like "pick up an"): { "word": "exact verbatim word/phrase from passage", "phonetic": "short Korean phonetic/linking cue", "tipKo": "concise Korean fix tip" }
   "part1": [
     { "topic": "Q1 지문 주제(한국어)", "sentence1": "...", "sentence2": "...", "sentence3": "...", "sentence4": "...", "chunking": [ ...4 items... ], "pronTraps": [ ...4 items... ] },
     { "topic": "Q2 지문 주제(한국어)", "sentence1": "...", "sentence2": "...", "sentence3": "...", "sentence4": "...", "chunking": [ ...4 items... ], "pronTraps": [ ...4 items... ] }
@@ -16984,7 +17570,7 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
 
         const combinedAiSet = {
           setName: `AI 실시간 생성 (${uniqueRawModels.join(' · ') || GEMINI_TEXT_MODEL_PRIORITY[0]})`,
-          part1: dataP1 || fallbackSet.part1,
+          part1: (dataP1 || fallbackSet.part1).map(sanitizePart1Item),
           part2: fallbackSet.part2,
           part3: dataP3 || fallbackSet.part3,
           part4: dataP4 || fallbackSet.part4,
@@ -18164,7 +18750,7 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
       const errCnt = Array.isArray(grammarDiag.errors) ? grammarDiag.errors.length : (grammarDiag.errorCount || 0);
       const computedGrammarPenalty = grammarDiag.hasVerb === false
         ? maxGrammarPts
-        : Math.min(maxGrammarPts, typeof grammarDiag.penaltyPoints === 'number' && grammarDiag.penaltyPoints > 0 ? grammarDiag.penaltyPoints : errCnt * 15);
+        : Math.min(maxGrammarPts, typeof grammarDiag.penaltyPoints === 'number' && grammarDiag.penaltyPoints > 0 ? grammarDiag.penaltyPoints : errCnt * 10);
       const computedGrammarScore = Math.max(0, maxGrammarPts - computedGrammarPenalty);
       grammarDiag.penaltyPoints = computedGrammarPenalty;
       grammarDiag.grammarScore = computedGrammarScore;
@@ -18436,6 +19022,32 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
         trailingSilenceIgnoredSec,
         activeSpeakingSec
       });
+
+      // Gemini AI 정밀 채점이 새로 완료되었을 때만 성적 기록장(localStorage, 최대 100건)에 중복 없이 1회 자동 저장
+      if (isAiVerified && words > 0 && rec.aiGrammarResult && rec.aiGrammarResult._gradingStamp && rec.lastLoggedGradingStamp !== rec.aiGrammarResult._gradingStamp) {
+        rec.lastLoggedGradingStamp = rec.aiGrammarResult._gradingStamp;
+        if (typeof recordAiScoreLogIfNew === 'function') {
+          recordAiScoreLogIfNew({
+            part: currentPart,
+            qIdx: currentQuestionIndex,
+            finalScore,
+            words,
+            transcript: sourceText,
+            aiResult: rec.aiGrammarResult,
+            scores: {
+              vocalPron: finalScore1VocalPron,
+              wordCount: score2WordCount,
+              fluency: finalScore3Fluency,
+              vocab: finalScore4Vocab,
+              maxVocab: maxVocabPts,
+              grammar: finalScore5Grammar,
+              maxGrammar: maxGrammarPts,
+              task: finalScore6Task,
+              maxTask: maxTaskPts
+            }
+          });
+        }
+      }
     };
 
 
@@ -24947,11 +25559,776 @@ Return ONLY valid JSON:
     }
 
     /* =====================================================================
+       8-B. MY SCORE & GRADING LOG ENGINE (localStorage, Max 100, Selective Delete)
+       ===================================================================== */
+    const SCORE_LOG_STORAGE_KEY = 'TOSSMATE_SCORE_LOG_V1';
+    const MAX_SCORE_LOG_ITEMS = 100;
+    const scoreLogUiState = {
+      partFilter: 'all',
+      selectedIds: new Set(),
+      expandedIds: new Set()
+    };
+
+    function createScoreGradingStamp() {
+      return `gs_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function getScoreGradeCode(score) {
+      const s = Number(score) || 0;
+      if (s >= 195) return "AH";
+      if (s >= 180) return "AM";
+      if (s >= 160) return "AL";
+      if (s >= 140) return "IH";
+      if (s >= 130) return "IM3";
+      if (s >= 120) return "IM2";
+      if (s >= 110) return "IM1";
+      if (s >= 90) return "IL";
+      if (s >= 60) return "NH";
+      if (s >= 30) return "NM";
+      return "NL";
+    }
+
+    function getScoreGradeBadgeClass(gradeCode) {
+      if (gradeCode === "AH") return "bg-emerald-500/20 border-emerald-400/50 text-emerald-200";
+      if (gradeCode === "AM") return "bg-indigo-500/25 border-indigo-400/50 text-indigo-200";
+      if (gradeCode === "AL") return "bg-blue-500/20 border-blue-400/50 text-blue-200";
+      if (gradeCode === "IH") return "bg-amber-500/20 border-amber-400/50 text-amber-200";
+      if (gradeCode === "IM3" || gradeCode === "IM2") return "bg-amber-500/15 border-amber-400/40 text-amber-300";
+      if (gradeCode === "IM1" || gradeCode === "IL") return "bg-orange-500/20 border-orange-400/45 text-orange-200";
+      return "bg-rose-500/20 border-rose-400/45 text-rose-200";
+    }
+
+    function loadScoreLogList() {
+      try {
+        const raw = localStorage.getItem(SCORE_LOG_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter(it => it && it.id && typeof it.finalScore === 'number');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveScoreLogList(list) {
+      const trimmed = Array.isArray(list) ? list.slice(0, MAX_SCORE_LOG_ITEMS) : [];
+      while (trimmed.length >= 0) {
+        try {
+          localStorage.setItem(SCORE_LOG_STORAGE_KEY, JSON.stringify(trimmed));
+          return trimmed;
+        } catch (err) {
+          if (trimmed.length <= 1) {
+            console.warn("Score log localStorage save failed:", err);
+            return trimmed;
+          }
+          // 용량 부족 시 성적 기록장의 가장 오래된 기록만 안전 정리 (AI 문제 히스토리는 보존)
+          trimmed.pop();
+        }
+      }
+      return trimmed;
+    }
+
+    function extractCurrentQuestionSnippet(partNum, qIdx) {
+      try {
+        if (partNum === 1) {
+          const d = PART1_QUESTIONS_DATA[qIdx] || PART1_QUESTIONS_DATA[0];
+          return (d && (d.topic || d.sentence1)) ? String(d.topic || d.sentence1).slice(0, 95) : "Part 1 지문 낭독";
+        }
+        if (partNum === 2) {
+          const p = PART2_PHOTO_BANK[currentPart2Index];
+          return (p && p.title) ? String(p.title).slice(0, 95) : "Part 2 사진 묘사";
+        }
+        if (partNum === 3) {
+          const qs = (Array.isArray(window.customPart3Questions) && window.customPart3Questions.length > qIdx)
+            ? window.customPart3Questions
+            : DEFAULT_PART3_QUESTIONS;
+          return qs[qIdx] ? String(qs[qIdx]).slice(0, 95) : "Part 3 듣고 질문에 답하기";
+        }
+        if (partNum === 4) {
+          const q4List = (window.customPart4Data && Array.isArray(window.customPart4Data.questions))
+            ? window.customPart4Data.questions
+            : PART4_DEFAULT_META.questions;
+          return q4List[qIdx] ? String(q4List[qIdx]).slice(0, 95) : "Part 4 제공된 정보로 답하기";
+        }
+        if (partNum === 5) {
+          const q5 = window.customPart5Question || (typeof PART5_ANSWER_GUIDE !== 'undefined' && PART5_ANSWER_GUIDE.question) || (document.getElementById('part5QuestionBox')?.innerText || "");
+          return q5 ? String(q5).trim().slice(0, 95) : "Part 5 의견 제시하기";
+        }
+      } catch (e) {}
+      return `Part ${partNum}`;
+    }
+
+    function updateScoreLogNavBadge() {
+      const list = loadScoreLogList();
+      const badge = document.getElementById('navScoreLogCount');
+      const headerCount = document.getElementById('scoreLogHeaderCount');
+      if (badge) {
+        badge.innerText = String(list.length);
+        badge.classList.toggle('hidden', list.length === 0);
+      }
+      if (headerCount) {
+        headerCount.innerText = `${list.length} / ${MAX_SCORE_LOG_ITEMS}`;
+      }
+    }
+
+    function recordAiScoreLogIfNew(payload) {
+      if (!payload || !payload.aiResult) return null;
+      const now = Date.now();
+      const partNum = Number(payload.part) || 1;
+      const qIdx = Number(payload.qIdx) || 0;
+      const qMeta = TOS_EXAM_STRUCTURE[partNum]?.questions?.[qIdx];
+      const qId = qMeta ? qMeta.qId : `P${partNum}`;
+      const score = Math.max(0, Math.min(200, Math.round(Number(payload.finalScore) || 0)));
+      const gradeCode = getScoreGradeCode(score);
+      const ai = payload.aiResult;
+      const cleanErrors = Array.isArray(ai.errors)
+        ? ai.errors.slice(0, 6).map(e => ({
+            wrong: String(e?.wrong || "").trim().slice(0, 140),
+            fix: String(e?.fix || "").trim().slice(0, 140),
+            reason: String(e?.reason || "").trim().slice(0, 220)
+          })).filter(e => e.wrong || e.fix)
+        : [];
+      const cleanPron = Array.isArray(ai.pronunciationIssues)
+        ? ai.pronunciationIssues.slice(0, 4).map(p => ({
+            word: String(p?.word || "").trim().slice(0, 60),
+            heardAs: String(p?.heardAs || "").trim().slice(0, 140),
+            tip: String(p?.tip || "").trim().slice(0, 200)
+          })).filter(p => p.word)
+        : [];
+
+      const entry = {
+        id: `slog_${now}_${Math.random().toString(36).slice(2, 6)}`,
+        createdAt: now,
+        part: partNum,
+        qIdx,
+        qId,
+        questionSnippet: extractCurrentQuestionSnippet(partNum, qIdx),
+        finalScore: score,
+        gradeCode,
+        isAudioNative: Boolean(ai.isAudioNative),
+        usedModel: String(ai.usedModel || window.lastUsedGeminiModel || GEMINI_TEXT_MODEL_PRIORITY[0]),
+        words: Number(payload.words) || 0,
+        scores: {
+          vocalPron: Number(payload.scores?.vocalPron) || 0,
+          wordCount: Number(payload.scores?.wordCount) || 0,
+          fluency: Number(payload.scores?.fluency) || 0,
+          vocab: Number(payload.scores?.vocab) || 0,
+          maxVocab: Number(payload.scores?.maxVocab) || (partNum === 2 ? 25 : 30),
+          grammar: Number(payload.scores?.grammar) || 0,
+          maxGrammar: Number(payload.scores?.maxGrammar) || (partNum === 2 ? 35 : 40),
+          task: Number(payload.scores?.task) || 0,
+          maxTask: Number(payload.scores?.maxTask) || (partNum === 2 ? 50 : 40)
+        },
+        transcript: String(payload.transcript || "").trim().slice(0, 1400),
+        correctedFull: String(ai.correctedFull || "").trim().slice(0, 1400),
+        alModelAnswer: String(ai.alModelAnswer || "").trim().slice(0, 1400),
+        pronunciationFeedback: String(ai.pronunciationFeedback || "").trim().slice(0, 500),
+        errors: cleanErrors,
+        pronunciationIssues: cleanPron
+      };
+
+      const existing = loadScoreLogList();
+      existing.unshift(entry);
+      saveScoreLogList(existing);
+      updateScoreLogNavBadge();
+
+      const viewEl = document.getElementById('view-scorelog');
+      if (viewEl && !viewEl.classList.contains('hidden')) {
+        renderScoreLogView();
+      }
+      return entry;
+    }
+
+    function setScoreLogPartFilter(filterVal) {
+      scoreLogUiState.partFilter = String(filterVal || 'all');
+      scoreLogUiState.selectedIds.clear();
+      document.querySelectorAll('.slog-filter-btn').forEach(btn => {
+        const active = btn.dataset.partFilter === scoreLogUiState.partFilter;
+        btn.className = active
+          ? "slog-filter-btn px-2.5 py-1 rounded-lg bg-brand-600 text-white text-xs font-bold transition"
+          : "slog-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-xs font-bold transition";
+      });
+      renderScoreLogView();
+    }
+
+    function updateScoreLogSelectionButtons(filteredList) {
+      const delSelBtn = document.getElementById('btnScoreLogDeleteSelected');
+      const delSelLabel = document.getElementById('scoreLogDeleteSelectedLabel');
+      const selectAllCb = document.getElementById('scoreLogSelectAllCheckbox');
+      const selCount = scoreLogUiState.selectedIds.size;
+      if (delSelBtn) delSelBtn.disabled = selCount === 0;
+      if (delSelLabel) delSelLabel.innerText = selCount > 0 ? `선택 삭제 (${selCount})` : "선택 삭제";
+      if (selectAllCb) {
+        const visibleIds = (filteredList || []).map(it => it.id);
+        selectAllCb.checked = visibleIds.length > 0 && visibleIds.every(id => scoreLogUiState.selectedIds.has(id));
+      }
+    }
+
+    function toggleScoreLogSelection(logId, isChecked) {
+      if (!logId) return;
+      if (isChecked) scoreLogUiState.selectedIds.add(logId);
+      else scoreLogUiState.selectedIds.delete(logId);
+      renderScoreLogView();
+    }
+
+    function toggleSelectAllScoreLogs(isChecked) {
+      const list = loadScoreLogList();
+      const filtered = scoreLogUiState.partFilter === 'all'
+        ? list
+        : list.filter(it => String(it.part) === scoreLogUiState.partFilter);
+      scoreLogUiState.selectedIds.clear();
+      if (isChecked) {
+        filtered.forEach(it => scoreLogUiState.selectedIds.add(it.id));
+      }
+      renderScoreLogView();
+    }
+
+    function toggleScoreLogCardExpand(logId) {
+      if (!logId) return;
+      if (scoreLogUiState.expandedIds.has(logId)) scoreLogUiState.expandedIds.delete(logId);
+      else scoreLogUiState.expandedIds.add(logId);
+      renderScoreLogView();
+    }
+
+    function deleteScoreLogEntry(logId) {
+      if (!logId) return;
+      const list = loadScoreLogList();
+      const next = list.filter(it => it.id !== logId);
+      saveScoreLogList(next);
+      scoreLogUiState.selectedIds.delete(logId);
+      scoreLogUiState.expandedIds.delete(logId);
+      updateScoreLogNavBadge();
+      renderScoreLogView();
+      showToast("선택한 채점 기록 1건을 삭제했습니다.");
+    }
+
+    function deleteSelectedScoreLogs() {
+      const count = scoreLogUiState.selectedIds.size;
+      if (count === 0) return;
+      if (!confirm(`선택한 채점 기록 ${count}건을 삭제하시겠습니까?`)) return;
+      const list = loadScoreLogList();
+      const next = list.filter(it => !scoreLogUiState.selectedIds.has(it.id));
+      saveScoreLogList(next);
+      scoreLogUiState.selectedIds.clear();
+      updateScoreLogNavBadge();
+      renderScoreLogView();
+      showToast(`채점 기록 ${count}건을 삭제했습니다.`);
+    }
+
+    function clearAllScoreLogs() {
+      const list = loadScoreLogList();
+      if (list.length === 0) {
+        showToast("삭제할 채점 기록이 없습니다.");
+        return;
+      }
+      if (!confirm(`저장된 채점 기록 ${list.length}건을 모두 비우시겠습니까?`)) return;
+      saveScoreLogList([]);
+      scoreLogUiState.selectedIds.clear();
+      scoreLogUiState.expandedIds.clear();
+      updateScoreLogNavBadge();
+      renderScoreLogView();
+      showToast("성적·채점 기록장을 모두 비웠습니다.");
+    }
+
+    function exportScoreLogJson() {
+      const list = loadScoreLogList();
+      if (list.length === 0) {
+        showToast("백업할 채점 기록이 아직 없습니다.");
+        return;
+      }
+      const payload = {
+        app: "TOSSMATE",
+        schema: "SCORE_LOG_V1",
+        exportedAt: new Date().toISOString(),
+        count: list.length,
+        items: list
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const d = new Date();
+      const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+      a.href = url;
+      a.download = `tossmate_score_log_${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`채점 기록 ${list.length}건을 JSON 파일로 백업 저장했습니다.`);
+    }
+
+    function triggerScoreLogImport() {
+      const input = document.getElementById('scoreLogImportInput');
+      if (input) {
+        input.value = "";
+        input.click();
+      }
+    }
+
+    function importScoreLogJson(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ""));
+          const rawItems = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.items) ? parsed.items : null);
+          if (!rawItems) throw new Error("올바른 성적 기록 백업 파일이 아닙니다.");
+          const existing = loadScoreLogList();
+          const byId = new Map(existing.map(it => [it.id, it]));
+          let added = 0;
+          for (const raw of rawItems) {
+            if (!raw || typeof raw !== 'object' || typeof raw.finalScore !== 'number') continue;
+            const id = String(raw.id || `slog_imp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`);
+            if (byId.has(id)) continue;
+            const score = Math.max(0, Math.min(200, Math.round(raw.finalScore)));
+            const part = Math.max(1, Math.min(5, Math.round(Number(raw.part) || 1)));
+            byId.set(id, {
+              id,
+              createdAt: Number(raw.createdAt) || Date.now(),
+              part,
+              qIdx: Number(raw.qIdx) || 0,
+              qId: String(raw.qId || `P${part}`).slice(0, 12),
+              questionSnippet: String(raw.questionSnippet || `Part ${part}`).slice(0, 95),
+              finalScore: score,
+              gradeCode: getScoreGradeCode(score),
+              isAudioNative: Boolean(raw.isAudioNative),
+              usedModel: String(raw.usedModel || "Google AI").slice(0, 40),
+              words: Math.max(0, Math.round(Number(raw.words) || 0)),
+              scores: {
+                vocalPron: Math.max(0, Math.min(30, Math.round(Number(raw.scores?.vocalPron) || 0))),
+                wordCount: Math.max(0, Math.min(25, Math.round(Number(raw.scores?.wordCount) || 0))),
+                fluency: Math.max(0, Math.min(35, Math.round(Number(raw.scores?.fluency) || 0))),
+                vocab: Math.max(0, Math.min(30, Math.round(Number(raw.scores?.vocab) || 0))),
+                maxVocab: Number(raw.scores?.maxVocab) || (part === 2 ? 25 : 30),
+                grammar: Math.max(0, Math.min(40, Math.round(Number(raw.scores?.grammar) || 0))),
+                maxGrammar: Number(raw.scores?.maxGrammar) || (part === 2 ? 35 : 40),
+                task: Math.max(0, Math.min(50, Math.round(Number(raw.scores?.task) || 0))),
+                maxTask: Number(raw.scores?.maxTask) || (part === 2 ? 50 : 40)
+              },
+              transcript: String(raw.transcript || "").slice(0, 1400),
+              correctedFull: String(raw.correctedFull || "").slice(0, 1400),
+              alModelAnswer: String(raw.alModelAnswer || "").slice(0, 1400),
+              pronunciationFeedback: String(raw.pronunciationFeedback || "").slice(0, 500),
+              errors: Array.isArray(raw.errors) ? raw.errors.slice(0, 6).map(e => ({
+                wrong: String(e?.wrong || "").slice(0, 140),
+                fix: String(e?.fix || "").slice(0, 140),
+                reason: String(e?.reason || "").slice(0, 220)
+              })).filter(e => e.wrong || e.fix) : [],
+              pronunciationIssues: Array.isArray(raw.pronunciationIssues) ? raw.pronunciationIssues.slice(0, 4).map(p => ({
+                word: String(p?.word || "").slice(0, 60),
+                heardAs: String(p?.heardAs || "").slice(0, 140),
+                tip: String(p?.tip || "").slice(0, 200)
+              })).filter(p => p.word) : []
+            });
+            added++;
+          }
+          const merged = Array.from(byId.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, MAX_SCORE_LOG_ITEMS);
+          saveScoreLogList(merged);
+          updateScoreLogNavBadge();
+          renderScoreLogView();
+          showToast(added > 0 ? `백업에서 새 기록 ${added}건을 불러왔습니다! (총 ${merged.length}건)` : "이미 모두 저장된 기록입니다.");
+        } catch (err) {
+          showToast(`백업 불러오기 실패: ${err.message || "파일 형식을 확인해 주세요."}`);
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    function buildScoreTrendSvgHtml(list) {
+      const recent = list.slice(0, 20).reverse();
+      if (recent.length === 0) {
+        return `<div class="text-xs text-slate-500 py-8 text-center">AI 정밀 채점 기록이 쌓이면 점수 변화 그래프가 자동으로 그려집니다.</div>`;
+      }
+      const W = 460;
+      const H = 148;
+      const padL = 30;
+      const padR = 14;
+      const padT = 14;
+      const padB = 22;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const yOf = (sc) => Number((padT + plotH - (Math.max(0, Math.min(200, sc)) / 200) * plotH).toFixed(1));
+      const xOf = (i) => recent.length === 1
+        ? Number((padL + plotW / 2).toFixed(1))
+        : Number((padL + (i / (recent.length - 1)) * plotW).toFixed(1));
+
+      const pts = recent.map((it, i) => ({ x: xOf(i), y: yOf(it.finalScore), score: it.finalScore, grade: it.gradeCode, qId: it.qId, ts: it.createdAt }));
+      const polylineStr = pts.map(p => `${p.x},${p.y}`).join(" ");
+      const areaStr = `${pts[0].x},${padT + plotH} ${polylineStr} ${pts[pts.length - 1].x},${padT + plotH}`;
+      const y160 = yOf(160);
+      const y140 = yOf(140);
+
+      const dotsHtml = pts.map((p, idx) => {
+        const isLast = idx === pts.length - 1;
+        const fill = p.score >= 160 ? "#38bdf8" : (p.score >= 140 ? "#fbbf24" : "#fb7185");
+        const title = `${p.qId} · ${p.score}점 (${p.grade}) · ${formatAiHistoryShortDate(p.ts)}`;
+        return `<g><circle cx="${p.x}" cy="${p.y}" r="${isLast ? 4.4 : 3.2}" fill="${fill}" stroke="#0f172a" stroke-width="1.4"><title>${escapeHtmlAttr(title)}</title></circle>${isLast ? `<text x="${p.x}" y="${Math.max(11, p.y - 7)}" text-anchor="middle" fill="#e2e8f0" font-size="9.5" font-weight="800">${p.score}</text>` : ''}</g>`;
+      }).join('');
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-[150px] overflow-visible">
+          <defs>
+            <linearGradient id="scoreTrendFillGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02" />
+            </linearGradient>
+          </defs>
+          <line x1="${padL}" y1="${y160}" x2="${W - padR}" y2="${y160}" stroke="rgba(56,189,248,0.45)" stroke-width="1" stroke-dasharray="3 3" />
+          <text x="${padL - 4}" y="${y160 + 3}" text-anchor="end" fill="#7dd3fc" font-size="8.5" font-weight="700">160</text>
+          <line x1="${padL}" y1="${y140}" x2="${W - padR}" y2="${y140}" stroke="rgba(251,191,36,0.4)" stroke-width="1" stroke-dasharray="3 3" />
+          <text x="${padL - 4}" y="${y140 + 3}" text-anchor="end" fill="#fcd34d" font-size="8.5" font-weight="700">140</text>
+          <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="rgba(148,163,184,0.22)" stroke-width="1" />
+          <text x="${padL - 4}" y="${padT + plotH + 3}" text-anchor="end" fill="#64748b" font-size="8">0</text>
+          ${pts.length >= 2 ? `<polygon points="${areaStr}" fill="url(#scoreTrendFillGrad)" /><polyline points="${polylineStr}" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+          ${dotsHtml}
+          <text x="${padL}" y="${H - 4}" fill="#64748b" font-size="8.5">${escapeHtmlAttr(formatAiHistoryShortDate(recent[0].createdAt))}</text>
+          <text x="${W - padR}" y="${H - 4}" text-anchor="end" fill="#94a3b8" font-size="8.5">최근 (${recent.length}회)</text>
+        </svg>
+      `;
+    }
+
+    function renderScoreLogView() {
+      const allList = loadScoreLogList();
+      updateScoreLogNavBadge();
+
+      // 삭제된 항목 ID는 선택/펼침 상태에서 정리
+      const validIdSet = new Set(allList.map(it => it.id));
+      for (const id of Array.from(scoreLogUiState.selectedIds)) {
+        if (!validIdSet.has(id)) scoreLogUiState.selectedIds.delete(id);
+      }
+      for (const id of Array.from(scoreLogUiState.expandedIds)) {
+        if (!validIdSet.has(id)) scoreLogUiState.expandedIds.delete(id);
+      }
+
+      const filtered = scoreLogUiState.partFilter === 'all'
+        ? allList
+        : allList.filter(it => String(it.part) === scoreLogUiState.partFilter);
+
+      updateScoreLogSelectionButtons(filtered);
+
+      const clearAllBtn = document.getElementById('btnScoreLogClearAll');
+      if (clearAllBtn) clearAllBtn.classList.toggle('hidden', allList.length === 0);
+
+      // 1) 상단 핵심 요약 카드 4개
+      const summaryEl = document.getElementById('scoreLogSummaryGrid');
+      if (summaryEl) {
+        if (allList.length === 0) {
+          summaryEl.innerHTML = `
+            <div class="col-span-2 lg:col-span-4 p-4 rounded-2xl bg-slate-950/90 border border-white/10 text-center text-xs text-slate-400">
+              아직 저장된 AI 정밀 채점 기록이 없습니다. 시뮬레이터에서 답변 후 <b class="text-sky-300">[Gemini AI 정밀 채점 실행]</b>을 누르면 여기에 자동으로 기록됩니다!
+            </div>
+          `;
+        } else {
+          const avgScore = Math.round(allList.reduce((acc, it) => acc + it.finalScore, 0) / allList.length);
+          const avgGrade = getScoreGradeCode(avgScore);
+          const bestItem = allList.reduce((best, it) => (it.finalScore > best.finalScore ? it : best), allList[0]);
+          const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+          const recent7Count = allList.filter(it => (it.createdAt || 0) >= weekAgo).length;
+
+          const partBuckets = {};
+          allList.forEach(it => {
+            const p = String(it.part || 1);
+            if (!partBuckets[p]) partBuckets[p] = { sum: 0, cnt: 0 };
+            partBuckets[p].sum += it.finalScore;
+            partBuckets[p].cnt++;
+          });
+          const partStats = Object.entries(partBuckets).map(([p, v]) => ({ part: p, avg: Math.round(v.sum / v.cnt), cnt: v.cnt }));
+          partStats.sort((a, b) => b.avg - a.avg);
+          const strongest = partStats[0];
+          const weakest = partStats.length >= 2 ? partStats[partStats.length - 1] : null;
+
+          summaryEl.innerHTML = `
+            <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-white/10">
+              <div class="text-[11px] text-slate-400 font-bold">누적 평균 점수</div>
+              <div class="mt-1 flex items-baseline gap-1.5">
+                <span class="text-2xl font-black text-white font-mono">${avgScore}점</span>
+                <span class="px-1.5 py-0.5 rounded border text-[10px] font-extrabold ${getScoreGradeBadgeClass(avgGrade)}">${avgGrade}</span>
+              </div>
+              <div class="text-[10px] text-slate-400 mt-0.5">전체 ${allList.length}건 평균 기준</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-white/10">
+              <div class="text-[11px] text-slate-400 font-bold">최고 기록</div>
+              <div class="mt-1 flex items-baseline gap-1.5">
+                <span class="text-2xl font-black text-emerald-300 font-mono">${bestItem.finalScore}점</span>
+                <span class="px-1.5 py-0.5 rounded border text-[10px] font-extrabold ${getScoreGradeBadgeClass(bestItem.gradeCode)}">${bestItem.gradeCode}</span>
+              </div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Part ${bestItem.part} (${escapeHtmlAttr(bestItem.qId)}) · ${escapeHtmlAttr(formatAiHistoryShortDate(bestItem.createdAt))}</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-white/10">
+              <div class="text-[11px] text-slate-400 font-bold">누적 AI 정밀 채점</div>
+              <div class="mt-1 text-2xl font-black text-sky-300 font-mono">${allList.length}<span class="text-xs text-slate-400 font-bold ml-1">회</span></div>
+              <div class="text-[10px] text-slate-400 mt-0.5">최근 7일 연습: ${recent7Count}회</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-white/10">
+              <div class="text-[11px] text-slate-400 font-bold">강점 · 취약 파트</div>
+              <div class="mt-1 text-xs font-extrabold text-emerald-300">강점: Part ${strongest.part} <span class="font-mono text-slate-200">(${strongest.avg}점)</span></div>
+              <div class="text-xs font-extrabold ${weakest ? 'text-rose-300' : 'text-slate-400'} mt-0.5">
+                ${weakest ? `보완: Part ${weakest.part} <span class="font-mono text-slate-200">(${weakest.avg}점)</span>` : '2개 이상 파트 채점 시 비교'}
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      // 2) 점수 추이 SVG 그래프
+      const chartEl = document.getElementById('scoreLogTrendChart');
+      if (chartEl) {
+        chartEl.innerHTML = buildScoreTrendSvgHtml(filtered);
+      }
+
+      // 3) 6대 영역별 평균 바
+      const areaEl = document.getElementById('scoreLogAreaBars');
+      const weakBadge = document.getElementById('scoreLogWeakAreaBadge');
+      if (areaEl) {
+        if (filtered.length === 0) {
+          areaEl.innerHTML = `<div class="text-xs text-slate-500 py-6 text-center">선택한 조건에 채점 기록이 없습니다.</div>`;
+          if (weakBadge) weakBadge.innerText = "";
+        } else {
+          const areaDefs = [
+            { key: 'vocalPron', label: '① 발성·발음', maxFn: () => 30, barCls: 'bg-sky-400' },
+            { key: 'wordCount', label: '② 발화량(단어수)', maxFn: () => 25, barCls: 'bg-indigo-400' },
+            { key: 'fluency', label: '③ 유창성·침묵', maxFn: () => 35, barCls: 'bg-violet-400' },
+            { key: 'vocab', label: '④ 어휘 다양성', maxFn: (s) => s.maxVocab || 30, barCls: 'bg-amber-400' },
+            { key: 'grammar', label: '⑤ 문법·구문', maxFn: (s) => s.maxGrammar || 40, barCls: 'bg-emerald-400' },
+            { key: 'task', label: '⑥ 파트 핵심 과업', maxFn: (s) => s.maxTask || 40, barCls: 'bg-pink-400' }
+          ];
+          const computed = areaDefs.map(def => {
+            let sum = 0;
+            let maxSum = 0;
+            filtered.forEach(it => {
+              const sc = it.scores || {};
+              sum += Number(sc[def.key]) || 0;
+              maxSum += Number(def.maxFn(sc)) || 30;
+            });
+            const avg = Number((sum / filtered.length).toFixed(1));
+            const maxAvg = Math.round(maxSum / filtered.length);
+            const pct = maxSum > 0 ? Math.max(0, Math.min(100, Math.round((sum / maxSum) * 100))) : 0;
+            return { ...def, avg, maxAvg, pct };
+          });
+          const weakestArea = computed.reduce((w, cur) => (cur.pct < w.pct ? cur : w), computed[0]);
+          if (weakBadge) weakBadge.innerHTML = `집중 보완: <b class="text-rose-300">${escapeHtmlAttr(weakestArea.label)} (${weakestArea.pct}%)</b>`;
+
+          areaEl.innerHTML = computed.map(a => {
+            const isWeak = a.key === weakestArea.key;
+            return `
+              <div class="space-y-0.5">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="${isWeak ? 'text-rose-300 font-extrabold' : 'text-slate-300 font-semibold'}">${a.label}${isWeak ? ' · 보완 추천' : ''}</span>
+                  <span class="font-mono text-slate-200 font-bold">${a.avg} <span class="text-slate-500">/ ${a.maxAvg} (${a.pct}%)</span></span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                  <div class="h-full rounded-full ${isWeak ? 'bg-rose-400' : a.barCls}" style="width: ${a.pct}%;"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // 4) 단골 실수 자동 오답 노트 (문법 오류 + 발음 지적 단어)
+      const grammarMap = new Map();
+      const pronMap = new Map();
+      allList.forEach(it => {
+        (it.errors || []).forEach(err => {
+          const k = `${String(err.wrong || "").toLowerCase()}=>${String(err.fix || "").toLowerCase()}`;
+          if (!k || k === "=>") return;
+          if (!grammarMap.has(k)) {
+            grammarMap.set(k, { wrong: err.wrong, fix: err.fix, reason: err.reason, count: 1, lastAt: it.createdAt });
+          } else {
+            grammarMap.get(k).count++;
+          }
+        });
+        (it.pronunciationIssues || []).forEach(pr => {
+          const k = String(pr.word || "").toLowerCase().trim();
+          if (!k) return;
+          if (!pronMap.has(k)) {
+            pronMap.set(k, { word: pr.word, heardAs: pr.heardAs, tip: pr.tip, count: 1, lastAt: it.createdAt });
+          } else {
+            pronMap.get(k).count++;
+          }
+        });
+      });
+
+      const topGrammar = Array.from(grammarMap.values()).sort((a, b) => (b.count - a.count) || (b.lastAt - a.lastAt)).slice(0, 10);
+      const topPron = Array.from(pronMap.values()).sort((a, b) => (b.count - a.count) || (b.lastAt - a.lastAt)).slice(0, 10);
+
+      const gNoteCount = document.getElementById('scoreLogGrammarNoteCount');
+      const gNotesEl = document.getElementById('scoreLogGrammarNotes');
+      if (gNoteCount) gNoteCount.innerText = `${grammarMap.size}건`;
+      if (gNotesEl) {
+        gNotesEl.innerHTML = topGrammar.length === 0
+          ? `<div class="text-[11px] text-slate-500 py-4 text-center">누적된 문법 오류 기록이 없습니다.</div>`
+          : topGrammar.map(g => `
+            <div class="p-2.5 rounded-xl bg-white/[0.03] border border-rose-500/20 space-y-1 text-[11px]">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="line-through text-rose-400 font-mono">${escapeHtmlAttr(g.wrong)}</span>
+                  <span class="text-slate-500">→</span>
+                  <span class="text-emerald-300 font-mono font-bold">${escapeHtmlAttr(g.fix)}</span>
+                </div>
+                ${g.count > 1 ? `<span class="px-1.5 py-0.2 rounded bg-rose-500/25 text-rose-200 font-mono text-[10px] font-bold">×${g.count}</span>` : ''}
+              </div>
+              ${g.reason ? `<div class="text-slate-300 leading-relaxed">${escapeHtmlAttr(g.reason)}</div>` : ''}
+            </div>
+          `).join('');
+      }
+
+      const pNoteCount = document.getElementById('scoreLogPronNoteCount');
+      const pNotesEl = document.getElementById('scoreLogPronNotes');
+      if (pNoteCount) pNoteCount.innerText = `${pronMap.size}건`;
+      if (pNotesEl) {
+        pNotesEl.innerHTML = topPron.length === 0
+          ? `<div class="text-[11px] text-slate-500 py-4 text-center">누적된 원음 발음 지적 단어가 없습니다.</div>`
+          : topPron.map(p => `
+            <div class="p-2.5 rounded-xl bg-white/[0.03] border border-amber-500/20 hover:border-amber-400/50 cursor-pointer transition space-y-1 text-[11px]" data-tts="${escapeHtmlAttr(p.word)}" onclick="speakSentence(null, this.dataset.tts)">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono font-black text-amber-300 flex items-center gap-1.5"><i class="fa-solid fa-volume-high text-[10px] text-sky-300"></i>${escapeHtmlAttr(p.word)}</span>
+                <div class="flex items-center gap-1.5">
+                  ${p.heardAs ? `<span class="text-[10px] text-rose-300 truncate max-w-[160px]">${escapeHtmlAttr(p.heardAs)}</span>` : ''}
+                  ${p.count > 1 ? `<span class="px-1.5 py-0.2 rounded bg-amber-500/25 text-amber-200 font-mono text-[10px] font-bold">×${p.count}</span>` : ''}
+                </div>
+              </div>
+              ${p.tip ? `<div class="text-slate-300 leading-relaxed">${escapeHtmlAttr(p.tip)}</div>` : ''}
+            </div>
+          `).join('');
+      }
+
+      // 5) 회차별 상세 채점 리스트 (체크박스 선택 + 개별 삭제 × + 상세 펼치기)
+      const listEl = document.getElementById('scoreLogListContainer');
+      if (!listEl) return;
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="py-8 px-4 rounded-2xl bg-slate-950/90 border border-white/10 text-center text-xs text-slate-400">
+            ${allList.length === 0 ? '저장된 채점 기록이 없습니다. 시뮬레이터에서 [Gemini AI 정밀 채점 실행]을 눌러 첫 기록을 남겨 보세요!' : `Part ${escapeHtmlAttr(scoreLogUiState.partFilter)}에 저장된 채점 기록이 아직 없습니다.`}
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(it => {
+        const safeId = escapeHtmlAttr(it.id);
+        const isChecked = scoreLogUiState.selectedIds.has(it.id);
+        const isExpanded = scoreLogUiState.expandedIds.has(it.id);
+        const verLabel = extractGeminiVersionLabel(it.usedModel);
+        const verClass = getAiVersionBadgeClass(verLabel);
+        const gradeClass = getScoreGradeBadgeClass(it.gradeCode);
+        const sc = it.scores || {};
+        const errCnt = Array.isArray(it.errors) ? it.errors.length : 0;
+        const pronCnt = Array.isArray(it.pronunciationIssues) ? it.pronunciationIssues.length : 0;
+        const previewText = it.transcript ? (it.transcript.length > 90 ? it.transcript.slice(0, 90) + "…" : it.transcript) : "(답변 내용 없음)";
+
+        const detailHtml = isExpanded ? `
+          <div class="mt-3 pt-3 border-t border-white/10 space-y-2.5 text-xs" onclick="event.stopPropagation()">
+            <div class="text-[11px] text-slate-400"><b class="text-slate-200">문제:</b> ${escapeHtmlAttr(it.questionSnippet)}</div>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-[10px] font-mono">
+              <div class="p-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-center"><div class="text-slate-400">발음</div><div class="font-bold text-white">${sc.vocalPron || 0}/30</div></div>
+              <div class="p-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-center"><div class="text-slate-400">단어수</div><div class="font-bold text-white">${sc.wordCount || 0}/25</div></div>
+              <div class="p-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-center"><div class="text-slate-400">유창성</div><div class="font-bold text-white">${sc.fluency || 0}/35</div></div>
+              <div class="p-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-center"><div class="text-slate-400">어휘</div><div class="font-bold text-white">${sc.vocab || 0}/${sc.maxVocab || 30}</div></div>
+              <div class="p-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-center"><div class="text-slate-400">문법</div><div class="font-bold text-white">${sc.grammar || 0}/${sc.maxGrammar || 40}</div></div>
+              <div class="p-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-center"><div class="text-slate-400">과업</div><div class="font-bold text-white">${sc.task || 0}/${sc.maxTask || 40}</div></div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-900/90 border border-white/10 space-y-1">
+              <div class="flex items-center justify-between text-[11px] font-bold text-sky-300">
+                <span>내 답변 원문 (${it.words || 0}단어)</span>
+                ${it.transcript ? `<button type="button" data-tts="${escapeHtmlAttr(it.transcript)}" onclick="speakSentence(null, this.dataset.tts)" class="px-1.5 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 text-[10px]"><i class="fa-solid fa-volume-high mr-1"></i>듣기</button>` : ''}
+              </div>
+              <div class="text-slate-200 leading-relaxed font-serif">${escapeHtmlAttr(it.transcript)}</div>
+            </div>
+            ${it.correctedFull ? `
+              <div class="p-2.5 rounded-xl bg-emerald-950/35 border border-emerald-500/25 space-y-1">
+                <div class="flex items-center justify-between text-[11px] font-bold text-emerald-300">
+                  <span>AI 문법 교정본</span>
+                  <button type="button" data-tts="${escapeHtmlAttr(it.correctedFull)}" onclick="speakSentence(null, this.dataset.tts)" class="px-1.5 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 text-[10px]"><i class="fa-solid fa-volume-high mr-1"></i>듣기</button>
+                </div>
+                <div class="text-slate-100 leading-relaxed font-serif">${escapeHtmlAttr(it.correctedFull)}</div>
+              </div>
+            ` : ''}
+            ${it.alModelAnswer ? `
+              <div class="p-2.5 rounded-xl bg-indigo-950/35 border border-indigo-400/25 space-y-1">
+                <div class="flex items-center justify-between text-[11px] font-bold text-indigo-300">
+                  <span>AL(160+) 실전 모범 답안</span>
+                  <button type="button" data-tts="${escapeHtmlAttr(it.alModelAnswer)}" onclick="speakSentence(null, this.dataset.tts)" class="px-1.5 py-0.5 rounded bg-indigo-500/25 hover:bg-indigo-500/40 text-indigo-100 text-[10px]"><i class="fa-solid fa-volume-high mr-1"></i>듣기</button>
+                </div>
+                <div class="text-slate-100 leading-relaxed font-serif">${escapeHtmlAttr(it.alModelAnswer)}</div>
+              </div>
+            ` : ''}
+            ${it.pronunciationFeedback ? `
+              <div class="p-2.5 rounded-xl bg-amber-950/25 border border-amber-400/25 text-[11px] text-amber-100 leading-relaxed">
+                <b class="text-amber-300">원음 발음 코칭:</b> ${escapeSafeFeedbackHtml(it.pronunciationFeedback)}
+              </div>
+            ` : ''}
+            ${errCnt > 0 ? `
+              <div class="space-y-1">
+                <div class="text-[11px] font-bold text-rose-300">문법 교정 (${errCnt}건)</div>
+                ${it.errors.map(e => `
+                  <div class="p-2 rounded-lg bg-rose-950/25 border border-rose-500/20 text-[11px] space-y-0.5">
+                    <div><span class="line-through text-rose-400 font-mono">${escapeHtmlAttr(e.wrong)}</span> → <span class="text-emerald-300 font-mono font-bold">${escapeHtmlAttr(e.fix)}</span></div>
+                    ${e.reason ? `<div class="text-slate-300">${escapeHtmlAttr(e.reason)}</div>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+            ${pronCnt > 0 ? `
+              <div class="space-y-1">
+                <div class="text-[11px] font-bold text-amber-300">발음 지적 단어 (${pronCnt}건)</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  ${it.pronunciationIssues.map(p => `
+                    <div class="p-2 rounded-lg bg-slate-900/90 border border-amber-500/20 text-[11px] cursor-pointer hover:border-amber-400/50" data-tts="${escapeHtmlAttr(p.word)}" onclick="speakSentence(null, this.dataset.tts)">
+                      <div class="font-mono font-bold text-amber-300"><i class="fa-solid fa-volume-high mr-1 text-sky-300 text-[10px]"></i>${escapeHtmlAttr(p.word)} ${p.heardAs ? `<span class="text-rose-300 font-normal">(${escapeHtmlAttr(p.heardAs)})</span>` : ''}</div>
+                      ${p.tip ? `<div class="text-slate-300 mt-0.5">${escapeHtmlAttr(p.tip)}</div>` : ''}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        ` : '';
+
+        return `
+          <div data-log-id="${safeId}" onclick="toggleScoreLogCardExpand(this.dataset.logId)" class="p-3.5 rounded-2xl bg-slate-950/90 border ${isChecked ? 'border-rose-400/60 bg-rose-950/15' : 'border-white/10 hover:border-indigo-400/45'} cursor-pointer transition">
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                <input type="checkbox" ${isChecked ? 'checked' : ''} data-log-id="${safeId}" onclick="event.stopPropagation()" onchange="toggleScoreLogSelection(this.dataset.logId, this.checked)" class="mt-1 w-3.5 h-3.5 accent-rose-400 rounded cursor-pointer shrink-0" title="선택하여 삭제">
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="flex items-center flex-wrap gap-1.5">
+                    <span class="px-1.5 py-0.5 rounded border text-[10px] font-black ${gradeClass}">${escapeHtmlAttr(it.gradeCode)} · ${it.finalScore}점</span>
+                    <span class="px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/15 text-[10px] font-bold text-slate-200">Part ${it.part} · ${escapeHtmlAttr(it.qId)}</span>
+                    <span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${verClass}">gemini ${escapeHtmlAttr(verLabel)}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-slate-800/90 text-[10px] font-semibold ${it.isAudioNative ? 'text-emerald-300' : 'text-sky-300'}">${it.isAudioNative ? '원음 채점' : '텍스트 채점'}</span>
+                    <span class="text-[10px] font-mono text-slate-400">${escapeHtmlAttr(formatAiHistoryDate(it.createdAt))}</span>
+                  </div>
+                  <div class="text-xs text-slate-300 truncate">${escapeHtmlAttr(previewText)}</div>
+                  <div class="text-[10px] text-slate-400 flex items-center gap-2 flex-wrap">
+                    <span>단어 ${it.words || 0}개</span>
+                    <span>· 문법 오류 ${errCnt}건</span>
+                    ${pronCnt > 0 ? `<span>· 발음 지적 ${pronCnt}건</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-log-id="${safeId}" onclick="event.stopPropagation(); toggleScoreLogCardExpand(this.dataset.logId)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-bold transition">
+                  ${isExpanded ? '접기 ▲' : '상세 ▼'}
+                </button>
+                <button type="button" data-log-id="${safeId}" onclick="event.stopPropagation(); deleteScoreLogEntry(this.dataset.logId)" title="이 기록 삭제" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-rose-500/35 border border-white/10 hover:border-rose-400/50 text-slate-400 hover:text-rose-200 text-[11px] flex items-center justify-center transition">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+            </div>
+            ${detailHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* =====================================================================
        9. INITIALIZATION
        ===================================================================== */
     document.addEventListener('DOMContentLoaded', function () {
       updateApiKeyStatusUI();
       renderAiMockHistoryUI();
+      updateScoreLogNavBadge();
       applyRandomBuiltInPart5OnInit();
       loadPart(1);
     });
