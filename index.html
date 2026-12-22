@@ -2216,18 +2216,19 @@
           <!-- Populated by renderScoreLogView() -->
         </div>
 
-        <!-- 1-B. Top Analysis Scope Filter Bar (Syncs with bottom list filter) -->
-        <div class="flex items-center justify-between flex-wrap gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-950/80 border border-white/10">
-          <div class="flex items-center flex-wrap gap-1.5">
-            <span class="text-[11px] font-bold text-slate-400 mr-1"><i class="fa-solid fa-filter text-sky-400 mr-1"></i>분석 범위:</span>
-            <button type="button" data-part-filter="all" onclick="setScoreLogPartFilter('all')" class="slog-filter-btn px-2.5 py-1 rounded-lg bg-brand-600 text-white text-[11px] font-bold transition">전체</button>
-            <button type="button" data-part-filter="1" onclick="setScoreLogPartFilter('1')" class="slog-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-[11px] font-bold transition">Part 1</button>
-            <button type="button" data-part-filter="2" onclick="setScoreLogPartFilter('2')" class="slog-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-[11px] font-bold transition">Part 2</button>
-            <button type="button" data-part-filter="3" onclick="setScoreLogPartFilter('3')" class="slog-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-[11px] font-bold transition">Part 3</button>
-            <button type="button" data-part-filter="4" onclick="setScoreLogPartFilter('4')" class="slog-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-[11px] font-bold transition">Part 4</button>
-            <button type="button" data-part-filter="5" onclick="setScoreLogPartFilter('5')" class="slog-filter-btn px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-[11px] font-bold transition">Part 5</button>
+        <!-- 1-B. Interactive Part 1~5 Average Scoreboard & Analysis Scope Filter (Syncs with bottom list filter) -->
+        <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-white/10 space-y-2.5">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap text-xs font-extrabold text-slate-200">
+              <i class="fa-solid fa-filter text-sky-400"></i>
+              <span>분석 범위 · 파트별 평균 점수</span>
+              <span class="text-[10px] font-normal text-slate-400">(파트 클릭 시 아래 추이·레이더·6대 영역 즉시 전환)</span>
+            </div>
+            <span id="scoreLogScopeMeta" class="text-[11px] font-mono text-sky-300 font-bold"></span>
           </div>
-          <span id="scoreLogScopeMeta" class="text-[11px] font-mono text-slate-400"></span>
+          <div id="scoreLogPartBoardGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+            <!-- Populated by renderScoreLogView() -->
+          </div>
         </div>
 
         <!-- 2. Trend SVG Chart + 6-Area Balance Radar (SVG Hexagon) -->
@@ -2273,6 +2274,7 @@
               <span class="text-amber-300/90">| IH(70점)</span>
               <span class="text-sky-300/90">| AL(80점)</span>
               <span id="scoreLogWeakAreaBadge" class="text-slate-400"></span>
+              <div id="scoreLogTomeBatchBtnWrap" class="flex items-center gap-1.5"></div>
             </div>
           </div>
           <div id="scoreLogGoalRoadmap" class="hidden">
@@ -25698,14 +25700,39 @@ Return ONLY valid JSON:
        8-B. MY SCORE & GRADING LOG ENGINE (localStorage, Max 100, Selective Delete)
        ===================================================================== */
     const SCORE_LOG_STORAGE_KEY = 'TOSSMATE_SCORE_LOG_V1';
+    const TOME_COACH_CACHE_KEY = 'TOSSMATE_TOME_COACH_CACHE_V1';
     const MAX_SCORE_LOG_ITEMS = 100;
     const scoreLogUiState = {
       partFilter: 'all',
       selectedIds: new Set(),
       expandedIds: new Set(),
       selectedAreaKey: null,
-      userClosedAreaDrilldown: false
+      userClosedAreaDrilldown: false,
+      tomeBatchLoadingPart: null
     };
+
+    function getTomeCoachCacheKey(partFilter, areaKey) {
+      return `${String(partFilter || 'all')}:${String(areaKey || 'vocalPron')}`;
+    }
+
+    function loadTomeCoachCacheMap() {
+      try {
+        const raw = localStorage.getItem(TOME_COACH_CACHE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveTomeCoachCacheMap(map) {
+      try {
+        localStorage.setItem(TOME_COACH_CACHE_KEY, JSON.stringify(map || {}));
+      } catch (e) {
+        console.warn("Tome coach cache save failed:", e);
+      }
+    }
 
     function createScoreGradingStamp() {
       return `gs_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -25995,6 +26022,7 @@ Return ONLY valid JSON:
       }
       if (!confirm(`저장된 채점 기록 ${list.length}건을 모두 비우시겠습니까?`)) return;
       saveScoreLogList([]);
+      saveTomeCoachCacheMap({});
       scoreLogUiState.selectedIds.clear();
       scoreLogUiState.expandedIds.clear();
       updateScoreLogNavBadge();
@@ -26422,6 +26450,373 @@ Return ONLY valid JSON:
       `;
     }
 
+    function buildLocalTomeCoachingItems(areaObj, filtered, weakestPartObj, partCompareArr) {
+      const items = [];
+      const seenBodies = new Set();
+      const pushItem = (title, body, exampleEn = "") => {
+        const cleanBody = String(body || "").trim();
+        if (!cleanBody) return;
+        const normKey = cleanBody.toLowerCase().replace(/\s+/g, " ").slice(0, 60);
+        if (seenBodies.has(normKey)) return;
+        seenBodies.add(normKey);
+        items.push({
+          title: String(title || "").trim(),
+          body: cleanBody,
+          exampleEn: String(exampleEn || "").trim()
+        });
+      };
+
+      const key = areaObj.key;
+      const spread = (areaObj.bestPct || 0) - (areaObj.worstPct || 0);
+
+      if (key === 'vocalPron') {
+        const badFb = filtered.map(it => ({ qId: it.qId, txt: it.areaFeedback?.vocalPronBad || it.pronunciationFeedback || "" })).filter(x => x.txt);
+        if (badFb.length > 0) {
+          pushItem(`${badFb[0].qId} 원음 피드백`, badFb[0].txt);
+        }
+        const pronCounts = new Map();
+        filtered.forEach(it => {
+          (it.pronunciationIssues || []).forEach(p => {
+            const w = String(p?.word || "").trim();
+            const lw = w.toLowerCase();
+            if (!lw) return;
+            if (!pronCounts.has(lw)) pronCounts.set(lw, { word: w, heardAs: p.heardAs || "", tip: p.tip || "", cnt: 1 });
+            else pronCounts.get(lw).cnt++;
+          });
+        });
+        const topPron = Array.from(pronCounts.values()).sort((a, b) => b.cnt - a.cnt);
+        if (topPron.length > 0) {
+          const p0 = topPron[0];
+          const extraWords = topPron.slice(1, 3).map(x => x.word).join(", ");
+          const body = `최근 발음 지적 단어 "${p0.word}"${p0.cnt > 1 ? ` (${p0.cnt}회 반복)` : ''}${p0.heardAs ? ` — ${p0.heardAs}` : ''}${p0.tip ? ` → ${p0.tip}` : ''}${extraWords ? ` (함께 복습: ${extraWords})` : ''}`;
+          pushItem("발음 집중 교정", body, p0.word);
+        }
+        if (badFb.length >= 2 && items.length < 3) {
+          pushItem(`${badFb[1].qId} 추가 피드백`, badFb[1].txt);
+        }
+        const goodFb = filtered.find(it => it.areaFeedback?.vocalPronGood)?.areaFeedback?.vocalPronGood;
+        if (goodFb && items.length < 3) {
+          pushItem("유지할 강점", goodFb);
+        }
+      } else if (key === 'wordCount') {
+        const totalW = filtered.reduce((acc, it) => acc + (Number(it.words) || 0), 0);
+        const totalTw = filtered.reduce((acc, it) => acc + (Number(it.targetWords) || (it.part === 5 ? 105 : (it.part === 2 ? 52 : (it.part === 1 ? 60 : 40)))), 0);
+        const avgW = Math.round(totalW / Math.max(1, filtered.length));
+        const avgTw = Math.round(totalTw / Math.max(1, filtered.length));
+        const gapW = avgTw - avgW;
+        pushItem(
+          "평균 발화량 진단",
+          gapW > 0
+            ? `최근 ${filtered.length}회 평균 ${avgW}단어를 발화해 권장 기준(${avgTw}단어)보다 평균 ${gapW}단어 부족합니다. 답변 마지막에 구체 예시 1문장만 추가해도 발화량 점수가 즉시 올라갑니다.`
+            : `최근 ${filtered.length}회 평균 ${avgW}단어로 권장 기준(${avgTw}단어)을 안정적으로 충족 중입니다. 현재 말하기 템포를 유지하면서 문장 완성도에 집중하세요.`,
+          gapW > 0 ? "For example, it helps me save time and stay focused." : ""
+        );
+        if (weakestPartObj && weakestPartObj.avgPct < 80) {
+          pushItem("취약 파트 보완", `Part ${weakestPartObj.part}의 발화량 평균이 ${weakestPartObj.avgPct}점으로 가장 낮습니다. Part ${weakestPartObj.part}에서는 결론 뒤에 'Because ~' 또는 'For example, ~' 1줄을 습관처럼 덧붙여 보세요.`);
+        }
+      } else if (key === 'fluency') {
+        const badFb = filtered.map(it => ({ qId: it.qId, txt: it.areaFeedback?.fluencyBad || "" })).filter(x => x.txt);
+        if (badFb.length > 0) pushItem(`${badFb[0].qId} 유창성 진단`, badFb[0].txt);
+        if (badFb.length >= 2) pushItem(`${badFb[1].qId} 반복 체크`, badFb[1].txt);
+        const goodFb = filtered.find(it => it.areaFeedback?.fluencyGood)?.areaFeedback?.fluencyGood;
+        if (goodFb && items.length < 3) pushItem("유지할 강점", goodFb);
+      } else if (key === 'vocab') {
+        const badFb = filtered.map(it => ({ qId: it.qId, txt: it.areaFeedback?.vocabBad || "" })).filter(x => x.txt);
+        if (badFb.length > 0) pushItem(`${badFb[0].qId} 어휘 개선`, badFb[0].txt);
+        if (badFb.length >= 2) pushItem(`${badFb[1].qId} 표현 확장`, badFb[1].txt);
+        const goodFb = filtered.find(it => it.areaFeedback?.vocabGood)?.areaFeedback?.vocabGood;
+        if (goodFb && items.length < 3) pushItem("유지할 강점", goodFb);
+      } else if (key === 'grammar') {
+        const errCounts = new Map();
+        filtered.forEach(it => {
+          (it.errors || []).forEach(e => {
+            const k = `${String(e?.wrong || "").toLowerCase()}=>${String(e?.fix || "").toLowerCase()}`;
+            if (!k || k === "=>") return;
+            if (!errCounts.has(k)) errCounts.set(k, { wrong: e.wrong, fix: e.fix, reason: e.reason || "", cnt: 1 });
+            else errCounts.get(k).cnt++;
+          });
+        });
+        const topErrs = Array.from(errCounts.values()).sort((a, b) => b.cnt - a.cnt);
+        if (topErrs.length > 0) {
+          const e0 = topErrs[0];
+          pushItem(
+            e0.cnt > 1 ? `최다 반복 오류 (${e0.cnt}회)` : "최근 문법 교정",
+            `"${e0.wrong}" → "${e0.fix}"${e0.reason ? ` (${e0.reason})` : ''}`,
+            e0.fix
+          );
+        }
+        if (topErrs.length >= 2) {
+          const e1 = topErrs[1];
+          pushItem(
+            e1.cnt > 1 ? `반복 오류 (${e1.cnt}회)` : "추가 문법 체크",
+            `"${e1.wrong}" → "${e1.fix}"${e1.reason ? ` (${e1.reason})` : ''}`,
+            e1.fix
+          );
+        }
+        if (topErrs.length === 0) {
+          pushItem(
+            "문법 오류 0건 달성",
+            "현재 범위의 기록에서 감지된 문법 오류가 없습니다. 이제 'because / when / which'가 들어간 자연스러운 복문 1~2개만 추가하면 AL(80점+) 구간에 진입합니다.",
+            "I prefer working from home because it saves commuting time."
+          );
+        }
+      } else if (key === 'task') {
+        const comments = filtered.map(it => ({ qId: it.qId, txt: it.areaFeedback?.taskComment || "" })).filter(x => x.txt);
+        if (comments.length > 0) pushItem(`${comments[0].qId} 과업 분석`, comments[0].txt);
+        if (comments.length >= 2) pushItem(`${comments[1].qId} 과업 보완`, comments[1].txt);
+      }
+
+      // 2개 미만이면 파트 비교·편차 기반 실질 코칭 보강 (최소 2개 보장)
+      if (items.length < 2 && weakestPartObj && Array.isArray(partCompareArr) && partCompareArr.length >= 2 && weakestPartObj.avgPct < 80) {
+        pushItem(
+          `Part ${weakestPartObj.part} 집중 보완`,
+          `전체 파트 중 Part ${weakestPartObj.part}의 ${areaObj.shortLabel} 평균이 ${weakestPartObj.avgPct}점으로 가장 낮습니다. 위 [Part ${weakestPartObj.part} 바로 연습 →] 버튼으로 집중 훈련해 보세요.`
+        );
+      }
+      if (items.length < 2 && filtered.length >= 2 && spread >= 15) {
+        pushItem(
+          "점수 기복 안정화",
+          `이 영역 점수가 최저 ${areaObj.worstPct}점 ~ 최고 ${areaObj.bestPct}점(${spread}점 차이)으로 기복이 있습니다. 최고점 받았던 답변의 첫 문장 구조를 템플릿처럼 고정하면 평균이 빠르게 올라갑니다.`
+        );
+      }
+      if (items.length < 2) {
+        pushItem(
+          "AI 일괄 코칭 활용",
+          `위쪽 [AI 토메 코칭 6대 영역 일괄 분석] 버튼 한 번으로 API 1회만 사용해 6개 영역 전체의 맞춤 처방과 연습 예문을 한꺼번에 받아볼 수 있습니다.`
+        );
+      }
+
+      return items.slice(0, 3);
+    }
+
+    async function requestTomeAiAllAreasCoaching() {
+      if (!getActiveApiKey()) {
+        showToast("먼저 우측 상단에서 Gemini API 키를 등록해 주세요!");
+        return;
+      }
+      const allList = loadScoreLogList();
+      const partFilter = scoreLogUiState.partFilter || 'all';
+      const filtered = partFilter === 'all'
+        ? allList
+        : allList.filter(it => String(it.part) === partFilter);
+      if (filtered.length === 0) {
+        showToast("분석할 채점 기록이 아직 없습니다.");
+        return;
+      }
+
+      if (scoreLogUiState.tomeBatchLoadingPart === partFilter) return;
+      scoreLogUiState.tomeBatchLoadingPart = partFilter;
+      renderScoreLogView();
+
+      try {
+        const computed = computeSixAreaStats(filtered);
+        const scopeLabel = partFilter === 'all' ? '전체 파트' : `Part ${partFilter}`;
+
+        // [1층] 전체 누적 기록(최대 100건) 통계 압축: 6대 영역 평균·추세 + 파트별 격차 + 발화량 통계 + 최다 반복 문법·발음 TOP 8
+        const areaSummaryLines = computed.map(a => {
+          const tStr = a.trendDelta === null ? "추세 계산 전" : (a.trendDelta > 0 ? `최근 ▲+${a.trendDelta}점` : (a.trendDelta < 0 ? `최근 ▼${a.trendDelta}점` : "최근 보합"));
+          return `- ${a.key} (${a.label}): 평균 ${a.displayAvg}/100점 (최저 ${a.worstPct}점 ~ 최고 ${a.bestPct}점, ${tStr}, AL 80점까지 ${a.alGapPts > 0 ? `+${a.alGapPts}점 필요` : '달성'})`;
+        }).join('\n');
+
+        const partStatMap = {};
+        let totalWordsSum = 0;
+        let totalTargetSum = 0;
+        let underTargetCnt = 0;
+        const grammarFreq = new Map();
+        const pronFreq = new Map();
+
+        filtered.forEach(it => {
+          const p = Number(it.part) || 1;
+          if (!partStatMap[p]) partStatMap[p] = { sum: 0, cnt: 0, best: 0, min: 999 };
+          const fs = Number(it.finalScore) || 0;
+          partStatMap[p].sum += fs;
+          partStatMap[p].cnt++;
+          if (fs > partStatMap[p].best) partStatMap[p].best = fs;
+          if (fs < partStatMap[p].min) partStatMap[p].min = fs;
+
+          const w = Number(it.words) || 0;
+          const tw = Number(it.targetWords) || (p === 5 ? 105 : (p === 2 ? 52 : (p === 1 ? 60 : 40)));
+          totalWordsSum += w;
+          totalTargetSum += tw;
+          if (w < tw) underTargetCnt++;
+
+          (it.errors || []).forEach(e => {
+            const wrong = String(e?.wrong || "").trim();
+            const fix = String(e?.fix || "").trim();
+            const k = `${wrong.toLowerCase()}=>${fix.toLowerCase()}`;
+            if (!wrong && !fix) return;
+            if (!grammarFreq.has(k)) grammarFreq.set(k, { wrong, fix, reason: String(e?.reason || "").trim().slice(0, 70), cnt: 1 });
+            else grammarFreq.get(k).cnt++;
+          });
+
+          (it.pronunciationIssues || []).forEach(pr => {
+            const word = String(pr?.word || "").trim();
+            const lw = word.toLowerCase();
+            if (!lw) return;
+            if (!pronFreq.has(lw)) pronFreq.set(lw, { word, heardAs: String(pr?.heardAs || "").trim().slice(0, 60), tip: String(pr?.tip || "").trim().slice(0, 70), cnt: 1 });
+            else pronFreq.get(lw).cnt++;
+          });
+        });
+
+        const partBreakdownStr = Object.entries(partStatMap)
+          .sort((a, b) => Number(a[0]) - Number(b[0]))
+          .map(([p, v]) => `Part ${p}: 평균 ${Math.round(v.sum / v.cnt)}점/200 (${v.cnt}회, 최저 ${v.min}~최고 ${v.best})`)
+          .join(' | ');
+
+        const avgWordsAll = Math.round(totalWordsSum / Math.max(1, filtered.length));
+        const avgTargetAll = Math.round(totalTargetSum / Math.max(1, filtered.length));
+        const underRatePct = Math.round((underTargetCnt / Math.max(1, filtered.length)) * 100);
+        const wordStatStr = `전체 ${filtered.length}회 평균 ${avgWordsAll}단어 / 권장 평균 ${avgTargetAll}단어 (기준 미달 비율 ${underRatePct}%)`;
+
+        const topGrammarStr = Array.from(grammarFreq.values())
+          .sort((a, b) => b.cnt - a.cnt)
+          .slice(0, 8)
+          .map(g => `"${g.wrong}" -> "${g.fix}" (×${g.cnt}회${g.reason ? `, ${g.reason}` : ''})`)
+          .join(' / ') || '누적 문법 오류 없음';
+
+        const topPronStr = Array.from(pronFreq.values())
+          .sort((a, b) => b.cnt - a.cnt)
+          .slice(0, 8)
+          .map(p => `${p.word} (×${p.cnt}회${p.heardAs ? `, ${p.heardAs}` : ''})`)
+          .join(' / ') || '누적 발음 지적 단어 없음';
+
+        // [2층] 최근 12건의 생생한 AI 피드백 & 발화 샘플
+        const recent = filtered.slice(0, 12);
+        const digestLines = recent.map((it, idx) => {
+          const s1 = getNormalizedScore100(it, 'vocalPron');
+          const s2 = getNormalizedScore100(it, 'wordCount');
+          const s3 = getNormalizedScore100(it, 'fluency');
+          const s4 = getNormalizedScore100(it, 'vocab');
+          const s5 = getNormalizedScore100(it, 'grammar');
+          const s6 = getNormalizedScore100(it, 'task');
+          const parts = [
+            `#${idx + 1} [Part ${it.part} ${it.qId}] 총점 ${it.finalScore}/200, 6영역(발음${s1}/발화량${s2}/유창${s3}/어휘${s4}/문법${s5}/과업${s6}), 단어 ${it.words || 0}/${it.targetWords || 0}`
+          ];
+          if (it.areaFeedback?.vocalPronBad) parts.push(`발음보완: ${it.areaFeedback.vocalPronBad}`);
+          else if (it.pronunciationFeedback) parts.push(`발음코칭: ${it.pronunciationFeedback}`);
+          if (it.pronunciationIssues?.length) parts.push(`발음지적: ${it.pronunciationIssues.map(p => `${p.word}(${p.heardAs || ''})`).join(', ')}`);
+          if (it.areaFeedback?.fluencyBad) parts.push(`유창성보완: ${it.areaFeedback.fluencyBad}`);
+          if (it.areaFeedback?.vocabBad) parts.push(`어휘보완: ${it.areaFeedback.vocabBad}`);
+          if (it.errors?.length) parts.push(`문법오류: ${it.errors.map(e => `${e.wrong}->${e.fix}`).join(' / ')}`);
+          if (it.areaFeedback?.taskComment) parts.push(`과업평가: ${it.areaFeedback.taskComment}`);
+          if (it.transcript) parts.push(`발화: "${String(it.transcript).slice(0, 95)}"`);
+          return parts.join(' | ');
+        }).join('\n');
+
+        const prompt = `당신은 토익스피킹 전문 코치 '토메(TOSSMATE)'입니다.
+아래는 한 학습자의 [${scopeLabel}] 전체 누적 ${filtered.length}건 통계 압축본과 최근 ${recent.length}건 상세 기록입니다.
+
+[1층: 전체 누적 ${filtered.length}건 핵심 통계 (100점 만점, AL 기준 80점)]
+${areaSummaryLines}
+- 파트별 성적 분포: ${partBreakdownStr}
+- 발화량 누적 통계: ${wordStatStr}
+- 전체 최다 반복 문법 오류 TOP 8: ${topGrammarStr}
+- 전체 최다 반복 발음 지적 TOP 8: ${topPronStr}
+
+[2층: 가장 최근 ${recent.length}회 생생한 AI 피드백 & 발화 샘플]
+${digestLines}
+
+위 1층(장기 누적 반복 고질병·파트 격차)과 2층(최근 컨디션·실제 표현)을 함께 종합 분석하여, 6개 영역("vocalPron", "wordCount", "fluency", "vocab", "grammar", "task") 각각에 대해 **맞춤 처방 3개씩 (토메 코칭 1, 2, 3)**를 작성해 주세요.
+
+작성 규칙:
+1. 추상적인 일반론 금지! 반드시 위 1층 누적 빈도(×N회 반복 실수, 파트별 점수 격차, 평균 단어 부족)와 2층 최근 기록에 실제로 나온 단어·오류·패턴을 직접 짚어주세요.
+2. 각 영역의 3개 코칭은 서로 겹치지 않게 구성하세요:
+   - 1번: 전체 누적에서 가장 시급하게 고쳐야 할 핵심 반복 습관 교정
+   - 2번: 점수를 바로 끌어올릴 구체적 표현·기술 처방
+   - 3번: 다음 연습에서 바로 적용할 실전 행동 미션 (또는 강점 유지 + AL 도약 팁)
+3. "title"은 5~12자 짧은 한국어 핵심 제목, "body"는 1~2문장(65~130자)의 명쾌한 한국어 코칭으로 작성하세요.
+4. "exampleEn"은 바로 소리 내어 따라 연습할 수 있는 짧은 영어 표현/문장 1개(필요 없으면 빈 문자열 "")를 넣으세요.
+
+반드시 아래 유효한 JSON 형식으로만 출력하세요 (6개 키 모두 포함하고, 각 배열마다 정확히 3개 항목 작성):
+{
+  "vocalPron": [
+    { "title": "핵심 제목", "body": "구체적 코칭 1~2문장", "exampleEn": "" },
+    { "title": "핵심 제목", "body": "구체적 코칭 1~2문장", "exampleEn": "" },
+    { "title": "핵심 제목", "body": "구체적 코칭 1~2문장", "exampleEn": "" }
+  ],
+  "wordCount": [
+    { "title": "핵심 제목", "body": "구체적 코칭 1~2문장", "exampleEn": "" },
+    { "title": "핵심 제목", "body": "구체적 코칭 1~2문장", "exampleEn": "" },
+    { "title": "핵심 제목", "body": "구체적 코칭 1~2문장", "exampleEn": "" }
+  ],
+  "fluency": [
+    { "title": "핵심 제목", "body": "구체적 코칭 1~2문장", "exampleEn": "" },
+    { "title": "핵심 제목", "body": "구체적 코칭 1~2문장", "exampleEn": "" },
+    { "title": "핵심 제목", "body": "구체적 코칭 1~2문장", "exampleEn": "" }
+  ],
+  "vocab": [
+    { "title": "핵심 제목", "body": "구체적 코칭 1~2문장", "exampleEn": "" },
+    { "title": "핵심 제목", "body": "구체적 코칭 1~2문장", "exampleEn": "" },
+    { "title": "핵심 제목", "body": "구체적 코칭 1~2문장", "exampleEn": "" }
+  ],
+  "grammar": [
+    { "title": "핵심 제목", "body": "구체적 코칭 1~2문장", "exampleEn": "" },
+    { "title": "핵심 제목", "body": "구체적 코칭 1~2문장", "exampleEn": "" },
+    { "title": "핵심 제목", "body": "구체적 코칭 1~2문장", "exampleEn": "" }
+  ],
+  "task": [
+    { "title": "핵심 제목", "body": "구체적 코칭 1~2문장", "exampleEn": "" },
+    { "title": "핵심 제목", "body": "구체적 코칭 1~2문장", "exampleEn": "" },
+    { "title": "핵심 제목", "body": "구체적 코칭 1~2문장", "exampleEn": "" }
+  ]
+}`;
+
+        let usedModel = "";
+        const parsed = await runGeminiJsonWithModelPriority(prompt, {
+          temperature: 0.35,
+          maxOutputTokens: 8192,
+          modelPriorityOverride: GEMINI_CHAT_MODEL_PRIORITY,
+          onModelSelected: (m) => { usedModel = m; }
+        });
+
+        if (!parsed || typeof parsed !== 'object') {
+          throw new Error("AI 응답 형식이 올바르지 않습니다.");
+        }
+
+        const areaKeys = ['vocalPron', 'wordCount', 'fluency', 'vocab', 'grammar', 'task'];
+        const cacheMap = loadTomeCoachCacheMap();
+        const latestTs = filtered[0]?.createdAt || Date.now();
+        const resolvedModel = usedModel || window.lastUsedGeminiModel || GEMINI_CHAT_MODEL_PRIORITY[0];
+        let updatedCount = 0;
+
+        areaKeys.forEach(ak => {
+          const rawArr = Array.isArray(parsed[ak]) ? parsed[ak] : [];
+          const cleanItems = rawArr
+            .map(it => ({
+              title: String(it?.title || "").trim().slice(0, 32),
+              body: String(it?.body || "").trim().slice(0, 320),
+              exampleEn: String(it?.exampleEn || "").trim().slice(0, 180)
+            }))
+            .filter(it => it.body)
+            .slice(0, 3);
+          if (cleanItems.length > 0) {
+            cacheMap[getTomeCoachCacheKey(partFilter, ak)] = {
+              items: cleanItems,
+              recordCount: filtered.length,
+              latestTs,
+              usedModel: resolvedModel,
+              createdAt: Date.now()
+            };
+            updatedCount++;
+          }
+        });
+
+        if (updatedCount === 0) {
+          throw new Error("생성된 AI 코칭 항목이 없습니다.");
+        }
+
+        saveTomeCoachCacheMap(cacheMap);
+        const verLabel = extractGeminiVersionLabel(resolvedModel);
+        showToast(`[gemini ${verLabel}] API 1회로 6대 영역 전체 토메 코칭(${updatedCount}개 영역)을 한 번에 업데이트했습니다!`);
+      } catch (err) {
+        console.warn("Tome AI batch coaching failed:", err);
+        showToast(`토메 AI 일괄 코칭 실패: ${formatShortGeminiError(err)}`);
+      } finally {
+        scoreLogUiState.tomeBatchLoadingPart = null;
+        renderScoreLogView();
+      }
+    }
+
     function buildScoreAreaDrilldownHtml(areaObj, filtered, allList) {
       if (!areaObj || !Array.isArray(filtered) || filtered.length === 0) return "";
       const notes = [];
@@ -26529,9 +26924,17 @@ Return ONLY valid JSON:
                 ? `<span class="text-rose-300 font-bold">▼ ${areaObj.trendDelta}점 하락 주의</span>`
                 : `<span class="text-slate-300 font-bold">─ 안정 유지</span>`));
       const coachTip = areaObj.pct < 70 ? areaObj.tipLow : areaObj.tipMid;
+      const cacheKey = getTomeCoachCacheKey(scoreLogUiState.partFilter, areaObj.key);
+      const cacheMap = loadTomeCoachCacheMap();
+      const cachedAi = cacheMap[cacheKey];
+      const hasAiCache = Boolean(cachedAi && Array.isArray(cachedAi.items) && cachedAi.items.length > 0);
+      const tomeItems = hasAiCache
+        ? cachedAi.items.slice(0, 3)
+        : buildLocalTomeCoachingItems(areaObj, filtered, weakestPartObj, partCompareArr);
+      const aiCacheVer = hasAiCache ? extractGeminiVersionLabel(cachedAi.usedModel) : "";
 
       return `
-        <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-indigo-400/40 space-y-3 text-xs">
+        <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-indigo-400/40 space-y-3 text-xs">
           <div class="flex items-center justify-between flex-wrap gap-2 border-b border-white/10 pb-2">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="font-black text-white">${escapeHtmlAttr(areaObj.label)} 정밀 진단</span>
@@ -26566,9 +26969,32 @@ Return ONLY valid JSON:
             </div>
           </div>
 
-          <div class="p-2.5 rounded-xl bg-indigo-950/40 border border-indigo-400/25 text-[11px] text-indigo-100 leading-relaxed">
-            <b class="text-amber-300">점수 상승 처방:</b> ${escapeHtmlAttr(coachTip)}
-            ${areaObj.alGapPts > 0 ? ` <span class="text-sky-300 font-bold">(AL 80점 기준까지 평균 +${areaObj.alGapPts}점 필요)</span>` : ` <span class="text-emerald-300 font-bold">(AL 80점 기준 달성 완료 ✓)</span>`}
+          <!-- 점수 상승 처방 + 동일 디자인 토메 코칭 1, 2, 3 -->
+          <div class="space-y-1.5">
+            <div class="p-2.5 rounded-xl bg-indigo-950/40 border border-indigo-400/25 text-[11px] text-indigo-100 leading-relaxed">
+              <b class="text-amber-300">점수 상승 처방:</b> ${escapeHtmlAttr(coachTip)}
+              ${areaObj.alGapPts > 0 ? ` <span class="text-sky-300 font-bold">(AL 80점 기준까지 평균 +${areaObj.alGapPts}점 필요)</span>` : ` <span class="text-emerald-300 font-bold">(AL 80점 기준 달성 완료 ✓)</span>`}
+            </div>
+            ${tomeItems.map((tc, idx) => `
+              <div class="p-2.5 rounded-xl bg-indigo-950/40 border border-indigo-400/25 text-[11px] text-indigo-100 leading-relaxed space-y-1">
+                <div class="flex items-start justify-between gap-2 flex-wrap">
+                  <div class="flex-1 min-w-[180px]">
+                    <b class="text-sky-300">토메 코칭 ${idx + 1}${tc.title ? ` · ${escapeHtmlAttr(tc.title)}` : ''}:</b> ${escapeSafeFeedbackHtml(tc.body)}
+                  </div>
+                  ${idx === 0 ? (hasAiCache
+                    ? `<span class="shrink-0 px-1.5 py-0.2 rounded bg-sky-500/20 border border-sky-400/35 text-sky-200 text-[9.5px] font-mono font-bold">gemini ${escapeHtmlAttr(aiCacheVer)} · ${cachedAi.recordCount}건 종합</span>`
+                    : `<span class="shrink-0 px-1.5 py-0.2 rounded bg-white/[0.06] border border-white/15 text-slate-300 text-[9.5px] font-bold">누적 기록 자동 요약</span>`) : ''}
+                </div>
+                ${tc.exampleEn ? `
+                  <div class="pt-0.5">
+                    <button type="button" data-tts="${escapeHtmlAttr(tc.exampleEn)}" onclick="speakSentence(null, this.dataset.tts)" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-emerald-200 text-[10.5px] font-mono transition text-left">
+                      <i class="fa-solid fa-volume-high text-[9px] text-sky-300 shrink-0"></i>
+                      <span>${escapeHtmlAttr(tc.exampleEn)}</span>
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
           </div>
 
           ${pronQuickWords.length > 0 ? `
@@ -26604,6 +27030,118 @@ Return ONLY valid JSON:
           `}
         </div>
       `;
+    }
+
+    function buildScoreLogPartBoardHtml(allList, activeFilter) {
+      const partMeta = [
+        { p: 1, label: 'Part 1' },
+        { p: 2, label: 'Part 2' },
+        { p: 3, label: 'Part 3' },
+        { p: 4, label: 'Part 4' },
+        { p: 5, label: 'Part 5' }
+      ];
+
+      const buckets = {};
+      for (let i = 1; i <= 5; i++) buckets[i] = { sum: 0, cnt: 0, best: 0 };
+      allList.forEach(it => {
+        const p = Number(it.part) || 1;
+        if (!buckets[p]) buckets[p] = { sum: 0, cnt: 0, best: 0 };
+        const sc = Number(it.finalScore) || 0;
+        buckets[p].sum += sc;
+        buckets[p].cnt++;
+        if (sc > buckets[p].best) buckets[p].best = sc;
+      });
+
+      const solved = partMeta
+        .map(m => ({ p: m.p, cnt: buckets[m.p].cnt, avg: buckets[m.p].cnt > 0 ? Math.round(buckets[m.p].sum / buckets[m.p].cnt) : null }))
+        .filter(x => x.cnt > 0);
+      const bestPartNum = solved.length >= 2 ? solved.reduce((a, b) => (b.avg > a.avg ? b : a), solved[0]).p : null;
+      const weakPartObj = solved.length >= 2 ? solved.reduce((a, b) => (b.avg < a.avg ? b : a), solved[0]) : null;
+      const weakPartNum = (weakPartObj && weakPartObj.avg < 160 && weakPartObj.p !== bestPartNum) ? weakPartObj.p : null;
+
+      const totalCnt = allList.length;
+      const totalAvg = totalCnt > 0 ? Math.round(allList.reduce((acc, it) => acc + (Number(it.finalScore) || 0), 0) / totalCnt) : 0;
+      const totalGrade = getScoreGradeCode(totalAvg);
+      const totalPct = Math.max(0, Math.min(100, Math.round((totalAvg / 200) * 100)));
+      const allActive = String(activeFilter || 'all') === 'all';
+
+      const miniBar = (pct, barCls) => `
+        <div class="relative w-full h-1.5 rounded-full bg-white/10 overflow-visible mt-1.5">
+          <div class="h-full rounded-full ${barCls} transition-all duration-300" style="width: ${pct}%;"></div>
+          <span title="IH 140점" class="pointer-events-none absolute top-[-1px] bottom-[-1px] w-[1px] bg-amber-300/70" style="left: 70%;"></span>
+          <span title="AL 160점" class="pointer-events-none absolute top-[-1px] bottom-[-1px] w-[1px] bg-sky-300/85" style="left: 80%;"></span>
+        </div>
+      `;
+
+      const allCard = `
+        <div role="button" tabindex="0" data-part-filter="all" onclick="setScoreLogPartFilter('all')" class="p-2.5 rounded-xl border cursor-pointer transition select-none flex flex-col justify-between ${allActive ? 'bg-brand-600/20 border-brand-400/75' : 'bg-white/[0.03] border-white/10 hover:bg-white/[0.06] hover:border-white/25'}">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-bold ${allActive ? 'text-white' : 'text-slate-200'}">전체</span>
+            ${allActive ? `<span class="px-1.5 py-0.2 rounded bg-brand-500/35 text-brand-100 text-[9px] font-extrabold">선택됨</span>` : ''}
+          </div>
+          ${totalCnt > 0 ? `
+            <div class="mt-1 flex items-baseline gap-1.5">
+              <span class="text-lg font-black text-white font-mono leading-tight">${totalAvg}점</span>
+              <span class="px-1.5 py-0.2 rounded border text-[9.5px] font-extrabold ${getScoreGradeBadgeClass(totalGrade)}">${totalGrade}</span>
+            </div>
+            <div class="text-[10px] text-slate-400 font-mono mt-0.5">총 ${totalCnt}회 · ${solved.length}/5 파트</div>
+            ${miniBar(totalPct, totalAvg >= 160 ? 'bg-sky-400' : (totalAvg >= 140 ? 'bg-amber-400' : 'bg-indigo-400'))}
+          ` : `
+            <div class="mt-1.5 text-xs font-bold text-slate-500">기록 없음</div>
+            <div class="text-[10px] text-slate-500 mt-0.5">첫 AI 채점 대기 중</div>
+          `}
+        </div>
+      `;
+
+      const partCards = partMeta.map(m => {
+        const b = buckets[m.p];
+        const isActive = String(activeFilter) === String(m.p);
+        const hasData = b.cnt > 0;
+        const avg = hasData ? Math.round(b.sum / b.cnt) : 0;
+        const grade = getScoreGradeCode(avg);
+        const pct = Math.max(0, Math.min(100, Math.round((avg / 200) * 100)));
+        const isBest = bestPartNum === m.p;
+        const isWeak = weakPartNum === m.p;
+
+        const cardCls = isActive
+          ? 'bg-brand-600/20 border-brand-400/75'
+          : (hasData
+              ? (isWeak ? 'bg-white/[0.03] border-rose-400/35 hover:bg-white/[0.06] hover:border-rose-400/60' : 'bg-white/[0.03] border-white/10 hover:bg-white/[0.06] hover:border-white/25')
+              : 'bg-white/[0.02] border-dashed border-white/15 hover:bg-white/[0.05] hover:border-white/25');
+
+        const tagHtml = isBest
+          ? `<span class="px-1.5 py-0.2 rounded bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-[9px] font-extrabold">강점</span>`
+          : (isWeak
+              ? `<span class="px-1.5 py-0.2 rounded bg-rose-500/25 border border-rose-400/40 text-rose-200 text-[9px] font-extrabold">보완</span>`
+              : (isActive ? `<span class="px-1.5 py-0.2 rounded bg-brand-500/35 text-brand-100 text-[9px] font-extrabold">선택됨</span>` : ''));
+
+        const barCls = avg >= 160 ? 'bg-sky-400' : (avg >= 140 ? 'bg-amber-400' : 'bg-rose-400');
+
+        return `
+          <div role="button" tabindex="0" data-part-filter="${m.p}" onclick="setScoreLogPartFilter('${m.p}')" class="p-2.5 rounded-xl border cursor-pointer transition select-none flex flex-col justify-between ${cardCls}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold ${isActive ? 'text-white' : (hasData ? 'text-slate-100' : 'text-slate-400')}">${m.label}</span>
+              ${tagHtml}
+            </div>
+            ${hasData ? `
+              <div class="mt-1 flex items-baseline gap-1.5">
+                <span class="text-lg font-black ${avg >= 160 ? 'text-sky-300' : (avg >= 140 ? 'text-amber-200' : 'text-white')} font-mono leading-tight">${avg}점</span>
+                <span class="px-1.5 py-0.2 rounded border text-[9.5px] font-extrabold ${getScoreGradeBadgeClass(grade)}">${grade}</span>
+              </div>
+              <div class="text-[10px] text-slate-400 font-mono mt-0.5">${b.cnt}회 · 최고 ${b.best}</div>
+              ${miniBar(pct, barCls)}
+            ` : `
+              <div class="mt-1.5 flex items-center justify-between gap-1">
+                <span class="text-xs font-bold text-slate-400">미응시</span>
+                <button type="button" data-part-num="${m.p}" onclick="event.stopPropagation(); jumpToWeakPartPractice(this.dataset.partNum)" class="px-1.5 py-0.5 rounded-md bg-white/[0.06] hover:bg-brand-600 border border-white/15 text-[9.5px] font-bold text-slate-200 hover:text-white transition">연습 →</button>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-white/[0.06] mt-1.5"></div>
+            `}
+          </div>
+        `;
+      }).join('');
+
+      return allCard + partCards;
     }
 
     function renderScoreLogView() {
@@ -26644,17 +27182,26 @@ Return ONLY valid JSON:
           const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
           const recent7Count = allList.filter(it => (it.createdAt || 0) >= weekAgo).length;
 
-          const partBuckets = {};
-          allList.forEach(it => {
-            const p = String(it.part || 1);
-            if (!partBuckets[p]) partBuckets[p] = { sum: 0, cnt: 0 };
-            partBuckets[p].sum += it.finalScore;
-            partBuckets[p].cnt++;
-          });
-          const partStats = Object.entries(partBuckets).map(([p, v]) => ({ part: p, avg: Math.round(v.sum / v.cnt), cnt: v.cnt }));
-          partStats.sort((a, b) => b.avg - a.avg);
-          const strongest = partStats[0];
-          const weakest = partStats.length >= 2 ? partStats[partStats.length - 1] : null;
+          // 최근 성장 추세 (최근 최대 5회 vs 이전 기록 비교)
+          let growthMainHtml = "";
+          let growthSubHtml = "";
+          if (allList.length >= 2) {
+            const splitN = Math.min(5, Math.floor(allList.length / 2));
+            const recentAvg = Math.round(allList.slice(0, splitN).reduce((a, it) => a + it.finalScore, 0) / splitN);
+            const olderSlice = allList.slice(splitN, splitN * 2 + 5);
+            const olderAvg = Math.round(olderSlice.reduce((a, it) => a + it.finalScore, 0) / olderSlice.length);
+            const diff = recentAvg - olderAvg;
+            const diffBadge = diff > 0
+              ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 text-[10px] font-extrabold font-mono">▲ +${diff}점</span>`
+              : (diff < 0
+                  ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400/45 text-rose-200 text-[10px] font-extrabold font-mono">▼ ${diff}점</span>`
+                  : `<span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-slate-300 text-[10px] font-bold font-mono">─ 유지</span>`);
+            growthMainHtml = `<div class="mt-1 flex items-baseline gap-1.5"><span class="text-2xl font-black text-indigo-300 font-mono">${recentAvg}점</span>${diffBadge}</div>`;
+            growthSubHtml = `최근 ${splitN}회 평균 (이전 ${olderAvg}점 대비)`;
+          } else {
+            growthMainHtml = `<div class="mt-1 text-2xl font-black text-indigo-300 font-mono">${allList[0].finalScore}점</div>`;
+            growthSubHtml = `2회 이상 채점 시 성장 추세 비교`;
+          }
 
           summaryEl.innerHTML = `
             <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-white/10">
@@ -26679,14 +27226,18 @@ Return ONLY valid JSON:
               <div class="text-[10px] text-slate-400 mt-0.5">최근 7일 연습: ${recent7Count}회</div>
             </div>
             <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-white/10">
-              <div class="text-[11px] text-slate-400 font-bold">강점 · 취약 파트</div>
-              <div class="mt-1 text-xs font-extrabold text-emerald-300">강점: Part ${strongest.part} <span class="font-mono text-slate-200">(${strongest.avg}점)</span></div>
-              <div class="text-xs font-extrabold ${weakest ? 'text-rose-300' : 'text-slate-400'} mt-0.5">
-                ${weakest ? `보완: Part ${weakest.part} <span class="font-mono text-slate-200">(${weakest.avg}점)</span>` : '2개 이상 파트 채점 시 비교'}
-              </div>
+              <div class="text-[11px] text-slate-400 font-bold">최근 성장 추세</div>
+              ${growthMainHtml}
+              <div class="text-[10px] text-slate-400 mt-0.5">${growthSubHtml}</div>
             </div>
           `;
         }
+      }
+
+      // 1-B) 클릭형 6칸 파트별 평균 성적표 & 분석 범위 필터 보드
+      const partBoardEl = document.getElementById('scoreLogPartBoardGrid');
+      if (partBoardEl) {
+        partBoardEl.innerHTML = buildScoreLogPartBoardHtml(allList, scoreLogUiState.partFilter);
       }
 
       // 2) 점수 추이 SVG 그래프
@@ -26706,6 +27257,7 @@ Return ONLY valid JSON:
       const areaEl = document.getElementById('scoreLogAreaBars');
       const drillEl = document.getElementById('scoreLogAreaDrilldown');
       const weakBadge = document.getElementById('scoreLogWeakAreaBadge');
+      const batchBtnWrap = document.getElementById('scoreLogTomeBatchBtnWrap');
       if (areaEl) {
         if (filtered.length === 0) {
           if (radarEl) radarEl.innerHTML = buildScoreAreaRadarSvgHtml([], null);
@@ -26713,6 +27265,7 @@ Return ONLY valid JSON:
           areaEl.innerHTML = `<div class="col-span-1 md:col-span-2 text-xs text-slate-500 py-6 text-center">선택한 조건에 채점 기록이 없습니다.</div>`;
           if (drillEl) { drillEl.innerHTML = ""; drillEl.classList.add('hidden'); }
           if (weakBadge) weakBadge.innerText = "";
+          if (batchBtnWrap) batchBtnWrap.innerHTML = "";
         } else {
           const computed = computeSixAreaStats(filtered);
           const minPct = Math.min(...computed.map(a => a.pct));
@@ -26721,6 +27274,27 @@ Return ONLY valid JSON:
           if (weakBadge) weakBadge.innerHTML = isTrulyWeak
             ? `최우선 보완: <b class="text-rose-300">${escapeHtmlAttr(weakestArea.label)} (${weakestArea.displayAvg}점)</b>`
             : `전 영역 AL(80점+) 달성 ✓`;
+
+          if (batchBtnWrap) {
+            const partFilter = scoreLogUiState.partFilter || 'all';
+            const cacheMap = loadTomeCoachCacheMap();
+            const areaKeys = ['vocalPron', 'wordCount', 'fluency', 'vocab', 'grammar', 'task'];
+            const cachedEntries = areaKeys.map(k => cacheMap[getTomeCoachCacheKey(partFilter, k)]).filter(e => e && Array.isArray(e.items) && e.items.length > 0);
+            const hasBatchCache = cachedEntries.length === 6;
+            const latestTs = filtered[0]?.createdAt || 0;
+            const isBatchStale = hasBatchCache && cachedEntries.some(e => e.recordCount !== filtered.length || e.latestTs !== latestTs);
+            const isBatchLoading = scoreLogUiState.tomeBatchLoadingPart === partFilter;
+            const batchVer = hasBatchCache ? extractGeminiVersionLabel(cachedEntries[0].usedModel) : "";
+            batchBtnWrap.innerHTML = `
+              <button type="button" onclick="requestTomeAiAllAreasCoaching()" ${isBatchLoading ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-brand-600/85 hover:bg-brand-500 disabled:opacity-50 border border-brand-400/45 text-white text-[10.5px] font-bold transition flex items-center gap-1.5">
+                ${isBatchLoading
+                  ? '<i class="fa-solid fa-spinner fa-spin"></i><span>6대 영역 토메 코칭 분석 중...</span>'
+                  : (hasBatchCache
+                      ? `<i class="fa-solid fa-rotate"></i><span>${isBatchStale ? '새 기록 반영 · 6대 영역 AI 코칭 갱신' : `6대 영역 AI 코칭 다시 분석 (gemini ${escapeHtmlAttr(batchVer)})`}</span>`
+                      : '<i class="fa-solid fa-wand-magic-sparkles"></i><span>AI 토메 코칭 6대 영역 일괄 분석</span>')}
+              </button>
+            `;
+          }
 
           if (!scoreLogUiState.selectedAreaKey || !computed.some(a => a.key === scoreLogUiState.selectedAreaKey)) {
             scoreLogUiState.selectedAreaKey = weakestArea.key;
