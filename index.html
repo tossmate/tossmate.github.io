@@ -4261,7 +4261,8 @@
       savedCallLogId: '',
       wakeLockSentinel: null,
       pendingVoiceHangup: false,
-      voiceHangupFallbackTimer: null
+      voiceHangupFallbackTimer: null,
+      reconnectTimer: null
     };
 
     function isSimLiveExamSyncedMode() {
@@ -4853,6 +4854,17 @@ ${examFeedbackRuleKo}`;
       } catch (e) {}
     }
 
+    // 삼성 인터넷(Chromium)에서 AudioContext.resume()이 무한 대기하지 않도록 타임아웃 보호
+    async function resumeAudioCtxSafe(ctx, timeoutMs = 300) {
+      if (!ctx || ctx.state === 'running') return;
+      try {
+        await Promise.race([
+          ctx.resume().catch(() => {}),
+          new Promise(resolve => setTimeout(resolve, timeoutMs))
+        ]);
+      } catch (e) {}
+    }
+
     // iOS/macOS 사파리 오디오 잠금 + 아이폰 무음 스위치(측면 진동) 우회 잠금 해제 (반드시 클릭 제스처 안에서 동기 호출)
     function unlockSimLiveAudioHardware(ctx) {
       try {
@@ -4866,21 +4878,24 @@ ${examFeedbackRuleKo}`;
           if (ctx.state !== 'running') ctx.resume().catch(() => {});
         } catch (e) {}
       }
-      try {
-        if (!simLiveRuntime.unlockAudioEl) {
-          const wavBlob = buildSimLiveSilentWavBlob();
-          simLiveRuntime.unlockAudioUrl = URL.createObjectURL(wavBlob);
-          const a = document.createElement('audio');
-          a.setAttribute('playsinline', '');
-          a.setAttribute('webkit-playsinline', '');
-          a.preload = 'auto';
-          a.volume = 0.01;
-          a.src = simLiveRuntime.unlockAudioUrl;
-          simLiveRuntime.unlockAudioEl = a;
-        }
-        const p = simLiveRuntime.unlockAudioEl.play();
-        if (p && typeof p.catch === 'function') p.catch(() => {});
-      } catch (e) {}
+      // 무음 <audio> WAV 잠금 해제는 아이폰 측면 무음 스위치 우회가 필요한 사파리/iOS WebKit에서만 실행 (안드로이드·삼성 브라우저 오디오 포커스 보호)
+      if (typeof isSafariOrIOSWebKit === 'function' && isSafariOrIOSWebKit()) {
+        try {
+          if (!simLiveRuntime.unlockAudioEl) {
+            const wavBlob = buildSimLiveSilentWavBlob();
+            simLiveRuntime.unlockAudioUrl = URL.createObjectURL(wavBlob);
+            const a = document.createElement('audio');
+            a.setAttribute('playsinline', '');
+            a.setAttribute('webkit-playsinline', '');
+            a.preload = 'auto';
+            a.volume = 0.01;
+            a.src = simLiveRuntime.unlockAudioUrl;
+            simLiveRuntime.unlockAudioEl = a;
+          }
+          const p = simLiveRuntime.unlockAudioEl.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (e) {}
+      }
     }
 
     function syncSimLiveAudioUnlockBanner() {
@@ -5729,6 +5744,10 @@ ${examFeedbackRuleKo}`;
         clearTimeout(simLiveRuntime.voiceHangupFallbackTimer);
         simLiveRuntime.voiceHangupFallbackTimer = null;
       }
+      if (simLiveRuntime.reconnectTimer) {
+        clearTimeout(simLiveRuntime.reconnectTimer);
+        simLiveRuntime.reconnectTimer = null;
+      }
 
       if (simLiveRuntime.elapsedTimer) {
         clearInterval(simLiveRuntime.elapsedTimer);
@@ -5850,9 +5869,12 @@ ${examFeedbackRuleKo}`;
         if (typeof openApiKeyModal === 'function') openApiKeyModal();
         return;
       }
-      if (engineState === 'recording') {
-        showToast('먼저 진행 중인 실전 녹음을 종료한 뒤 실시간 통화를 시작해 주세요.');
+      if (engineState === 'recording' || engineState === 'finalizing') {
+        showToast('먼저 진행 중인 실전 녹음·채점 마무리가 끝난 뒤 실시간 통화를 시작해 주세요.');
         return;
+      }
+      if (engineState === 'listening' || engineState === 'preparing') {
+        if (typeof resetEngine === 'function') resetEngine();
       }
 
       stopTTS();
@@ -5926,9 +5948,9 @@ ${examFeedbackRuleKo}`;
           stopSimLiveCall();
           return;
         }
-        // iOS 사파리에서 getUserMedia 직후 오디오 세션 전환으로 'interrupted'/'suspended' 되는 현상 즉시 복구
+        // iOS 사파리 'interrupted' 복구 + 삼성 브라우저 resume() 데드락 방어(300ms 제한)
         if (ctx.state !== 'running') {
-          try { await ctx.resume(); } catch (e) {}
+          await resumeAudioCtxSafe(ctx, 300);
           playSimLiveSilentWebAudioPulse(ctx);
         }
         // WebSocket 핸드셰이크 동안 AudioContext가 유휴 상태로 잠들지 않도록 즉시 마이크 캡처 파이프라인 가동
@@ -5964,9 +5986,75 @@ ${examFeedbackRuleKo}`;
         }
       }, 500);
 
+      // 2시간 세션 토큰 만료·핸들 미발급 시에도 최근 대화 맥락을 이어서 무중단 브리지 연결하기 위한 요약 생성
+      const buildSimLiveContinuationSummary = () => {
+        const recent = simLiveState.messages
+          .filter(m => (m.role === 'user' || m.role === 'ai') && m.text && m.text.trim())
+          .slice(-6)
+          .map(m => `${m.role === 'user' ? 'Student' : 'Coach'}: ${m.text.trim().slice(0, 180)}`)
+          .join('\n');
+        const snap = buildSimLiveContextSnapshot();
+        return `[세션 자동 연장 브리지 — 새로 인사하지 말고 대화 흐름 유지] 방금 전까지 이어지던 장시간 실시간 통화를 끊김 없이 계속합니다. 현재 화면 문제(Part ${currentPart} ${snap.qId}):\n${snap.text}${recent ? `\n\n직전 최근 대화:\n${recent}` : ''}\n학습자가 이어서 말하면 방금 맥락 그대로 자연스럽게 코칭을 계속해 주세요.`;
+      };
+
+      // 장시간(10분·2시간+) 통화 자동 무중단 연장/복구 엔진 (1순위: 세션 토큰 유지 / 2순위: 새 브리지 연결 + 모델 순환 폴백)
+      const reconnectSimLiveSeamlessly = (preferredModelId, preferredSetupMode, reasonLabel) => {
+        if (mySeq !== simLiveRuntime.sessionSeq || simLiveState.status === 'idle') return;
+        if (simLiveRuntime.isResuming) return;
+        simLiveRuntime.isResuming = true;
+        if (simLiveRuntime.reconnectTimer) {
+          clearTimeout(simLiveRuntime.reconnectTimer);
+          simLiveRuntime.reconnectTimer = null;
+        }
+        const oldWs = simLiveRuntime.ws;
+        if (oldWs) {
+          oldWs.onopen = null;
+          oldWs.onmessage = null;
+          oldWs.onerror = null;
+          oldWs.onclose = null;
+          try { oldWs.close(1000, 'seamless_reconnect'); } catch (e) {}
+          simLiveRuntime.ws = null;
+        }
+
+        const retryModels = [preferredModelId, ...candidates.filter(m => m !== preferredModelId)];
+        let attemptNo = 0;
+        const maxAttempts = 4;
+
+        const runAttempt = () => {
+          if (mySeq !== simLiveRuntime.sessionSeq || simLiveState.status === 'idle') return;
+          attemptNo++;
+          const useHandle = attemptNo === 1 && Boolean(simLiveRuntime.resumptionHandle);
+          const targetModel = useHandle ? preferredModelId : retryModels[(attemptNo - 1) % retryModels.length];
+          const targetSetup = useHandle ? preferredSetupMode : 'full';
+          const modeTag = useHandle ? 'handle' : 'bridge';
+          if (!useHandle) simLiveRuntime.resumptionHandle = '';
+
+          if (attemptNo === 1) {
+            appendSimLiveTranscript('system', `${reasonLabel} 중 (대화 기억 유지)...`);
+          } else {
+            appendSimLiveTranscript('system', `자동 재연결 재시도 중 (${attemptNo}/${maxAttempts} · ${targetModel})...`);
+          }
+
+          openLiveSocket(targetModel, targetSetup, modeTag, () => {
+            if (mySeq !== simLiveRuntime.sessionSeq || simLiveState.status === 'idle') return;
+            if (attemptNo < maxAttempts) {
+              const delayMs = attemptNo === 1 ? 800 : 1800;
+              simLiveRuntime.reconnectTimer = setTimeout(runAttempt, delayMs);
+            } else {
+              simLiveRuntime.isResuming = false;
+              stopSimLiveCall('네트워크 또는 서버 제한으로 자동 연장에 실패해 통화가 종료되었습니다. 다시 걸어 주세요.');
+            }
+          });
+        };
+
+        runAttempt();
+      };
+
       // setupMode: 'full' (tools+압축+연장+VAD제어) -> 'no_ext' (tools+VAD제어) / 'no_vad' (tools+압축+연장) -> 'basic' (오디오+자막만)
-      const openLiveSocket = (modelId, setupMode, isResume, onFailBeforeReady) => {
+      // resumeMode: false (초기 연결) | 'handle' (세션 연장 토큰) | 'bridge' (2시간 초과/핸들 만료 시 새 브리지 연장)
+      const openLiveSocket = (modelId, setupMode, resumeMode, onFailBeforeReady) => {
         if (mySeq !== simLiveRuntime.sessionSeq) return;
+        const isResume = Boolean(resumeMode);
         const allowTools = setupMode === 'full' || setupMode === 'no_ext' || setupMode === 'no_vad';
         const allowAdvanced = setupMode === 'full' || setupMode === 'no_vad';
         const allowVadCfg = setupMode === 'full' || setupMode === 'no_ext';
@@ -5975,7 +6063,7 @@ ${examFeedbackRuleKo}`;
           simLiveState.statusNote = `통화 연결 중... (${modelId} · ${simLiveState.dialRound}회차 시도)`;
           updateSimLiveStatusTextOnly();
         } else {
-          simLiveState.statusNote = '세션 자동 연장 연결 중...';
+          simLiveState.statusNote = resumeMode === 'handle' ? '세션 자동 연장 연결 중...' : '장시간 통화 자동 이어가기 연결 중...';
           updateSimLiveStatusTextOnly();
         }
 
@@ -6030,7 +6118,7 @@ ${examFeedbackRuleKo}`;
           if (allowAdvanced) {
             // 65K TPM 초과 방어용 슬라이딩 윈도우 압축 + 10분/순간끊김 자동 연장 토큰 활성화
             setupObj.contextWindowCompression = { slidingWindow: {} };
-            setupObj.sessionResumption = simLiveRuntime.resumptionHandle
+            setupObj.sessionResumption = (resumeMode === 'handle' && simLiveRuntime.resumptionHandle)
               ? { handle: simLiveRuntime.resumptionHandle }
               : {};
           }
@@ -6070,19 +6158,9 @@ ${examFeedbackRuleKo}`;
               simLiveRuntime.resumptionHandle = String(msg.sessionResumptionUpdate.newHandle);
             }
 
-            // 10분 세션 순환 직전 GoAway 신호 수신 시 대화 끊김 없이 자동 연장 재연결
-            if (msg.goAway && simLiveState.status === 'connected' && simLiveRuntime.resumptionHandle && !simLiveRuntime.isResuming) {
-              simLiveRuntime.isResuming = true;
-              appendSimLiveTranscript('system', '10분 세션 자동 연장 연결 중 (대화 기억 유지)...');
-              const oldWs = simLiveRuntime.ws;
-              if (oldWs) {
-                oldWs.onclose = null;
-                try { oldWs.close(1000, 'session_resume'); } catch (e) {}
-              }
-              openLiveSocket(modelId, setupMode, true, () => {
-                simLiveRuntime.isResuming = false;
-                stopSimLiveCall('10분 세션 연장에 실패해 통화가 종료되었습니다.');
-              });
+            // 10분 세션 순환 직전 GoAway 신호 수신 시 (토큰 유무와 무관하게) 끊김 없이 자동 연장
+            if (msg.goAway && simLiveState.status === 'connected' && !simLiveRuntime.isResuming) {
+              reconnectSimLiveSeamlessly(modelId, setupMode, '10분 세션 자동 연장');
               return;
             }
 
@@ -6119,7 +6197,7 @@ ${examFeedbackRuleKo}`;
               ensureSimLiveAudioRunning(false);
               simLiveRuntime.pcmAccum = [];
               simLiveRuntime.preRollChunks = [];
-              simLiveRuntime.sentAudioPackets = 0;
+              if (!isResume) simLiveRuntime.sentAudioPackets = 0;
               if (!simLiveRuntime.workletNode && !simLiveRuntime.processor) {
                 startSimLiveMicStreaming(mySeq);
               }
@@ -6137,8 +6215,21 @@ ${examFeedbackRuleKo}`;
                 }, 1000);
               }
 
-              if (isResume) {
+              if (resumeMode === 'handle') {
                 appendSimLiveTranscript('system', '세션이 끊김 없이 자동 연장되었습니다! 대화를 그대로 이어가세요.');
+                syncSimLiveDockUI();
+                return;
+              }
+              if (resumeMode === 'bridge') {
+                try {
+                  ws.send(JSON.stringify({
+                    clientContent: {
+                      turns: [{ role: 'user', parts: [{ text: buildSimLiveContinuationSummary() }] }],
+                      turnComplete: false
+                    }
+                  }));
+                } catch (e) {}
+                appendSimLiveTranscript('system', `장시간 통화가 새 세션(${modelId})으로 끊김 없이 이어졌습니다! 그대로 말씀하세요.`);
                 syncSimLiveDockUI();
                 return;
               }
@@ -6245,15 +6336,10 @@ ${examFeedbackRuleKo}`;
             onFailBeforeReady(reason || `code_${closeEvt?.code || 0}`);
             return;
           }
-          // 통화 중 예상치 못한 끊김 시 세션 연장 토큰이 있으면 최대 2회 자동 복구 시도
-          if (simLiveRuntime.resumptionHandle && simLiveRuntime.resumeAttempts < 2 && closeEvt?.code !== 1000) {
-            simLiveRuntime.resumeAttempts++;
-            simLiveRuntime.isResuming = true;
-            appendSimLiveTranscript('system', `연결이 잠시 흔들려 자동 복구 중입니다 (${simLiveRuntime.resumeAttempts}/2)...`);
-            openLiveSocket(modelId, setupMode, true, () => {
-              simLiveRuntime.isResuming = false;
-              stopSimLiveCall('통화 연결이 끊어졌습니다. 다시 걸어 주세요.');
-            });
+          // 사용자 종료(stopSimLiveCall)는 ws.onclose를 미리 null로 해제하므로,
+          // 여기서 발생한 종료는 모두 서버 10분 순환 또는 순간 끊김 → 즉시 무중단 자동 연장/복구
+          if (simLiveState.status === 'connected' && !simLiveRuntime.isResuming) {
+            reconnectSimLiveSeamlessly(modelId, setupMode, '세션 자동 연장·복구');
             return;
           }
           stopSimLiveCall(`통화가 종료되었습니다${reason ? ` (${reason.slice(0, 60)})` : ''}.`);
@@ -6564,7 +6650,7 @@ ${examFeedbackRuleKo}`;
       try {
         const ctx = simLiveRuntime.audioCtx;
         if (ctx.state !== 'running') {
-          try { await ctx.resume(); } catch (e) {}
+          await resumeAudioCtxSafe(ctx, 300);
         }
         if (mySeq !== simLiveRuntime.sessionSeq || !simLiveRuntime.audioCtx || !simLiveRuntime.micStream) return;
 
@@ -6607,7 +6693,11 @@ ${examFeedbackRuleKo}`;
             ].join('\n');
             const blob = new Blob([workletCode], { type: 'application/javascript' });
             simLiveRuntime.workletUrl = URL.createObjectURL(blob);
-            await ctx.audioWorklet.addModule(simLiveRuntime.workletUrl);
+            // 삼성 브라우저 등에서 Blob Worklet 로딩 지연/대기 시 1.5초 후 즉시 ScriptProcessor로 안전 폴백
+            await Promise.race([
+              ctx.audioWorklet.addModule(simLiveRuntime.workletUrl),
+              new Promise((_, reject) => setTimeout(() => reject(new Error('worklet_timeout')), 1500))
+            ]);
             if (mySeq !== simLiveRuntime.sessionSeq || !simLiveRuntime.audioCtx) return;
             const node = new AudioWorkletNode(ctx, 'tossmate-mic-processor', {
               numberOfInputs: 1,
@@ -17398,7 +17488,7 @@ Return ONLY valid JSON:
         if (!sharedBeepAudioCtx || sharedBeepAudioCtx.state === 'closed') {
           sharedBeepAudioCtx = new AudioCtxCtor();
         }
-        if (sharedBeepAudioCtx.state === 'suspended') {
+        if (sharedBeepAudioCtx.state !== 'running') {
           sharedBeepAudioCtx.resume().catch(() => {});
         }
       } catch (e) {}
@@ -17406,7 +17496,7 @@ Return ONLY valid JSON:
         if (!audioContext || audioContext.state === 'closed') {
           audioContext = new AudioCtxCtor();
         }
-        if (audioContext.state === 'suspended') {
+        if (audioContext.state !== 'running') {
           audioContext.resume().catch(() => {});
         }
         return audioContext;
@@ -17446,6 +17536,10 @@ Return ONLY valid JSON:
       if (engineState === 'recording') {
         completeResponse();
       } else {
+        // Part 3·4·5 지문 청취·마이크 사전 점검 전부터 실시간 통화와 충돌하지 않도록 즉시 통화 종료
+        if (typeof simLiveState !== 'undefined' && simLiveState.status !== 'idle' && typeof stopSimLiveCall === 'function') {
+          stopSimLiveCall('실전 시험 시작을 위해 실시간 통화를 종료했습니다.');
+        }
         if (currentPart >= 3 && !hasPrewarmedMicPermission) {
           await prewarmMicPermissionOnce();
           if (engineState !== 'idle') return;
@@ -18090,12 +18184,9 @@ Return ONLY valid JSON:
         try {
           const ctx = ensureUnlockedRecordingAudioContext();
           if (ctx) {
-            if (ctx.state === 'suspended') {
-              // 삼성 인터넷에서 resume()이 무한 대기(데드락)하지 않도록 300ms 제한
-              await Promise.race([
-                ctx.resume().catch(() => {}),
-                new Promise(resolve => setTimeout(resolve, 300))
-              ]);
+            if (ctx.state !== 'running') {
+              // 삼성 인터넷 데드락 방어(300ms 제한) + iOS 사파리 interrupted/suspended 동시 복구
+              await resumeAudioCtxSafe(ctx, 300);
             }
             if (activeMicSourceNode) { try { activeMicSourceNode.disconnect(); } catch (e) {} activeMicSourceNode = null; }
             if (analyser) { try { analyser.disconnect(); } catch (e) {} analyser = null; }
