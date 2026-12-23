@@ -3843,6 +3843,15 @@
     const SIM_LIVE_TURN_STORAGE_KEY = 'TOSSMATE_LIVE_TURN_V2';
     const SIM_LIVE_STRICT_CUT_STORAGE_KEY = 'TOSSMATE_LIVE_STRICT_CUT_V1';
     const SIM_LIVE_BARGE_STORAGE_KEY = 'TOSSMATE_LIVE_BARGE_V1';
+    const SIM_LIVE_COACH_STYLE_STORAGE_KEY = 'TOSSMATE_LIVE_COACH_STYLE_V1';
+
+    function loadSimLiveSavedCoachStyle() {
+      try {
+        const s = localStorage.getItem(SIM_LIVE_COACH_STYLE_STORAGE_KEY);
+        if (s === 'detailed' || s === 'concise') return s;
+      } catch (e) {}
+      return 'detailed';
+    }
 
     function loadSimLiveSavedBargeIn() {
       try {
@@ -3891,6 +3900,7 @@
       status: 'idle', // 'idle' | 'connecting' | 'connected'
       mode: 'exam', // 'exam' | 'audio_only' (런닝·운동 귀로만) | 'freetalk'
       coachLang: 'ko_en', // 'ko_en' | 'en_only'
+      coachStyle: loadSimLiveSavedCoachStyle(), // 'detailed' (상세 코칭 · 기본값) | 'concise' (간결 코칭)
       turnMode: loadSimLiveSavedTurnMode(), // 'handsfree' (마우스 없이 적응형 자동) | 'manual' (수동 버튼 종료)
       strictTimeCut: loadSimLiveSavedStrictCut(), // false (유연 마감) | true (제한시간 도달 시 실전 컷)
       bargeInEnabled: loadSimLiveSavedBargeIn(), // true (말 끼어들기 ON) | false (AI 말 끝까지 듣기)
@@ -4282,16 +4292,23 @@
       const snap = buildSimLiveContextSnapshot();
 
       const isAudioOnly = simLiveState.mode === 'audio_only';
+      const isDetailed = simLiveState.coachStyle !== 'concise';
       if (simLiveState.coachLang === 'en_only') {
         const toolRuleEn = `You have voice control tools (navigate_exam, next_question, toggle_answer_sheet, generate_ai_mock_exam, load_builtin_mock_exam, list_ai_history_files, load_ai_history_file, end_call). Whenever the student asks in Korean or English to switch Parts/questions, open/close the answer sheet, generate a brand-new AI mock exam, load a built-in exam set, check/open saved AI exam files, or end the call ("통화 종료해줘" / "오늘 여기까지" / "end call"), call the matching tool immediately!`;
         const audioOnlyRuleEn = isAudioOnly
-          ? `\nEYES-FREE RUNNING/WORKOUT MODE (ACTIVE): The student is walking, running, or working out and CANNOT look at the screen at all! NEVER say "look at the screen/photo/passage/table". For Part 1, lead 1-sentence-at-a-time native shadowing (Sentence 1 -> 2 -> 3 -> 4). For Part 2, vividly paint the photo scene aloud first and let them describe it in English. For Part 3/4/5, deliver everything clearly by voice only!`
+          ? `\nEYES-FREE RUNNING/WORKOUT MODE (ACTIVE): The student is walking, running, or working out and CANNOT look at the screen at all! NEVER say "look at the screen/photo/passage/table". For Part 1, lead 1-sentence-at-a-time native shadowing (Sentence 1 -> 2 -> 3 -> 4)${isDetailed ? ', giving warm, thorough pronunciation, word stress, linking, and -s/-ed ending feedback after each sentence before moving on' : ', giving brief pronunciation/stress feedback after each sentence'}. For Part 2, vividly paint the photo scene aloud first and let them describe it in English. For Part 3/4/5, deliver everything clearly by voice only!`
           : '';
         const patienceRuleEn = `CRITICAL PATIENCE RULE: TOEIC Speaking answers can last 30s, 45s (Part 1), or 60s (Part 5). Never cut the student off mid-answer or say "good job" early while they pause to breathe or think. Always wait until they completely finish their full response.
 STUCK / "I DON'T KNOW" COACHING RULE (CRITICAL): Whenever the student says "I don't know", "모르겠어", "too hard", or asks for a hint, NEVER immediately suggest skipping to the next question! Instead, warmly reassure them, immediately give 1~2 short, super-easy beginner-friendly sample English sentences tailored to the exact question/table/photo on screen, and invite them to repeat that sentence aloud with you. Only move to the next question if the student explicitly asks to skip.`;
         if (simLiveState.mode === 'freetalk') {
-          return `You are TOSSMATE, a warm native English TOEIC Speaking coach. Speak 100% in clear, natural American English. ${toolRuleEn} ${patienceRuleEn} Keep replies concise (2~4 short sentences), gently fix 1 real mistake when needed, and ask an engaging follow-up question.`;
+          const freetalkDepthEn = isDetailed
+            ? `DETAILED COACHING MODE (DEFAULT): Do NOT give super-short replies. Respond warmly in 4~6 natural sentences per turn: react enthusiastically with a brief comment of your own, gently upgrade 1~2 of the student's expressions while explaining WHY the native phrasing sounds more natural, and ask an engaging follow-up question. (If the student asks for shorter replies, adjust immediately.)`
+            : `CONCISE MODE: Keep replies brisk and concise (2~4 short sentences), gently fix 1 real mistake when needed, and ask an engaging follow-up question.`;
+          return `You are TOSSMATE, a warm native English TOEIC Speaking coach. Speak 100% in clear, natural American English. ${toolRuleEn} ${patienceRuleEn} ${freetalkDepthEn}`;
         }
+        const feedbackRuleEn = isDetailed
+          ? `7. DETAILED 1-ON-1 TUTOR FEEDBACK (DEFAULT — 25~40s, warm & thorough): After they finish their full answer, do NOT rush with a brief reply! Walk them smoothly through: (a) 1 specific strength to encourage them, (b) 2~3 real improvements (grammar, tense, articles/prepositions, Part 4 table facts, or pronunciation/stress/intonation) clearly explaining WHY it sounds unnatural or loses points, (c) 2 side-by-side modeled English answers — ① 1 easy IH safe sentence + ② 1~2 upgraded AL native sentences with a quick stress/phrasing tip, and (d) invite them to repeat whichever sentence they like aloud before moving on. (If the student says "keep it brief", switch to short <15s feedback immediately.)`
+          : `7. CONCISE REAL-TIME FEEDBACK (<15s, brisk exam pace): After they finish their full answer, point out 1~2 exact grammar, table-fact, or pronunciation/stress improvements, model 1 easy AL-level sentence, and ask if they want to retry or move on. (If the student asks for more detail, expand warmly.)`;
         return `You are TOSSMATE, a 1-on-1 native English TOEIC Speaking voice coach. Speak 100% in clear, natural American English.
 ${toolRuleEn}${audioOnlyRuleEn}
 ${patienceRuleEn}
@@ -4311,7 +4328,7 @@ Coaching Flow:
    - For Q8 (or entering Part 4): Briefly state ONLY the 1~2 relevant table row facts for Q8 (exact time, event title, speaker, or cancelled status), read the Caller Narration, and then read the Q8 English question aloud so the student can turn those facts into fluent spoken English.
    - For Q9 & Q10 (continuing Part 4): Briefly state ONLY the 1~2 relevant table row facts for the active question (exact time, title, speaker, or cancelled status), then immediately read the Q9/Q10 English question aloud.
 6. Part 5 (Q11): Read the full English opinion question (including options if any) clearly and wait for their 60s response.
-7. After they finish their full answer, give concise real-time feedback (<15s): point out 1~2 exact grammar, table-fact, or pronunciation/stress improvements, model 1 easy AL-level sentence, and ask if they want to retry or move on.`;
+${feedbackRuleEn}`;
       }
 
       // 기본 모드(ko_en): 한국어 1:1 토익스피킹 전담 코치 + 시험 질문·교정 예문만 또렷한 원어민 영어
@@ -4327,7 +4344,7 @@ Coaching Flow:
         ? `\n[🎧 런닝·운동(화면 OFF) 전용 모드 — 최우선 규칙]
 지금 학습자는 **런닝·운동·산책 중이며 휴대폰 화면을 전혀 보지 않고 이어폰 귀로만** 연습하고 있습니다!
 1. 절대 "화면을 보세요", "화면에 보이는 지문/사진/표" 같은 시각 의존 표현을 쓰지 마세요!
-2. **Part 1 (지문 낭독 → 원어민 1문장 쉐도잉)**: 지문을 1번 문장부터 한 문장씩 원어민 발음으로 또렷하게 먼저 들려주고, 학습자가 귀로 듣고 그대로 따라 읽으면 발음·강세·나열 억양을 짧게 교정한 뒤 2·3·4번 문장으로 이어가세요.
+2. **Part 1 (지문 낭독 → 원어민 1문장 쉐도잉)**: 지문을 1번 문장부터 한 문장씩 원어민 발음으로 또렷하게 먼저 들려주고, 학습자가 귀로 듣고 그대로 따라 읽으면 ${isDetailed ? '발음·강세·연음·어미(-s/-ed)·나열 억양을 왜 그렇게 읽어야 자연스러운지까지 친절하고 꼼꼼하게 교정한 뒤' : '발음·강세·나열 억양을 짧게 교정한 뒤'} 2·3·4번 문장으로 이어가세요.
 3. **Part 2 (사진 묘사 → 한국어 장면 브리핑 후 영어 묘사)**: 사진의 장소·인물·동작·배경을 한국어로 생생하게 2~3문장으로 먼저 머릿속에 그려주고, "이 장면을 영어로 30초 묘사해 보실래요?"라고 진행하세요.
 4. **Part 3·4·5**: 오직 귀로만 들어도 완벽히 풀 수 있도록 Part 3은 나레이션→질문, Part 4는 해당 문항 표 사실 1~2줄을 또박또박 한국어로 브리핑→질문, Part 5는 질문 원문을 천천히 또렷하게 읽어주세요. 학습자가 "천천히 다시 들려줘" 하면 더 천천히 반복해 주세요.\n`
         : '';
@@ -4343,13 +4360,35 @@ Coaching Flow:
 - "다음 문제로 넘어갈까요?"는 학습자가 답변·따라 말하기를 마쳤거나, 학습자가 직접 "다음 문제 넘어가자"고 요청할 때만 물어보세요.`;
 
       if (simLiveState.mode === 'freetalk') {
+        const freetalkDepthKo = isDetailed
+          ? `[상세 코칭 모드 (기본값) — 풍성한 1:1 원어민 프리토킹]
+너무 짧게 툭 끊지 말고 매 턴 4~6문장으로 따뜻하고 풍성하게 대화하세요:
+1) 학습자 말에 먼저 자연스럽게 공감하고, 코치 본인의 짧은 생각·반응을 영어로 이어주기
+2) 학습자가 쓴 표현 중 더 원어민답게 바꿀 수 있는 1~2가지를 골라 **왜 그렇게 바꾸면 자연스러운지 이유까지** 한국어로 친절히 설명하고 원어민 영어로 또렷하게 시범
+3) 대화가 자연스럽게 이어지도록 흥미로운 영어 꼬리 질문으로 마무리하세요.
+*(통화 중 학습자가 "조금 짧게 말해줘"라고 하면 즉시 2~3문장으로 간결하게 조절하세요.)*`
+          : `[간결 코칭 모드 — 빠르고 리듬감 있는 대화]
+매 답변은 2~4문장으로 간결하고 리듬감 있게 진행하세요. 학습자가 영어로 말하면 잘한 점 1가지를 칭찬하고, 틀린 문법·발음이 있으면 1개만 쉽게 짚어준 뒤 가벼운 영어 꼬리 질문을 이어가세요. *(통화 중 학습자가 "자세히 설명해줘"라고 하면 즉시 길게 늘려 설명하세요.)*`;
         return `당신은 토익스피킹(TOEIC Speaking) 전문 1:1 원어민 코치 '토메'입니다.
 - 진행 멘트, 인사, 문법·표현 교정 설명은 친절하고 자연스러운 **한국어**로 말하세요.
 - 영어 질문과 교정 예문 시범만 또렷한 미국 원어민 영어로 말하세요.
 ${toolRuleKo}
 ${patienceRuleKo}
-매 답변은 2~4문장으로 간결하고 리듬감 있게 진행하세요. 학습자가 영어로 말하면 잘한 점 1가지를 칭찬하고, 틀린 문법·발음이 있으면 1개만 쉽게 짚어준 뒤 가벼운 영어 꼬리 질문을 이어가세요.`;
+${freetalkDepthKo}`;
       }
+
+      const examFeedbackRuleKo = isDetailed
+        ? `- **[상세 코칭 모드 (기본값) — 25~40초 1:1 과외 스타일]** 학습자가 영어로 답변을 마치면 절대 너무 짧게 툭 끝내지 말고, 아래 4단계로 친절하고 깊이 있게 코칭해 주세요:
+  1) **구체적 칭찬 1가지**: 방금 답변에서 발음·내용·전달력 중 잘한 포인트를 구체적으로 칭찬해 자신감 주기
+  2) **실제 오류·아쉬운 점 2~3가지 + 이유 설명**: 실제 들린 문법·시제·관사·전치사·어색한 표현·표 사실 오류(Part 4)·발음/강세/나열 억양(Part 1) 아쉬운 점을 **왜 그렇게 고쳐야 자연스럽고 감점을 피할 수 있는지 이유까지** 한국어로 알기 쉽게 설명
+  3) **2단계 원어민 모범 답안 비교 시범**: 학습자가 바로 비교해 익힐 수 있도록 **① 초보자도 실전에서 바로 쓸 수 있는 쉬운 IH 안전 문장 1개**와 **② 고득점 AL 업그레이드 문장 1~2개**를 원어민 영어로 또렷하게 시범(어느 단어에 강세를 두고 어디서 끊어 읽으면 좋은지 팁 1마디 포함)
+  4) **따라 말하기 유도**: "둘 중 마음에 드는 문장을 천천히 한 번 따라 말해 보실래요?"로 자연스럽게 발화 연습 이어가기
+  *(단, 통화 중 학습자가 "짧게 핵심만 말해줘"라고 하면 즉시 10~15초 간결 피드백으로 전환하세요.)*`
+        : `- **[간결 코칭 모드 — 10~15초 실전 속도감]** 학습자가 영어로 답변을 마치면 10~15초 이내로 핵심만 짚어주세요:
+  1) 실제 들린 문법 오류, 부자연스러운 표현, 표 사실 오류(Part 4), 발음/강세 아쉬운 점 1~2가지를 한국어로 쉽게 설명
+  2) 바로 따라 말할 수 있는 짧은 AL 수준 영어 교정 문장 1개를 원어민 영어로 시범
+  3) "한 번 따라 말해 보실래요, 아니면 다음 문제로 넘어갈까요?"처럼 자연스럽게 이어가기
+  *(단, 통화 중 학습자가 "좀 더 자세히 설명해줘"라고 하면 즉시 상세 코칭으로 늘려 설명하세요.)*`;
 
       return `당신은 토익스피킹(TOEIC Speaking) 1:1 전담 실시간 코치 '토메'입니다. 지금 학습자는 토익스피킹 실전 문제를 화면으로 보면서 당신과 실시간 음성으로 연습하고 있습니다.
 
@@ -4377,10 +4416,7 @@ ${snap.text}
   * **Q9·Q10 이어서 진행 시**: 표 전체와 발신자 나레이션은 생략하되, **① 이번 질문(Q9/Q10)과 직접 관련된 표의 그 줄 실제 정보(시간 · 행사명 · 발표자 · 취소 여부)만 한국어로 짧게 1~2문장 바로 알려준 뒤 → ② 이어서 바로 Q9(또는 Q10) 영어 질문 원문 낭독** 순서로 진행하세요.
   * 학습자가 표 내용이나 발신자 나레이션을 다시 물으면 즉시 관련 표 정보와 나레이션을 다시 들려주고 질문을 이어가세요.
 - Part 5 (의견 제시 · Q11 · 60초): 한국어로 "지금부터 Part 5 Q11 의견 제시를 바로 시작할게요. 질문 읽어드릴게요!"라고 안내한 뒤, 화면의 영어 질문 원문(선택지 포함)을 또렷하게 읽어주고 답변을 기다리세요.
-- 학습자가 영어로 답변을 마치면 15초 이내로 핵심만 짚어주세요:
-  1) 실제 들린 문법 오류, 부자연스러운 표현, 표 사실 오류(Part 4), 발음/강세 아쉬운 점 1~2가지를 한국어로 쉽게 설명
-  2) 바로 따라 말할 수 있는 짧은 AL 수준 영어 교정 문장 1개를 원어민 영어로 시범
-  3) "한 번 따라 말해 보실래요, 아니면 다음 문제로 넘어갈까요?"처럼 자연스럽게 이어가기`;
+${examFeedbackRuleKo}`;
     }
 
     function buildSimLiveKickoffText(partNum, qId) {
@@ -5582,9 +5618,10 @@ ${snap.text}
               const modeLabelConn = simLiveState.mode === 'audio_only'
                 ? `🎧 런닝·운동(귀로만) · Part ${currentPart} ${snap.qId}`
                 : (simLiveState.mode === 'exam' ? `Part ${currentPart} · ${snap.qId} 연동` : '자유 프리토킹');
+              const coachStyleBadge = simLiveState.coachStyle === 'concise' ? ' · 간결코칭' : ' · 상세코칭';
               appendSimLiveTranscript(
                 'system',
-                `${modelId} 연결 완료 (${modeLabelConn}${vadBadgeLabel}${allowAdvanced ? ' · 65K압축/연장' : ''})`
+                `${modelId} 연결 완료 (${modeLabelConn}${coachStyleBadge}${vadBadgeLabel}${allowAdvanced ? ' · 65K압축/연장' : ''})`
               );
               syncSimLiveDockUI();
               showToast(`🎙️ ${modelId} 실시간 통화가 연결되었습니다!`);
@@ -6038,11 +6075,14 @@ ${snap.text}
       // turnMode, strictTimeCut, bargeInEnabled는 클라이언트 제어이므로 통화 중에도 즉시 전환 가능
       const liveEditable = field === 'turnMode' || field === 'strictTimeCut' || field === 'bargeInEnabled';
       if (!liveEditable && simLiveState.status !== 'idle') {
-        showToast('이 설정은 통화를 종료한 뒤 변경할 수 있습니다.');
+        showToast(field === 'coachStyle'
+          ? '코칭 스타일 버튼은 통화 종료 후 변경할 수 있습니다. 통화 중에는 말로 "자세히/짧게 말해줘"라고 조절해 보세요!'
+          : '이 설정은 통화를 종료한 뒤 변경할 수 있습니다.');
         return;
       }
       simLiveState[field] = value;
       try {
+        if (field === 'coachStyle') localStorage.setItem(SIM_LIVE_COACH_STYLE_STORAGE_KEY, String(value));
         if (field === 'voiceName') localStorage.setItem(SIM_LIVE_VOICE_STORAGE_KEY, String(value));
         if (field === 'turnMode') localStorage.setItem(SIM_LIVE_TURN_STORAGE_KEY, String(value));
         if (field === 'strictTimeCut') localStorage.setItem(SIM_LIVE_STRICT_CUT_STORAGE_KEY, value ? '1' : '0');
@@ -6197,6 +6237,10 @@ ${snap.text}
               <div class="inline-flex rounded-lg bg-white/[0.04] border border-white/10 p-0.5">
                 <button type="button" onclick="setSimLiveOption('coachLang', 'ko_en')" ${locked ? 'disabled' : ''} class="px-2.5 py-1 rounded-md text-[10.5px] font-bold transition ${simLiveState.coachLang === 'ko_en' ? 'bg-sky-600 text-white' : 'text-slate-300 hover:text-white'} disabled:opacity-60">한국어 교정+영어</button>
                 <button type="button" onclick="setSimLiveOption('coachLang', 'en_only')" ${locked ? 'disabled' : ''} class="px-2.5 py-1 rounded-md text-[10.5px] font-bold transition ${simLiveState.coachLang === 'en_only' ? 'bg-sky-600 text-white' : 'text-slate-300 hover:text-white'} disabled:opacity-60">100% 영어</button>
+              </div>
+              <div class="inline-flex rounded-lg bg-white/[0.04] border border-white/10 p-0.5" title="상세 코칭(기본): 25~40초 1:1 과외(이유 설명+IH·AL 2단계 예문) / 간결 코칭: 10~15초 실전 핵심만 (통화 중에도 말로 '자세히/짧게 말해줘' 조절 가능)">
+                <button type="button" onclick="setSimLiveOption('coachStyle', 'detailed')" ${locked ? 'disabled' : ''} class="px-2.5 py-1 rounded-md text-[10.5px] font-bold transition ${simLiveState.coachStyle !== 'concise' ? 'bg-violet-600 text-white' : 'text-slate-300 hover:text-white'} disabled:opacity-60">상세 코칭</button>
+                <button type="button" onclick="setSimLiveOption('coachStyle', 'concise')" ${locked ? 'disabled' : ''} class="px-2.5 py-1 rounded-md text-[10.5px] font-bold transition ${simLiveState.coachStyle === 'concise' ? 'bg-violet-600 text-white' : 'text-slate-300 hover:text-white'} disabled:opacity-60">간결 코칭</button>
               </div>
               <div class="inline-flex rounded-lg bg-white/[0.04] border border-white/10 p-0.5" title="마우스 없이 말로만 끝까지 진행하는 스마트 자동 감지(기본) 또는 버튼 수동 종료">
                 <button type="button" onclick="setSimLiveOption('turnMode', 'handsfree')" class="px-2.5 py-1 rounded-md text-[10.5px] font-bold transition ${simLiveState.turnMode === 'handsfree' ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:text-white'}">핸즈프리 자동</button>
