@@ -575,6 +575,104 @@
       }
     }
 
+    /* 실시간 통화 패널 모바일·태블릿 버튼 겹침 원천 차단 */
+    #simLiveCallDockBar,
+    #simLiveCallTrayHost {
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    #simLiveCallTrayHost button,
+    #simLiveCallTrayHost select {
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    .sim-live-pill-group {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    .sim-live-pill-group > button {
+      white-space: nowrap;
+    }
+    .sim-live-stage-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .sim-live-stage-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+      flex: 1 1 0%;
+    }
+    .sim-live-stage-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.375rem;
+      flex-shrink: 0;
+    }
+    @media (max-width: 767px) {
+      .sim-live-stage-box {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0.75rem !important;
+      }
+      .sim-live-stage-info {
+        flex: none !important;
+        width: 100% !important;
+        align-items: flex-start !important;
+      }
+      .sim-live-stage-controls {
+        width: 100% !important;
+        flex-shrink: 1 !important;
+        padding-top: 0.625rem !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+      }
+      .sim-live-stage-controls > button {
+        white-space: nowrap !important;
+      }
+      .sim-live-call-cta {
+        flex: 1 1 auto !important;
+        justify-content: center !important;
+      }
+    }
+    @media (max-width: 639px) {
+      #btnSimLiveCallDock {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0.625rem !important;
+        padding: 0.75rem !important;
+      }
+      #simLiveTogglePill {
+        width: 100% !important;
+        justify-content: center !important;
+      }
+      .sim-live-tray-card {
+        padding: 0.75rem !important;
+      }
+      .sim-live-mode-group {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        width: 100% !important;
+        gap: 2px !important;
+      }
+      .sim-live-mode-group > button {
+        padding-left: 0.35rem !important;
+        padding-right: 0.35rem !important;
+        padding-top: 0.4rem !important;
+        padding-bottom: 0.4rem !important;
+        text-align: center !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+      }
+    }
+
     /* Inline Direct-Select Slot & Follow-up Picker (No Modal, No Watch Face) */
     .inline-slot-chip {
       display: inline-flex;
@@ -870,25 +968,25 @@
 
         <!-- SIMULATOR-WIDE REAL-TIME GEMINI LIVE VOICE CALL BAR (ABOVE AI CHAT BAR) -->
         <div id="simLiveCallDockBar" class="mt-3 space-y-2.5 text-left">
-          <button type="button" onclick="toggleSimLiveCallTray()" id="btnSimLiveCallDock" class="w-full px-4 py-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition-all duration-200 flex items-center justify-between gap-3 text-left group cursor-pointer active:scale-[0.99]">
-            <div class="flex items-center gap-3 min-w-0">
+          <button type="button" onclick="toggleSimLiveCallTray()" id="btnSimLiveCallDock" class="w-full px-3 sm:px-4 py-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition-all duration-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 text-left group cursor-pointer active:scale-[0.99]">
+            <div class="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0 w-full sm:w-auto sm:flex-1">
               <div class="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-300 shrink-0 relative">
                 <i class="fa-solid fa-phone-volume text-sm"></i>
                 <span id="simLiveHeaderDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
               </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span id="simLivePartBadge" class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-200 border border-emerald-400/35 text-[11px] font-extrabold tracking-wide">PART 1 · Q1 실시간 통화</span>
-                  <span id="simLiveToggleTitle" class="text-xs sm:text-sm font-extrabold text-white group-hover:text-emerald-200 transition truncate">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                  <span id="simLivePartBadge" class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-200 border border-emerald-400/35 text-[11px] font-extrabold tracking-wide whitespace-nowrap">PART 1 · Q1 실시간 통화</span>
+                  <span id="simLiveToggleTitle" class="text-xs sm:text-sm font-extrabold text-white group-hover:text-emerald-200 transition leading-snug sm:truncate">
                     AI 실시간 원어민 통화 코치 (화면 문제 연동 · 음성 파트 이동)
                   </span>
                 </div>
-                <p id="simLiveSubDesc" class="text-[11px] text-slate-400 mt-0.5 truncate">
+                <p id="simLiveSubDesc" class="text-[11px] text-slate-400 mt-0.5 leading-snug line-clamp-2 sm:truncate">
                   무료 무제한 Live 모델로 현재 문제를 원어민이 직접 읽고, 발음·문법 교정과 파트 이동까지 말로 진행합니다.
                 </p>
               </div>
             </div>
-            <div id="simLiveTogglePill" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 group-hover:bg-emerald-500/30 border border-emerald-400/35 text-emerald-200 text-xs font-bold shrink-0 flex items-center gap-1.5 transition">
+            <div id="simLiveTogglePill" class="w-full sm:w-auto justify-center px-3 py-1.5 rounded-lg bg-emerald-500/20 group-hover:bg-emerald-500/30 border border-emerald-400/35 text-emerald-200 text-xs font-bold shrink-0 flex items-center gap-1.5 whitespace-nowrap transition">
               <span id="simLiveTogglePillText">실시간 통화 열기</span>
               <i id="simLiveToggleChevron" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i>
             </div>
@@ -5135,30 +5233,30 @@ ${examFeedbackRuleKo}`;
         if (simLiveRuntime.turnActivityOpen) {
           if (simLiveState.turnMode === 'handsfree') {
             btn.className = isOverLimit
-              ? 'px-3 py-2 rounded-xl bg-rose-500/25 hover:bg-rose-500/35 border border-rose-400/60 text-rose-100 text-xs font-extrabold transition flex items-center gap-1.5'
-              : 'px-3 py-2 rounded-xl bg-sky-500/25 hover:bg-sky-500/35 border border-sky-400/55 text-sky-100 text-xs font-bold transition flex items-center gap-1.5';
+              ? 'px-3 py-2 rounded-xl bg-rose-500/25 hover:bg-rose-500/35 border border-rose-400/60 text-rose-100 text-xs font-extrabold whitespace-nowrap shrink-0 transition flex items-center gap-1.5'
+              : 'px-3 py-2 rounded-xl bg-sky-500/25 hover:bg-sky-500/35 border border-sky-400/55 text-sky-100 text-xs font-bold whitespace-nowrap shrink-0 transition flex items-center gap-1.5';
             btn.innerHTML = `<i class="fa-solid fa-forward-step"></i><span>즉시 피드백 (${simLiveState.turnSec}초 / ${targetSec}초${isOverLimit ? ' 초과' : ''})</span>`;
             btn.title = '가만히 멈추면 자동으로 끝나며, 기다리지 않고 바로 끝내고 싶을 때만 누르세요';
           } else {
             btn.className = isOverLimit
-              ? 'px-3 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 border border-rose-300/70 text-white text-xs font-extrabold transition shadow-lg shadow-rose-500/30 flex items-center gap-1.5'
-              : 'px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 border border-sky-300/70 text-white text-xs font-extrabold transition shadow-lg shadow-sky-500/30 flex items-center gap-1.5';
+              ? 'px-3 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 border border-rose-300/70 text-white text-xs font-extrabold whitespace-nowrap shrink-0 transition shadow-lg shadow-rose-500/30 flex items-center gap-1.5'
+              : 'px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 border border-sky-300/70 text-white text-xs font-extrabold whitespace-nowrap shrink-0 transition shadow-lg shadow-sky-500/30 flex items-center gap-1.5';
             btn.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>말 끝남 · 피드백 듣기 (${simLiveState.turnSec}초 / ${targetSec}초${isOverLimit ? ' 초과' : ''})</span>`;
             btn.title = '답변을 모두 마치셨으면 눌러서 원어민 코치 피드백을 들으세요';
           }
         } else if (simLiveState.aiSpeaking) {
-          btn.className = 'px-2.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/45 text-amber-200 text-xs font-bold transition flex items-center gap-1.5';
+          btn.className = 'px-2.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/45 text-amber-200 text-xs font-bold whitespace-nowrap shrink-0 transition flex items-center gap-1.5';
           btn.innerHTML = `<i class="fa-solid fa-microphone"></i><span>코치 멈추고 말하기</span>`;
           btn.title = '코치 말을 멈추고 바로 내 답변을 시작합니다';
         } else {
-          btn.className = 'px-2.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold transition flex items-center gap-1.5';
+          btn.className = 'px-2.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold whitespace-nowrap shrink-0 transition flex items-center gap-1.5';
           btn.innerHTML = `<i class="fa-solid fa-microphone"></i><span>${simLiveState.turnMode === 'handsfree' ? '핸즈프리 대기' : '답변 시작'}</span>`;
           btn.title = simLiveState.turnMode === 'handsfree'
             ? '마우스 없이 바로 말씀하시면 자동으로 녹음되고 끝나면 자동 피드백합니다'
             : '바로 말씀하셔도 자동 시작되며, 원할 때 직접 시작할 수도 있습니다';
         }
       } else {
-        btn.className = 'px-2.5 py-2 rounded-xl bg-sky-600/25 hover:bg-sky-500/35 border border-sky-400/45 text-sky-200 text-xs font-bold transition flex items-center gap-1.5';
+        btn.className = 'px-2.5 py-2 rounded-xl bg-sky-600/25 hover:bg-sky-500/35 border border-sky-400/45 text-sky-200 text-xs font-bold whitespace-nowrap shrink-0 transition flex items-center gap-1.5';
         btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i><span>말 끝남</span>`;
         btn.title = '즉시 AI 피드백을 요청합니다';
       }
@@ -6225,103 +6323,103 @@ ${examFeedbackRuleKo}`;
       ];
 
       hostEl.innerHTML = `
-        <div class="p-4 rounded-2xl bg-slate-950/90 border border-emerald-400/25 space-y-3 text-xs">
+        <div class="sim-live-tray-card p-3 sm:p-4 rounded-2xl bg-slate-950/90 border border-emerald-400/25 space-y-3 text-xs overflow-hidden">
           <!-- 상단 설정 바 -->
-          <div class="flex items-center justify-between flex-wrap gap-2 pb-2.5 border-b border-white/10">
-            <div class="flex items-center flex-wrap gap-1.5">
-              <div class="inline-flex rounded-lg bg-white/[0.04] border border-white/10 p-0.5">
-                <button type="button" onclick="setSimLiveOption('mode', 'exam')" ${locked ? 'disabled' : ''} class="px-2.5 py-1 rounded-md text-[10.5px] font-bold transition ${simLiveState.mode === 'exam' ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:text-white'} disabled:opacity-60">현재 문제 과외</button>
-                <button type="button" onclick="setSimLiveOption('mode', 'audio_only')" ${locked ? 'disabled' : ''} title="런닝·운동·산책 중 화면 없이 귀로만! Part 1 쉐도잉·Part 2 한국어 장면 브리핑·청각 신호음·야외 소음 필터·절전 방지 자동 적용" class="px-2.5 py-1 rounded-md text-[10.5px] font-bold transition ${simLiveState.mode === 'audio_only' ? 'bg-cyan-600 text-white' : 'text-slate-300 hover:text-white'} disabled:opacity-60">🎧 런닝·운동</button>
-                <button type="button" onclick="setSimLiveOption('mode', 'freetalk')" ${locked ? 'disabled' : ''} class="px-2.5 py-1 rounded-md text-[10.5px] font-bold transition ${simLiveState.mode === 'freetalk' ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:text-white'} disabled:opacity-60">자유 프리토킹</button>
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 pb-2.5 border-b border-white/10">
+            <div class="flex items-center flex-wrap gap-1.5 w-full lg:w-auto">
+              <div class="sim-live-pill-group sim-live-mode-group rounded-lg bg-white/[0.04] border border-white/10 p-0.5">
+                <button type="button" onclick="setSimLiveOption('mode', 'exam')" ${locked ? 'disabled' : ''} class="px-2 sm:px-2.5 py-1 rounded-md text-[10.5px] font-bold whitespace-nowrap transition ${simLiveState.mode === 'exam' ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:text-white'} disabled:opacity-60">현재 문제 과외</button>
+                <button type="button" onclick="setSimLiveOption('mode', 'audio_only')" ${locked ? 'disabled' : ''} title="런닝·운동·산책 중 화면 없이 귀로만! Part 1 쉐도잉·Part 2 한국어 장면 브리핑·청각 신호음·야외 소음 필터·절전 방지 자동 적용" class="px-2 sm:px-2.5 py-1 rounded-md text-[10.5px] font-bold whitespace-nowrap transition ${simLiveState.mode === 'audio_only' ? 'bg-cyan-600 text-white' : 'text-slate-300 hover:text-white'} disabled:opacity-60">🎧 런닝·운동</button>
+                <button type="button" onclick="setSimLiveOption('mode', 'freetalk')" ${locked ? 'disabled' : ''} class="px-2 sm:px-2.5 py-1 rounded-md text-[10.5px] font-bold whitespace-nowrap transition ${simLiveState.mode === 'freetalk' ? 'bg-emerald-600 text-white' : 'text-slate-300 hover:text-white'} disabled:opacity-60">자유 프리토킹</button>
               </div>
-              <div class="inline-flex rounded-lg bg-white/[0.04] border border-white/10 p-0.5">
-                <button type="button" onclick="setSimLiveOption('coachLang', 'ko_en')" ${locked ? 'disabled' : ''} class="px-2.5 py-1 rounded-md text-[10.5px] font-bold transition ${simLiveState.coachLang === 'ko_en' ? 'bg-sky-600 text-white' : 'text-slate-300 hover:text-white'} disabled:opacity-60">한국어 교정+영어</button>
-                <button type="button" onclick="setSimLiveOption('coachLang', 'en_only')" ${locked ? 'disabled' : ''} class="px-2.5 py-1 rounded-md text-[10.5px] font-bold transition ${simLiveState.coachLang === 'en_only' ? 'bg-sky-600 text-white' : 'text-slate-300 hover:text-white'} disabled:opacity-60">100% 영어</button>
+              <div class="sim-live-pill-group rounded-lg bg-white/[0.04] border border-white/10 p-0.5">
+                <button type="button" onclick="setSimLiveOption('coachLang', 'ko_en')" ${locked ? 'disabled' : ''} class="px-2 sm:px-2.5 py-1 rounded-md text-[10.5px] font-bold whitespace-nowrap transition ${simLiveState.coachLang === 'ko_en' ? 'bg-sky-600 text-white' : 'text-slate-300 hover:text-white'} disabled:opacity-60">한국어 교정+영어</button>
+                <button type="button" onclick="setSimLiveOption('coachLang', 'en_only')" ${locked ? 'disabled' : ''} class="px-2 sm:px-2.5 py-1 rounded-md text-[10.5px] font-bold whitespace-nowrap transition ${simLiveState.coachLang === 'en_only' ? 'bg-sky-600 text-white' : 'text-slate-300 hover:text-white'} disabled:opacity-60">100% 영어</button>
               </div>
-              <div class="inline-flex rounded-lg bg-white/[0.04] border border-white/10 p-0.5" title="상세 코칭(기본): 25~40초 1:1 과외(이유 설명+IH·AL 2단계 예문) / 간결 코칭: 10~15초 실전 핵심만 (통화 중에도 말로 '자세히/짧게 말해줘' 조절 가능)">
-                <button type="button" onclick="setSimLiveOption('coachStyle', 'detailed')" ${locked ? 'disabled' : ''} class="px-2.5 py-1 rounded-md text-[10.5px] font-bold transition ${simLiveState.coachStyle !== 'concise' ? 'bg-violet-600 text-white' : 'text-slate-300 hover:text-white'} disabled:opacity-60">상세 코칭</button>
-                <button type="button" onclick="setSimLiveOption('coachStyle', 'concise')" ${locked ? 'disabled' : ''} class="px-2.5 py-1 rounded-md text-[10.5px] font-bold transition ${simLiveState.coachStyle === 'concise' ? 'bg-violet-600 text-white' : 'text-slate-300 hover:text-white'} disabled:opacity-60">간결 코칭</button>
+              <div class="sim-live-pill-group rounded-lg bg-white/[0.04] border border-white/10 p-0.5" title="상세 코칭(기본): 25~40초 1:1 과외(이유 설명+IH·AL 2단계 예문) / 간결 코칭: 10~15초 실전 핵심만 (통화 중에도 말로 '자세히/짧게 말해줘' 조절 가능)">
+                <button type="button" onclick="setSimLiveOption('coachStyle', 'detailed')" ${locked ? 'disabled' : ''} class="px-2 sm:px-2.5 py-1 rounded-md text-[10.5px] font-bold whitespace-nowrap transition ${simLiveState.coachStyle !== 'concise' ? 'bg-violet-600 text-white' : 'text-slate-300 hover:text-white'} disabled:opacity-60">상세 코칭</button>
+                <button type="button" onclick="setSimLiveOption('coachStyle', 'concise')" ${locked ? 'disabled' : ''} class="px-2 sm:px-2.5 py-1 rounded-md text-[10.5px] font-bold whitespace-nowrap transition ${simLiveState.coachStyle === 'concise' ? 'bg-violet-600 text-white' : 'text-slate-300 hover:text-white'} disabled:opacity-60">간결 코칭</button>
               </div>
-              <div class="inline-flex rounded-lg bg-white/[0.04] border border-white/10 p-0.5" title="마우스 없이 말로만 끝까지 진행하는 스마트 자동 감지(기본) 또는 버튼 수동 종료">
-                <button type="button" onclick="setSimLiveOption('turnMode', 'handsfree')" class="px-2.5 py-1 rounded-md text-[10.5px] font-bold transition ${simLiveState.turnMode === 'handsfree' ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:text-white'}">핸즈프리 자동</button>
-                <button type="button" onclick="setSimLiveOption('turnMode', 'manual')" class="px-2.5 py-1 rounded-md text-[10.5px] font-bold transition ${simLiveState.turnMode === 'manual' ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:text-white'}">수동 버튼</button>
+              <div class="sim-live-pill-group rounded-lg bg-white/[0.04] border border-white/10 p-0.5" title="마우스 없이 말로만 끝까지 진행하는 스마트 자동 감지(기본) 또는 버튼 수동 종료">
+                <button type="button" onclick="setSimLiveOption('turnMode', 'handsfree')" class="px-2 sm:px-2.5 py-1 rounded-md text-[10.5px] font-bold whitespace-nowrap transition ${simLiveState.turnMode === 'handsfree' ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:text-white'}">핸즈프리 자동</button>
+                <button type="button" onclick="setSimLiveOption('turnMode', 'manual')" class="px-2 sm:px-2.5 py-1 rounded-md text-[10.5px] font-bold whitespace-nowrap transition ${simLiveState.turnMode === 'manual' ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:text-white'}">수동 버튼</button>
               </div>
               ${isSimLiveExamSyncedMode() ? `
-                <div class="inline-flex rounded-lg bg-white/[0.04] border border-white/10 p-0.5" title="유연 마감: 제한시간이 지나도 문장 끝까지 대기 / 실전 컷: 15·30·45·60초 도달 시 알림음과 함께 즉시 마감">
-                  <button type="button" onclick="setSimLiveOption('strictTimeCut', false)" class="px-2.5 py-1 rounded-md text-[10.5px] font-bold transition ${!simLiveState.strictTimeCut ? 'bg-amber-600 text-white' : 'text-slate-300 hover:text-white'}">유연 마감</button>
-                  <button type="button" onclick="setSimLiveOption('strictTimeCut', true)" class="px-2.5 py-1 rounded-md text-[10.5px] font-bold transition ${simLiveState.strictTimeCut ? 'bg-rose-600 text-white' : 'text-slate-300 hover:text-white'}">실전 시간컷</button>
+                <div class="sim-live-pill-group rounded-lg bg-white/[0.04] border border-white/10 p-0.5" title="유연 마감: 제한시간이 지나도 문장 끝까지 대기 / 실전 컷: 15·30·45·60초 도달 시 알림음과 함께 즉시 마감">
+                  <button type="button" onclick="setSimLiveOption('strictTimeCut', false)" class="px-2 sm:px-2.5 py-1 rounded-md text-[10.5px] font-bold whitespace-nowrap transition ${!simLiveState.strictTimeCut ? 'bg-amber-600 text-white' : 'text-slate-300 hover:text-white'}">유연 마감</button>
+                  <button type="button" onclick="setSimLiveOption('strictTimeCut', true)" class="px-2 sm:px-2.5 py-1 rounded-md text-[10.5px] font-bold whitespace-nowrap transition ${simLiveState.strictTimeCut ? 'bg-rose-600 text-white' : 'text-slate-300 hover:text-white'}">실전 시간컷</button>
                 </div>
               ` : ''}
-              <button type="button" onclick="setSimLiveOption('bargeInEnabled', !simLiveState.bargeInEnabled)" title="ON: 코치가 말하는 중에도 또렷하게 말을 걸면 즉시 멈추고 듣기 / OFF: 스피커 사용 시 코치 말을 끝까지 끊김 없이 듣기" class="px-2.5 py-1 rounded-lg border text-[10.5px] font-bold transition ${simLiveState.bargeInEnabled ? 'bg-teal-600/30 border-teal-400/50 text-teal-200 hover:bg-teal-600/45' : 'bg-white/[0.04] border-white/15 text-slate-400 hover:text-white'}">
+              <button type="button" onclick="setSimLiveOption('bargeInEnabled', !simLiveState.bargeInEnabled)" title="ON: 코치가 말하는 중에도 또렷하게 말을 걸면 즉시 멈추고 듣기 / OFF: 스피커 사용 시 코치 말을 끝까지 끊김 없이 듣기" class="px-2.5 py-1 rounded-lg border text-[10.5px] font-bold whitespace-nowrap shrink-0 transition ${simLiveState.bargeInEnabled ? 'bg-teal-600/30 border-teal-400/50 text-teal-200 hover:bg-teal-600/45' : 'bg-white/[0.04] border-white/15 text-slate-400 hover:text-white'}">
                 <i class="fa-solid fa-hand mr-1"></i>${simLiveState.bargeInEnabled ? '끼어들기 ON' : '끼어들기 OFF'}
               </button>
-              <select onchange="setSimLiveOption('voiceName', this.value)" ${locked ? 'disabled' : ''} style="color-scheme:dark;background-color:#0f172a;color:#f1f5f9;" class="live-dark-select px-2.5 py-1 rounded-lg text-[10.5px] font-bold focus:outline-none disabled:opacity-60 cursor-pointer">
+              <select onchange="setSimLiveOption('voiceName', this.value)" ${locked ? 'disabled' : ''} style="color-scheme:dark;background-color:#0f172a;color:#f1f5f9;" class="live-dark-select px-2.5 py-1 rounded-lg text-[10.5px] font-bold max-w-full focus:outline-none disabled:opacity-60 cursor-pointer">
                 ${voices.map(v => `<option value="${v.id}" style="background-color:#0f172a;color:#f1f5f9;" ${simLiveState.voiceName === v.id ? 'selected' : ''}>${v.label}</option>`).join('')}
               </select>
             </div>
-            <div class="flex items-center flex-wrap gap-1.5">
-              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10" title="AI 코치 음성 볼륨 (통화 중에도 실시간 조절 가능)">
+            <div class="flex items-center flex-wrap gap-1.5 w-full lg:w-auto">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/10 shrink-0" title="AI 코치 음성 볼륨 (통화 중에도 실시간 조절 가능)">
                 <button type="button" onclick="toggleSimLiveSpeakerMute()" class="text-sky-300 hover:text-white transition">
                   <i id="simLiveVolumeIcon" class="fa-solid ${simLiveState.volume === 0 ? 'fa-volume-xmark text-rose-300' : (simLiveState.volume <= 50 ? 'fa-volume-low' : 'fa-volume-high')} text-[11px] w-3.5 text-center"></i>
                 </button>
                 <input id="simLiveVolumeSlider" type="range" min="0" max="100" step="5" value="${simLiveState.volume}" oninput="setSimLiveVolume(this.value)" class="w-16 sm:w-20 h-1.5 accent-sky-400 cursor-pointer" />
                 <span id="simLiveVolumeLabel" class="text-[10px] font-mono font-bold text-slate-200 w-7 text-right">${simLiveState.volume}%</span>
               </div>
-              <span class="px-2 py-0.5 rounded-md bg-white/[0.05] border border-white/10 text-[10px] font-mono ${isConnected ? 'text-emerald-300 border-emerald-400/35' : 'text-slate-400'}">
+              <span class="px-2 py-0.5 rounded-md bg-white/[0.05] border border-white/10 text-[10px] font-mono max-w-full break-all sm:break-normal ${isConnected ? 'text-emerald-300 border-emerald-400/35' : 'text-slate-400'}">
                 ${isConnected ? `${escapeHtmlAttr(simLiveState.connectedModel)} 연결됨${simLiveState.compressionEnabled ? ' · 압축/연장' : ''}` : '4 Live → 3.8 Live → 3 Flash Live'}
               </span>
             </div>
           </div>
 
           <!-- 중앙 실시간 통화 스테이지 + 컨트롤 버튼 -->
-          <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-between flex-wrap gap-3">
-            <div class="flex items-center gap-3 min-w-0 flex-1">
-              <div id="simLiveVoiceOrb" class="w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition-all duration-100 ${isConnected ? (simLiveState.aiSpeaking ? 'bg-sky-500/30 border-2 border-sky-300 text-sky-200' : (simLiveState.muted ? 'bg-slate-800 border-2 border-slate-600 text-slate-400' : 'bg-emerald-500/25 border-2 border-emerald-400 text-emerald-200')) : (isConnecting ? 'bg-amber-500/20 border-2 border-amber-400 text-amber-200 animate-pulse' : 'bg-white/[0.05] border border-white/15 text-slate-400')}">
+          <div class="sim-live-stage-box p-3 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="sim-live-stage-info flex items-start md:items-center gap-3 w-full md:w-auto md:flex-1 min-w-0">
+              <div id="simLiveVoiceOrb" class="w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center shrink-0 transition-all duration-100 ${isConnected ? (simLiveState.aiSpeaking ? 'bg-sky-500/30 border-2 border-sky-300 text-sky-200' : (simLiveState.muted ? 'bg-slate-800 border-2 border-slate-600 text-slate-400' : 'bg-emerald-500/25 border-2 border-emerald-400 text-emerald-200')) : (isConnecting ? 'bg-amber-500/20 border-2 border-amber-400 text-amber-200 animate-pulse' : 'bg-white/[0.05] border border-white/15 text-slate-400')}">
                 <i class="fa-solid ${isConnecting ? 'fa-phone-volume' : (isConnected ? (simLiveState.aiSpeaking ? 'fa-volume-high' : (simLiveState.muted ? 'fa-microphone-slash' : 'fa-microphone')) : 'fa-headset')} text-base"></i>
               </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                  <span class="font-extrabold text-white text-xs">${isConnected ? (simLiveState.aiSpeaking ? '원어민 코치 답변 중' : '실시간 통화 연결됨') : (isConnecting ? '통화 연결 중...' : '실시간 통화 대기')}</span>
-                  <span id="simLiveTimerText" class="px-1.5 py-0.2 rounded bg-white/[0.06] text-[10.5px] font-mono font-bold ${isConnecting ? 'text-amber-300' : 'text-emerald-300'}">${isConnecting ? `${simLiveState.dialElapsedSec}초 / 60초` : formatSimLiveElapsed(simLiveState.elapsedSec)}</span>
+              <div class="min-w-0 flex-1 overflow-hidden">
+                <div class="flex items-center flex-wrap gap-x-2 gap-y-1">
+                  <span class="font-extrabold text-white text-xs whitespace-nowrap">${isConnected ? (simLiveState.aiSpeaking ? '원어민 코치 답변 중' : '실시간 통화 연결됨') : (isConnecting ? '통화 연결 중...' : '실시간 통화 대기')}</span>
+                  <span id="simLiveTimerText" class="px-1.5 py-0.5 rounded bg-white/[0.06] text-[10.5px] font-mono font-bold whitespace-nowrap ${isConnecting ? 'text-amber-300' : 'text-emerald-300'}">${isConnecting ? `${simLiveState.dialElapsedSec}초 / 60초` : formatSimLiveElapsed(simLiveState.elapsedSec)}</span>
                 </div>
-                <div id="simLiveStageStatusText" class="text-[11px] text-slate-300 mt-0.5 truncate">${escapeHtmlAttr(simLiveState.statusNote)}</div>
+                <div id="simLiveStageStatusText" class="text-[11px] text-slate-300 mt-1 leading-snug break-words md:truncate">${escapeHtmlAttr(simLiveState.statusNote)}</div>
                 ${isConnected ? `
-                  <div class="mt-1.5 flex items-center gap-2">
-                    <div class="w-28 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div class="mt-1.5 flex items-center flex-wrap gap-2">
+                    <div class="w-24 sm:w-28 h-1.5 rounded-full bg-white/10 overflow-hidden shrink-0">
                       <div id="simLiveMicMeterFill" class="h-full rounded-full bg-emerald-400 transition-all duration-75" style="width: 0%;"></div>
                     </div>
-                    <span id="simLiveMicPacketCount" class="text-[9.5px] font-mono text-slate-400">송신 ${simLiveRuntime.sentAudioPackets}</span>
+                    <span id="simLiveMicPacketCount" class="text-[9.5px] font-mono text-slate-400 whitespace-nowrap">송신 ${simLiveRuntime.sentAudioPackets}</span>
                   </div>
-                  <div id="simLiveSilenceBarWrap" class="mt-1 hidden items-center gap-2">
-                    <div class="w-28 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div id="simLiveSilenceBarWrap" class="mt-1 hidden items-center flex-wrap gap-2">
+                    <div class="w-24 sm:w-28 h-1.5 rounded-full bg-white/10 overflow-hidden shrink-0">
                       <div id="simLiveSilenceFill" class="h-full rounded-full bg-sky-400 transition-all duration-75" style="width: 0%;"></div>
                     </div>
-                    <span id="simLiveSilenceText" class="text-[9.5px] font-mono text-sky-300"></span>
+                    <span id="simLiveSilenceText" class="text-[9.5px] font-mono text-sky-300 break-words"></span>
                   </div>
                 ` : ''}
               </div>
             </div>
 
-            <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
-              <button type="button" onclick="startSimLiveCall()" class="px-3.5 py-2 rounded-xl font-extrabold text-xs transition flex items-center gap-1.5 ${isConnected || isConnecting ? 'bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-600/25' : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/25'}">
+            <div class="sim-live-stage-controls flex items-center flex-wrap gap-1.5 w-full md:w-auto md:shrink-0">
+              <button type="button" onclick="startSimLiveCall()" class="sim-live-call-cta px-3.5 py-2 rounded-xl font-extrabold text-xs whitespace-nowrap transition flex items-center justify-center gap-1.5 ${isConnected || isConnecting ? 'bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-600/25' : 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg shadow-emerald-600/25'}">
                 <i class="fa-solid ${isConnected || isConnecting ? 'fa-phone-slash' : 'fa-phone'}"></i>
                 <span>${isConnected || isConnecting ? '통화 종료' : '통화 시작'}</span>
               </button>
               ${isConnected ? `
-                <button id="simLiveTurnActionBtn" type="button" onclick="sendSimLiveAudioEnd()" class="px-2.5 py-2 rounded-xl bg-sky-600/25 hover:bg-sky-500/35 border border-sky-400/45 text-sky-200 text-xs font-bold transition flex items-center gap-1.5">
+                <button id="simLiveTurnActionBtn" type="button" onclick="sendSimLiveAudioEnd()" class="px-2.5 py-2 rounded-xl bg-sky-600/25 hover:bg-sky-500/35 border border-sky-400/45 text-sky-200 text-xs font-bold whitespace-nowrap shrink-0 transition flex items-center gap-1.5">
                   <i class="fa-solid fa-paper-plane"></i><span>말 끝남</span>
                 </button>
               ` : ''}
-              <button type="button" onclick="toggleSimLiveMute()" ${!isConnected ? 'disabled' : ''} class="px-2.5 py-2 rounded-xl border text-xs font-bold transition disabled:opacity-40 ${simLiveState.muted ? 'bg-amber-500/25 border-amber-400/50 text-amber-200' : 'bg-white/[0.05] hover:bg-white/[0.1] border-white/15 text-slate-200'}" title="마이크 음소거">
+              <button type="button" onclick="toggleSimLiveMute()" ${!isConnected ? 'disabled' : ''} class="px-2.5 py-2 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 transition disabled:opacity-40 ${simLiveState.muted ? 'bg-amber-500/25 border-amber-400/50 text-amber-200' : 'bg-white/[0.05] hover:bg-white/[0.1] border-white/15 text-slate-200'}" title="마이크 음소거">
                 <i class="fa-solid ${simLiveState.muted ? 'fa-microphone-slash' : 'fa-microphone'}"></i>
               </button>
-              <button type="button" onclick="toggleSimLiveTranscript()" class="px-2.5 py-2 rounded-xl border text-xs font-bold transition ${simLiveState.showTranscript ? 'bg-indigo-500/20 border-indigo-400/40 text-indigo-200' : 'bg-white/[0.05] border-white/15 text-slate-400'}" title="실시간 자막 보이기/숨기기">
+              <button type="button" onclick="toggleSimLiveTranscript()" class="px-2.5 py-2 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 transition ${simLiveState.showTranscript ? 'bg-indigo-500/20 border-indigo-400/40 text-indigo-200' : 'bg-white/[0.05] border-white/15 text-slate-400'}" title="실시간 자막 보이기/숨기기">
                 <i class="fa-solid fa-closed-captioning mr-1"></i><span>${simLiveState.showTranscript ? '자막 ON' : '자막 OFF'}</span>
               </button>
             </div>
           </div>
 
-          <div class="text-[10.5px] text-slate-400 flex items-center justify-between flex-wrap gap-1.5 px-0.5">
+          <div class="text-[10.5px] text-slate-400 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 px-0.5 leading-relaxed">
             <span><i class="fa-solid ${simLiveState.mode === 'audio_only' ? 'fa-person-running text-cyan-300' : 'fa-wand-magic-sparkles text-emerald-300'} mr-1"></i>${simLiveState.mode === 'audio_only' ? '<b class="text-cyan-200">🎧 런닝·운동 모드:</b> 화면 없이 귀로만(P1 쉐도잉·P2 장면 브리핑·청각 턴 알림음·야외 소음 필터·절전 방지)' : (simLiveState.turnMode === 'handsfree' ? `<b class="text-emerald-200">핸즈프리 ON (마우스 X):</b> 대화·명령 1.1초 · 긴 영어 답변 1.9~2.6초 자동 마감 · ${simLiveState.strictTimeCut ? '<b class="text-rose-300">실전 컷</b>' : '<b class="text-amber-200">유연 마감</b>'}` : '<b class="text-indigo-200">수동 버튼 ON:</b> 아무리 오래 멈춰도 안 끊김 · 답변 후 <b class="text-sky-200">[말 끝남]</b> 클릭')}</span>
             <span class="text-amber-300/90"><i class="fa-solid fa-microphone-lines mr-1"></i>말로 <b class="text-slate-200">"AI 문제 만들어줘"</b> · <b class="text-slate-200">"3번 파일"</b> · <b class="text-slate-200">"오늘 여기까지 할게"</b>(자동 종료)</span>
           </div>
@@ -6336,16 +6434,16 @@ ${examFeedbackRuleKo}`;
           ${hasDialogue && !isConnected && !isConnecting ? `
             <div class="flex items-center justify-between flex-wrap gap-2 pt-1">
               <div class="flex items-center flex-wrap gap-1.5">
-                <button type="button" onclick="requestSimLivePostCallFeedback()" ${simLiveState.postFeedbackLoading ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg bg-indigo-600/80 hover:bg-indigo-500 disabled:opacity-50 border border-indigo-400/40 text-white text-[11px] font-bold transition flex items-center gap-1.5">
+                <button type="button" onclick="requestSimLivePostCallFeedback()" ${simLiveState.postFeedbackLoading ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg bg-indigo-600/80 hover:bg-indigo-500 disabled:opacity-50 border border-indigo-400/40 text-white text-[11px] font-bold whitespace-nowrap transition flex items-center gap-1.5">
                   <i class="fa-solid ${simLiveState.postFeedbackLoading ? 'fa-spinner fa-spin' : 'fa-clipboard-check'}"></i>
                   <span>${simLiveState.postFeedbackLoading ? '통화 복습 요약 생성 중...' : '방금 통화 3줄 AI 피드백 받기'}</span>
                 </button>
-                <button type="button" onclick="openLiveCallLogInScoreView()" class="px-3 py-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-500/35 border border-emerald-400/45 text-emerald-200 text-[11px] font-bold transition flex items-center gap-1.5">
+                <button type="button" onclick="openLiveCallLogInScoreView()" class="px-3 py-1.5 rounded-lg bg-emerald-600/25 hover:bg-emerald-500/35 border border-emerald-400/45 text-emerald-200 text-[11px] font-bold whitespace-nowrap transition flex items-center gap-1.5">
                   <i class="fa-solid fa-book-open"></i>
                   <span>기록장에서 AI 통화 종합 분석 →</span>
                 </button>
               </div>
-              <button type="button" onclick="clearSimLiveMessages()" class="px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-rose-500/20 border border-white/10 text-slate-300 hover:text-rose-200 text-[11px] font-bold transition">자막 비우기</button>
+              <button type="button" onclick="clearSimLiveMessages()" class="px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-rose-500/20 border border-white/10 text-slate-300 hover:text-rose-200 text-[11px] font-bold whitespace-nowrap transition">자막 비우기</button>
             </div>
           ` : ''}
         </div>
