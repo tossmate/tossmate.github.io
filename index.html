@@ -643,15 +643,24 @@
       }
     }
     @media (max-width: 639px) {
-      #btnSimLiveCallDock {
+      #btnSimLiveCallDock,
+      #btnSimAiAskDock,
+      #btnGlobalAnswerSheet {
         flex-direction: column !important;
         align-items: stretch !important;
         gap: 0.625rem !important;
         padding: 0.75rem !important;
       }
-      #simLiveTogglePill {
+      #simLiveTogglePill,
+      #simAiTogglePill,
+      #globalAnswerTogglePill {
         width: 100% !important;
         justify-content: center !important;
+      }
+      #officialDirectionsHeader {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0.5rem !important;
       }
       .sim-live-tray-card {
         padding: 0.75rem !important;
@@ -670,6 +679,22 @@
         text-align: center !important;
         overflow: hidden !important;
         text-overflow: ellipsis !important;
+      }
+    }
+
+    /* ETS 평가기준 데스크톱 표 / 모바일 카드 전용 전환 */
+    .rubric-desktop-table {
+      display: block;
+    }
+    .rubric-mobile-cards {
+      display: none;
+    }
+    @media (max-width: 767px) {
+      .rubric-desktop-table {
+        display: none !important;
+      }
+      .rubric-mobile-cards {
+        display: block !important;
       }
     }
 
@@ -879,18 +904,18 @@
         </div>
 
         <!-- Official Directions Bar (Collapsible with Audio TTS option) -->
-        <div id="officialDirectionsBanner" class="mt-4 mb-2 px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-left">
-          <div class="flex items-center justify-between cursor-pointer" onclick="toggleOfficialDirections()">
-            <div class="flex items-center space-x-2 text-indigo-300 text-xs font-bold uppercase tracking-wider">
-              <i class="fa-solid fa-file-lines"></i>
-              <span>Official Test Directions (공식 시험 안내 지시문)</span>
+        <div id="officialDirectionsBanner" class="mt-4 mb-2 px-3 sm:px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/10 text-left">
+          <div id="officialDirectionsHeader" class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 cursor-pointer" onclick="toggleOfficialDirections()">
+            <div class="flex items-center gap-2 text-indigo-300 text-xs font-bold tracking-wide min-w-0">
+              <i class="fa-solid fa-file-lines shrink-0"></i>
+              <span class="leading-snug"><span class="uppercase">Official Test Directions</span> <span class="font-semibold text-indigo-200/90">(공식 시험 안내 지시문)</span></span>
             </div>
-            <div class="flex items-center space-x-2">
-              <button type="button" onclick="event.stopPropagation(); readOfficialDirections();" class="px-2.5 py-0.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/40 text-[11px] font-semibold text-indigo-200 transition flex items-center space-x-1">
+            <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0">
+              <button type="button" onclick="event.stopPropagation(); readOfficialDirections();" class="px-3 py-1 sm:py-0.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/40 border border-indigo-400/25 text-[11px] font-semibold text-indigo-200 whitespace-nowrap shrink-0 transition flex items-center gap-1.5">
                 <i class="fa-solid fa-volume-high text-[10px]"></i>
                 <span>안내 음성 듣기</span>
               </button>
-              <i id="directionsChevron" class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform"></i>
+              <i id="directionsChevron" class="fa-solid fa-chevron-down text-xs text-slate-400 shrink-0 transition-transform"></i>
             </div>
           </div>
           <div id="directionsBodyText" class="mt-2 pt-2 border-t border-white/10 text-xs font-serif text-slate-300 leading-relaxed italic">
@@ -996,24 +1021,24 @@
 
         <!-- SIMULATOR-WIDE AI Q&A BAR (ALL PARTS 1~5, Q1~Q11) -->
         <div id="simAiAskDockBar" class="mt-3 space-y-2.5 text-left">
-          <button type="button" onclick="toggleSimulatorAiTray()" id="btnSimAiAskDock" class="w-full px-4 py-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition-all duration-200 flex items-center justify-between gap-3 text-left group cursor-pointer active:scale-[0.99]">
-            <div class="flex items-center gap-3 min-w-0">
+          <button type="button" onclick="toggleSimulatorAiTray()" id="btnSimAiAskDock" class="w-full px-3 sm:px-4 py-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition-all duration-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 text-left group cursor-pointer active:scale-[0.99]">
+            <div class="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0 w-full sm:w-auto sm:flex-1">
               <div class="w-9 h-9 rounded-lg bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center text-indigo-300 shrink-0">
                 <i class="fa-solid fa-wand-magic-sparkles text-sm"></i>
               </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span id="simAiPartBadge" class="px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-200 border border-indigo-400/35 text-[11px] font-extrabold tracking-wide">PART 1 · Q1 AI 코치</span>
-                  <span id="simAiToggleTitle" class="text-xs sm:text-sm font-extrabold text-white group-hover:text-indigo-200 transition truncate">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                  <span id="simAiPartBadge" class="px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-200 border border-indigo-400/35 text-[11px] font-extrabold tracking-wide whitespace-nowrap">PART 1 · Q1 AI 코치</span>
+                  <span id="simAiToggleTitle" class="text-xs sm:text-sm font-extrabold text-white group-hover:text-indigo-200 transition leading-snug sm:truncate">
                     실전 AI 질문하기 (현재 문제·내 발화 자동 연동)
                   </span>
                 </div>
-                <p id="simAiSubDesc" class="text-[11px] text-slate-400 mt-0.5 truncate">
+                <p id="simAiSubDesc" class="text-[11px] text-slate-400 mt-0.5 leading-snug line-clamp-2 sm:truncate">
                   녹음 전후 언제든 물어보세요. 내 답변이 맞는지, 문법·표현·발음 팁을 바로 알려드립니다.
                 </p>
               </div>
             </div>
-            <div class="px-3 py-1.5 rounded-lg bg-indigo-500/20 group-hover:bg-indigo-500/30 border border-indigo-400/35 text-indigo-200 text-xs font-bold shrink-0 flex items-center gap-1.5 transition">
+            <div id="simAiTogglePill" class="w-full sm:w-auto justify-center px-3 py-1.5 rounded-lg bg-indigo-500/20 group-hover:bg-indigo-500/30 border border-indigo-400/35 text-indigo-200 text-xs font-bold shrink-0 flex items-center gap-1.5 whitespace-nowrap transition">
               <span id="simAiTogglePillText">AI 질문 열기</span>
               <i id="simAiToggleChevron" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i>
             </div>
@@ -1023,24 +1048,24 @@
 
         <!-- DEDICATED EASY-TO-CLICK ANSWER SHEET & EXPLANATION BAR (BELOW LIVE SPEECH BOX) -->
         <div id="answerSheetDockBar" class="hidden mt-3">
-          <button type="button" onclick="toggleCurrentPartAnswers()" id="btnGlobalAnswerSheet" class="w-full px-4 py-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition-all duration-200 flex items-center justify-between gap-3 text-left group cursor-pointer active:scale-[0.99]">
-            <div class="flex items-center gap-3 min-w-0">
+          <button type="button" onclick="toggleCurrentPartAnswers()" id="btnGlobalAnswerSheet" class="w-full px-3 sm:px-4 py-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 transition-all duration-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 text-left group cursor-pointer active:scale-[0.99]">
+            <div class="flex items-start sm:items-center gap-2.5 sm:gap-3 min-w-0 w-full sm:w-auto sm:flex-1">
               <div class="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-400/25 flex items-center justify-center text-amber-300 shrink-0">
                 <i class="fa-solid fa-book-open text-sm"></i>
               </div>
-              <div class="min-w-0">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span id="globalAnswerPartBadge" class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-400/25 text-[11px] font-extrabold tracking-wide">PART 2 해설지·답지</span>
-                  <span id="globalAnswerToggleTitle" class="text-xs sm:text-sm font-extrabold text-white group-hover:text-amber-200 transition truncate">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                  <span id="globalAnswerPartBadge" class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-400/25 text-[11px] font-extrabold tracking-wide whitespace-nowrap">PART 2 해설지·답지</span>
+                  <span id="globalAnswerToggleTitle" class="text-xs sm:text-sm font-extrabold text-white group-hover:text-amber-200 transition leading-snug sm:truncate">
                     해설지/답지 보기 (지문분석·품사 포함)
                   </span>
                 </div>
-                <p id="globalAnswerSubDesc" class="text-[11px] text-slate-400 mt-0.5 truncate">
+                <p id="globalAnswerSubDesc" class="text-[11px] text-slate-400 mt-0.5 leading-snug line-clamp-2 sm:truncate">
                   클릭하면 초보자(IL) 쉬운 문장 · 고득점(AL/AM) 답안지 · 원어민 발음 듣기가 바로 펼쳐집니다.
                 </p>
               </div>
             </div>
-            <div id="globalAnswerTogglePill" class="px-3 py-1.5 rounded-lg bg-amber-500/15 group-hover:bg-amber-500/25 border border-amber-400/30 text-amber-200 text-xs font-bold shrink-0 flex items-center gap-1.5 transition">
+            <div id="globalAnswerTogglePill" class="w-full sm:w-auto justify-center px-3 py-1.5 rounded-lg bg-amber-500/15 group-hover:bg-amber-500/25 border border-amber-400/30 text-amber-200 text-xs font-bold shrink-0 flex items-center gap-1.5 whitespace-nowrap transition">
               <span id="globalAnswerTogglePillText">답안지 열기</span>
               <i id="globalAnswerToggleChevron" class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200"></i>
             </div>
@@ -1821,27 +1846,27 @@
     <!-- ========================================== -->
     <!-- VIEW 2: ETS 공식 평가기준 (Rubric View) -->
     <!-- ========================================== -->
-    <div id="view-rubric" class="hidden space-y-8">
+    <div id="view-rubric" class="hidden space-y-6 sm:space-y-8">
       <div>
-        <h2 class="text-2xl font-black text-white flex items-center gap-2">
-          <i class="fa-solid fa-award text-amber-400"></i>
-          <span>토익스피킹 공식 시험 구성 & 평가 기준 (ETS Rubrics)</span>
+        <h2 class="text-lg sm:text-2xl font-black text-white flex items-start sm:items-center gap-2 leading-snug">
+          <i class="fa-solid fa-award text-amber-400 mt-0.5 sm:mt-0 shrink-0"></i>
+          <span>토익스피킹 공식 시험 구성 &amp; 평가 기준 (ETS Rubrics)</span>
         </h2>
-        <p class="text-sm text-slate-400 mt-1">한국TOEIC위원회 및 ETS 공식 규격에 따른 문항별 평가 요소와 ACTFL 등급 체계 가이드입니다.</p>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">한국TOEIC위원회 및 ETS 공식 규격에 따른 문항별 평가 요소와 ACTFL 등급 체계 가이드입니다.</p>
       </div>
 
-      <!-- Rubric Table (Image Replica) -->
-      <div class="bg-slate-900 rounded-3xl border border-slate-800 overflow-hidden shadow-xl">
+      <!-- Desktop Rubric Table (768px 이상) -->
+      <div class="rubric-desktop-table hidden md:block bg-slate-900 rounded-3xl border border-slate-800 overflow-hidden shadow-xl">
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <table class="w-full min-w-[720px] text-left border-collapse text-xs sm:text-sm">
             <thead>
               <tr class="bg-slate-950 text-slate-300 border-b border-slate-800 font-bold uppercase tracking-wider">
-                <th class="py-3.5 px-4 sm:px-6">구분</th>
-                <th class="py-3.5 px-4 sm:px-6">문제 유형</th>
-                <th class="py-3.5 px-4 text-center">문항수</th>
-                <th class="py-3.5 px-4 text-center">답변 준비 시간</th>
-                <th class="py-3.5 px-4 text-center">답변시간</th>
-                <th class="py-3.5 px-4 sm:px-6">평가기준</th>
+                <th class="py-3.5 px-4 sm:px-6 whitespace-nowrap">구분</th>
+                <th class="py-3.5 px-4 sm:px-6 whitespace-nowrap">문제 유형</th>
+                <th class="py-3.5 px-4 text-center whitespace-nowrap">문항수</th>
+                <th class="py-3.5 px-4 text-center whitespace-nowrap">답변 준비 시간</th>
+                <th class="py-3.5 px-4 text-center whitespace-nowrap">답변시간</th>
+                <th class="py-3.5 px-4 sm:px-6 whitespace-nowrap">평가기준</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-800 text-slate-300">
@@ -1852,8 +1877,8 @@
                   <div class="text-xs text-slate-400">- 문장 읽기</div>
                 </td>
                 <td class="py-4 px-4 text-center font-mono">2</td>
-                <td class="py-4 px-4 text-center font-mono text-brand-400 font-semibold">각 45초</td>
-                <td class="py-4 px-4 text-center font-mono text-emerald-400 font-semibold">각 45초</td>
+                <td class="py-4 px-4 text-center font-mono text-brand-400 font-semibold whitespace-nowrap">각 45초</td>
+                <td class="py-4 px-4 text-center font-mono text-emerald-400 font-semibold whitespace-nowrap">각 45초</td>
                 <td class="py-4 px-4 sm:px-6">
                   <ul class="list-disc list-inside space-y-0.5 text-xs text-slate-300">
                     <li>발음</li>
@@ -1868,8 +1893,8 @@
                   <div class="text-xs text-slate-400">- 사진 묘사</div>
                 </td>
                 <td class="py-4 px-4 text-center font-mono">2</td>
-                <td class="py-4 px-4 text-center font-mono text-brand-400 font-semibold">각 45초</td>
-                <td class="py-4 px-4 text-center font-mono text-emerald-400 font-semibold">각 30초</td>
+                <td class="py-4 px-4 text-center font-mono text-brand-400 font-semibold whitespace-nowrap">각 45초</td>
+                <td class="py-4 px-4 text-center font-mono text-emerald-400 font-semibold whitespace-nowrap">각 30초</td>
                 <td class="py-4 px-4 sm:px-6">
                   <div class="text-[11px] text-slate-400 mb-1">(위 항목들 포함)</div>
                   <ul class="list-disc list-inside space-y-0.5 text-xs text-slate-300">
@@ -1884,13 +1909,13 @@
                   <div class="text-xs text-slate-400">- 듣고, 질문에 답하기</div>
                 </td>
                 <td class="py-4 px-4 text-center font-mono">3</td>
-                <td class="py-4 px-4 text-center font-mono text-brand-400 font-semibold">문항당 3초</td>
-                <td class="py-4 px-4 text-center font-mono text-emerald-400 font-semibold">15초 ~ 30초<div class="text-[10px] text-slate-400">(Q5·6: 15초 / Q7: 30초)</div></td>
+                <td class="py-4 px-4 text-center font-mono text-brand-400 font-semibold whitespace-nowrap">문항당 3초</td>
+                <td class="py-4 px-4 text-center font-mono text-emerald-400 font-semibold whitespace-nowrap">15초 ~ 30초<div class="text-[10px] text-slate-400">(Q5·6: 15초 / Q7: 30초)</div></td>
                 <td class="py-4 px-4 sm:px-6">
                   <div class="text-[11px] text-slate-400 mb-1">(발음·억양·강세·문법·어휘 포함)</div>
                   <ul class="list-disc list-inside space-y-0.5 text-xs text-slate-300">
                     <li><b>일관성:</b> Q5(3-1)에서 좋아한다고 한 뒤 Q6(3-2)에서 안 좋아한다고 말을 바꾸면 감점</li>
-                    <li><b>내용의 관련성 & 완성도</b></li>
+                    <li><b>내용의 관련성 &amp; 완성도</b></li>
                   </ul>
                 </td>
               </tr>
@@ -1901,13 +1926,13 @@
                   <div class="text-xs text-slate-400">- 제공된 정보를 사용하여 질문에 답하기</div>
                 </td>
                 <td class="py-4 px-4 text-center font-mono">3</td>
-                <td class="py-4 px-4 text-center font-mono text-brand-400 font-semibold">
+                <td class="py-4 px-4 text-center font-mono text-brand-400 font-semibold whitespace-nowrap">
                   문항당 3초
                   <div class="text-[11px] text-amber-400 font-normal">(지문 읽는 시간 45초)</div>
                 </td>
-                <td class="py-4 px-4 text-center font-mono text-emerald-400 font-semibold">15초 ~ 30초<div class="text-[10px] text-slate-400">(Q8·9: 15초 / Q10: 30초)</div></td>
+                <td class="py-4 px-4 text-center font-mono text-emerald-400 font-semibold whitespace-nowrap">15초 ~ 30초<div class="text-[10px] text-slate-400">(Q8·9: 15초 / Q10: 30초)</div></td>
                 <td class="py-4 px-4 sm:px-6 align-middle">
-                  <span class="px-2 py-1 rounded bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 text-xs font-semibold">
+                  <span class="px-2 py-1 rounded bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 text-xs font-semibold whitespace-nowrap">
                     위 모든 항목 종합 평가
                   </span>
                 </td>
@@ -1919,8 +1944,8 @@
                   <div class="text-xs text-slate-400">- 의견 제시하기</div>
                 </td>
                 <td class="py-4 px-4 text-center font-mono">1</td>
-                <td class="py-4 px-4 text-center font-mono text-brand-400 font-semibold">45초</td>
-                <td class="py-4 px-4 text-center font-mono text-emerald-400 font-semibold">60초</td>
+                <td class="py-4 px-4 text-center font-mono text-brand-400 font-semibold whitespace-nowrap">45초</td>
+                <td class="py-4 px-4 text-center font-mono text-emerald-400 font-semibold whitespace-nowrap">60초</td>
                 <td class="py-4 px-4 sm:px-6">
                   <span class="text-xs text-slate-300">논리적 일관성, 근거 완성도</span>
                 </td>
@@ -1933,20 +1958,185 @@
         </div>
       </div>
 
+      <!-- Mobile Dedicated Rubric Cards (768px 미만 · 가로 스크롤·글자 쪼개짐 없는 카드형) -->
+      <div class="rubric-mobile-cards block md:hidden space-y-3">
+        <!-- Part 1 -->
+        <div class="bg-slate-900/80 rounded-2xl border border-white/10 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="px-2 py-0.5 rounded-md bg-brand-500/25 border border-brand-400/40 text-indigo-200 text-[11px] font-black whitespace-nowrap">Part 1 · Q1–Q2</span>
+              <span class="text-xs font-extrabold text-white truncate">문장 읽기</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-[10.5px] font-mono font-bold text-slate-200 whitespace-nowrap shrink-0">2문항</span>
+          </div>
+          <div class="text-[11px] text-slate-400 font-medium">Read a text aloud</div>
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="rounded-xl px-2.5 py-1.5">
+              <div class="text-[10px] text-slate-400">답변 준비</div>
+              <div class="text-xs font-mono font-bold text-indigo-300 mt-0.5">각 45초</div>
+            </div>
+            <div class="rounded-xl px-2.5 py-1.5">
+              <div class="text-[10px] text-slate-400">답변 시간</div>
+              <div class="text-xs font-mono font-bold text-emerald-300 mt-0.5">각 45초</div>
+            </div>
+          </div>
+          <div class="pt-1.5 border-t border-white/10 text-[11.5px] text-slate-200 leading-relaxed">
+            <span class="text-[10.5px] font-bold text-amber-300 mr-1.5">평가기준</span>발음 · 억양과 강세
+          </div>
+        </div>
+
+        <!-- Part 2 -->
+        <div class="bg-slate-900/80 rounded-2xl border border-white/10 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="px-2 py-0.5 rounded-md bg-brand-500/25 border border-brand-400/40 text-indigo-200 text-[11px] font-black whitespace-nowrap">Part 2 · Q3–Q4</span>
+              <span class="text-xs font-extrabold text-white truncate">사진 묘사</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-[10.5px] font-mono font-bold text-slate-200 whitespace-nowrap shrink-0">2문항</span>
+          </div>
+          <div class="text-[11px] text-slate-400 font-medium">Describe a picture</div>
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="rounded-xl px-2.5 py-1.5">
+              <div class="text-[10px] text-slate-400">답변 준비</div>
+              <div class="text-xs font-mono font-bold text-indigo-300 mt-0.5">각 45초</div>
+            </div>
+            <div class="rounded-xl px-2.5 py-1.5">
+              <div class="text-[10px] text-slate-400">답변 시간</div>
+              <div class="text-xs font-mono font-bold text-emerald-300 mt-0.5">각 30초</div>
+            </div>
+          </div>
+          <div class="pt-1.5 border-t border-white/10 text-[11.5px] text-slate-200 leading-relaxed">
+            <span class="text-[10.5px] font-bold text-amber-300 mr-1.5">평가기준</span>발음·억양·강세 + <b>문법, 어휘, 일관성</b>
+          </div>
+        </div>
+
+        <!-- Part 3 -->
+        <div class="bg-slate-900/80 rounded-2xl border border-white/10 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="px-2 py-0.5 rounded-md bg-brand-500/25 border border-brand-400/40 text-indigo-200 text-[11px] font-black whitespace-nowrap">Part 3 · Q5–Q7</span>
+              <span class="text-xs font-extrabold text-white truncate">듣고 질문에 답하기</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-[10.5px] font-mono font-bold text-slate-200 whitespace-nowrap shrink-0">3문항</span>
+          </div>
+          <div class="text-[11px] text-slate-400 font-medium">Respond to questions</div>
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="rounded-xl px-2.5 py-1.5">
+              <div class="text-[10px] text-slate-400">답변 준비</div>
+              <div class="text-xs font-mono font-bold text-indigo-300 mt-0.5">문항당 3초</div>
+            </div>
+            <div class="rounded-xl px-2.5 py-1.5">
+              <div class="text-[10px] text-slate-400">답변 시간</div>
+              <div class="text-xs font-mono font-bold text-emerald-300 mt-0.5">15~30초</div>
+              <div class="text-[10px] text-slate-400">Q5·6 15초 / Q7 30초</div>
+            </div>
+          </div>
+          <div class="pt-1.5 border-t border-white/10 text-[11.5px] text-slate-200 leading-relaxed space-y-1">
+            <div><span class="text-[10.5px] font-bold text-amber-300 mr-1.5">평가기준</span>발음·억양·강세·문법·어휘 + <b>내용 관련성·완성도</b></div>
+            <div class="text-[11px] text-slate-300">· <b>일관성 주의:</b> Q5에서 좋아한다고 답한 뒤 Q6에서 안 좋아한다고 말을 바꾸면 감점</div>
+          </div>
+        </div>
+
+        <!-- Part 4 -->
+        <div class="bg-slate-900/80 rounded-2xl border border-white/10 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="px-2 py-0.5 rounded-md bg-brand-500/25 border border-brand-400/40 text-indigo-200 text-[11px] font-black whitespace-nowrap">Part 4 · Q8–Q10</span>
+              <span class="text-xs font-extrabold text-white truncate">표 정보 활용 답하기</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-[10.5px] font-mono font-bold text-slate-200 whitespace-nowrap shrink-0">3문항</span>
+          </div>
+          <div class="text-[11px] text-slate-400 font-medium leading-snug">Respond to questions using information provided</div>
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="rounded-xl px-2.5 py-1.5">
+              <div class="text-[10px] text-slate-400">답변 준비</div>
+              <div class="text-xs font-mono font-bold text-indigo-300 mt-0.5">문항당 3초</div>
+              <div class="text-[10px] text-amber-300">표 읽기 45초</div>
+            </div>
+            <div class="rounded-xl px-2.5 py-1.5">
+              <div class="text-[10px] text-slate-400">답변 시간</div>
+              <div class="text-xs font-mono font-bold text-emerald-300 mt-0.5">15~30초</div>
+              <div class="text-[10px] text-slate-400">Q8·9 15초 / Q10 30초</div>
+            </div>
+          </div>
+          <div class="pt-1.5 border-t border-white/10 text-[11.5px] text-slate-200 leading-relaxed flex items-center flex-wrap gap-1.5">
+            <span class="text-[10.5px] font-bold text-amber-300">평가기준</span>
+            <span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-200 border border-indigo-400/30 text-[11px] font-semibold">위 모든 항목 종합 평가</span>
+          </div>
+        </div>
+
+        <!-- Part 5 -->
+        <div class="bg-slate-900/80 rounded-2xl border border-white/10 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="px-2 py-0.5 rounded-md bg-brand-500/25 border border-brand-400/40 text-indigo-200 text-[11px] font-black whitespace-nowrap">Part 5 · Q11</span>
+              <span class="text-xs font-extrabold text-white truncate">의견 제시하기</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-[10.5px] font-mono font-bold text-slate-200 whitespace-nowrap shrink-0">1문항</span>
+          </div>
+          <div class="text-[11px] text-slate-400 font-medium">Express an opinion</div>
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="rounded-xl px-2.5 py-1.5">
+              <div class="text-[10px] text-slate-400">답변 준비</div>
+              <div class="text-xs font-mono font-bold text-indigo-300 mt-0.5">45초</div>
+            </div>
+            <div class="rounded-xl px-2.5 py-1.5">
+              <div class="text-[10px] text-slate-400">답변 시간</div>
+              <div class="text-xs font-mono font-bold text-emerald-300 mt-0.5">60초</div>
+            </div>
+          </div>
+          <div class="pt-1.5 border-t border-white/10 text-[11.5px] text-slate-200 leading-relaxed">
+            <span class="text-[10.5px] font-bold text-amber-300 mr-1.5">평가기준</span>논리적 일관성 · 근거 완성도
+          </div>
+        </div>
+
+        <div class="px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-400/25 text-[11px] text-amber-200 font-medium">
+          * 10번 문항 질문 2회 제공 (듣기 평가 배려)
+        </div>
+      </div>
+
       <!-- Official Proficiency Level Descriptors (ACTFL Rubric Cards) -->
-      <div>
-        <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
-          <i class="fa-solid fa-layer-group text-brand-400"></i>
+      <div class="space-y-3.5">
+        <h3 class="text-base sm:text-lg font-bold text-white flex items-start sm:items-center gap-2 leading-snug">
+          <i class="fa-solid fa-layer-group text-brand-400 mt-0.5 sm:mt-0 shrink-0"></i>
           <span>토익스피킹 공식 성적 체계 및 등급별 능력 정의 (Proficiency Descriptors)</span>
         </h3>
+
+        <!-- 한눈에 보는 ACTFL 등급별 점수 요약 칩 (모바일·PC 공용) -->
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2 text-center">
+          <div class="p-2 rounded-xl">
+            <div class="text-[11px] font-black text-emerald-300">AH</div>
+            <div class="text-[10px] font-mono text-slate-300">200점</div>
+          </div>
+          <div class="p-2 rounded-xl">
+            <div class="text-[11px] font-black text-indigo-300">AM</div>
+            <div class="text-[10px] font-mono text-slate-300">180~190</div>
+          </div>
+          <div class="p-2 rounded-xl">
+            <div class="text-[11px] font-black text-blue-300">AL</div>
+            <div class="text-[10px] font-mono text-slate-300">160~170</div>
+          </div>
+          <div class="p-2 rounded-xl">
+            <div class="text-[11px] font-black text-amber-300">IH</div>
+            <div class="text-[10px] font-mono text-slate-300">140~150</div>
+          </div>
+          <div class="p-2 rounded-xl">
+            <div class="text-[11px] font-black text-slate-200">IM</div>
+            <div class="text-[10px] font-mono text-slate-300">110~130</div>
+          </div>
+          <div class="p-2 rounded-xl">
+            <div class="text-[11px] font-black text-rose-300">IL~N</div>
+            <div class="text-[10px] font-mono text-slate-300">0~100</div>
+          </div>
+        </div>
         
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
           
           <!-- AH 200 -->
-          <div class="bg-slate-900 p-5 rounded-2xl border border-emerald-500/30 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 font-black text-sm">Advanced High</span>
-              <span class="text-xs font-mono font-bold text-emerald-300">200점 만점</span>
+          <div class="bg-slate-900 p-3.5 sm:p-5 rounded-2xl border border-emerald-500/30 space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-1.5">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-400 font-black text-xs sm:text-sm whitespace-nowrap">Advanced High (AH)</span>
+              <span class="text-xs font-mono font-bold text-emerald-300 whitespace-nowrap">200점 만점</span>
             </div>
             <p class="text-xs text-slate-300 leading-relaxed">
               일반적인 직무 환경에 적합한 <b>연결되고 지속적인 담화</b>를 완벽히 구사합니다. 의견을 진술하거나 복잡한 요청에 응답할 때 명료하고 이해하기 쉽습니다. 기초 및 복합 문법의 사용이 우수하며, 어휘 선택이 매우 정확하고 정밀합니다. 발음, 억양, 강세가 전 구간에서 완벽히 전달됩니다.
@@ -1954,10 +2144,10 @@
           </div>
 
           <!-- AM 180-190 -->
-          <div class="bg-slate-900 p-5 rounded-2xl border border-indigo-500/30 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-400 font-black text-sm">Advanced Mid</span>
-              <span class="text-xs font-mono font-bold text-indigo-300">180 ~ 190점</span>
+          <div class="bg-slate-900 p-3.5 sm:p-5 rounded-2xl border border-indigo-500/30 space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-1.5">
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-400 font-black text-xs sm:text-sm whitespace-nowrap">Advanced Mid (AM)</span>
+              <span class="text-xs font-mono font-bold text-indigo-300 whitespace-nowrap">180 ~ 190점</span>
             </div>
             <p class="text-xs text-slate-300 leading-relaxed">
               의견을 효과적으로 개진하고 복잡한 요청에 능숙하게 대답합니다. 낭독 시 매우 명료합니다. 확장된 응답에서 경미한 발음/억양의 어려움이나 복합 문법 구조의 일부 오차가 발생할 수 있으나, <b>메시지 전달을 전혀 방해하지 않습니다.</b> (공식 미팅 의견 피력, 신제품 프레젠테이션 가능)
@@ -1965,10 +2155,10 @@
           </div>
 
           <!-- AL 160-170 -->
-          <div class="bg-slate-900 p-5 rounded-2xl border border-blue-500/30 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="px-2.5 py-1 rounded-lg bg-blue-500/20 text-blue-400 font-black text-sm">Advanced Low</span>
-              <span class="text-xs font-mono font-bold text-blue-300">160 ~ 170점</span>
+          <div class="bg-slate-900 p-3.5 sm:p-5 rounded-2xl border border-blue-500/30 space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-1.5">
+              <span class="px-2.5 py-1 rounded-lg bg-blue-500/20 text-blue-400 font-black text-xs sm:text-sm whitespace-nowrap">Advanced Low (AL)</span>
+              <span class="text-xs font-mono font-bold text-blue-300 whitespace-nowrap">160 ~ 170점</span>
             </div>
             <p class="text-xs text-slate-300 leading-relaxed">
               업무 환경에 적합한 일련의 응답을 구성할 수 있습니다. 문장을 스스로 구성할 때 사소한 발음, 억양의 어려움이나 <b>약간의 머뭇거림(Hesitation)</b>, 비정밀한 어휘가 간혹 나타나지만 전반적인 이해에 무리가 없습니다. (업무 책임 설명, 발표 질의응답 대응 가능)
@@ -1976,10 +2166,10 @@
           </div>
 
           <!-- IH 140-150 -->
-          <div class="bg-slate-900 p-5 rounded-2xl border border-amber-500/30 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-400 font-black text-sm">Intermediate High</span>
-              <span class="text-xs font-mono font-bold text-amber-300">140 ~ 150점</span>
+          <div class="bg-slate-900 p-3.5 sm:p-5 rounded-2xl border border-amber-500/30 space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-1.5">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-400 font-black text-xs sm:text-sm whitespace-nowrap">Intermediate High (IH)</span>
+              <span class="text-xs font-mono font-bold text-amber-300 whitespace-nowrap">140 ~ 150점</span>
             </div>
             <p class="text-xs text-slate-300 leading-relaxed">
               의견이나 질문에 관련성 있는 답변을 제시하지만, <b>의견의 근거나 설명의 일부가 청자에게 불명확</b>하게 전달될 때가 있습니다. 문장을 직접 만들 때 부적절한 억양이나 강세, 문법적 실수, 제한된 어휘 범위가 원인이 됩니다. (익숙한 업무 프로세스나 회사 규칙 설명 가능)
@@ -1987,10 +2177,10 @@
           </div>
 
           <!-- IM 110-130 -->
-          <div class="bg-slate-900 p-5 rounded-2xl border border-slate-700 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="px-2.5 py-1 rounded-lg bg-slate-700 text-slate-300 font-black text-sm">Intermediate Mid</span>
-              <span class="text-xs font-mono font-bold text-slate-400">110 ~ 130점</span>
+          <div class="bg-slate-900 p-3.5 sm:p-5 rounded-2xl border border-slate-700 space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-1.5">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-700 text-slate-300 font-black text-xs sm:text-sm whitespace-nowrap">Intermediate Mid (IM)</span>
+              <span class="text-xs font-mono font-bold text-slate-400 whitespace-nowrap">110 ~ 130점</span>
             </div>
             <p class="text-xs text-slate-300 leading-relaxed">
               부정확하거나 모호하고 반복적인 표현이 많으며, <b>긴 멈춤(Long pauses)과 잦은 망설임</b>이 나타납니다. 아이디어 간의 연결이 제한적입니다. 낭독은 대체로 가능하나 창작 발화 시 억양과 발음이 일관되지 않습니다.
@@ -1998,10 +2188,10 @@
           </div>
 
           <!-- IL / Novice 0-100 -->
-          <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-400 font-black text-sm">Intermediate Low ~ Novice</span>
-              <span class="text-xs font-mono font-bold text-rose-300">0 ~ 100점</span>
+          <div class="bg-slate-900 p-3.5 sm:p-5 rounded-2xl border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-1.5">
+              <span class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-400 font-black text-xs sm:text-sm whitespace-nowrap">Intermediate Low ~ Novice</span>
+              <span class="text-xs font-mono font-bold text-rose-300 whitespace-nowrap">0 ~ 100점</span>
             </div>
             <p class="text-xs text-slate-300 leading-relaxed">
               의견이나 요청에 대한 응답이 단일 문장이나 불완전한 문장 조각에 그칩니다. 심각하게 제한된 언어 사용, 지속적인 침묵, 암기된 인사 표현 위주의 발화가 이루어집니다.
@@ -4008,6 +4198,7 @@
       muted: false,
       showTranscript: true,
       aiSpeaking: false,
+      audioBlocked: false,
       connectedModel: '',
       toolsEnabled: true,
       compressionEnabled: false,
@@ -4031,6 +4222,10 @@
       outputGain: null,
       inputSource: null,
       processor: null,
+      workletNode: null,
+      workletUrl: '',
+      unlockAudioEl: null,
+      unlockAudioUrl: '',
       silentGain: null,
       pcmAccum: [],
       preRollChunks: [],
@@ -4096,7 +4291,18 @@
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && simLiveState.status === 'connected') {
         requestSimLiveWakeLock();
+        if (typeof ensureSimLiveAudioRunning === 'function') ensureSimLiveAudioRunning(false);
       }
+    });
+
+    // iOS 사파리에서 알림·화면전환 등으로 오디오 세션이 interrupted/suspended 되면
+    // 사용자가 화면을 한 번만 터치해도 즉시 소리·마이크가 자동 복구되도록 지원
+    ['pointerdown', 'touchstart'].forEach(evtName => {
+      document.addEventListener(evtName, () => {
+        if (simLiveState.status !== 'idle' && simLiveRuntime.audioCtx && simLiveRuntime.audioCtx.state !== 'running') {
+          if (typeof ensureSimLiveAudioRunning === 'function') ensureSimLiveAudioRunning(true);
+        }
+      }, { passive: true });
     });
 
     const SIM_LIVE_FALLBACK_MODELS = [
@@ -4597,6 +4803,146 @@ ${examFeedbackRuleKo}`;
       return out;
     }
 
+    // 사파리(iOS/macOS) WebKit의 비표준 샘플레이트(24kHz) AudioBuffer 무음·찌그러짐 방어용 선형 보간 리샘플러
+    function simLiveResampleFloat32(samples, inRate, outRate) {
+      if (!samples || samples.length === 0) return samples;
+      if (!inRate || !outRate || inRate === outRate) return samples;
+      const ratio = inRate / outRate;
+      const newLen = Math.max(1, Math.round(samples.length / ratio));
+      const out = new Float32Array(newLen);
+      for (let i = 0; i < newLen; i++) {
+        const pos = i * ratio;
+        const idx = Math.floor(pos);
+        const frac = pos - idx;
+        const s0 = samples[idx] || 0;
+        const s1 = samples[Math.min(idx + 1, samples.length - 1)] || s0;
+        out[i] = s0 + (s1 - s0) * frac;
+      }
+      return out;
+    }
+
+    function buildSimLiveSilentWavBlob() {
+      const buf = new ArrayBuffer(46);
+      const v = new DataView(buf);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      v.setUint32(4, 38, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      v.setUint32(16, 16, true);
+      v.setUint16(20, 1, true); // PCM
+      v.setUint16(22, 1, true); // Mono
+      v.setUint32(24, 8000, true); // 8kHz
+      v.setUint32(28, 16000, true); // ByteRate
+      v.setUint16(32, 2, true); // BlockAlign
+      v.setUint16(34, 16, true); // BitsPerSample
+      writeStr(36, 'data');
+      v.setUint32(40, 2, true);
+      v.setInt16(44, 0, true);
+      return new Blob([buf], { type: 'audio/wav' });
+    }
+
+    function playSimLiveSilentWebAudioPulse(ctx) {
+      if (!ctx) return;
+      try {
+        const silentBuf = ctx.createBuffer(1, 1, ctx.sampleRate || 48000);
+        const src = ctx.createBufferSource();
+        src.buffer = silentBuf;
+        src.connect(ctx.destination);
+        src.start(0);
+      } catch (e) {}
+    }
+
+    // iOS/macOS 사파리 오디오 잠금 + 아이폰 무음 스위치(측면 진동) 우회 잠금 해제 (반드시 클릭 제스처 안에서 동기 호출)
+    function unlockSimLiveAudioHardware(ctx) {
+      try {
+        if (navigator.audioSession) {
+          navigator.audioSession.type = 'play-and-record';
+        }
+      } catch (e) {}
+      if (ctx) {
+        playSimLiveSilentWebAudioPulse(ctx);
+        try {
+          if (ctx.state !== 'running') ctx.resume().catch(() => {});
+        } catch (e) {}
+      }
+      try {
+        if (!simLiveRuntime.unlockAudioEl) {
+          const wavBlob = buildSimLiveSilentWavBlob();
+          simLiveRuntime.unlockAudioUrl = URL.createObjectURL(wavBlob);
+          const a = document.createElement('audio');
+          a.setAttribute('playsinline', '');
+          a.setAttribute('webkit-playsinline', '');
+          a.preload = 'auto';
+          a.volume = 0.01;
+          a.src = simLiveRuntime.unlockAudioUrl;
+          simLiveRuntime.unlockAudioEl = a;
+        }
+        const p = simLiveRuntime.unlockAudioEl.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } catch (e) {}
+    }
+
+    function syncSimLiveAudioUnlockBanner() {
+      const el = document.getElementById('simLiveAudioUnlockBanner');
+      if (!el) return;
+      const shouldShow = simLiveState.status === 'connected' && Boolean(simLiveState.audioBlocked);
+      el.classList.toggle('hidden', !shouldShow);
+      el.classList.toggle('flex', shouldShow);
+    }
+
+    function ensureSimLiveAudioRunning(fromGesture = false) {
+      const ctx = simLiveRuntime.audioCtx;
+      if (!ctx) return;
+      if (ctx.state === 'running') {
+        if (simLiveState.audioBlocked) {
+          simLiveState.audioBlocked = false;
+          syncSimLiveAudioUnlockBanner();
+        }
+        return;
+      }
+      if (fromGesture) {
+        unlockSimLiveAudioHardware(ctx);
+      }
+      try {
+        const res = ctx.resume();
+        if (res && typeof res.then === 'function') {
+          res.then(() => {
+            if (simLiveRuntime.audioCtx && simLiveRuntime.audioCtx.state === 'running') {
+              simLiveState.audioBlocked = false;
+              syncSimLiveAudioUnlockBanner();
+            }
+          }).catch(() => {
+            simLiveState.audioBlocked = true;
+            syncSimLiveAudioUnlockBanner();
+          });
+        }
+      } catch (e) {}
+      if (ctx.state !== 'running') {
+        simLiveState.audioBlocked = true;
+        syncSimLiveAudioUnlockBanner();
+      }
+    }
+
+    async function resumeSimLiveAudioByUserGesture() {
+      const ctx = simLiveRuntime.audioCtx;
+      if (!ctx) return;
+      unlockSimLiveAudioHardware(ctx);
+      try {
+        if (ctx.state !== 'running') await ctx.resume();
+      } catch (e) {}
+      if (ctx.state === 'running') {
+        simLiveState.audioBlocked = false;
+        syncSimLiveAudioUnlockBanner();
+        if (simLiveState.status === 'connected' && !simLiveRuntime.workletNode && !simLiveRuntime.processor) {
+          startSimLiveMicStreaming(simLiveRuntime.sessionSeq);
+        }
+        showToast('🔊 사파리 오디오·마이크가 활성화되었습니다!');
+      } else {
+        showToast('아이폰 무음 모드나 사파리 마이크 권한을 확인한 뒤 다시 탭해 주세요.');
+      }
+    }
+
     function stopAllSimLivePlayback() {
       simLiveRuntime.activeSources.forEach(src => {
         try { src.stop(); } catch (e) {}
@@ -4657,22 +5003,30 @@ ${examFeedbackRuleKo}`;
       if (!simLiveRuntime.audioCtx || !b64Data) return;
       try {
         const ctx = simLiveRuntime.audioCtx;
-        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        if (ctx.state !== 'running') {
+          ensureSimLiveAudioRunning(false);
+        }
         const outGain = ensureSimLiveOutputGain(ctx);
         const rateMatch = String(mimeType || '').match(/rate=(\d+)/i);
-        const sampleRate = rateMatch ? Math.max(8000, Math.min(48000, Number(rateMatch[1]) || 24000)) : 24000;
+        const srcRate = rateMatch ? Math.max(8000, Math.min(48000, Number(rateMatch[1]) || 24000)) : 24000;
         const floatSamples = simLiveBase64ToFloat32Pcm(b64Data);
         if (!floatSamples || floatSamples.length === 0) return;
 
-        const buffer = ctx.createBuffer(1, floatSamples.length, sampleRate);
-        buffer.copyToChannel(floatSamples, 0);
+        // 사파리 호환: 하드웨어 AudioContext 샘플레이트(48kHz/44.1kHz)로 직접 리샘플링 후 getChannelData().set() 사용
+        const targetRate = ctx.sampleRate || srcRate;
+        const playSamples = (srcRate !== targetRate)
+          ? simLiveResampleFloat32(floatSamples, srcRate, targetRate)
+          : floatSamples;
+
+        const buffer = ctx.createBuffer(1, playSamples.length, targetRate);
+        buffer.getChannelData(0).set(playSamples);
         const src = ctx.createBufferSource();
         src.buffer = buffer;
         src.connect(outGain || ctx.destination);
 
         const now = ctx.currentTime;
         if (simLiveRuntime.nextPlayTime < now + 0.015) {
-          simLiveRuntime.nextPlayTime = now + 0.025;
+          simLiveRuntime.nextPlayTime = now + 0.03;
         }
         const startAt = simLiveRuntime.nextPlayTime;
         simLiveRuntime.nextPlayTime = startAt + buffer.duration;
@@ -5392,6 +5746,17 @@ ${examFeedbackRuleKo}`;
         } catch (e) {}
         simLiveRuntime.ws = null;
       }
+      if (simLiveRuntime.workletNode) {
+        try {
+          if (simLiveRuntime.workletNode.port) simLiveRuntime.workletNode.port.onmessage = null;
+          simLiveRuntime.workletNode.disconnect();
+        } catch (e) {}
+        simLiveRuntime.workletNode = null;
+      }
+      if (simLiveRuntime.workletUrl) {
+        try { URL.revokeObjectURL(simLiveRuntime.workletUrl); } catch (e) {}
+        simLiveRuntime.workletUrl = '';
+      }
       if (simLiveRuntime.processor) {
         try { simLiveRuntime.processor.disconnect(); } catch (e) {}
         simLiveRuntime.processor.onaudioprocess = null;
@@ -5414,9 +5779,23 @@ ${examFeedbackRuleKo}`;
         simLiveRuntime.micStream = null;
       }
       if (simLiveRuntime.audioCtx) {
-        try { simLiveRuntime.audioCtx.close(); } catch (e) {}
+        try {
+          simLiveRuntime.audioCtx.onstatechange = null;
+          simLiveRuntime.audioCtx.close();
+        } catch (e) {}
         simLiveRuntime.audioCtx = null;
       }
+      if (simLiveRuntime.unlockAudioEl) {
+        try { simLiveRuntime.unlockAudioEl.pause(); } catch (e) {}
+        simLiveRuntime.unlockAudioEl = null;
+      }
+      if (simLiveRuntime.unlockAudioUrl) {
+        try { URL.revokeObjectURL(simLiveRuntime.unlockAudioUrl); } catch (e) {}
+        simLiveRuntime.unlockAudioUrl = '';
+      }
+      try {
+        if (navigator.audioSession) navigator.audioSession.type = 'auto';
+      } catch (e) {}
       simLiveRuntime.pcmAccum = [];
       simLiveRuntime.preRollChunks = [];
       simLiveRuntime.turnActivityOpen = false;
@@ -5445,6 +5824,7 @@ ${examFeedbackRuleKo}`;
       }
       simLiveState.status = 'idle';
       simLiveState.aiSpeaking = false;
+      simLiveState.audioBlocked = false;
       simLiveState.muted = false;
       simLiveState.compressionEnabled = false;
       simLiveState.clientVadActive = false;
@@ -5483,6 +5863,7 @@ ${examFeedbackRuleKo}`;
       simLiveState.dialRound = 1;
       simLiveState.muted = false;
       simLiveState.aiSpeaking = false;
+      simLiveState.audioBlocked = false;
       simLiveState.connectedModel = '';
       simLiveState.compressionEnabled = false;
       simLiveState.postFeedbackHtml = '';
@@ -5496,28 +5877,65 @@ ${examFeedbackRuleKo}`;
 
       const mySeq = ++simLiveRuntime.sessionSeq;
 
-      // 1) 사용자 클릭 제스처 안에서 단일 AudioContext + 볼륨 GainNode 선점 + 마이크 획득
+      // 1) 사용자 클릭 제스처 안에서 동기적으로 iOS/macOS 사파리 오디오 잠금 해제 + 마이크 획득
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        stopSimLiveCall('사파리·모바일에서는 HTTPS 주소(https://tossmate.github.io)로 접속해야 마이크를 사용할 수 있습니다.');
+        showToast('HTTPS 보안 주소에서 접속해 주세요.');
+        return;
+      }
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        simLiveRuntime.audioCtx = new AudioCtx();
-        ensureSimLiveOutputGain(simLiveRuntime.audioCtx);
-        if (simLiveRuntime.audioCtx.state === 'suspended') {
-          await simLiveRuntime.audioCtx.resume();
-        }
-        simLiveRuntime.micStream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true,
-            channelCount: 1
+        const ctx = new AudioCtx();
+        simLiveRuntime.audioCtx = ctx;
+        ensureSimLiveOutputGain(ctx);
+        ctx.onstatechange = () => {
+          if (mySeq !== simLiveRuntime.sessionSeq || simLiveState.status === 'idle') return;
+          if (ctx.state === 'running') {
+            if (simLiveState.audioBlocked) {
+              simLiveState.audioBlocked = false;
+              syncSimLiveAudioUnlockBanner();
+            }
+          } else {
+            // iOS 사파리 'interrupted' / 'suspended' 발생 시 즉시 자동 재개 시도
+            try { ctx.resume().catch(() => {}); } catch (e) {}
+            if (simLiveState.status === 'connected') {
+              simLiveState.audioBlocked = true;
+              syncSimLiveAudioUnlockBanner();
+            }
           }
-        });
+        };
+        // 클릭 제스처가 풀리기 전에 동기적으로 무음 펄스 + audioSession(play-and-record) 잠금 해제
+        unlockSimLiveAudioHardware(ctx);
+
+        // 사파리 호환: channelCount:1 강제 제약 없이 요청하고 실패 시 { audio: true }로 폴백
+        try {
+          simLiveRuntime.micStream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true
+            }
+          });
+        } catch (constraintErr) {
+          if (constraintErr && (constraintErr.name === 'NotAllowedError' || constraintErr.name === 'PermissionDeniedError')) {
+            throw constraintErr;
+          }
+          simLiveRuntime.micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        }
         if (mySeq !== simLiveRuntime.sessionSeq) {
           stopSimLiveCall();
           return;
         }
-        if (simLiveRuntime.audioCtx && simLiveRuntime.audioCtx.state === 'suspended') {
-          await simLiveRuntime.audioCtx.resume();
+        // iOS 사파리에서 getUserMedia 직후 오디오 세션 전환으로 'interrupted'/'suspended' 되는 현상 즉시 복구
+        if (ctx.state !== 'running') {
+          try { await ctx.resume(); } catch (e) {}
+          playSimLiveSilentWebAudioPulse(ctx);
+        }
+        // WebSocket 핸드셰이크 동안 AudioContext가 유휴 상태로 잠들지 않도록 즉시 마이크 캡처 파이프라인 가동
+        await startSimLiveMicStreaming(mySeq);
+        if (mySeq !== simLiveRuntime.sessionSeq) {
+          stopSimLiveCall();
+          return;
         }
       } catch (micErr) {
         stopSimLiveCall('마이크 권한을 허용해야 실시간 통화를 시작할 수 있습니다.');
@@ -5568,6 +5986,8 @@ ${examFeedbackRuleKo}`;
 
         try {
           ws = new WebSocket(wsUrl);
+          // 사파리 비동기 Blob.text() 패킷 순서 뒤바뀜 방어: ArrayBuffer 동기 디코딩 강제
+          ws.binaryType = 'arraybuffer';
         } catch (wsErr) {
           onFailBeforeReady('socket_init_error');
           return;
@@ -5628,9 +6048,20 @@ ${examFeedbackRuleKo}`;
           if (mySeq !== simLiveRuntime.sessionSeq) return;
           try {
             let rawText = '';
-            if (typeof evt.data === 'string') rawText = evt.data;
-            else if (evt.data instanceof Blob) rawText = await evt.data.text();
-            else if (evt.data instanceof ArrayBuffer) rawText = new TextDecoder('utf-8').decode(evt.data);
+            if (typeof evt.data === 'string') {
+              rawText = evt.data;
+            } else if (evt.data instanceof ArrayBuffer) {
+              rawText = new TextDecoder('utf-8').decode(evt.data);
+            } else if (evt.data instanceof Blob) {
+              rawText = typeof evt.data.text === 'function'
+                ? await evt.data.text()
+                : await new Promise((resolve, reject) => {
+                    const fr = new FileReader();
+                    fr.onload = () => resolve(String(fr.result || ''));
+                    fr.onerror = reject;
+                    fr.readAsText(evt.data);
+                  });
+            }
             if (!rawText) return;
             const msg = JSON.parse(rawText);
 
@@ -5684,8 +6115,12 @@ ${examFeedbackRuleKo}`;
               if (simLiveRuntime.practicedParts) simLiveRuntime.practicedParts.add(currentPart);
               requestSimLiveWakeLock();
 
-              // 마이크 16kHz PCM 실시간 스트리밍 (이미 동작 중이면 유지)
-              if (!simLiveRuntime.processor) {
+              // 사파리 AudioContext 상태 재점검 + 마이크 스트리밍 미가동 시 즉시 시작
+              ensureSimLiveAudioRunning(false);
+              simLiveRuntime.pcmAccum = [];
+              simLiveRuntime.preRollChunks = [];
+              simLiveRuntime.sentAudioPackets = 0;
+              if (!simLiveRuntime.workletNode && !simLiveRuntime.processor) {
                 startSimLiveMicStreaming(mySeq);
               }
 
@@ -5969,178 +6404,253 @@ ${examFeedbackRuleKo}`;
       } catch (e) {}
     }
 
-    function startSimLiveMicStreaming(mySeq) {
+    function handleSimLiveMicFrame(mySeq, inputData, inSampleRate) {
+      if (mySeq !== simLiveRuntime.sessionSeq) return;
+      if (simLiveState.status !== 'connected') return;
+      const ws = simLiveRuntime.ws;
+      if (!ws || ws.readyState !== WebSocket.OPEN) return;
+      if (!inputData || inputData.length === 0) return;
+
+      const now = Date.now();
+      if (simLiveState.muted) {
+        simLiveRuntime.voiceActiveFrames = 0;
+        simLiveRuntime.preRollChunks = [];
+        if (simLiveRuntime.turnActivityOpen) {
+          // 음소거로 기침·잠시 멈춤 중에는 침묵 자동 마감을 일시 정지
+          simLiveRuntime.lastSpeechAt = now;
+          updateSimLiveSilenceGauge(0, 0);
+        }
+        if (!simLiveState.aiSpeaking) updateSimLiveOrbVisual(0);
+        return;
+      }
+
+      let sumSq = 0;
+      for (let i = 0; i < inputData.length; i++) sumSq += inputData[i] * inputData[i];
+      const rms = Math.sqrt(sumSq / Math.max(1, inputData.length));
+      const levelPct = Math.min(100, Math.round(rms * 520));
+      if (!simLiveState.aiSpeaking) {
+        updateSimLiveOrbVisual(levelPct, false);
+      } else {
+        updateSimLiveOrbVisual(levelPct, true);
+      }
+
+      const pcm16 = simLiveFloatTo16kInt16(inputData, inSampleRate || 48000);
+      for (let i = 0; i < pcm16.length; i++) simLiveRuntime.pcmAccum.push(pcm16[i]);
+
+      // 공식 v1beta realtimeInput.audio 규격: ~40ms(640샘플 @ 16kHz) 단위로 균일 송신
+      if (simLiveRuntime.pcmAccum.length >= 640) {
+        const chunkArr = Int16Array.from(simLiveRuntime.pcmAccum);
+        simLiveRuntime.pcmAccum = [];
+
+        if (simLiveState.clientVadActive) {
+          const isOutdoorAudio = simLiveState.mode === 'audio_only';
+          const maxNoiseFloor = isOutdoorAudio ? 0.065 : 0.035;
+          const startNeedFrames = isOutdoorAudio ? 3 : 2;
+          const startThresh = isOutdoorAudio
+            ? Math.max(0.014, simLiveRuntime.noiseFloor * 2.7)
+            : Math.max(0.0085, simLiveRuntime.noiseFloor * 2.4);
+          const keepThresh = isOutdoorAudio
+            ? Math.max(0.010, simLiveRuntime.noiseFloor * 1.85)
+            : Math.max(0.006, simLiveRuntime.noiseFloor * 1.65);
+
+          if (simLiveRuntime.turnActivityOpen) {
+            try { sendSimLivePcmChunk(ws, chunkArr); } catch (sendErr) {}
+
+            // 말 쉬는 구간에서 주변 소음 하한만 부드럽게 하향 보정
+            if (rms < simLiveRuntime.noiseFloor) {
+              simLiveRuntime.noiseFloor = Math.max(0.0015, simLiveRuntime.noiseFloor * 0.95 + rms * 0.05);
+            }
+
+            // 실전 시간 컷 옵션 ON 시, Part별 제한시간 도달 순간 비프음과 함께 자동 마감
+            if (simLiveState.strictTimeCut && isSimLiveExamSyncedMode() && simLiveRuntime.turnStartedAt > 0) {
+              const targetSec = getSimLiveCurrentTargetSec();
+              if ((now - simLiveRuntime.turnStartedAt) >= targetSec * 1000) {
+                playSimLiveCutoffBeep();
+                finishSimLiveClientTurn('time_cut');
+                showToast(`⏱️ 권장 ${targetSec}초 제한시간 도달 — 답변을 자동 마감했습니다.`);
+                return;
+              }
+            }
+
+            if (rms >= keepThresh) {
+              simLiveRuntime.lastSpeechAt = now;
+              updateSimLiveSilenceGauge(0, 0);
+            } else if (simLiveState.turnMode === 'handsfree') {
+              const activeSpeechMs = Math.max(0, simLiveRuntime.lastSpeechAt - simLiveRuntime.turnStartedAt);
+              const silenceMs = Math.max(0, now - simLiveRuntime.lastSpeechAt);
+              const limitMs = getSimLiveAdaptiveSilenceMs(activeSpeechMs);
+              if (silenceMs >= limitMs) {
+                if (isOutdoorAudio) playSimLiveTurnSentCue();
+                finishSimLiveClientTurn('auto_silence');
+                return;
+              }
+              if (silenceMs >= 700 && (now - simLiveRuntime.lastGaugeUpdateAt) >= 100) {
+                simLiveRuntime.lastGaugeUpdateAt = now;
+                updateSimLiveSilenceGauge(silenceMs, limitMs);
+              }
+            }
+          } else if (simLiveState.aiSpeaking || !simLiveRuntime.aiTurnServerDone) {
+            // AI 턴이 아직 완전히 끝나지 않은 상태(문장 사이 짧은 숨 고르기 포함)에서는
+            // 저감도 대기 모드로 내려가지 않아 스피커 에코로 AI가 자기 말을 끊는 버그를 원천 차단
+            simLiveRuntime.voiceActiveFrames = 0;
+            if (!simLiveState.bargeInEnabled) {
+              simLiveRuntime.bargeFrames = 0;
+              simLiveRuntime.preRollChunks = [];
+            } else {
+              simLiveRuntime.preRollChunks.push(chunkArr);
+              if (simLiveRuntime.preRollChunks.length > 8) simLiveRuntime.preRollChunks.shift();
+
+              const aiAgeMs = now - (simLiveRuntime.aiStartedAt || 0);
+              if (aiAgeMs < 500) {
+                // AI 발화 시작 초반 0.5초: 스피커 에코 피크 빠르게 학습
+                if (rms > simLiveRuntime.aiEchoFloor) {
+                  simLiveRuntime.aiEchoFloor = Math.min(0.08, simLiveRuntime.aiEchoFloor * 0.55 + rms * 0.45);
+                }
+                simLiveRuntime.bargeFrames = 0;
+              } else {
+                // 빠른 상승 + 매우 느린 하강(0.992)으로 문장 사이 잠깐의 공백에 에코 기준이 내려앉는 현상 방지
+                const bargeThresh = Math.max(0.050, simLiveRuntime.noiseFloor * 4.2, simLiveRuntime.aiEchoFloor * 2.35);
+                if (rms >= bargeThresh) {
+                  simLiveRuntime.bargeFrames++;
+                  if (simLiveRuntime.bargeFrames >= 5) {
+                    simLiveRuntime.bargeFrames = 0;
+                    beginSimLiveClientTurn(true, true);
+                  }
+                } else {
+                  simLiveRuntime.bargeFrames = 0;
+                  if (rms > simLiveRuntime.aiEchoFloor) {
+                    simLiveRuntime.aiEchoFloor = Math.min(0.08, simLiveRuntime.aiEchoFloor * 0.65 + rms * 0.35);
+                  } else {
+                    simLiveRuntime.aiEchoFloor = Math.max(0.004, simLiveRuntime.aiEchoFloor * 0.992 + rms * 0.008);
+                  }
+                }
+              }
+            }
+          } else if ((now - simLiveRuntime.aiStoppedAt) >= 400) {
+            // 대기 중 주변 배경 소음 기준(noiseFloor) 자동 학습 (실내 선풍기·야외 운동/바람 소음 방어)
+            simLiveRuntime.bargeFrames = 0;
+            if (rms < simLiveRuntime.noiseFloor) {
+              simLiveRuntime.noiseFloor = Math.max(0.0015, simLiveRuntime.noiseFloor * 0.85 + rms * 0.15);
+            } else if (rms < simLiveRuntime.noiseFloor * 1.9) {
+              simLiveRuntime.noiseFloor = Math.min(maxNoiseFloor, simLiveRuntime.noiseFloor * 0.98 + rms * 0.02);
+            }
+
+            // 최근 ~320ms 프리롤 보관 + 목소리 감지 시 자동 activityStart
+            simLiveRuntime.preRollChunks.push(chunkArr);
+            if (simLiveRuntime.preRollChunks.length > 8) simLiveRuntime.preRollChunks.shift();
+            if (rms >= startThresh) {
+              simLiveRuntime.voiceActiveFrames++;
+              if (simLiveRuntime.voiceActiveFrames >= startNeedFrames) {
+                simLiveRuntime.voiceActiveFrames = 0;
+                beginSimLiveClientTurn(true, false);
+              }
+            } else {
+              simLiveRuntime.voiceActiveFrames = 0;
+            }
+          } else {
+            simLiveRuntime.voiceActiveFrames = 0;
+            simLiveRuntime.bargeFrames = 0;
+            simLiveRuntime.preRollChunks = [];
+          }
+        } else {
+          try { sendSimLivePcmChunk(ws, chunkArr); } catch (sendErr) {}
+        }
+      }
+    }
+
+    async function startSimLiveMicStreaming(mySeq) {
       if (!simLiveRuntime.audioCtx || !simLiveRuntime.micStream) return;
+      if (simLiveRuntime.workletNode || simLiveRuntime.processor) return;
       try {
         const ctx = simLiveRuntime.audioCtx;
-        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        if (ctx.state !== 'running') {
+          try { await ctx.resume(); } catch (e) {}
+        }
+        if (mySeq !== simLiveRuntime.sessionSeq || !simLiveRuntime.audioCtx || !simLiveRuntime.micStream) return;
+
         simLiveRuntime.inputSource = ctx.createMediaStreamSource(simLiveRuntime.micStream);
-        simLiveRuntime.processor = ctx.createScriptProcessor(2048, 1, 1);
+        // 주의: 사파리(WebKit)는 gain=0 노드를 무음 최적화로 끊어버리므로 -100dB(0.00001) 유지
         simLiveRuntime.silentGain = ctx.createGain();
-        simLiveRuntime.silentGain.gain.value = 0;
+        simLiveRuntime.silentGain.gain.value = 0.00001;
         simLiveRuntime.pcmAccum = [];
         simLiveRuntime.preRollChunks = [];
         simLiveRuntime.voiceActiveFrames = 0;
         simLiveRuntime.noiseFloor = 0.004;
         simLiveRuntime.sentAudioPackets = 0;
 
-        simLiveRuntime.processor.onaudioprocess = (e) => {
-          if (mySeq !== simLiveRuntime.sessionSeq) return;
-          if (simLiveState.status !== 'connected') return;
-          const ws = simLiveRuntime.ws;
-          if (!ws || ws.readyState !== WebSocket.OPEN) return;
-
-          const inputData = e.inputBuffer.getChannelData(0);
-          const now = Date.now();
-          if (simLiveState.muted) {
-            simLiveRuntime.voiceActiveFrames = 0;
-            simLiveRuntime.preRollChunks = [];
-            if (simLiveRuntime.turnActivityOpen) {
-              // 음소거로 기침·잠시 멈춤 중에는 침묵 자동 마감을 일시 정지
-              simLiveRuntime.lastSpeechAt = now;
-              updateSimLiveSilenceGauge(0, 0);
-            }
-            if (!simLiveState.aiSpeaking) updateSimLiveOrbVisual(0);
-            return;
-          }
-
-          let sumSq = 0;
-          for (let i = 0; i < inputData.length; i++) sumSq += inputData[i] * inputData[i];
-          const rms = Math.sqrt(sumSq / Math.max(1, inputData.length));
-          const levelPct = Math.min(100, Math.round(rms * 520));
-          if (!simLiveState.aiSpeaking) {
-            updateSimLiveOrbVisual(levelPct, false);
-          } else {
-            updateSimLiveOrbVisual(levelPct, true);
-          }
-
-          const pcm16 = simLiveFloatTo16kInt16(inputData, ctx.sampleRate || 48000);
-          for (let i = 0; i < pcm16.length; i++) simLiveRuntime.pcmAccum.push(pcm16[i]);
-
-          // 공식 v1beta realtimeInput.audio 규격: ~40ms(640샘플 @ 16kHz) 단위로 균일 송신
-          if (simLiveRuntime.pcmAccum.length >= 640) {
-            const chunkArr = Int16Array.from(simLiveRuntime.pcmAccum);
-            simLiveRuntime.pcmAccum = [];
-
-            if (simLiveState.clientVadActive) {
-              const isOutdoorAudio = simLiveState.mode === 'audio_only';
-              const maxNoiseFloor = isOutdoorAudio ? 0.065 : 0.035;
-              const startNeedFrames = isOutdoorAudio ? 3 : 2;
-              const startThresh = isOutdoorAudio
-                ? Math.max(0.014, simLiveRuntime.noiseFloor * 2.7)
-                : Math.max(0.0085, simLiveRuntime.noiseFloor * 2.4);
-              const keepThresh = isOutdoorAudio
-                ? Math.max(0.010, simLiveRuntime.noiseFloor * 1.85)
-                : Math.max(0.006, simLiveRuntime.noiseFloor * 1.65);
-
-              if (simLiveRuntime.turnActivityOpen) {
-                try { sendSimLivePcmChunk(ws, chunkArr); } catch (sendErr) {}
-
-                // 말 쉬는 구간에서 주변 소음 하한만 부드럽게 하향 보정
-                if (rms < simLiveRuntime.noiseFloor) {
-                  simLiveRuntime.noiseFloor = Math.max(0.0015, simLiveRuntime.noiseFloor * 0.95 + rms * 0.05);
-                }
-
-                // 실전 시간 컷 옵션 ON 시, Part별 제한시간 도달 순간 비프음과 함께 자동 마감
-                if (simLiveState.strictTimeCut && isSimLiveExamSyncedMode() && simLiveRuntime.turnStartedAt > 0) {
-                  const targetSec = getSimLiveCurrentTargetSec();
-                  if ((now - simLiveRuntime.turnStartedAt) >= targetSec * 1000) {
-                    playSimLiveCutoffBeep();
-                    finishSimLiveClientTurn('time_cut');
-                    showToast(`⏱️ 권장 ${targetSec}초 제한시간 도달 — 답변을 자동 마감했습니다.`);
-                    return;
-                  }
-                }
-
-                if (rms >= keepThresh) {
-                  simLiveRuntime.lastSpeechAt = now;
-                  updateSimLiveSilenceGauge(0, 0);
-                } else if (simLiveState.turnMode === 'handsfree') {
-                  const activeSpeechMs = Math.max(0, simLiveRuntime.lastSpeechAt - simLiveRuntime.turnStartedAt);
-                  const silenceMs = Math.max(0, now - simLiveRuntime.lastSpeechAt);
-                  const limitMs = getSimLiveAdaptiveSilenceMs(activeSpeechMs);
-                  if (silenceMs >= limitMs) {
-                    if (isOutdoorAudio) playSimLiveTurnSentCue();
-                    finishSimLiveClientTurn('auto_silence');
-                    return;
-                  }
-                  if (silenceMs >= 700 && (now - simLiveRuntime.lastGaugeUpdateAt) >= 100) {
-                    simLiveRuntime.lastGaugeUpdateAt = now;
-                    updateSimLiveSilenceGauge(silenceMs, limitMs);
-                  }
-                }
-              } else if (simLiveState.aiSpeaking || !simLiveRuntime.aiTurnServerDone) {
-                // AI 턴이 아직 완전히 끝나지 않은 상태(문장 사이 짧은 숨 고르기 포함)에서는
-                // 저감도 대기 모드로 내려가지 않아 스피커 에코로 AI가 자기 말을 끊는 버그를 원천 차단
-                simLiveRuntime.voiceActiveFrames = 0;
-                if (!simLiveState.bargeInEnabled) {
-                  simLiveRuntime.bargeFrames = 0;
-                  simLiveRuntime.preRollChunks = [];
-                } else {
-                  simLiveRuntime.preRollChunks.push(chunkArr);
-                  if (simLiveRuntime.preRollChunks.length > 8) simLiveRuntime.preRollChunks.shift();
-
-                  const aiAgeMs = now - (simLiveRuntime.aiStartedAt || 0);
-                  if (aiAgeMs < 500) {
-                    // AI 발화 시작 초반 0.5초: 스피커 에코 피크 빠르게 학습
-                    if (rms > simLiveRuntime.aiEchoFloor) {
-                      simLiveRuntime.aiEchoFloor = Math.min(0.08, simLiveRuntime.aiEchoFloor * 0.55 + rms * 0.45);
-                    }
-                    simLiveRuntime.bargeFrames = 0;
-                  } else {
-                    // 빠른 상승 + 매우 느린 하강(0.992)으로 문장 사이 잠깐의 공백에 에코 기준이 내려앉는 현상 방지
-                    const bargeThresh = Math.max(0.050, simLiveRuntime.noiseFloor * 4.2, simLiveRuntime.aiEchoFloor * 2.35);
-                    if (rms >= bargeThresh) {
-                      simLiveRuntime.bargeFrames++;
-                      if (simLiveRuntime.bargeFrames >= 5) {
-                        simLiveRuntime.bargeFrames = 0;
-                        beginSimLiveClientTurn(true, true);
-                      }
-                    } else {
-                      simLiveRuntime.bargeFrames = 0;
-                      if (rms > simLiveRuntime.aiEchoFloor) {
-                        simLiveRuntime.aiEchoFloor = Math.min(0.08, simLiveRuntime.aiEchoFloor * 0.65 + rms * 0.35);
-                      } else {
-                        simLiveRuntime.aiEchoFloor = Math.max(0.004, simLiveRuntime.aiEchoFloor * 0.992 + rms * 0.008);
-                      }
-                    }
-                  }
-                }
-              } else if ((now - simLiveRuntime.aiStoppedAt) >= 400) {
-                // 대기 중 주변 배경 소음 기준(noiseFloor) 자동 학습 (실내 선풍기·야외 운동/바람 소음 방어)
-                simLiveRuntime.bargeFrames = 0;
-                if (rms < simLiveRuntime.noiseFloor) {
-                  simLiveRuntime.noiseFloor = Math.max(0.0015, simLiveRuntime.noiseFloor * 0.85 + rms * 0.15);
-                } else if (rms < simLiveRuntime.noiseFloor * 1.9) {
-                  simLiveRuntime.noiseFloor = Math.min(maxNoiseFloor, simLiveRuntime.noiseFloor * 0.98 + rms * 0.02);
-                }
-
-                // 최근 ~320ms 프리롤 보관 + 목소리 감지 시 자동 activityStart
-                simLiveRuntime.preRollChunks.push(chunkArr);
-                if (simLiveRuntime.preRollChunks.length > 8) simLiveRuntime.preRollChunks.shift();
-                if (rms >= startThresh) {
-                  simLiveRuntime.voiceActiveFrames++;
-                  if (simLiveRuntime.voiceActiveFrames >= startNeedFrames) {
-                    simLiveRuntime.voiceActiveFrames = 0;
-                    beginSimLiveClientTurn(true, false);
-                  }
-                } else {
-                  simLiveRuntime.voiceActiveFrames = 0;
-                }
-              } else {
-                simLiveRuntime.voiceActiveFrames = 0;
-                simLiveRuntime.bargeFrames = 0;
-                simLiveRuntime.preRollChunks = [];
+        // 1순위: iOS/macOS 사파리·크롬 네이티브 AudioWorklet (실시간 CoreAudio 스레드 안정 캡처)
+        let workletReady = false;
+        if (ctx.audioWorklet && typeof AudioWorkletNode !== 'undefined' && window.isSecureContext) {
+          try {
+            const workletCode = [
+              'class TossmateMicProcessor extends AudioWorkletProcessor {',
+              '  constructor() { super(); this._buf = new Float32Array(2048); this._off = 0; }',
+              '  process(inputs) {',
+              '    const ch = inputs && inputs[0] && inputs[0][0];',
+              '    if (ch && ch.length > 0) {',
+              '      let i = 0;',
+              '      while (i < ch.length) {',
+              '        const n = Math.min(this._buf.length - this._off, ch.length - i);',
+              '        this._buf.set(ch.subarray(i, i + n), this._off);',
+              '        this._off += n; i += n;',
+              '        if (this._off >= this._buf.length) {',
+              '          const out = new Float32Array(this._buf);',
+              '          this.port.postMessage(out, [out.buffer]);',
+              '          this._off = 0;',
+              '        }',
+              '      }',
+              '    }',
+              '    return true;',
+              '  }',
+              '}',
+              'registerProcessor("tossmate-mic-processor", TossmateMicProcessor);'
+            ].join('\n');
+            const blob = new Blob([workletCode], { type: 'application/javascript' });
+            simLiveRuntime.workletUrl = URL.createObjectURL(blob);
+            await ctx.audioWorklet.addModule(simLiveRuntime.workletUrl);
+            if (mySeq !== simLiveRuntime.sessionSeq || !simLiveRuntime.audioCtx) return;
+            const node = new AudioWorkletNode(ctx, 'tossmate-mic-processor', {
+              numberOfInputs: 1,
+              numberOfOutputs: 1,
+              outputChannelCount: [1]
+            });
+            node.port.onmessage = (evt) => {
+              const samples = evt.data;
+              if (samples && samples.length) {
+                handleSimLiveMicFrame(mySeq, samples, ctx.sampleRate || 48000);
               }
-            } else {
-              try { sendSimLivePcmChunk(ws, chunkArr); } catch (sendErr) {}
+            };
+            simLiveRuntime.workletNode = node;
+            simLiveRuntime.inputSource.connect(node);
+            node.connect(simLiveRuntime.silentGain);
+            simLiveRuntime.silentGain.connect(ctx.destination);
+            workletReady = true;
+          } catch (workletErr) {
+            console.warn('AudioWorklet fallback to ScriptProcessor:', workletErr);
+            if (simLiveRuntime.workletUrl) {
+              try { URL.revokeObjectURL(simLiveRuntime.workletUrl); } catch (e) {}
+              simLiveRuntime.workletUrl = '';
             }
           }
-        };
+        }
 
-        simLiveRuntime.inputSource.connect(simLiveRuntime.processor);
-        simLiveRuntime.processor.connect(simLiveRuntime.silentGain);
-        simLiveRuntime.silentGain.connect(ctx.destination);
+        // 2순위 폴백: file:// 로컬 테스트 또는 구형 브라우저용 ScriptProcessorNode
+        if (!workletReady && mySeq === simLiveRuntime.sessionSeq && simLiveRuntime.audioCtx) {
+          const createProc = ctx.createScriptProcessor || ctx.createJavaScriptNode;
+          if (!createProc) return;
+          simLiveRuntime.processor = createProc.call(ctx, 4096, 1, 1);
+          simLiveRuntime.processor.onaudioprocess = (e) => {
+            try {
+              const outBuf = e.outputBuffer && e.outputBuffer.getChannelData ? e.outputBuffer.getChannelData(0) : null;
+              if (outBuf) outBuf.fill(0);
+            } catch (zErr) {}
+            const inputData = e.inputBuffer.getChannelData(0);
+            handleSimLiveMicFrame(mySeq, inputData, ctx.sampleRate || 48000);
+          };
+          simLiveRuntime.inputSource.connect(simLiveRuntime.processor);
+          simLiveRuntime.processor.connect(simLiveRuntime.silentGain);
+          simLiveRuntime.silentGain.connect(ctx.destination);
+        }
       } catch (err) {
         console.warn('Live mic streaming init error:', err);
       }
@@ -6418,6 +6928,11 @@ ${examFeedbackRuleKo}`;
               </button>
             </div>
           </div>
+
+          <button id="simLiveAudioUnlockBanner" type="button" onclick="resumeSimLiveAudioByUserGesture()" class="${isConnected && simLiveState.audioBlocked ? 'flex' : 'hidden'} w-full px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-100 text-[11px] font-bold items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-volume-high text-amber-300"></i>
+            <span>사파리 오디오가 일시 정지되었습니다 — 여기를 한 번 탭하면 소리와 마이크가 즉시 켜집니다</span>
+          </button>
 
           <div class="text-[10.5px] text-slate-400 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 px-0.5 leading-relaxed">
             <span><i class="fa-solid ${simLiveState.mode === 'audio_only' ? 'fa-person-running text-cyan-300' : 'fa-wand-magic-sparkles text-emerald-300'} mr-1"></i>${simLiveState.mode === 'audio_only' ? '<b class="text-cyan-200">🎧 런닝·운동 모드:</b> 화면 없이 귀로만(P1 쉐도잉·P2 장면 브리핑·청각 턴 알림음·야외 소음 필터·절전 방지)' : (simLiveState.turnMode === 'handsfree' ? `<b class="text-emerald-200">핸즈프리 ON (마우스 X):</b> 대화·명령 1.1초 · 긴 영어 답변 1.9~2.6초 자동 마감 · ${simLiveState.strictTimeCut ? '<b class="text-rose-300">실전 컷</b>' : '<b class="text-amber-200">유연 마감</b>'}` : '<b class="text-indigo-200">수동 버튼 ON:</b> 아무리 오래 멈춰도 안 끊김 · 답변 후 <b class="text-sky-200">[말 끝남]</b> 클릭')}</span>
@@ -6779,23 +7294,23 @@ ${examFeedbackRuleKo}`;
       ` : '';
 
       const presetButtons = presets.map(p => `
-        <button type="button" data-q="${escapeHtmlAttr(p.q)}" onclick="askSimulatorAi(this.dataset.q)" ${st.loading ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-indigo-500/25 border border-white/10 hover:border-indigo-400/50 text-[11px] font-bold text-slate-200 hover:text-white transition disabled:opacity-50">${p.label}</button>
+        <button type="button" data-q="${escapeHtmlAttr(p.q)}" onclick="askSimulatorAi(this.dataset.q)" ${st.loading ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-indigo-500/25 border border-white/10 hover:border-indigo-400/50 text-[11px] font-bold text-slate-200 hover:text-white whitespace-nowrap transition disabled:opacity-50">${p.label}</button>
       `).join('');
 
       const scriptPill = ctx.userTranscript
-        ? `<span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 text-[10px] font-bold">내 발화 연동됨 (${countWords(ctx.userTranscript)}단어)</span>`
-        : `<span class="px-2 py-0.5 rounded bg-white/[0.05] border border-white/10 text-slate-300 text-[10px] font-semibold">녹음 전 · 문제 기준 대화</span>`;
+        ? `<span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 text-[10px] font-bold whitespace-nowrap">내 발화 연동됨 (${countWords(ctx.userTranscript)}단어)</span>`
+        : `<span class="px-2 py-0.5 rounded bg-white/[0.05] border border-white/10 text-slate-300 text-[10px] font-semibold whitespace-nowrap">녹음 전 · 문제 기준 대화</span>`;
 
       host.innerHTML = `
-        <div class="inline-picker-tray space-y-2.5 border-indigo-400/35">
+        <div class="inline-picker-tray space-y-2.5 border-indigo-400/35 overflow-hidden">
           <div class="flex items-center justify-between flex-wrap gap-1.5">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="px-2 py-0.5 rounded bg-indigo-500/25 border border-indigo-400/45 text-indigo-200 text-[10px] font-black">Part ${currentPart} (${ctx.qId}) · AI 3.8 채팅 코치</span>
+            <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+              <span class="px-2 py-0.5 rounded bg-indigo-500/25 border border-indigo-400/45 text-indigo-200 text-[10px] font-black whitespace-nowrap">Part ${currentPart} (${ctx.qId}) · AI 3.8 채팅 코치</span>
               ${scriptPill}
             </div>
-            <div class="flex items-center gap-1.5">
-              ${st.messages.length > 0 ? `<button type="button" onclick="clearSimulatorAiChat()" ${st.loading ? 'disabled' : ''} class="px-2 py-0.5 rounded-lg bg-white/[0.05] hover:bg-rose-500/25 border border-white/10 hover:border-rose-400/40 text-[10px] font-bold text-slate-300 hover:text-rose-200 transition disabled:opacity-50">대화 지우기</button>` : ''}
-              <button type="button" onclick="closeSimulatorAiTray()" class="px-2 py-0.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-[10px] font-bold text-slate-300 hover:text-white transition">닫기</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${st.messages.length > 0 ? `<button type="button" onclick="clearSimulatorAiChat()" ${st.loading ? 'disabled' : ''} class="px-2 py-0.5 rounded-lg bg-white/[0.05] hover:bg-rose-500/25 border border-white/10 hover:border-rose-400/40 text-[10px] font-bold text-slate-300 hover:text-rose-200 whitespace-nowrap transition disabled:opacity-50">대화 지우기</button>` : ''}
+              <button type="button" onclick="closeSimulatorAiTray()" class="px-2 py-0.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-[10px] font-bold text-slate-300 hover:text-white whitespace-nowrap transition">닫기</button>
             </div>
           </div>
 
@@ -6809,9 +7324,9 @@ ${examFeedbackRuleKo}`;
           <div class="flex flex-wrap items-center gap-1.5">${presetButtons}</div>
 
           <!-- Chat input bar -->
-          <div class="flex items-center gap-1.5">
-            <input type="text" id="sim-ai-input" value="${escapeHtmlAttr(st.draft || '')}" oninput="saveSimulatorAiDraft(this.value)" onkeydown="if (event.key === 'Enter') { event.preventDefault(); askSimulatorAi(); }" placeholder="카톡처럼 편하게 질문하세요 (예: 방금 문장 더 쉽게 바꿔줘 / 이거 맞나요?)" class="flex-1 bg-slate-950/90 border border-white/15 focus:border-indigo-400 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 focus:outline-none transition">
-            <button type="button" onclick="askSimulatorAi()" ${st.loading ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:brightness-110 disabled:opacity-50 text-white text-xs font-extrabold transition shrink-0 flex items-center gap-1">
+          <div class="flex items-center gap-1.5 w-full">
+            <input type="text" id="sim-ai-input" value="${escapeHtmlAttr(st.draft || '')}" oninput="saveSimulatorAiDraft(this.value)" onkeydown="if (event.key === 'Enter') { event.preventDefault(); askSimulatorAi(); }" placeholder="카톡처럼 편하게 질문하세요 (예: 더 쉽게 바꿔줘)" class="flex-1 min-w-0 bg-slate-950/90 border border-white/15 focus:border-indigo-400 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 focus:outline-none transition">
+            <button type="button" onclick="askSimulatorAi()" ${st.loading ? 'disabled' : ''} class="px-3.5 sm:px-4 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:brightness-110 disabled:opacity-50 text-white text-xs font-extrabold whitespace-nowrap transition shrink-0 flex items-center gap-1">
               <span>전송</span>
               <i class="fa-solid fa-paper-plane text-[10px]"></i>
             </button>
