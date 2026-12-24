@@ -3265,8 +3265,8 @@
       return Boolean(getAiAudioSttEnvLabel());
     }
 
-    // 안드로이드 크롬(삼성 브라우저·인앱 브라우저 제외): 마이크 파형·원음 녹음을 유지하고
-    // 녹음 종료 시 자동 AI 호출을 막아 사용자가 [Gemini AI 정밀 채점 실행] 버튼을 누를 때만 1회 호출
+    // 안드로이드 크롬(삼성 브라우저·인앱 브라우저 제외): 안드로이드 OS 마이크 독점 충돌 방지를 위해
+    // MediaRecorder 대신 브라우저 내장 SpeechRecognition에 마이크를 100% 양보해 PC처럼 실시간 타이핑 복구
     function isAndroidChromeBrowser() {
       const ua = navigator.userAgent || "";
       return /Android/i.test(ua)
@@ -4245,9 +4245,7 @@
       } else {
         const idleHint = (typeof shouldUseAiAudioSttMode === 'function' && shouldUseAiAudioSttMode())
           ? `${qLabel} 녹음을 마치고 답변 완료를 누르면 Google AI가 내 목소리를 자동으로 영어 텍스트로 변환해 드립니다.`
-          : (typeof isAndroidChromeBrowser === 'function' && isAndroidChromeBrowser())
-            ? `${qLabel} 녹음 중 파형과 원음이 저장됩니다. 답변 완료 후 [Gemini AI 정밀 채점 실행] 버튼을 누를 때만 AI가 텍스트 변환·채점을 실행합니다.`
-            : `${qLabel} 답변이 시작되고 영어로 말씀하시면 이곳에 실시간으로 타이핑됩니다.`;
+          : `${qLabel} 답변이 시작되고 영어로 말씀하시면 이곳에 실시간으로 타이핑됩니다.`;
         if (liveDisplay) liveDisplay.innerHTML = `<span class="text-slate-400/80 italic">${idleHint}</span>`;
         if (liveWordsEl) liveWordsEl.innerText = "0";
       }
@@ -17741,7 +17739,7 @@ Return ONLY valid JSON:
         if (typeof simLiveState !== 'undefined' && simLiveState.status !== 'idle' && typeof stopSimLiveCall === 'function') {
           stopSimLiveCall('실전 시험 시작을 위해 실시간 통화를 종료했습니다.');
         }
-        if (currentPart >= 3 && !hasPrewarmedMicPermission) {
+        if (currentPart >= 3 && !hasPrewarmedMicPermission && !isAndroidChromeBrowser()) {
           await prewarmMicPermissionOnce();
           if (engineState !== 'idle') return;
         }
@@ -18004,6 +18002,15 @@ Return ONLY valid JSON:
       engineState = 'recording';
       totalRecordingSeconds = 0;
       liveTranscript = "";
+      recordedChunks = [];
+      window.__sttWavePulseUntil = 0;
+
+      const liveDisplayAtStart = document.getElementById('liveTranscriptDisplay');
+      const liveWordsAtStart = document.getElementById('liveLiveWords');
+      if (liveWordsAtStart) liveWordsAtStart.innerText = "0";
+      if (liveDisplayAtStart && !shouldUseAiAudioSttMode()) {
+        liveDisplayAtStart.innerHTML = `<span class="text-slate-400/80 italic">영어로 말씀하시면 이곳에 실시간으로 타이핑됩니다...</span>`;
+      }
 
       const qMeta = TOS_EXAM_STRUCTURE[currentPart].questions[currentQuestionIndex];
       timeLeft = qMeta ? qMeta.respSec : 45;
@@ -18025,12 +18032,22 @@ Return ONLY valid JSON:
       if (btnText) btnText.innerText = "답변 완료 (녹음 종료)";
       if (btn) btn.className = "w-full sm:w-auto px-7 py-4 rounded-2xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-extrabold text-base shadow-xl shadow-rose-600/30 transition transform active:scale-95 flex items-center justify-center space-x-2";
 
-      // 삐- 소리(280ms)와 동시에 마이크·녹음기를 먼저 완전히 열어 첫 음절 잘림과 타이머 손실 방지
+      // 삐- 소리(280ms) 재생
       playBeep(920, 280);
-      await initAudioRecording();
-      if (myStartToken !== responseSessionToken || engineState !== 'recording') {
-        stopAudioRecording();
-        return;
+
+      // 안드로이드 크롬은 OS 마이크 독점 구조 때문에 getUserMedia/MediaRecorder를 열면 SpeechRecognition이 먹통이 되므로
+      // 브라우저 실시간 음성인식에 마이크를 100% 양보하고, 파형은 STT 반응형 라이브 파형으로 표시
+      if (isAndroidChromeBrowser() && !shouldUseAiAudioSttMode()) {
+        const curRec = getQuestionResponseRecord(currentPart, currentQuestionIndex);
+        curRec.audioBlob = null;
+        curRec.audioUrl = "";
+        drawSttReactiveVisualizer();
+      } else {
+        await initAudioRecording();
+        if (myStartToken !== responseSessionToken || engineState !== 'recording') {
+          stopAudioRecording();
+          return;
+        }
       }
 
       initSpeechRecognition();
@@ -18168,20 +18185,6 @@ Return ONLY valid JSON:
             showToast("녹음된 음성이 저장되지 않았습니다. 브라우저 마이크 권한을 확인해 주세요.");
           }
           window.__pendingSafariAudioDiag = oneShotAudioDiag;
-        } else if (isAndroidChromeBrowser()) {
-          // 안드로이드 크롬: 자동 AI 호출 없이 마지막 음절까지 원음만 깔끔하게 저장 (버튼 클릭 시 1회 전사·채점)
-          if (phaseLabel) phaseLabel.innerText = "원음 녹음 마무리 중...";
-          if (btnText) btnText.innerText = "녹음 저장 중...";
-          await new Promise(resolve => setTimeout(resolve, 450));
-          if (myToken !== responseSessionToken) return;
-          await stopAudioRecordingAndGetBlob(2000);
-          audioStoppedAlready = true;
-          if (myToken !== responseSessionToken) return;
-          const sttBadge = document.getElementById('sttStatusBadge');
-          if (sttBadge) {
-            sttBadge.innerText = "원음 저장 완료 (AI 채점 대기)";
-            sttBadge.className = "px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 text-[11px] font-semibold";
-          }
         } else {
           if (phaseLabel) phaseLabel.innerText = "마지막 발화 정리 중...";
           if (btnText) btnText.innerText = "발화 마무리 중...";
@@ -18189,7 +18192,7 @@ Return ONLY valid JSON:
           await flushSpeechRecognitionAndWait(450, 1500);
           if (myToken !== responseSessionToken) return;
 
-          // 안전망: PC/모바일/태블릿 크롬에서 브라우저 STT가 먹통(0글자)으로 끝났을 때 녹음 원음으로 자동 복구
+          // 안전망: PC/태블릿 크롬에서 브라우저 STT가 먹통(0글자)으로 끝났고 원음 녹음이 있을 때 AI 원음 자동 복구
           if (!liveTranscript.trim() && recordedDuration >= 1) {
             if (getActiveApiKey()) {
               const rescueAudio = await stopAudioRecordingAndGetBlob(2000);
@@ -18228,7 +18231,7 @@ Return ONLY valid JSON:
                 }
               }
             } else if (recordedDuration >= 2) {
-              showToast("브라우저 실시간 음성인식이 감지되지 않았습니다. 무료 API 키를 등록하면 녹음 원음에서 텍스트를 자동 복구합니다.");
+              showToast("실시간 영어 음성이 감지되지 않았습니다. 크롬 마이크 권한을 확인하거나 영어로 또렷하게 말씀해 주세요.");
             }
           }
         }
@@ -19301,6 +19304,13 @@ Constraints for aiScores (ALL 0 to 100 integers):
             } else {
               showToast(`AI 채점 실패 (${aiOutcome?.error || "연결 오류"}) — ${localEngineLabel} 검사 결과만 반영되었습니다.`);
             }
+          }
+        } else if (txt.length < 4) {
+          setManualRescoreProgress(100, "발화 텍스트 필요");
+          if (useAudioMode && !getActiveApiKey()) {
+            showToast("원음 AI 채점을 사용하려면 상단 [무료 API키 설정]에서 무료 API 키를 등록해 주세요!");
+          } else {
+            showToast("채점할 영어 발화 텍스트가 비어 있습니다. 먼저 영어로 답변하거나 스크립트 칸에 문장을 입력해 주세요.");
           }
         } else {
           setManualRescoreProgress(100, "기본 검사 완료! 100%");
@@ -21444,11 +21454,54 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
       render();
     };
 
+    // 안드로이드 크롬용 STT 반응형 파형 (getUserMedia 마이크 독점 없이 실시간 발화 리듬에 맞춰 파형 출력)
+    function drawSttReactiveVisualizer() {
+      const canvas = document.getElementById('visualizerCanvas');
+      const micText = document.getElementById('micStatusText');
+      const overlay = document.getElementById('canvasOverlayText');
+      if (micText) micText.innerText = "실시간 음성인식 중 (마이크 연결)";
+      if (overlay) overlay.classList.add('hidden');
+      if (!canvas) return;
+      if (visualizerAnimationId) {
+        cancelAnimationFrame(visualizerAnimationId);
+        visualizerAnimationId = null;
+      }
+      const ctx = canvas.getContext('2d');
+      const barCount = 28;
+      function renderSttWave() {
+        if (engineState !== 'recording') return;
+        visualizerAnimationId = requestAnimationFrame(renderSttWave);
+        const targetW = Math.max(240, Math.round(canvas.clientWidth || 300));
+        const targetH = Math.max(48, Math.round(canvas.clientHeight || 48));
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        const now = Date.now();
+        const isHot = now < (window.__sttWavePulseUntil || 0);
+        const baseAmp = isHot ? 0.68 : 0.16;
+        const t = performance.now() * (isHot ? 0.011 : 0.004);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const stepW = canvas.width / barCount;
+        const barW = Math.max(2, stepW - 2);
+        for (let i = 0; i < barCount; i++) {
+          const bell = 0.4 + 0.6 * Math.sin(((i + 0.5) / barCount) * Math.PI);
+          const wave = 0.55 + 0.45 * Math.sin(t + i * 0.65) * Math.cos(t * 0.7 - i * 0.35);
+          const ratio = Math.min(0.95, Math.max(0.06, baseAmp * bell * wave));
+          const barHeight = Math.max(3, ratio * (canvas.height - 4));
+          const level = Math.round(ratio * 255);
+          ctx.fillStyle = `rgb(${Math.min(255, level + 70)}, 99, 241)`;
+          ctx.fillRect(i * stepW + 1, canvas.height - barHeight, barW, barHeight);
+        }
+      }
+      renderSttWave();
+    }
+
     function initSpeechRecognition() {
       resetCalibrationMetrics();
 
-      // 모바일(삼성 인터넷·모바일 크롬·Safari/iOS·인앱 브라우저) 및 STT 미지원 브라우저:
-      // 안드로이드·iOS 마이크 독점 충돌을 막기 위해 브라우저 내장 STT 대신 녹음 완료 즉시 Gemini AI 원음 전사·채점 사용
+      // Safari/iOS · 삼성 인터넷 · 인앱 브라우저 등 STT 미지원 환경:
+      // 녹음 완료 즉시 Gemini AI 원음 전사·채점 사용
       if (shouldUseAiAudioSttMode()) {
         const envLabel = getAiAudioSttEnvLabel() || "모바일";
         const badge = document.getElementById('sttStatusBadge');
@@ -21469,20 +21522,6 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
           if (displayEl) {
             displayEl.innerHTML = `<span class="text-amber-200/90 italic">${envLabel} 환경에서는 무료 API 키를 등록해야 녹음 후 발화 텍스트 자동 변환 기능을 사용할 수 있습니다.</span>`;
           }
-        }
-        return;
-      }
-
-      // 안드로이드 크롬: 마이크 파형·원음 녹음과 OS 마이크 독점 충돌을 막고 자동 AI 호출 없이 원음만 안정 저장
-      if (isAndroidChromeBrowser()) {
-        const badge = document.getElementById('sttStatusBadge');
-        const displayEl = document.getElementById('liveTranscriptDisplay');
-        if (badge) {
-          badge.innerText = "원음 녹음 중 (버튼 채점)";
-          badge.className = "px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 text-[11px] font-semibold";
-        }
-        if (displayEl) {
-          displayEl.innerHTML = `<span class="text-sky-200/90 italic">원음 녹음 중입니다. 답변 완료 후 <b>[Gemini AI 정밀 채점 실행]</b>을 누르면 내 목소리에서 텍스트 변환과 발음·문법 채점이 한 번에 진행됩니다.</span>`;
         }
         return;
       }
@@ -21514,22 +21553,36 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
         }
       };
 
+      recognition.onspeechstart = () => {
+        window.__sttWavePulseUntil = Date.now() + 950;
+      };
+
       recognition.onresult = (event) => {
         const nowMs = Date.now();
-        sessionFinalStr = "";
+        window.__sttWavePulseUntil = nowMs + 950;
+        const finalParts = [];
         sessionInterimStr = "";
 
         for (let i = 0; i < event.results.length; ++i) {
           const res = event.results[i];
+          const piece = String(res[0]?.transcript || "").trim();
+          if (!piece) continue;
           if (res.isFinal) {
-            sessionFinalStr += res[0].transcript + " ";
+            // 안드로이드 크롬 누적 중복 방어: 직전 조각을 그대로 포함한 누적 재방출이면 교체
+            const prev = finalParts.length > 0 ? finalParts[finalParts.length - 1] : "";
+            if (prev && piece.toLowerCase().startsWith(prev.toLowerCase())) {
+              finalParts[finalParts.length - 1] = piece;
+            } else if (!prev || prev.toLowerCase() !== piece.toLowerCase()) {
+              finalParts.push(piece);
+            }
             if (typeof res[0].confidence === 'number' && res[0].confidence > 0) {
               calibrationConfidenceSamples.push(res[0].confidence);
             }
           } else {
-            sessionInterimStr += res[0].transcript;
+            sessionInterimStr += (sessionInterimStr ? " " : "") + piece;
           }
         }
+        sessionFinalStr = finalParts.length > 0 ? finalParts.join(" ") + " " : "";
 
         const allFinalStr = (sttCommittedTranscript ? sttCommittedTranscript + " " : "") + sessionFinalStr;
         const currentCombined = (allFinalStr + sessionInterimStr).replace(/\s+/g, " ").trim();
