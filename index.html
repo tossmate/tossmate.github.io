@@ -24087,7 +24087,7 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
       {
         id: 'pron',
         icon: 'fa-volume-high',
-        title: '🔊 발음 · 전달력',
+        title: '발음 · 전달력',
         items: [
           {
             key: 'mic_consonant_vowel',
@@ -24118,7 +24118,7 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
       {
         id: 'fluency',
         icon: 'fa-wave-square',
-        title: '⚡ 유창성 · 호흡',
+        title: '유창성 · 호흡',
         items: [
           {
             key: 'mic_smooth_pace',
@@ -24149,8 +24149,8 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
       {
         id: 'lang',
         icon: 'fa-spell-check',
-        title: '📝 문법 · 어휘 · 전개',
-        titleP1: '📖 낭독 정확도 · 표현력',
+        title: '문법 · 어휘 · 전개',
+        titleP1: '낭독 정확도 · 표현력',
         items: [
           {
             key: 'mic_tense_control',
@@ -25472,14 +25472,14 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
             ? (() => {
                 const minCons = Math.min(...doneEntries.map(e => e.partKeyPct));
                 return minCons < 55
-                  ? ` · <span class="text-rose-300 font-bold">⚠️ Q5~Q7 스토리 일관성 주의 (${minCons}%)</span>`
-                  : ` · <span class="text-emerald-300 font-bold">✅ Q5~Q7 스토리 일관성 양호</span>`;
+                  ? ` · <span class="text-rose-300 font-bold">Q5~Q7 스토리 일관성 주의 (${minCons}%)</span>`
+                  : ` · <span class="text-emerald-300 font-bold">Q5~Q7 스토리 일관성 양호</span>`;
               })()
             : '';
           bottleneckLineHtml = `
             <div class="text-[10.5px] text-slate-300 pt-1.5 mt-1.5 border-t border-white/10 flex items-center justify-between flex-wrap gap-1.5">
               <span>
-                <b class="text-amber-300">🎯 Part ${currentPart} 병목 문항:</b>
+                <b class="text-amber-300">Part ${currentPart} 병목 문항:</b>
                 <button type="button" onclick="selectQuestion(${lowest.idx})" class="underline decoration-amber-400/70 font-extrabold text-white hover:text-amber-200 mx-0.5">${escapeHtmlAttr(lowest.qId)} (${lowest.gradeCode} · ${lowest.score200}점)</button>
                 ${gap >= 10 ? `<span class="text-slate-400">· 최고(${escapeHtmlAttr(highest.qId)} ${highest.score200}점) 대비 -${gap}점</span>` : '<span class="text-emerald-300">· 문항 간 편차 안정적</span>'}
                 ${p3ConsistencyHint}
@@ -25555,14 +25555,14 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
               const cardCls = isOk
                 ? 'bg-emerald-500/10 border-emerald-400/30'
                 : (isWarn ? 'bg-amber-500/10 border-amber-400/35' : 'bg-rose-500/12 border-rose-400/40');
-              const iconTxt = isOk ? '✅' : (isWarn ? '⚠️' : '❌');
+              const statusLbl = isOk ? '통과' : (isWarn ? '보완' : '주의');
               const numCls = isOk ? 'text-emerald-300' : (isWarn ? 'text-amber-300' : 'text-rose-300');
               const fillCls = isOk ? 'bg-emerald-400' : (isWarn ? 'bg-amber-400' : 'bg-rose-400');
               return `
                 <div class="p-2 rounded-lg border ${cardCls} space-y-1">
                   <div class="flex items-center justify-between gap-1">
                     <span class="font-bold text-slate-100 truncate">${escapeHtmlAttr(it.label)}</span>
-                    <span class="shrink-0 text-[10px]">${iconTxt}</span>
+                    <span class="shrink-0 text-[9.5px] font-extrabold ${numCls}">${statusLbl}</span>
                   </div>
                   <div class="flex items-center justify-between gap-1.5">
                     <div class="flex-1 h-1.5 rounded-full bg-slate-800 overflow-hidden">
@@ -25588,7 +25588,7 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
               <i class="fa-solid fa-radar"></i>
               <span>Part ${currentPart} ETS 감점 함정 O/X 레이더</span>
             </span>
-            <span class="text-[10px] text-slate-400">✅ 통과(70%+) · ⚠️ 보완(45~69%) · ❌ 주의(45% 미만)</span>
+            <span class="text-[10px] text-slate-400"><b class="text-emerald-300">통과</b>(70%+) · <b class="text-amber-300">보완</b>(45~69%) · <b class="text-rose-300">주의</b>(45% 미만)</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
             ${trapsList.map(tr => {
@@ -25598,17 +25598,17 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
                 ? 'bg-emerald-500/10 border-emerald-400/30'
                 : (isWarn ? 'bg-amber-500/10 border-amber-400/35' : 'bg-rose-500/12 border-rose-400/40');
               const statusBadge = isPass
-                ? `<span class="text-emerald-300 font-extrabold shrink-0">✅ 통과 ${tr.probPct}%</span>`
+                ? `<span class="text-emerald-300 font-extrabold shrink-0">통과 ${tr.probPct}%</span>`
                 : (isWarn
-                    ? `<span class="text-amber-300 font-extrabold shrink-0">⚠️ 보완 ${tr.probPct}%</span>`
-                    : `<span class="text-rose-300 font-extrabold shrink-0">❌ 주의 ${tr.probPct}%</span>`);
+                    ? `<span class="text-amber-300 font-extrabold shrink-0">보완 ${tr.probPct}%</span>`
+                    : `<span class="text-rose-300 font-extrabold shrink-0">주의 ${tr.probPct}%</span>`);
               return `
                 <div class="p-2 rounded-lg border ${boxCls} space-y-1">
                   <div class="flex items-center justify-between gap-2">
                     <span class="font-bold text-slate-100 truncate">${escapeHtmlAttr(tr.label)}</span>
                     ${statusBadge}
                   </div>
-                  ${!isPass ? `<div class="text-[10px] text-slate-300 leading-snug">💡 ${escapeHtmlAttr(tr.tip)}</div>` : ''}
+                  ${!isPass ? `<div class="text-[10px] text-slate-300 leading-snug"><b class="text-amber-300/90">팁:</b> ${escapeHtmlAttr(tr.tip)}</div>` : ''}
                 </div>
               `;
             }).join('')}
@@ -25631,7 +25631,7 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
             </div>
           </div>
           <div class="text-[11px] text-slate-200 leading-relaxed">
-            <b class="${pw.isGood ? 'text-emerald-300' : 'text-amber-300'}">💡 즉시 처방:</b> ${escapeHtmlAttr(pw.tip)}
+            <b class="${pw.isGood ? 'text-emerald-300' : 'text-amber-300'}">즉시 처방:</b> ${escapeHtmlAttr(pw.tip)}
           </div>
         </div>
       ` : '';
@@ -25662,7 +25662,7 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
               `;
             }).join('')}
           </div>
-          ${r.etsBandSummary ? `<div class="text-[10px] text-sky-200/90 pt-1 border-t border-white/10 leading-snug">📌 ${escapeHtmlAttr(r.etsBandSummary)}</div>` : ''}
+          ${r.etsBandSummary ? `<div class="text-[10px] text-sky-200/90 pt-1 border-t border-white/10 leading-snug">${escapeHtmlAttr(r.etsBandSummary)}</div>` : ''}
         </div>
       ` : '';
 
