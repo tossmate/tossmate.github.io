@@ -1087,9 +1087,24 @@
         <!-- ALWAYS-VISIBLE REAL-TIME LIVE SPEECH SYNC BOX (Unified Single Glass Layer) -->
         <div class="mt-3 px-4 py-3 rounded-xl bg-white/[0.04] border border-white/10 text-left">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <div class="flex items-center space-x-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span class="text-xs font-bold text-white uppercase tracking-wider">내 실시간 발화 텍스트 (Live Speech Recognition)</span>
+            <div class="flex items-center flex-wrap gap-1.5 sm:gap-2">
+              <div class="flex items-center space-x-2 mr-0.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-xs font-bold text-white tracking-wide">내 실시간 발화 텍스트</span>
+              </div>
+              <button type="button" id="btnToggleTranscribe1" onclick="toggleTranscribe1Enabled()" aria-pressed="true" title="Transcribe 1 정밀 전사·0.01초 침묵 타임라인 (클릭하여 ON/OFF)" class="px-2.5 py-0.5 rounded-full bg-teal-500/15 hover:bg-teal-500/25 border border-teal-400/45 text-teal-200 text-[10.5px] font-bold transition flex items-center gap-1.5">
+                <span id="dotToggleTranscribe1" class="w-1.5 h-1.5 rounded-full bg-teal-300"></span>
+                <span id="txtToggleTranscribe1">Transcribe 1</span>
+              </button>
+              <button type="button" id="btnToggleTranscribeLive1" onclick="toggleTranscribeLive1Enabled()" aria-pressed="false" title="Live 1 실시간 타이핑 (클릭하여 ON/OFF)" class="px-2.5 py-0.5 rounded-full bg-slate-900/75 hover:bg-slate-800 border border-slate-700/70 text-slate-400 text-[10.5px] font-bold transition flex items-center gap-1.5">
+                <span id="dotToggleTranscribeLive1" class="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
+                <span id="txtToggleTranscribeLive1">실시간 타이핑</span>
+              </button>
+              <button type="button" id="btnToggleTranscribeHelp" onclick="toggleTranscribeHelpPanel()" class="px-2 py-0.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 text-slate-300 text-[10.5px] font-bold transition flex items-center gap-1">
+                <i class="fa-regular fa-circle-question text-[10px] text-sky-300"></i>
+                <span id="txtToggleTranscribeHelp">기능 설명</span>
+                <i id="iconToggleTranscribeHelp" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform duration-200"></i>
+              </button>
             </div>
             <div class="flex items-center space-x-3 text-xs">
               <span class="text-slate-300">발화 단어 수: <b id="liveLiveWords" class="text-indigo-300 font-mono text-sm">0</b>단어</span>
@@ -1097,43 +1112,23 @@
             </div>
           </div>
 
-          <!-- Transcribe 1 (300 RPD) & Transcribe Live 1 Real-Time Engine Controls -->
-          <div id="transcribeEngineToggleBar" class="mt-2 flex items-center justify-between gap-2 flex-wrap text-[11px]">
-            <div class="flex items-center flex-wrap gap-1.5">
-              <button type="button" id="btnToggleTranscribe1" onclick="toggleTranscribe1Enabled()" title="녹음 종료 시 gemini-transcribe-1(일 300회 무료)로 발화 정밀 교정 및 0.01초 단어별 침묵 타임라인을 자동 생성합니다" class="px-2.5 py-1 rounded-full bg-teal-500/15 hover:bg-teal-500/25 border border-teal-400/40 text-teal-200 text-[10.5px] font-bold transition flex items-center gap-1.5">
-                <span id="dotToggleTranscribe1" class="w-1.5 h-1.5 rounded-full bg-teal-300"></span>
-                <span id="txtToggleTranscribe1">Transcribe 1 침묵·정밀전사 ON</span>
-              </button>
-              <button type="button" id="btnToggleTranscribeLive1" onclick="toggleTranscribeLive1Enabled()" title="말하는 도중 gemini-transcribe-live-1 WebSocket으로 실시간 타이핑합니다 (모바일 자동 ON · PC 크롬은 무제한 브라우저 STT 기본 유지)" class="px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700/80 border border-slate-600/50 text-slate-300 text-[10.5px] font-bold transition flex items-center gap-1.5">
-                <span id="dotToggleTranscribeLive1" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
-                <span id="txtToggleTranscribeLive1">Live 1 실시간 타이핑 OFF</span>
-              </button>
-              <button type="button" id="btnToggleTranscribeHelp" onclick="toggleTranscribeHelpPanel()" class="px-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/15 text-slate-200 text-[10.5px] font-bold transition flex items-center gap-1">
-                <i class="fa-regular fa-circle-question text-[10px] text-sky-300"></i>
-                <span id="txtToggleTranscribeHelp">기능 설명</span>
-                <i id="iconToggleTranscribeHelp" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform duration-200"></i>
-              </button>
-            </div>
-            <span id="transcribeEngineHintBadge" class="text-[10.5px] text-slate-400 font-medium"></span>
-          </div>
-
           <!-- Collapsible Beginner-Friendly Explanation Card for Transcribe 1 & Live 1 -->
-          <div id="transcribeEngineHelpPanel" class="hidden mt-2 p-3 rounded-xl bg-slate-950/90 border border-slate-700/75 text-[11px] text-slate-200 space-y-2.5">
+          <div id="transcribeEngineHelpPanel" class="hidden mt-2.5 p-3 rounded-xl bg-slate-950/90 border border-slate-700/75 text-[11px] text-slate-200 space-y-2.5">
             <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-1.5">
               <span class="font-extrabold text-white flex items-center gap-1.5">
                 <i class="fa-solid fa-circle-info text-sky-300 text-xs"></i>
-                <span>Transcribe 1 · Live 1 기능 안내 (무엇이 다르고 언제 켜면 좋은가요?)</span>
+                <span>Transcribe 1 · 실시간 타이핑 기능 안내 (색이 켜지면 ON · 회색이면 OFF)</span>
               </span>
               <button type="button" onclick="toggleTranscribeHelpPanel()" class="text-[10.5px] text-slate-400 hover:text-white font-bold px-1.5 py-0.5 rounded bg-slate-800/80 transition">접기 ▴</button>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               <div class="p-2.5 rounded-lg bg-teal-500/[0.07] border border-teal-400/25 space-y-1">
                 <div class="flex items-center justify-between gap-1.5 flex-wrap">
-                  <span class="font-extrabold text-teal-200">1. Transcribe 1 침묵·정밀전사</span>
+                  <span class="font-extrabold text-teal-200">1. Transcribe 1 (침묵·정밀전사)</span>
                   <span class="px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-200 font-mono text-[9.5px] font-bold">무료 일 300회 · 약 27세트</span>
                 </div>
                 <p class="text-slate-300 leading-relaxed">
-                  <b class="text-white">녹음이 끝난 직후</b> 내 목소리 원음을 정밀 분석해 <b class="text-teal-200">오인식 교정 + 0.01초 단위 침묵 구간(클릭 시 바로 점프 재생) + 초반·중반·후반 속도 리듬 + 내 말투 클린업(SMART) + 성적 기록장 배달력 추이</b>를 만들어 줍니다.
+                  <b class="text-white">녹음이 끝난 직후</b> 내 목소리 원음을 정밀 분석해 <b class="text-teal-200">오인식 교정 + 0.01초 단위 침묵 구간(클릭 시 바로 점프 재생) + 발음·오류 빨간 표시 + 구간별 속도 리듬 + 내 말투 클린업(SMART) + 성적 기록장 배달력 추이</b>를 만들어 줍니다.
                 </p>
                 <div class="text-[10px] text-teal-200/90 pt-0.5">
                   추천: <b>PC·모바일 모두 ON 권장</b> (Part 1은 실제 발음 오독을 숨기지 않기 위해 단어 힌트를 자동 제외합니다)
@@ -1141,7 +1136,7 @@
               </div>
               <div class="p-2.5 rounded-lg bg-cyan-500/[0.07] border border-cyan-400/25 space-y-1">
                 <div class="flex items-center justify-between gap-1.5 flex-wrap">
-                  <span class="font-extrabold text-cyan-200">2. Live 1 실시간 타이핑</span>
+                  <span class="font-extrabold text-cyan-200">2. 실시간 타이핑 (Live 1)</span>
                   <span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-200 font-mono text-[9.5px] font-bold">일일 횟수 제한 없음</span>
                 </div>
                 <p class="text-slate-300 leading-relaxed">
@@ -1953,27 +1948,6 @@
 
               <!-- Gemini Transcribe 1 Word-Level 0.01s Silence Timeline (Silence Map) Box -->
               <div id="transcribe1SilenceMapBox" class="hidden p-4 bg-slate-900/90 rounded-xl border border-teal-500/30 text-xs text-left space-y-2.5"></div>
-
-              <!-- Part 1 Specific Text Comparison & Pronunciation Feedback Box -->
-              <div id="part1FeedbackDetails" class="hidden p-4 bg-slate-900/90 rounded-xl border border-indigo-500/30 text-xs text-left space-y-2.5">
-                <div class="flex items-center justify-between text-indigo-400 font-bold">
-                  <span class="flex items-center gap-1.5">
-                    <i class="fa-solid fa-spell-check"></i>
-                    <span>Part 1 원문 대조 정밀 진단 (지문 일치도 & 누락 분석)</span>
-                  </span>
-                  <span id="p1AccuracyScore" class="font-mono text-white text-sm bg-indigo-600 px-2 py-0.5 rounded">일치율: 0%</span>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px]">
-                  <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
-                    <span class="font-bold text-rose-400 block">누락/발음 불인식된 주요 단어:</span>
-                    <p id="p1MissedWords" class="text-slate-300 font-mono leading-relaxed">없음</p>
-                  </div>
-                  <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 space-y-1">
-                    <span class="font-bold text-amber-400 block">나열 억양 (A↗, B↗, and C↘) 진단:</span>
-                    <p id="p1IntonationAdvice" class="text-slate-300 leading-relaxed">3번째 문장의 나열 어휘 억양을 확인하세요.</p>
-                  </div>
-                </div>
-              </div>
 
               <!-- Part 3 Specific 8-Criteria & Cross-Question Consistency (Q5-Q6-Q7) Feedback Box -->
               <div id="part3FeedbackDetails" class="hidden p-4 bg-slate-900/90 rounded-xl border border-indigo-500/30 text-xs text-left space-y-3">
@@ -4522,6 +4496,7 @@
       }
       if (typeof syncAiRescoreAudioOptionUI === 'function') syncAiRescoreAudioOptionUI();
       if (typeof stopTranscribeKaraokeLoop === 'function') stopTranscribeKaraokeLoop();
+      window.__selectedT1IssueWordIdx = null;
       if (typeof renderTranscribe1SilenceMapUI === 'function') renderTranscribe1SilenceMapUI();
       if (typeof renderDecision2MetricCard === 'function') renderDecision2MetricCard();
       if (typeof updateSubQuestionDecision2Pills === 'function') updateSubQuestionDecision2Pills();
@@ -11999,17 +11974,17 @@ Return ONLY valid JSON:
         temperature,
         maxOutputTokens
       };
-      // 공식 Gemini thinking.md 기준: 모델별 지원 레벨에 맞춰 최소 지연 thinkingLevel 선택 (helium은 기본값 유지, 3.6/3.5/3-flash/3.1-flash는 MINIMAL, 4-hydrogen/3.8은 LOW)
+      // 공식 Gemini thinking.md 기준: 모델별 지원 레벨에 맞춰 최소 지연 thinkingLevel 선택 (3.6/3.5/3-flash/3.1-flash는 MINIMAL, helium/4-hydrogen/3.8은 LOW)
       const resolveThinkingLevelForModel = (m, reqLevel) => {
         if (!reqLevel) return null;
         const id = String(m || "").toLowerCase();
         const mode = String(reqLevel).toUpperCase();
         if (mode === "FAST") {
           if (/^gemini-(?:3\.6|3\.5|3-flash|3\.1-flash)\b/.test(id)) return "MINIMAL";
-          if (/^gemini-(?:4-hydrogen|4-carbon|4-argon|4-neon|3\.8)\b/.test(id)) return "LOW";
+          if (/^gemini-(?:helium|4-hydrogen|4-carbon|4-argon|4-neon|3\.8)\b/.test(id)) return "LOW";
           return null;
         }
-        if (/^gemini-(?:4-hydrogen|4-carbon|4-argon|4-neon|3\.8|3\.6|3\.5|3-flash|3\.1-flash)\b/.test(id)) {
+        if (/^gemini-(?:helium|4-hydrogen|4-carbon|4-argon|4-neon|3\.8|3\.6|3\.5|3-flash|3\.1-flash)\b/.test(id)) {
           return mode;
         }
         return null;
@@ -12396,7 +12371,7 @@ Constraints for aiScores (ALL 0 to 100 integers):
           base64Image: compactP2ImageB64,
           temperature: 0.1,
           maxOutputTokens: 65536,
-          timeoutMs: 65000,
+          timeoutMs: 0,
           thinkingLevel: "FAST",
           signal: meta.signal || null,
           modelPriorityOverride: audioModelPriority,
@@ -12416,7 +12391,7 @@ Constraints for aiScores (ALL 0 to 100 integers):
             base64Image: null,
             temperature: 0.1,
             maxOutputTokens: 65536,
-            timeoutMs: 55000,
+            timeoutMs: 0,
             thinkingLevel: "FAST",
             signal: meta.signal || null,
             modelPriorityOverride: audioModelPriority,
@@ -19679,7 +19654,7 @@ Constraints for aiScores (ALL 0 to 100 integers):
         const aiRes = await runGeminiJsonWithModelPriority(prompt, {
           base64Image: customP2ForText ? (customP2ForText.liveBase64 || customP2ForText.base64) : null,
           temperature: 0.1,
-          timeoutMs: 45000,
+          timeoutMs: 0,
           thinkingLevel: "FAST",
           onModelSelected: (m) => { rescoreUsedModel = m; }
         });
@@ -19714,6 +19689,7 @@ Constraints for aiScores (ALL 0 to 100 integers):
           rec.aiGrammarCacheText = sourceText.trim();
           rec.aiGrammarResult = aiRes;
           renderGrammarDiagnosisUI(aiRes, sourceText, true);
+          if (typeof renderTranscribe1SilenceMapUI === 'function') renderTranscribe1SilenceMapUI();
           return { ok: true, model: rescoreUsedModel || window.lastUsedGeminiModel || GEMINI_TEXT_MODEL_PRIORITY[0] };
         }
         return { ok: false, error: "AI 응답 형식 불일치" };
@@ -20180,16 +20156,9 @@ Constraints for aiScores (ALL 0 to 100 integers):
             let audioDiag = null;
             let audioErr = null;
             const audioAbortCtrl = new AbortController();
-            let hardCapTimer = null;
             let lastFailNote = "";
             try {
-              const hardCapPromise = new Promise((_, reject) => {
-                hardCapTimer = setTimeout(() => {
-                  try { audioAbortCtrl.abort(); } catch (e) {}
-                  reject(new Error("HTTP 504: REQUEST_TIMEOUT (전체 135초 상한 초과)"));
-                }, 135000);
-              });
-              const audioPromise = transcribeAndAnalyzeAudioWithGemini(rec.audioBlob, rec.audioMimeType, {
+              audioDiag = await transcribeAndAnalyzeAudioWithGemini(rec.audioBlob, rec.audioMimeType, {
                 partNum: targetPart,
                 qIdx: targetIdx,
                 recordedSec: rec.durationSec || totalRecordingSeconds,
@@ -20212,15 +20181,10 @@ Constraints for aiScores (ALL 0 to 100 integers):
                   lastFailNote = `[${shortName}] ${reason}`;
                 }
               });
-              audioDiag = await Promise.race([audioPromise, hardCapPromise]);
             } catch (err) {
               console.warn("Manual audio-native grading error:", err);
               audioErr = err;
             } finally {
-              if (hardCapTimer) {
-                clearTimeout(hardCapTimer);
-                hardCapTimer = null;
-              }
               try { audioAbortCtrl.abort(); } catch (e) {}
             }
 
@@ -20252,6 +20216,7 @@ Constraints for aiScores (ALL 0 to 100 integers):
               setManualRescoreProgress(100, "원음 발음·채점 완료! 100%");
               if (currentPart === targetPart && currentQuestionIndex === targetIdx) {
                 evaluateTranscriptAndScore(true);
+                if (typeof renderTranscribe1SilenceMapUI === 'function') renderTranscribe1SilenceMapUI();
               }
               const usedModel = audioDiag.usedModel || window.lastUsedGeminiModel || GEMINI_TEXT_MODEL_PRIORITY[0];
               showToast(`[${usedModel}] 내 목소리 원음 발음·억양 및 정밀 채점이 완료되었습니다!`);
@@ -20267,6 +20232,7 @@ Constraints for aiScores (ALL 0 to 100 integers):
               setManualRescoreProgress(100, aiOutcome && aiOutcome.ok ? "텍스트 채점 완료! 100%" : "검사 완료 100%");
               if (currentPart === targetPart && currentQuestionIndex === targetIdx) {
                 evaluateTranscriptAndScore(true);
+                if (typeof renderTranscribe1SilenceMapUI === 'function') renderTranscribe1SilenceMapUI();
               }
               if (aiOutcome && aiOutcome.ok) {
                 showToast(`[${aiOutcome.model}] 원음 전송에 실패해 텍스트 기준 Google AI 재채점으로 완료했습니다.`);
@@ -20481,29 +20447,32 @@ Constraints for aiScores (ALL 0 to 100 integers):
       window.lastP1Accuracy = accuracy;
       window.lastP1MissedCount = missedWords.length;
 
+      const missedHtml = missedWords.length === 0
+        ? '<span class="text-emerald-400 font-bold">누락된 단어 없이 완벽하게 전 구간 낭독되었습니다!</span>'
+        : (missedWords.slice(0, 10).map(w => `<span class="inline-block bg-rose-500/20 text-rose-300 border border-rose-500/30 px-1.5 py-0.5 rounded mr-1 mb-1 font-semibold">${escapeHtmlAttr(w)}</span>`).join('') + (missedWords.length > 10 ? `<span class="text-slate-500"> 외 ${missedWords.length - 10}단어</span>` : ''));
+
+      const intonationHtml = (spokenText.includes("and") || spokenText.includes(","))
+        ? `나열 구조 감지됨: <b>A↗, B↗</b>는 톤을 확실히 띄우고 마지막 <b>and C↘</b>는 마침표와 함께 단호하게 내리셨는지 확인하세요.`
+        : `쉼표(,) 앞에서는 살짝 끊고, 마지막 마침표(.)에서는 음을 차분하게 내려야(↘) 감점되지 않습니다.`;
+
+      window.lastP1Diagnostic = {
+        accuracy,
+        missedWords,
+        missedHtml,
+        intonationHtml
+      };
+
       const scoreBadge = document.getElementById('p1AccuracyScore');
       if (scoreBadge) {
         scoreBadge.innerText = `원문 일치율: ${accuracy}%`;
-        scoreBadge.className = `font-mono text-white text-xs px-2.5 py-1 rounded font-bold ${accuracy >= 75 ? 'bg-emerald-600' : accuracy >= 50 ? 'bg-amber-600' : 'bg-rose-600'}`;
+        scoreBadge.className = `font-mono text-white text-xs px-2.5 py-0.5 rounded font-bold ${accuracy >= 75 ? 'bg-emerald-600' : accuracy >= 50 ? 'bg-amber-600' : 'bg-rose-600'}`;
       }
 
       const missedEl = document.getElementById('p1MissedWords');
-      if (missedEl) {
-        if (missedWords.length === 0) {
-          missedEl.innerHTML = '<span class="text-emerald-400 font-bold">누락된 단어 없이 완벽하게 전 구간 낭독되었습니다!</span>';
-        } else {
-          missedEl.innerHTML = missedWords.slice(0, 10).map(w => `<span class="inline-block bg-rose-500/20 text-rose-300 border border-rose-500/30 px-1.5 py-0.5 rounded mr-1 mb-1 font-semibold">${w}</span>`).join('') + (missedWords.length > 10 ? `<span class="text-slate-500"> 외 ${missedWords.length - 10}단어</span>` : '');
-        }
-      }
+      if (missedEl) missedEl.innerHTML = missedHtml;
 
       const intonationEl = document.getElementById('p1IntonationAdvice');
-      if (intonationEl) {
-        if (spokenText.includes("and") || spokenText.includes(",")) {
-          intonationEl.innerHTML = `나열 구조 감지됨: <b>A↗, B↗</b>는 톤을 확실히 띄우고 마지막 <b>and C↘</b>는 마침표와 함께 단호하게 내리셨는지 확인하세요.`;
-        } else {
-          intonationEl.innerHTML = `쉼표(,) 앞에서는 살짝 끊고, 마지막 마침표(.)에서는 음을 차분하게 내려야(↘) 감점되지 않습니다.`;
-        }
-      }
+      if (intonationEl) intonationEl.innerHTML = intonationHtml;
     }
 
     /* =====================================================================
@@ -23631,6 +23600,29 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
         </div>
       `;
 
+      const p1Diag = (currentPart === 1 && window.lastP1Diagnostic) ? window.lastP1Diagnostic : null;
+      const p1CompareCardHtml = p1Diag ? `
+        <div id="part1FeedbackDetails" class="p-3 rounded-xl bg-slate-950/75 border border-indigo-500/30 text-xs text-left space-y-2.5">
+          <div class="flex items-center justify-between flex-wrap gap-1.5 text-indigo-300 font-bold">
+            <span class="flex items-center gap-1.5">
+              <i class="fa-solid fa-spell-check"></i>
+              <span>Part 1 원문 대조 정밀 진단 (지문 일치도 & 누락 분석)</span>
+            </span>
+            <span id="p1AccuracyScore" class="font-mono text-white text-xs px-2.5 py-0.5 rounded font-bold ${p1Diag.accuracy >= 75 ? 'bg-emerald-600' : p1Diag.accuracy >= 50 ? 'bg-amber-600' : 'bg-rose-600'}">원문 일치율: ${p1Diag.accuracy}%</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px]">
+            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+              <span class="font-bold text-rose-400 block">누락/발음 불인식된 주요 단어:</span>
+              <p id="p1MissedWords" class="text-slate-300 font-mono leading-relaxed">${p1Diag.missedHtml}</p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
+              <span class="font-bold text-amber-400 block">나열 억양 (A↗, B↗, and C↘) 진단:</span>
+              <p id="p1IntonationAdvice" class="text-slate-300 leading-relaxed">${p1Diag.intonationHtml}</p>
+            </div>
+          </div>
+        </div>
+      ` : '';
+
       rubricBox.innerHTML = `
         <div class="flex items-center justify-between flex-wrap gap-2 border-b border-white/10 pb-2">
           <span class="font-extrabold ${data.isAiVerified ? 'text-emerald-300' : 'text-amber-300'} flex items-center gap-1.5">
@@ -23715,6 +23707,7 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
           <span class="text-[10px] font-mono text-slate-400">환산: 가중 평균 ${avg100Txt}점 × 2 = ${data.rawTotal200}점 (IH 70+ · AL 80+)</span>
         </div>
 
+        ${p1CompareCardHtml}
         ${taskNotesHtml ? `<div class="space-y-1.5 pt-1 border-t border-white/10"><div class="font-bold text-indigo-300 text-[11px]">파트별 핵심 정답 · 팩트체크 상세 해설:</div>${taskNotesHtml}</div>` : ''}
         </div>
       `;
@@ -23821,12 +23814,10 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
         });
       }
 
-      const p1FeedbackBox = document.getElementById('part1FeedbackDetails');
       if (currentPart === 1) {
-        if (p1FeedbackBox) p1FeedbackBox.classList.remove('hidden');
         analyzePart1ReadingAccuracy(sourceText);
       } else {
-        if (p1FeedbackBox) p1FeedbackBox.classList.add('hidden');
+        window.lastP1Diagnostic = null;
       }
 
       const p3FeedbackBox = document.getElementById('part3FeedbackDetails');
@@ -37102,57 +37093,40 @@ ${callBlocks}
       const btnL1 = document.getElementById('btnToggleTranscribeLive1');
       const dotL1 = document.getElementById('dotToggleTranscribeLive1');
       const txtL1 = document.getElementById('txtToggleTranscribeLive1');
-      const hintEl = document.getElementById('transcribeEngineHintBadge');
 
-      const hasKey = Boolean(getActiveApiKey());
       const t1On = isTranscribe1Enabled();
       const l1On = isTranscribeLive1EffectiveEnabled();
 
       if (btnT1 && dotT1 && txtT1) {
+        btnT1.setAttribute('aria-pressed', t1On ? 'true' : 'false');
+        btnT1.title = t1On
+          ? 'Transcribe 1 ON (클릭 시 끄기 · 녹음 후 0.01초 침묵·정밀전사)'
+          : 'Transcribe 1 OFF (클릭 시 켜기 · 녹음 후 0.01초 침묵·정밀전사)';
         if (t1On) {
-          btnT1.className = 'px-2.5 py-1 rounded-full bg-teal-500/15 hover:bg-teal-500/25 border border-teal-400/40 text-teal-200 text-[10.5px] font-bold transition flex items-center gap-1.5';
+          btnT1.className = 'px-2.5 py-0.5 rounded-full bg-teal-500/15 hover:bg-teal-500/25 border border-teal-400/45 text-teal-200 text-[10.5px] font-bold transition flex items-center gap-1.5';
           dotT1.className = 'w-1.5 h-1.5 rounded-full bg-teal-300';
-          txtT1.innerText = 'Transcribe 1 침묵·정밀전사 ON';
         } else {
-          btnT1.className = 'px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700/80 border border-slate-600/50 text-slate-400 text-[10.5px] font-bold transition flex items-center gap-1.5';
-          dotT1.className = 'w-1.5 h-1.5 rounded-full bg-slate-500';
-          txtT1.innerText = 'Transcribe 1 침묵·정밀전사 OFF';
+          btnT1.className = 'px-2.5 py-0.5 rounded-full bg-slate-900/75 hover:bg-slate-800 border border-slate-700/70 text-slate-500 text-[10.5px] font-bold transition flex items-center gap-1.5';
+          dotT1.className = 'w-1.5 h-1.5 rounded-full bg-slate-600';
         }
+        txtT1.innerText = 'Transcribe 1';
       }
 
       if (btnL1 && dotL1 && txtL1) {
-        const modeSuffix = transcribeLive1Mode === 'auto' ? (l1On ? ' (모바일 자동)' : ' (PC 기본)') : '';
+        btnL1.setAttribute('aria-pressed', l1On ? 'true' : 'false');
+        btnL1.title = l1On
+          ? '실시간 타이핑(Live 1) ON (클릭 시 끄기)'
+          : '실시간 타이핑(Live 1) OFF (클릭 시 켜기 · PC 크롬은 기본 브라우저 STT 사용)';
         if (l1On) {
-          btnL1.className = 'px-2.5 py-1 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-200 text-[10.5px] font-bold transition flex items-center gap-1.5';
+          btnL1.className = 'px-2.5 py-0.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/45 text-cyan-200 text-[10.5px] font-bold transition flex items-center gap-1.5';
           dotL1.className = 'w-1.5 h-1.5 rounded-full bg-cyan-300';
-          txtL1.innerText = `Live 1 실시간 타이핑 ON${modeSuffix}`;
         } else {
-          btnL1.className = 'px-2.5 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700/80 border border-slate-600/50 text-slate-400 text-[10.5px] font-bold transition flex items-center gap-1.5';
-          dotL1.className = 'w-1.5 h-1.5 rounded-full bg-slate-500';
-          txtL1.innerText = `Live 1 실시간 타이핑 OFF${modeSuffix}`;
+          btnL1.className = 'px-2.5 py-0.5 rounded-full bg-slate-900/75 hover:bg-slate-800 border border-slate-700/70 text-slate-500 text-[10.5px] font-bold transition flex items-center gap-1.5';
+          dotL1.className = 'w-1.5 h-1.5 rounded-full bg-slate-600';
         }
+        txtL1.innerText = '실시간 타이핑';
       }
 
-      if (hintEl) {
-        if (!hasKey) {
-          hintEl.innerText = '무료 API 키 등록 시 Transcribe 1 · Live 1 자동 활성화';
-          hintEl.className = 'text-[10.5px] text-amber-300/85 font-medium';
-        } else if (l1On && t1On) {
-          hintEl.innerText = '실시간: Live 1 · 종료 후: Transcribe 1 (0.01초 침묵 분석)';
-          hintEl.className = 'text-[10.5px] text-teal-300/90 font-medium';
-        } else if (l1On) {
-          hintEl.innerText = '실시간: Live 1 전용 모드';
-          hintEl.className = 'text-[10.5px] text-cyan-300/90 font-medium';
-        } else if (t1On) {
-          hintEl.innerText = shouldUseAiAudioSttMode()
-            ? '종료 후: Transcribe 1 자동 전사 · 0.01초 침묵 분석'
-            : '실시간: 브라우저 무료 STT · 종료 후: Transcribe 1 (0.01초 침묵 분석)';
-          hintEl.className = 'text-[10.5px] text-slate-300/90 font-medium';
-        } else {
-          hintEl.innerText = '기존 기본 STT 모드 사용 중';
-          hintEl.className = 'text-[10.5px] text-slate-400 font-medium';
-        }
-      }
       if (typeof updateSafariSttNoticeUI === 'function') updateSafariSttNoticeUI();
     }
 
@@ -37554,7 +37528,7 @@ ${callBlocks}
       const box = document.getElementById('transcribe1SilenceMapBox');
       if (box) {
         box.querySelectorAll('.t1-karaoke-active-word').forEach(el => {
-          el.classList.remove('t1-karaoke-active-word', 'bg-teal-400/35', 'text-white', 'font-extrabold', 'ring-1', 'ring-teal-300/70', 'rounded', 'px-0.5');
+          el.classList.remove('t1-karaoke-active-word', 'bg-teal-400/35', 'ring-2', 'ring-teal-300/80');
         });
         box.querySelectorAll('.t1-karaoke-active-pause').forEach(el => {
           el.classList.remove('t1-karaoke-active-pause', 'ring-2', 'ring-white/80', 'scale-105');
@@ -37589,9 +37563,9 @@ ${callBlocks}
         const e = parseFloat(el.dataset.end);
         const isNow = Number.isFinite(s) && Number.isFinite(e) && t >= Math.max(0, s - 0.04) && t <= e + 0.09;
         if (isNow) {
-          el.classList.add('t1-karaoke-active-word', 'bg-teal-400/35', 'text-white', 'font-extrabold', 'ring-1', 'ring-teal-300/70', 'rounded', 'px-0.5');
+          el.classList.add('t1-karaoke-active-word', 'bg-teal-400/35', 'ring-2', 'ring-teal-300/80');
         } else if (el.classList.contains('t1-karaoke-active-word')) {
-          el.classList.remove('t1-karaoke-active-word', 'bg-teal-400/35', 'text-white', 'font-extrabold', 'ring-1', 'ring-teal-300/70', 'rounded', 'px-0.5');
+          el.classList.remove('t1-karaoke-active-word', 'bg-teal-400/35', 'ring-2', 'ring-teal-300/80');
         }
       });
 
@@ -38271,6 +38245,348 @@ ${callBlocks}
       renderTranscribe1SilenceMapUI();
     }
 
+    /* v203: 타임라인 단어별 발음·Part 1 오독·문법 오류 빨간 표시 매칭 엔진 (추가 API 0회) */
+    const T1_EQUIV_WORD_MAP = {
+      '0': 'zero', '1': 'one', '2': 'two', '3': 'three', '4': 'four', '5': 'five',
+      '6': 'six', '7': 'seven', '8': 'eight', '9': 'nine', '10': 'ten',
+      '11': 'eleven', '12': 'twelve', '13': 'thirteen', '14': 'fourteen', '15': 'fifteen',
+      '20': 'twenty', '30': 'thirty', '40': 'forty', '50': 'fifty',
+      'am': 'am', 'pm': 'pm', 'dr': 'doctor', 'mr': 'mister', 'mrs': 'missus', 'ms': 'miss',
+      'st': 'street', 'rd': 'road', 'ave': 'avenue', 'ok': 'okay', 'etc': 'etcetera',
+      'its': 'it', 'youll': 'you', 'dont': 'do', 'doesnt': 'does', 'didnt': 'did',
+      'cant': 'cannot', 'wont': 'will', 'im': 'i', 'were': 'we', 'theyre': 'they', 'youre': 'you'
+    };
+
+    function normT1Word(str) {
+      return String(str || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    function areT1WordsEquivalent(a, b) {
+      const na = normT1Word(a);
+      const nb = normT1Word(b);
+      if (!na || !nb) return false;
+      if (na === nb) return true;
+      const ma = T1_EQUIV_WORD_MAP[na] || na;
+      const mb = T1_EQUIV_WORD_MAP[nb] || nb;
+      return ma === mb;
+    }
+
+    function getPart1ReferenceWordsForAlign(qIdx) {
+      try {
+        const qData = PART1_QUESTIONS_DATA[qIdx] || PART1_QUESTIONS_DATA[0];
+        let raw = '';
+        if (qData) {
+          raw = [qData.sentence1, qData.sentence2, qData.sentence3, qData.sentence4]
+            .map(s => (typeof cleanPart1ExamSentence === 'function' ? cleanPart1ExamSentence(s) : String(s || '')))
+            .filter(Boolean)
+            .join(' ');
+        }
+        if (!raw) {
+          const pBox = document.getElementById('part1ParagraphBox');
+          if (pBox) raw = String(pBox.dataset.plainText || pBox.innerText || '');
+        }
+        return raw
+          .replace(/[↗↘\/]/g, ' ')
+          .replace(/[-—–]/g, ' ')
+          .split(/\s+/)
+          .map(w => w.replace(/^[^a-zA-Z0-9']+|[^a-zA-Z0-9']+$/g, ''))
+          .filter(w => normT1Word(w).length > 0);
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function buildTranscribeTimelineIssueMap(tokens, rec, partNum, qIdx) {
+      const byWordIdx = Object.create(null);
+      const wordTokens = (Array.isArray(tokens) ? tokens : []).filter(t => t && t.type === 'word' && normT1Word(t.text).length > 0);
+      if (wordTokens.length === 0) return { byWordIdx, issueCount: 0, hasAiDiag: false };
+
+      const aiRes = (rec && rec.aiGrammarResult && typeof rec.aiGrammarResult === 'object') ? rec.aiGrammarResult : null;
+      const hasAiDiag = Boolean(aiRes && (aiRes.isAudioNative || Array.isArray(aiRes.pronunciationIssues) || Array.isArray(aiRes.errors)));
+
+      // 1순위: Part 1 지문 원문 LCS 시퀀스 대조 (녹음 직후 즉시 오독·발음 불일치 단어 포착)
+      if (partNum === 1) {
+        const refWords = getPart1ReferenceWordsForAlign(qIdx);
+        const m = refWords.length;
+        const n = wordTokens.length;
+        if (m > 0 && n > 0 && m <= 260 && n <= 260) {
+          const dp = Array.from({ length: m + 1 }, () => new Uint16Array(n + 1));
+          for (let i = m - 1; i >= 0; i--) {
+            for (let j = n - 1; j >= 0; j--) {
+              if (areT1WordsEquivalent(refWords[i], wordTokens[j].text)) {
+                dp[i][j] = dp[i + 1][j + 1] + 1;
+              } else {
+                dp[i][j] = dp[i + 1][j] >= dp[i][j + 1] ? dp[i + 1][j] : dp[i][j + 1];
+              }
+            }
+          }
+          const matchedSpokenToRef = new Int16Array(n).fill(-1);
+          let i = 0, j = 0;
+          while (i < m && j < n) {
+            if (areT1WordsEquivalent(refWords[i], wordTokens[j].text)) {
+              matchedSpokenToRef[j] = i;
+              i++;
+              j++;
+            } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+              i++;
+            } else {
+              j++;
+            }
+          }
+
+          // 축약형 분리("it's" -> "it is", "you'll" -> "you will") 오탐 방어용 보조 집합
+          const contractionParts = new Set(['is', 'are', 'will', 'would', 'have', 'has', 'not', 'am']);
+
+          let k = 0;
+          while (k < n) {
+            if (matchedSpokenToRef[k] >= 0) {
+              k++;
+              continue;
+            }
+            const segStart = k;
+            while (k < n && matchedSpokenToRef[k] < 0) k++;
+            const segEnd = k; // exclusive
+
+            const prevRefIdx = segStart > 0 ? matchedSpokenToRef[segStart - 1] : -1;
+            const nextRefIdx = segEnd < n ? matchedSpokenToRef[segEnd] : m;
+            const skippedRefs = [];
+            for (let r = prevRefIdx + 1; r < nextRefIdx; r++) {
+              if (r >= 0 && r < m) skippedRefs.push(refWords[r]);
+            }
+
+            // 바로 직전/직후 단어가 축약형 매칭으로 분리된 보조어면 스킵
+            const skippedCleanJoined = skippedRefs.map(normT1Word).join('');
+            const spokenCleanJoined = wordTokens.slice(segStart, segEnd).map(t => normT1Word(t.text)).join('');
+            if (skippedCleanJoined && skippedCleanJoined === spokenCleanJoined) continue;
+
+            for (let s = segStart; s < segEnd; s++) {
+              const tok = wordTokens[s];
+              const cleanSpoken = normT1Word(tok.text);
+              if (tok.isFiller) continue;
+              if (contractionParts.has(cleanSpoken) && skippedRefs.length === 0) continue;
+              const offsetInSeg = s - segStart;
+              const pairedRef = skippedRefs.length > 0
+                ? (skippedRefs[Math.min(offsetInSeg, skippedRefs.length - 1)] || skippedRefs.join(' '))
+                : '';
+              const expectedLabel = skippedRefs.length > 0 && skippedRefs.length <= 3 && segEnd - segStart === 1
+                ? skippedRefs.join(' ')
+                : pairedRef;
+
+              byWordIdx[tok.wordIdx] = {
+                kind: 'p1_mismatch',
+                badgeLabel: 'Part 1 오독·발음 불일치',
+                spokenWord: tok.text,
+                expectedWord: expectedLabel,
+                heardAs: `"${tok.text}"로 인식됨`,
+                tip: expectedLabel
+                  ? `지문 원문 "${expectedLabel}" 구간이 "${tok.text}"로 들렸습니다. 클릭해 내 녹음과 원어민 발음을 비교해 보세요.`
+                  : `지문 원문에 없는 추가·반복 단어("${tok.text}")가 들렸습니다.`,
+                speakTarget: expectedLabel || tok.text,
+                startSec: tok.startSec
+              };
+            }
+          }
+        }
+      }
+
+      // 2순위: 정밀 채점의 실제 원음 발음 교정 단어(pronunciationIssues) — 최우선 덮어쓰기 (전 파트 Part 1~5)
+      if (aiRes && Array.isArray(aiRes.pronunciationIssues)) {
+        aiRes.pronunciationIssues.forEach(issue => {
+          if (!issue || !issue.word) return;
+          const issueTokens = String(issue.word).trim().split(/\s+/).map(normT1Word).filter(Boolean);
+          if (issueTokens.length === 0) return;
+
+          let matchedAny = false;
+          // 2-a) 다단어/정확 일치 매칭
+          for (let idx = 0; idx <= wordTokens.length - issueTokens.length; idx++) {
+            let ok = true;
+            for (let t = 0; t < issueTokens.length; t++) {
+              if (!areT1WordsEquivalent(wordTokens[idx + t].text, issueTokens[t])) {
+                ok = false;
+                break;
+              }
+            }
+            if (ok) {
+              matchedAny = true;
+              for (let t = 0; t < issueTokens.length; t++) {
+                const wt = wordTokens[idx + t];
+                byWordIdx[wt.wordIdx] = {
+                  kind: 'pron',
+                  badgeLabel: '원음 발음 교정',
+                  spokenWord: wt.text,
+                  expectedWord: String(issue.word).trim(),
+                  heardAs: String(issue.heardAs || '').trim(),
+                  tip: String(issue.tip || '원어민 발음을 듣고 강세와 끝소리를 따라 연습해 보세요.').trim(),
+                  speakTarget: String(issue.word).trim(),
+                  startSec: wt.startSec
+                };
+              }
+            }
+          }
+          // 2-b) Part 1 오독 단어의 expectedWord가 issue.word와 일치할 때도 AI 원음 팁으로 업그레이드
+          if (!matchedAny) {
+            const targetKey = issueTokens.join('');
+            Object.keys(byWordIdx).forEach(wIdxKey => {
+              const ex = byWordIdx[wIdxKey];
+              if (ex && ex.expectedWord && normT1Word(ex.expectedWord).includes(targetKey)) {
+                ex.kind = 'pron';
+                ex.badgeLabel = '원음 발음 교정';
+                ex.heardAs = String(issue.heardAs || ex.heardAs || '').trim();
+                ex.tip = String(issue.tip || ex.tip || '').trim();
+                ex.speakTarget = String(issue.word).trim();
+                matchedAny = true;
+              }
+            });
+          }
+          // 2-c) 4글자 이상 앞부분 근사 일치 보조 매칭 (어미 -s/-ed 누락 등)
+          if (!matchedAny && issueTokens.length === 1 && issueTokens[0].length >= 4) {
+            const stem = issueTokens[0].slice(0, 4);
+            const cand = wordTokens.find(wt => {
+              const nw = normT1Word(wt.text);
+              return nw.length >= 4 && (nw.startsWith(stem) || issueTokens[0].startsWith(nw.slice(0, 4)));
+            });
+            if (cand) {
+              byWordIdx[cand.wordIdx] = {
+                kind: 'pron',
+                badgeLabel: '원음 발음 교정',
+                spokenWord: cand.text,
+                expectedWord: String(issue.word).trim(),
+                heardAs: String(issue.heardAs || '').trim(),
+                tip: String(issue.tip || '원어민 발음을 듣고 강세와 끝소리를 따라 연습해 보세요.').trim(),
+                speakTarget: String(issue.word).trim(),
+                startSec: cand.startSec
+              };
+            }
+          }
+        });
+      }
+
+      // 3순위: 문법·표현 오류 구문 (AI 정밀 채점 결과 우선, 미실행 시 Part 2~5는 내장 문법 검사 보조)
+      let grammarErrors = [];
+      let isAiGrammarErr = false;
+      if (aiRes && Array.isArray(aiRes.errors) && aiRes.errors.length > 0) {
+        grammarErrors = aiRes.errors;
+        isAiGrammarErr = true;
+      } else if (partNum !== 1 && typeof analyzeGrammarAndSentenceValidity === 'function') {
+        try {
+          const localDiag = analyzeGrammarAndSentenceValidity(String(rec?.transcript || ''), partNum);
+          if (localDiag && Array.isArray(localDiag.errors)) {
+            grammarErrors = localDiag.errors;
+          }
+        } catch (e) {}
+      }
+
+      grammarErrors.forEach(err => {
+        if (!err || !err.wrong) return;
+        const wrongTokens = String(err.wrong).trim().split(/\s+/).map(normT1Word).filter(Boolean);
+        if (wrongTokens.length === 0) return;
+        for (let idx = 0; idx <= wordTokens.length - wrongTokens.length; idx++) {
+          let ok = true;
+          for (let t = 0; t < wrongTokens.length; t++) {
+            if (!areT1WordsEquivalent(wordTokens[idx + t].text, wrongTokens[t])) {
+              ok = false;
+              break;
+            }
+          }
+          if (ok) {
+            for (let t = 0; t < wrongTokens.length; t++) {
+              const wt = wordTokens[idx + t];
+              const existing = byWordIdx[wt.wordIdx];
+              if (existing && (existing.kind === 'pron' || existing.kind === 'p1_mismatch')) {
+                existing.extraGrammarNote = `"${err.wrong}" → "${err.fix}" (${err.reason || '문법 보완'})`;
+              } else if (!existing) {
+                byWordIdx[wt.wordIdx] = {
+                  kind: 'grammar',
+                  badgeLabel: isAiGrammarErr ? 'AI 문법 교정' : '기본 문법 주의',
+                  spokenWord: wt.text,
+                  wrongPhrase: String(err.wrong).trim(),
+                  fix: String(err.fix || '').trim(),
+                  tip: String(err.reason || '자연스러운 문법 표현으로 고쳐 말해 보세요.').trim(),
+                  speakTarget: String(err.fix || err.wrong).trim(),
+                  startSec: wt.startSec
+                };
+              }
+            }
+            break;
+          }
+        }
+      });
+
+      return {
+        byWordIdx,
+        issueCount: Object.keys(byWordIdx).length,
+        hasAiDiag
+      };
+    }
+
+    function handleTranscribeTimelineWordClick(wordIdx, seekSec) {
+      if (typeof seekSec === 'number' && Number.isFinite(seekSec)) {
+        jumpToTranscribeAudioTime(seekSec);
+      }
+      const cacheMap = window.__lastT1TimelineIssueMap || {};
+      const info = cacheMap[wordIdx] || null;
+      if (info) {
+        window.__selectedT1IssueWordIdx = wordIdx;
+        renderSelectedT1WordCoachStrip(info, seekSec);
+      } else {
+        window.__selectedT1IssueWordIdx = null;
+        renderSelectedT1WordCoachStrip(null, 0);
+      }
+    }
+
+    function clearSelectedT1WordCoach() {
+      window.__selectedT1IssueWordIdx = null;
+      renderSelectedT1WordCoachStrip(null, 0);
+    }
+
+    function renderSelectedT1WordCoachStrip(info, seekSec) {
+      const host = document.getElementById('t1SelectedWordCoachBox');
+      if (!host) return;
+      if (!info) {
+        host.classList.add('hidden');
+        host.innerHTML = '';
+        return;
+      }
+      const safeTarget = escapeHtmlAttr(info.speakTarget || info.expectedWord || info.fix || info.spokenWord || '');
+      const jumpVal = Math.max(0, Number(seekSec || (typeof info.startSec === 'number' ? info.startSec - 0.35 : 0)).toFixed(2));
+      const tagCls = info.kind === 'grammar'
+        ? 'bg-amber-500/20 border-amber-400/45 text-amber-200'
+        : 'bg-rose-500/25 border-rose-400/50 text-rose-200';
+      let headlineHtml = '';
+      if (info.kind === 'grammar') {
+        headlineHtml = `<span class="line-through text-rose-300 font-mono">${escapeHtmlAttr(info.wrongPhrase || info.spokenWord)}</span> <span class="text-slate-400 mx-1">→</span> <span class="text-emerald-300 font-mono font-bold">${escapeHtmlAttr(info.fix || '')}</span>`;
+      } else if (info.kind === 'p1_mismatch') {
+        headlineHtml = info.expectedWord
+          ? `내 발음 <span class="text-rose-300 font-mono font-bold">"${escapeHtmlAttr(info.spokenWord)}"</span> <span class="text-slate-400 mx-1">≠</span> 지문 원문 <span class="text-emerald-300 font-mono font-bold">"${escapeHtmlAttr(info.expectedWord)}"</span>`
+          : `지문 외 추가·반복 단어 <span class="text-rose-300 font-mono font-bold">"${escapeHtmlAttr(info.spokenWord)}"</span>`;
+      } else {
+        headlineHtml = `목표 단어 <span class="text-white font-mono font-extrabold">"${escapeHtmlAttr(info.expectedWord || info.spokenWord)}"</span>${info.heardAs ? ` <span class="text-amber-300 text-[10.5px] ml-1">(${escapeSafeFeedbackHtml(info.heardAs)})</span>` : ''}`;
+      }
+
+      host.classList.remove('hidden');
+      host.innerHTML = `
+        <div class="flex items-start justify-between gap-2 flex-wrap">
+          <div class="space-y-1 flex-1 min-w-[200px]">
+            <div class="flex items-center flex-wrap gap-1.5">
+              <span class="px-1.5 py-0.5 rounded border text-[10px] font-black ${tagCls}">${escapeHtmlAttr(info.badgeLabel || '교정 포인트')}</span>
+              <span class="text-[11.5px] text-slate-100">${headlineHtml}</span>
+            </div>
+            <div class="text-[11px] text-slate-300 leading-relaxed">${escapeSafeFeedbackHtml(info.tip || '')}</div>
+            ${info.extraGrammarNote ? `<div class="text-[10.5px] text-amber-200/90">문법 참고: ${escapeHtmlAttr(info.extraGrammarNote)}</div>` : ''}
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="jumpToTranscribeAudioTime(${jumpVal})" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-[10.5px] font-bold transition flex items-center gap-1">
+              <i class="fa-solid fa-play text-[9px] text-teal-300"></i><span>내 발음 다시 듣기</span>
+            </button>
+            ${safeTarget ? `<button type="button" data-tts="${safeTarget}" onclick="speakSentence(null, this.dataset.tts)" class="px-2 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/45 text-emerald-200 text-[10.5px] font-bold transition flex items-center gap-1"><i class="fa-solid fa-volume-high text-[9px]"></i><span>원어민 듣기</span></button>` : ''}
+            <button type="button" onclick="clearSelectedT1WordCoach()" class="px-1.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white text-[10.5px] font-bold transition" title="닫기">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
     function renderTranscribe1SilenceMapUI() {
       const box = document.getElementById('transcribe1SilenceMapBox');
       if (!box) return;
@@ -38347,11 +38663,14 @@ ${callBlocks}
       const s = res.summary;
       bindTranscribeKaraokePlayerOnce();
       const hasPlayableAudio = Boolean(rec.audioUrl || (rec.audioBlob && rec.audioBlob.size > 0));
+      const issueBundle = buildTranscribeTimelineIssueMap(s.tokens, rec, currentPart, currentQuestionIndex);
+      const issueByWordIdx = issueBundle.byWordIdx;
+      window.__lastT1TimelineIssueMap = issueByWordIdx;
       const startColor = s.firstWordSec === null ? 'text-slate-300' : (s.firstWordSec <= 1.5 ? 'text-emerald-300' : (s.firstWordSec <= 3.0 ? 'text-amber-300' : 'text-rose-300'));
       const maxPauseColor = s.maxPauseSec < 1.5 ? 'text-emerald-300' : (s.maxPauseSec < 3.0 ? 'text-amber-300' : 'text-rose-300');
       const wpmColor = (s.trueWpm >= 95 && s.trueWpm <= 155) ? 'text-emerald-300' : (s.trueWpm >= 75 ? 'text-amber-300' : 'text-rose-300');
 
-      // #1 클릭 시 1초 전 점프 재생 + 카라오케 단어 추적용 data-start/data-end 속성 포함
+      // #1 클릭 시 1초 전 점프 재생 + 카라오케 단어 추적 + v203 발음·오독·문법 오류 빨간 강조
       const timelineHtml = (Array.isArray(s.tokens) && s.tokens.length > 0)
         ? s.tokens.map(tok => {
             if (tok.type === 'pause') {
@@ -38370,16 +38689,40 @@ ${callBlocks}
               return `<span${dataAttr}${clickAttr} class="inline-block mx-0.5 px-1 py-0 rounded bg-slate-800/90 border border-slate-700 text-slate-400 font-mono text-[9.5px] align-middle ${curCls}">${tok.sec.toFixed(1)}s</span>`;
             }
             const hasT = (tok.startSec !== null && tok.endSec !== null);
-            const jumpWord = hasT ? Math.max(0, Number((tok.startSec - 0.35).toFixed(2))) : 0;
-            const wClick = (hasT && hasPlayableAudio) ? ` onclick="jumpToTranscribeAudioTime(${jumpWord})"` : '';
-            const wData = hasT ? ` data-t1-word-idx="${tok.wordIdx}" data-start="${tok.startSec}" data-end="${tok.endSec}" title="${tok.startSec.toFixed(2)}s ~ ${tok.endSec.toFixed(2)}s (클릭 시 이 단어부터 재생)"` : '';
-            const wCur = (hasT && hasPlayableAudio) ? 'cursor-pointer' : '';
+            const jumpWord = hasT ? Math.max(0, Number((tok.startSec - 0.35).toFixed(2))) : null;
+            const issue = issueByWordIdx[tok.wordIdx] || null;
+            const wClick = (hasPlayableAudio && jumpWord !== null)
+              ? ` onclick="handleTranscribeTimelineWordClick(${tok.wordIdx}, ${jumpWord})"`
+              : (issue ? ` onclick="handleTranscribeTimelineWordClick(${tok.wordIdx}, null)"` : '');
+            const timeTip = hasT ? `${tok.startSec.toFixed(2)}s ~ ${tok.endSec.toFixed(2)}s` : '';
+            const issueTip = issue
+              ? (issue.kind === 'grammar'
+                  ? `[${issue.badgeLabel}] "${issue.wrongPhrase}" → "${issue.fix}" (클릭 시 재생 및 교정 팁)`
+                  : (issue.kind === 'p1_mismatch'
+                      ? `[${issue.badgeLabel}] 원문: "${issue.expectedWord || '없음'}" / 내 발음: "${tok.text}" (클릭 시 재생 및 원어민 비교)`
+                      : `[${issue.badgeLabel}] ${issue.heardAs || issue.tip} (클릭 시 재생 및 발음 팁)`))
+              : (timeTip ? `${timeTip} (클릭 시 이 단어부터 재생)` : '');
+            const wData = `${hasT ? ` data-t1-word-idx="${tok.wordIdx}" data-start="${tok.startSec}" data-end="${tok.endSec}"` : ` data-t1-word-idx="${tok.wordIdx}"`} title="${escapeHtmlAttr(issueTip)}"`;
+            const wCur = ((hasT && hasPlayableAudio) || issue) ? 'cursor-pointer' : '';
+
+            if (issue) {
+              if (issue.kind === 'grammar') {
+                return `<span${wData}${wClick} class="inline-block px-0.5 rounded-sm bg-rose-500/15 text-rose-200 font-semibold underline decoration-wavy decoration-rose-400 decoration-2 underline-offset-4 ${wCur} hover:bg-rose-500/30 transition">${escapeHtmlAttr(tok.text)}</span> `;
+              }
+              return `<span${wData}${wClick} class="inline-block px-1 rounded-sm bg-rose-500/25 border-b-2 border-rose-400 text-rose-100 font-bold ${wCur} hover:bg-rose-500/40 transition">${escapeHtmlAttr(tok.text)}</span> `;
+            }
             if (tok.isFiller) {
               return `<span${wData}${wClick} class="inline-block mx-0.5 px-1.5 py-0 rounded bg-amber-500/15 border border-amber-400/35 text-amber-300 font-semibold ${wCur} hover:brightness-125 transition">${escapeHtmlAttr(tok.text)}</span> `;
             }
             return `<span${wData}${wClick} class="text-slate-100 ${wCur} hover:text-teal-200 transition">${escapeHtmlAttr(tok.text)}</span> `;
           }).join('')
         : `<span class="text-slate-200">${escapeHtmlAttr(res.transcript || rec.transcript || '')}</span>`;
+
+      const issueSummaryPillHtml = issueBundle.issueCount > 0
+        ? `<span class="px-2 py-0.5 rounded bg-rose-500/20 border border-rose-400/45 text-rose-200 text-[10px] font-extrabold">발음·오류 ${issueBundle.issueCount}곳 빨간 표시 (클릭 시 코칭)</span>`
+        : (issueBundle.hasAiDiag || currentPart === 1
+            ? `<span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 text-[10px] font-bold">발음·오류 감지 없음</span>`
+            : `<span class="text-[10px] text-slate-400">정밀 채점 실행 시 발음·문법 오류 단어 자동 빨간 표시</span>`);
 
       // #2 구간별 속도 리듬 카드 (초반·중반·후반 WPM)
       let rhythmHtml = '';
@@ -38530,16 +38873,20 @@ ${callBlocks}
 
           ${rhythmHtml}
 
-          <div class="p-3 rounded-lg bg-slate-950/90 border border-slate-800 space-y-1.5">
-            <div class="flex items-center justify-between flex-wrap gap-1 text-[10px] text-slate-400">
-              <span>${hasPlayableAudio ? '침묵 배지나 단어를 클릭하면 딱 그 순간(1초 전)부터 내 목소리가 바로 재생됩니다 (실시간 단어 추적).' : '단어에 마우스를 올리면 정확한 시작~종료 시간(초)을 볼 수 있습니다.'}</span>
-              <span class="flex items-center gap-2">
-                <span class="text-rose-300 font-bold">빨강: 3초+ 침묵</span>
+          <div class="p-3 rounded-lg bg-slate-950/90 border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-1.5 text-[10px] text-slate-400">
+              <div class="flex items-center flex-wrap gap-2">
+                <span>${hasPlayableAudio ? '침묵 배지나 단어를 클릭하면 딱 그 순간부터 내 목소리가 바로 재생됩니다 (실시간 단어 추적).' : '단어에 마우스를 올리면 정확한 시작~종료 시간(초)을 볼 수 있습니다.'}</span>
+                ${issueSummaryPillHtml}
+              </div>
+              <span class="flex items-center flex-wrap gap-2">
+                <span class="text-rose-300 font-bold">빨강 밑줄: 발음·오독·문법 오류</span>
+                <span class="text-rose-300/90">빨강 배지: 3초+ 침묵</span>
                 <span class="text-amber-300 font-bold">주황: 1.5초+ 멈칫·필러</span>
-                <span class="text-slate-400">회색: 0.8초+ 호흡</span>
               </span>
             </div>
             <div class="text-[12.5px] leading-7 font-sans break-words">${timelineHtml}</div>
+            <div id="t1SelectedWordCoachBox" class="hidden p-2.5 rounded-xl bg-rose-950/35 border border-rose-400/35"></div>
           </div>
 
           ${smartBoxHtml}
