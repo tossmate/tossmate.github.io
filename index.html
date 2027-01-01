@@ -267,6 +267,16 @@
       border-color: rgba(129, 140, 248, 0.45) !important;
       box-shadow: none !important;
     }
+    .answer-sheet-bottom-close-btn {
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.24) 0%, rgba(217, 119, 6, 0.16) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      box-shadow: inset 0 1px 0 rgba(254, 243, 199, 0.18), 0 4px 14px rgba(0, 0, 0, 0.22);
+    }
+    .answer-sheet-bottom-close-btn:hover {
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.36) 0%, rgba(217, 119, 6, 0.24) 100%);
+      border-color: rgba(252, 211, 77, 0.8);
+      box-shadow: inset 0 1px 0 rgba(254, 243, 199, 0.25), 0 6px 18px rgba(245, 158, 11, 0.24);
+    }
     /* 다크 테마 드롭다운(<select>) Windows Chrome 흰색 팝업 가독성 보장 */
     .live-dark-select {
       color-scheme: dark;
@@ -1286,6 +1296,13 @@
               </div>
             </div>
           </div>
+          <div class="pt-3 border-t border-amber-400/20">
+            <button type="button" onclick="collapseCurrentPartAnswersFromBottom()" class="answer-sheet-bottom-close-btn w-full py-3 px-4 rounded-xl text-amber-200 hover:text-amber-100 text-xs sm:text-sm font-extrabold tracking-wide transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]">
+              <i class="fa-solid fa-book-open text-xs text-amber-300"></i>
+              <span>답안지 접기</span>
+              <i class="fa-solid fa-chevron-up text-[11px] text-amber-300"></i>
+            </button>
+          </div>
         </div>
 
         <!-- Part 2 Level-Differentiated Answers (Placed BELOW Live Speech Box) -->
@@ -1323,6 +1340,13 @@
             <div id="part2AlAnswerList" class="space-y-1.5 text-xs text-slate-300">
               <!-- Dynamically populated -->
             </div>
+          </div>
+          <div class="pt-3 border-t border-amber-400/20">
+            <button type="button" onclick="collapseCurrentPartAnswersFromBottom()" class="answer-sheet-bottom-close-btn w-full py-3 px-4 rounded-xl text-amber-200 hover:text-amber-100 text-xs sm:text-sm font-extrabold tracking-wide transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]">
+              <i class="fa-solid fa-book-open text-xs text-amber-300"></i>
+              <span>답안지 접기</span>
+              <i class="fa-solid fa-chevron-up text-[11px] text-amber-300"></i>
+            </button>
           </div>
         </div>
 
@@ -1498,6 +1522,13 @@
               <!-- Dynamically populated -->
             </div>
           </div>
+          <div class="pt-3 border-t border-amber-400/20">
+            <button type="button" onclick="collapseCurrentPartAnswersFromBottom()" class="answer-sheet-bottom-close-btn w-full py-3 px-4 rounded-xl text-amber-200 hover:text-amber-100 text-xs sm:text-sm font-extrabold tracking-wide transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]">
+              <i class="fa-solid fa-book-open text-xs text-amber-300"></i>
+              <span>답안지 접기</span>
+              <i class="fa-solid fa-chevron-up text-[11px] text-amber-300"></i>
+            </button>
+          </div>
         </div>
 
         <!-- Part 4 Level-Differentiated Answers (Guide & Hints) -->
@@ -1655,6 +1686,13 @@
             </div>
             <div id="part4AlAnswerList" class="space-y-1.5 text-xs text-slate-300"></div>
           </div>
+          <div class="pt-3 border-t border-amber-400/20">
+            <button type="button" onclick="collapseCurrentPartAnswersFromBottom()" class="answer-sheet-bottom-close-btn w-full py-3 px-4 rounded-xl text-amber-200 hover:text-amber-100 text-xs sm:text-sm font-extrabold tracking-wide transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]">
+              <i class="fa-solid fa-book-open text-xs text-amber-300"></i>
+              <span>답안지 접기</span>
+              <i class="fa-solid fa-chevron-up text-[11px] text-amber-300"></i>
+            </button>
+          </div>
         </div>
 
         <!-- Part 5 Level-Differentiated Answers (Guide & Hints) -->
@@ -1806,6 +1844,13 @@
               <b>고득점(AL/AM) 전략:</b> 선택지 명시 → 근거 1 → 구체적 예시 → 근거 2 → 결론 요약의 구조로 60초를 채우세요.
             </div>
             <div id="part5AlAnswerList" class="space-y-1.5 text-xs text-slate-300"></div>
+          </div>
+          <div class="pt-3 border-t border-amber-400/20">
+            <button type="button" onclick="collapseCurrentPartAnswersFromBottom()" class="answer-sheet-bottom-close-btn w-full py-3 px-4 rounded-xl text-amber-200 hover:text-amber-100 text-xs sm:text-sm font-extrabold tracking-wide transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]">
+              <i class="fa-solid fa-book-open text-xs text-amber-300"></i>
+              <span>답안지 접기</span>
+              <i class="fa-solid fa-chevron-up text-[11px] text-amber-300"></i>
+            </button>
           </div>
         </div>
 
@@ -3058,6 +3103,15 @@
     </div>
 
   </main>
+
+  <!-- Global Contact Footer (Minimal Subtle Text Link) -->
+  <footer class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6 pt-1 text-center">
+    <p class="text-[11px] sm:text-xs text-slate-400/75 leading-relaxed">
+      문의/건의 사항이 있으시면
+      <a href="https://open.kakao.com/o/g5q7c63i" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-slate-300/80 hover:text-white underline underline-offset-4 decoration-slate-500/70 hover:decoration-slate-300 transition"><span>TOSSMATE 오픈카카오톡</span><i class="fa-solid fa-arrow-up-right-from-square text-[9px] opacity-75"></i></a>으로
+      연락해주세요.
+    </p>
+  </footer>
 
   <!-- Toast Notification Box -->
   <div id="toastNotification" class="fixed bottom-6 right-6 z-50 hidden px-4 py-3 rounded-2xl bg-slate-900 border border-brand-500/50 shadow-2xl text-xs sm:text-sm text-white flex items-center space-x-2 animate-bounce">
@@ -8043,10 +8097,16 @@ Return ONLY valid JSON:
     let sharedBeepAudioCtx = null;
     let currentTtsRunId = 0;
     let ttsScheduledTimers = [];
+    let activeTtsWatchdogCleanups = [];
     let workingFreeTtsServerIdx = 0;
     let lastTtsClickText = "";
     let lastTtsClickTime = 0;
     const SILENT_WAV_DATA_URI = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+
+    function clearActiveTtsWatchdogs() {
+      const fns = activeTtsWatchdogCleanups.splice(0);
+      fns.forEach(fn => { try { fn(); } catch (e) {} });
+    }
 
     function ensureSafariSharedAudio() {
       if (!safariSharedTtsAudio) {
@@ -8063,13 +8123,19 @@ Return ONLY valid JSON:
       try {
         const audio = ensureSafariSharedAudio();
         // 이미 재생 중인 음성이 없을 때만 무음 1프레임으로 Safari 자동재생 권한 잠금 해제
-        if (audio.paused) {
+        if (audio.paused && !currentTtsAudio) {
           detachAudioHandlers(audio);
           audio.src = SILENT_WAV_DATA_URI;
           audio.muted = true;
           const p = audio.play();
           if (p && typeof p.then === "function") {
             p.then(() => {
+              // 같은 탭 제스처에서 speakSentence가 이미 공유 Audio를 인계받았다면 절대 pause하지 않음
+              if (currentTtsAudio === audio || audio.src !== SILENT_WAV_DATA_URI) {
+                audio.muted = false;
+                isSafariAudioUnlocked = true;
+                return;
+              }
               audio.pause();
               audio.currentTime = 0;
               audio.muted = false;
@@ -8109,26 +8175,43 @@ Return ONLY valid JSON:
         return;
       }
       try {
-        window.speechSynthesis.cancel();
-        const utt = new SpeechSynthesisUtterance(chunkText);
-        utt.lang = 'en-US';
-        utt.rate = 0.96;
-        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-        const preferredVoice = voices.find(v => /en-US/i.test(v.lang) && /Samantha|Ava|Allison|Google US English|Aria/i.test(v.name))
-          || voices.find(v => /en-US/i.test(v.lang))
-          || voices.find(v => /^en/i.test(v.lang));
-        if (preferredVoice) utt.voice = preferredVoice;
-        let finished = false;
-        const done = () => {
-          if (finished) return;
-          finished = true;
-          clearTimeout(guardTimer);
-          onDone();
+        const synth = window.speechSynthesis;
+        const needCancel = Boolean(synth.speaking || synth.pending);
+        if (needCancel) {
+          try { synth.cancel(); } catch (e) {}
+        }
+        const launchSpeak = () => {
+          if (myRunId !== currentTtsRunId) return;
+          const utt = new SpeechSynthesisUtterance(chunkText);
+          // Safari WebKit GC로 인한 onend 유실 방지용 전역 강참조 유지
+          window.__activeWebSpeechUtt = utt;
+          utt.lang = 'en-US';
+          utt.rate = 0.96;
+          const voices = synth.getVoices ? synth.getVoices() : [];
+          const preferredVoice = voices.find(v => /en-US/i.test(v.lang) && /Samantha|Ava|Allison|Google US English|Aria/i.test(v.name))
+            || voices.find(v => /en-US/i.test(v.lang))
+            || voices.find(v => /^en/i.test(v.lang));
+          if (preferredVoice) utt.voice = preferredVoice;
+          let finished = false;
+          const done = () => {
+            if (finished) return;
+            finished = true;
+            clearTimeout(guardTimer);
+            if (window.__activeWebSpeechUtt === utt) window.__activeWebSpeechUtt = null;
+            if (myRunId === currentTtsRunId) onDone();
+          };
+          const guardTimer = setTimeout(done, Math.max(3500, chunkText.length * 95));
+          activeTtsWatchdogCleanups.push(() => clearTimeout(guardTimer));
+          utt.onend = done;
+          utt.onerror = done;
+          synth.speak(utt);
         };
-        const guardTimer = setTimeout(done, Math.max(3500, chunkText.length * 95));
-        utt.onend = done;
-        utt.onerror = done;
-        window.speechSynthesis.speak(utt);
+        if (needCancel) {
+          // Safari에서 cancel() 직후 동기 speak()가 함께 취소되는 WebKit 버그 방지 (70ms 여유)
+          scheduleTtsTimer(launchSpeak, 70, myRunId);
+        } else {
+          launchSpeak();
+        }
       } catch (e) {
         onDone();
       }
@@ -8205,6 +8288,22 @@ Return ONLY valid JSON:
       else if (currentPart === 3) togglePart3Answers();
       else if (currentPart === 4) togglePart4Answers();
       else if (currentPart === 5) togglePart5Answers();
+    }
+
+    function collapseCurrentPartAnswersFromBottom() {
+      toggleCurrentPartAnswers();
+      requestAnimationFrame(() => {
+        const dockBar = document.getElementById('answerSheetDockBar');
+        if (!dockBar || dockBar.classList.contains('hidden')) return;
+        const rect = dockBar.getBoundingClientRect();
+        if (rect.top < 20 || rect.bottom > window.innerHeight) {
+          try {
+            dockBar.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } catch (e) {
+            dockBar.scrollIntoView(true);
+          }
+        }
+      });
     }
 
     function togglePart1Answers() {
@@ -9234,12 +9333,12 @@ Return ONLY valid JSON:
 
           if (useSafariShared) {
             // Safari에서는 사용자 클릭으로 잠금 해제된 단일 Audio 객체를 재사용해야 비동기(await/setTimeout) 후에도 자동재생이 차단되지 않음
+            // 주의: src 교체 직후 audio.load()와 audio.play()를 연속 호출하면 Safari에서 AbortError가 발생하므로 load()를 호출하지 않고 바로 play()
             audio = ensureSafariSharedAudio();
             detachAudioHandlers(audio);
-            try { audio.pause(); } catch (e) {}
+            try { if (!audio.paused) audio.pause(); } catch (e) {}
             audio.muted = false;
             audio.src = urls[serverIdx];
-            try { audio.load(); } catch (e) {}
           } else if (orderPos === 0 && cachedChunk && cachedChunk.audio && cachedChunk.preloadedServerIdx === serverIdx && !cachedChunk.audio.error) {
             audio = cachedChunk.audio;
             usingCachedAudio = true;
@@ -9257,47 +9356,77 @@ Return ONLY valid JSON:
           currentTtsAudio = audio;
           audio.playbackRate = 0.97;
 
-          // 단일 시도 상태 머신: onerror + play().catch() 이중 발동 및 중간 끊김 후 재시작 원천 차단
+          // 단일 시도 상태 머신 + Safari 멈춤(stalled/AbortError/onended 누락) 완전 방어 워치독
           let attemptSettled = false;
           let hasStartedPlaying = false;
+          let lastAudioTime = -1;
+          let lastProgressAt = Date.now();
+          const attemptStartedAt = Date.now();
+          const maxChunkPlayMs = Math.max(12000, chunkText.length * 145);
+
+          let startWatchdogId = null;
+          let progressWatchId = null;
+          const clearWatchdogs = () => {
+            if (startWatchdogId) { clearTimeout(startWatchdogId); startWatchdogId = null; }
+            if (progressWatchId) { clearInterval(progressWatchId); progressWatchId = null; }
+          };
+          activeTtsWatchdogCleanups.push(clearWatchdogs);
+
+          const advanceToNextChunkSafe = () => {
+            if (myRunId !== currentTtsRunId) return;
+            // Safari에서 onended 콜백 내부에서 즉시 동일 Audio의 src를 교체하면 AbortError/멈춤이 생기므로 80ms 틱 양보 후 다음 청크 재생
+            if (useSafariShared) {
+              scheduleTtsTimer(playNextChunk, 80, myRunId);
+            } else {
+              playNextChunk();
+            }
+          };
 
           audio.onplaying = () => {
             if (myRunId !== currentTtsRunId) return;
             hasStartedPlaying = true;
+            lastProgressAt = Date.now();
             workingFreeTtsServerIdx = serverIdx;
+            if (startWatchdogId) { clearTimeout(startWatchdogId); startWatchdogId = null; }
           };
           audio.ontimeupdate = () => {
             if (myRunId !== currentTtsRunId) return;
             if (audio.currentTime > 0.05) {
               hasStartedPlaying = true;
               workingFreeTtsServerIdx = serverIdx;
+              if (startWatchdogId) { clearTimeout(startWatchdogId); startWatchdogId = null; }
+            }
+            if (audio.currentTime !== lastAudioTime) {
+              lastAudioTime = audio.currentTime;
+              lastProgressAt = Date.now();
             }
           };
           audio.onended = () => {
             if (attemptSettled || myRunId !== currentTtsRunId) return;
             attemptSettled = true;
+            clearWatchdogs();
             detachAudioHandlers(audio);
             if (currentTtsAudio === audio) currentTtsAudio = null;
-            playNextChunk();
+            advanceToNextChunkSafe();
           };
 
           const failAttempt = (err) => {
             if (attemptSettled || myRunId !== currentTtsRunId) return;
-            if (err && err.name === 'AbortError') return;
             attemptSettled = true;
+            clearWatchdogs();
             detachAudioHandlers(audio);
             try { audio.pause(); } catch (e) {}
             if (currentTtsAudio === audio) currentTtsAudio = null;
 
-            // 이미 발화가 시작된 뒤 발생한 네트워크 흔들림에서는 절대 다른 서버로 처음부터 다시 말하지 않음
+            // 이미 발화가 시작된 뒤 발생한 네트워크 흔들림에서는 절대 다른 서버로 처음부터 다시 말하지 않고 다음 청크로 깔끔 진행
             if (hasStartedPlaying) {
-              playNextChunk();
+              advanceToNextChunkSafe();
               return;
             }
 
-            // Safari에서 녹음 종료 직후 오디오 라우트 전환 중 일시 실패한 경우 350ms 뒤 같은 서버로 1회 재시도
+            // Safari에서 AbortError 또는 오디오 라우트 전환 중 일시 실패 시 260ms 뒤 같은 서버 1회 재시도 -> 안 되면 다음 서버/WebSpeech 폴백
             if (useSafariShared && orderPos === 0 && !routeRetryDone) {
-              scheduleTtsTimer(() => tryServerAttempt(0, true), 350, myRunId);
+              scheduleTtsTimer(() => tryServerAttempt(0, true), 260, myRunId);
               return;
             }
 
@@ -9306,6 +9435,30 @@ Return ONLY valid JSON:
             }
             tryServerAttempt(orderPos + 1, routeRetryDone);
           };
+
+          // 워치독 1: 4.5초 안에 재생이 시작되지 않으면 다음 TTS 서버 -> Web Speech API 폴백으로 자동 전환 (Safari 무응답 멈춤 원천 차단)
+          startWatchdogId = setTimeout(() => {
+            if (!attemptSettled && !hasStartedPlaying && myRunId === currentTtsRunId) {
+              failAttempt(new Error('TTS_START_TIMEOUT'));
+            }
+          }, 4500);
+
+          // 워치독 2: 재생 시작 후 Safari에서 onended가 누락되거나 4.5초 이상 시간이 멈춰있으면 안전하게 다음 청크로 진행
+          progressWatchId = setInterval(() => {
+            if (attemptSettled || myRunId !== currentTtsRunId) {
+              clearWatchdogs();
+              return;
+            }
+            const nowMs = Date.now();
+            if (hasStartedPlaying && (audio.ended || (nowMs - lastProgressAt) >= 4500 || (nowMs - attemptStartedAt) >= maxChunkPlayMs)) {
+              attemptSettled = true;
+              clearWatchdogs();
+              detachAudioHandlers(audio);
+              try { audio.pause(); } catch (e) {}
+              if (currentTtsAudio === audio) currentTtsAudio = null;
+              advanceToNextChunkSafe();
+            }
+          }, 1000);
 
           audio.onerror = () => failAttempt(null);
 
@@ -9324,6 +9477,7 @@ Return ONLY valid JSON:
     function stopTTS() {
       currentTtsRunId++;
       clearAllTtsTimers();
+      clearActiveTtsWatchdogs();
       if (currentTtsAudio) {
         const prevAudio = currentTtsAudio;
         currentTtsAudio = null;
