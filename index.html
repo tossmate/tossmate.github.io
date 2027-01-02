@@ -20583,21 +20583,85 @@ Constraints for aiScores (ALL 0 to 100 integers):
       const pBox = document.getElementById('part1ParagraphBox');
       if (!pBox) return;
 
-      const originalText = (pBox.dataset.plainText || pBox.innerText).replace(/[↗↘]/g, "");
-      const cleanOriginalWords = originalText.toLowerCase().replace(/[^\w\s]/g, "").split(/\s+/).filter(w => w.length > 2);
-      const cleanSpokenWords = spokenText.toLowerCase().replace(/[^\w\s]/g, "").split(/\s+/).filter(w => w.length > 2);
+      const originalText = (pBox.dataset.plainText || pBox.innerText).replace(/[↗↘\/]/g, " ");
+      const splitTokensPreserveMeta = (txt) => String(txt || '')
+        .replace(/[-—–]/g, ' ')
+        .split(/\s+/)
+        .map(w => w.replace(/^[^a-zA-Z0-9'$€£&]+|[^a-zA-Z0-9'%]+$/g, ''))
+        .filter(Boolean);
 
-      const spokenWordSet = new Set(cleanSpokenWords);
+      const origRawTokens = splitTokensPreserveMeta(originalText);
+      const spokenRawTokens = splitTokensPreserveMeta(spokenText);
+
+      // 발화 텍스트에서 숫자·시각·금액·퍼센트·서수·약어의 구어 변형까지 모두 확장해 비교 집합 구성
+      const spokenWordSet = new Set();
+      const spokenPhraseBag = new Set();
+      const spokenNormWords = [];
+      spokenRawTokens.forEach(tok => {
+        const variants = (typeof getT1SpokenVariantsForToken === 'function')
+          ? getT1SpokenVariantsForToken(tok)
+          : new Set([tok.toLowerCase().replace(/[^a-z0-9]/g, '')]);
+        variants.forEach(v => {
+          if (!v) return;
+          spokenPhraseBag.add(v);
+          v.split(/\s+/).forEach(part => {
+            if (part) spokenWordSet.add(part);
+          });
+        });
+        const cleanSingle = tok.toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (cleanSingle) {
+          spokenWordSet.add(cleanSingle);
+          spokenNormWords.push(cleanSingle);
+        }
+      });
+      const spokenJoinedNorm = ` ${spokenNormWords.join(' ')} `;
+
+      const origScoredTokens = [];
+      for (let idx = 0; idx < origRawTokens.length; idx++) {
+        const raw = origRawTokens[idx];
+        const clean = raw.toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (!clean) continue;
+        // 3글자 이상 일반 단어 + 숫자/시각/퍼센트/금액 토큰 포함
+        if (clean.length <= 2 && !/\d/.test(raw)) continue;
+        origScoredTokens.push({ idx, raw, clean });
+      }
+
+      const isOrigTokenMatched = (item) => {
+        const variants = (typeof getT1SpokenVariantsForToken === 'function')
+          ? getT1SpokenVariantsForToken(item.raw)
+          : new Set([item.clean]);
+        for (const v of variants) {
+          if (!v) continue;
+          if (spokenPhraseBag.has(v) || spokenWordSet.has(v)) return true;
+          if (v.includes(' ') && spokenJoinedNorm.includes(` ${v} `)) return true;
+        }
+        // 인접한 2~3단어 구문("five o'clock" -> "5:00", "ten fifteen" -> "10:15", "fifty percent" -> "50%")이 발화 토큰과 동등한지 검사
+        if (typeof getT1SegmentSpokenForms === 'function') {
+          for (let start = Math.max(0, item.idx - 2); start <= item.idx; start++) {
+            for (let end = item.idx + 1; end <= Math.min(origRawTokens.length, start + 3); end++) {
+              if (end - start < 2) continue;
+              const segForms = getT1SegmentSpokenForms(origRawTokens.slice(start, end));
+              for (const sf of segForms) {
+                if (spokenPhraseBag.has(sf)) return true;
+              }
+            }
+          }
+        }
+        return false;
+      };
+
       const missedWords = [];
-
-      cleanOriginalWords.forEach(w => {
-        if (!spokenWordSet.has(w)) {
-          if (!missedWords.includes(w)) missedWords.push(w);
+      let matchedCount = 0;
+      origScoredTokens.forEach(item => {
+        if (isOrigTokenMatched(item)) {
+          matchedCount++;
+        } else {
+          const disp = item.raw.toLowerCase();
+          if (!missedWords.includes(disp)) missedWords.push(disp);
         }
       });
 
-      const matchedCount = cleanOriginalWords.filter(w => spokenWordSet.has(w)).length;
-      const accuracy = cleanOriginalWords.length > 0 ? Math.min(100, Math.round((matchedCount / cleanOriginalWords.length) * 100)) : 0;
+      const accuracy = origScoredTokens.length > 0 ? Math.min(100, Math.round((matchedCount / origScoredTokens.length) * 100)) : 0;
       window.lastP1Accuracy = accuracy;
       window.lastP1MissedCount = missedWords.length;
 
@@ -27155,15 +27219,32 @@ Return ONLY ONE valid JSON object with top-level keys "part4" (object with table
     function computeTomeDrillMissedWords(targetText, spokenText) {
       if (!spokenText || countWords(spokenText) < 2) return [];
       const stopShort = new Set(['a', 'an', 'the', 'to', 'of', 'in', 'on', 'at', 'is', 'am', 'are', 'and', 'or', 'for', 'it', 'i', 'we', 'my']);
-      const normTokens = (str) => String(str || '').toLowerCase().replace(/[^a-z0-9'\s]/g, ' ').split(/\s+/).filter(Boolean);
-      const spokenSet = new Set(normTokens(spokenText));
-      const targetWords = String(targetText || '').replace(/[^a-zA-Z0-9'\s-]/g, ' ').split(/\s+/).filter(Boolean);
+      const rawSpokenTokens = String(spokenText || '').replace(/[-—–]/g, ' ').split(/\s+/).map(w => w.replace(/^[^a-zA-Z0-9'$€£&]+|[^a-zA-Z0-9'%]+$/g, '')).filter(Boolean);
+      const spokenSet = new Set();
+      rawSpokenTokens.forEach(tok => {
+        const cleanTok = tok.toLowerCase().replace(/[^a-z0-9']/g, '');
+        if (cleanTok) spokenSet.add(cleanTok);
+        if (typeof getT1SpokenVariantsForToken === 'function') {
+          getT1SpokenVariantsForToken(tok).forEach(v => {
+            if (!v) return;
+            spokenSet.add(v);
+            v.split(/\s+/).forEach(p => { if (p) spokenSet.add(p); });
+          });
+        }
+      });
+      const targetWords = String(targetText || '').replace(/[-—–]/g, ' ').split(/\s+/).map(w => w.replace(/^[^a-zA-Z0-9'$€£&]+|[^a-zA-Z0-9'%]+$/g, '')).filter(Boolean);
       const missed = [];
       const seen = new Set();
       for (const raw of targetWords) {
         const clean = raw.toLowerCase().replace(/[^a-z0-9']/g, '');
-        if (!clean || clean.length <= 2 || stopShort.has(clean) || seen.has(clean)) continue;
-        if (!spokenSet.has(clean)) {
+        if (!clean || (clean.length <= 2 && !/\d/.test(raw)) || stopShort.has(clean) || seen.has(clean)) continue;
+        let matched = spokenSet.has(clean);
+        if (!matched && typeof getT1SpokenVariantsForToken === 'function') {
+          for (const v of getT1SpokenVariantsForToken(raw)) {
+            if (spokenSet.has(v)) { matched = true; break; }
+          }
+        }
+        if (!matched) {
           // 단순 복수/과거형 근사 일치가 없을 때만 누락으로 집계
           const stemMatch = Array.from(spokenSet).some(sw => sw.length >= 4 && clean.length >= 4 && (sw.startsWith(clean.slice(0, 4)) || clean.startsWith(sw.slice(0, 4))));
           if (!stemMatch) {
@@ -38399,30 +38480,356 @@ ${callBlocks}
       renderTranscribe1SilenceMapUI();
     }
 
-    /* v203: 타임라인 단어별 발음·Part 1 오독·문법 오류 빨간 표시 매칭 엔진 (추가 API 0회) */
+    /* v212: 타임라인 단어별 발음·Part 1 오독·문법 오류 빨간 표시 매칭 엔진 + 영어 숫자·시각·금액·서수·약어 구어 정규화 (추가 API 0회) */
     const T1_EQUIV_WORD_MAP = {
-      '0': 'zero', '1': 'one', '2': 'two', '3': 'three', '4': 'four', '5': 'five',
-      '6': 'six', '7': 'seven', '8': 'eight', '9': 'nine', '10': 'ten',
-      '11': 'eleven', '12': 'twelve', '13': 'thirteen', '14': 'fourteen', '15': 'fifteen',
-      '20': 'twenty', '30': 'thirty', '40': 'forty', '50': 'fifty',
-      'am': 'am', 'pm': 'pm', 'dr': 'doctor', 'mr': 'mister', 'mrs': 'missus', 'ms': 'miss',
-      'st': 'street', 'rd': 'road', 'ave': 'avenue', 'ok': 'okay', 'etc': 'etcetera',
-      'its': 'it', 'youll': 'you', 'dont': 'do', 'doesnt': 'does', 'didnt': 'did',
-      'cant': 'cannot', 'wont': 'will', 'im': 'i', 'were': 'we', 'theyre': 'they', 'youre': 'you'
+      'am': ['am', 'a m'], 'pm': ['pm', 'p m'],
+      'oclock': ['oclock', 'o clock'],
+      'dr': ['doctor', 'dr'], 'mr': ['mister', 'mr'], 'mrs': ['missus', 'mrs'], 'ms': ['miss', 'ms'],
+      'st': ['street', 'saint', 'st'], 'rd': ['road', 'rd'], 'ave': ['avenue', 'ave'], 'blvd': ['boulevard', 'blvd'],
+      'dept': ['department', 'dept'], 'inc': ['incorporated', 'inc'], 'co': ['company', 'co'],
+      'ok': ['okay', 'ok'], 'okay': ['okay', 'ok'], 'etc': ['etcetera', 'et cetera', 'etc'],
+      'percent': ['percent', 'per cent'],
+      'jan': ['january'], 'feb': ['february'], 'mar': ['march'], 'apr': ['april'],
+      'jun': ['june'], 'jul': ['july'], 'aug': ['august'], 'sep': ['september'], 'sept': ['september'],
+      'oct': ['october'], 'nov': ['november'], 'dec': ['december'],
+      'mon': ['monday'], 'tue': ['tuesday'], 'tues': ['tuesday'], 'wed': ['wednesday'],
+      'thu': ['thursday'], 'thur': ['thursday'], 'thurs': ['thursday'], 'fri': ['friday'], 'sat': ['saturday'], 'sun': ['sunday'],
+      'its': ['its', 'it is', 'it has'], 'youll': ['youll', 'you will'], 'well': ['well', 'we will'],
+      'dont': ['dont', 'do not'], 'doesnt': ['doesnt', 'does not'], 'didnt': ['didnt', 'did not'],
+      'cant': ['cant', 'cannot', 'can not'], 'cannot': ['cannot', 'can not', 'cant'], 'wont': ['wont', 'will not'],
+      'im': ['im', 'i am'], 'ill': ['ill', 'i will'], 'ive': ['ive', 'i have'],
+      'were': ['were', 'we are'], 'theyre': ['theyre', 'they are'], 'youre': ['youre', 'you are'],
+      'thats': ['thats', 'that is'], 'theres': ['theres', 'there is'], 'lets': ['lets', 'let us'],
+      'isnt': ['isnt', 'is not'], 'arent': ['arent', 'are not'], 'wasnt': ['wasnt', 'was not'], 'werent': ['werent', 'were not'],
+      'havent': ['havent', 'have not'], 'hasnt': ['hasnt', 'has not'], 'wouldnt': ['wouldnt', 'would not'],
+      'couldnt': ['couldnt', 'could not'], 'shouldnt': ['shouldnt', 'should not'],
+      'centre': ['center'], 'colour': ['color'], 'theatre': ['theater'], 'favourite': ['favorite'],
+      'programme': ['program'], 'organise': ['organize'], 'travelling': ['traveling'],
+      'cancelled': ['canceled'], 'catalogue': ['catalog'], 'grey': ['gray'], 'metre': ['meter'],
+      'defence': ['defense'], 'licence': ['license']
     };
+
+    const T1_ONES_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+    const T1_TENS_WORDS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+    const T1_ORDINAL_ONES = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth', 'sixteenth', 'seventeenth', 'eighteenth', 'nineteenth'];
+    const T1_ORDINAL_TENS = ['', '', 'twentieth', 'thirtieth', 'fortieth', 'fiftieth', 'sixtieth', 'seventieth', 'eightieth', 'ninetieth'];
+    const T1_SPOKEN_VARIANTS_CACHE = new Map();
+
+    function t1IntToWords(num, withAnd = false) {
+      const n = Math.floor(Number(num));
+      if (!Number.isFinite(n) || n < 0 || n > 999999) return '';
+      if (n < 20) return T1_ONES_WORDS[n];
+      if (n < 100) {
+        const t = Math.floor(n / 10);
+        const r = n % 10;
+        return r ? `${T1_TENS_WORDS[t]} ${T1_ONES_WORDS[r]}` : T1_TENS_WORDS[t];
+      }
+      if (n < 1000) {
+        const h = Math.floor(n / 100);
+        const r = n % 100;
+        return r ? `${T1_ONES_WORDS[h]} hundred${withAnd ? ' and ' : ' '}${t1IntToWords(r, withAnd)}` : `${T1_ONES_WORDS[h]} hundred`;
+      }
+      const th = Math.floor(n / 1000);
+      const r = n % 1000;
+      if (!r) return `${t1IntToWords(th, withAnd)} thousand`;
+      const sep = (withAnd && r < 100) ? ' and ' : ' ';
+      return `${t1IntToWords(th, withAnd)} thousand${sep}${t1IntToWords(r, withAnd)}`;
+    }
+
+    function t1IntToOrdinal(num) {
+      const n = Math.floor(Number(num));
+      if (!Number.isFinite(n) || n < 1 || n > 99) return '';
+      if (n < 20) return T1_ORDINAL_ONES[n];
+      const t = Math.floor(n / 10);
+      const r = n % 10;
+      return r ? `${T1_TENS_WORDS[t]} ${T1_ORDINAL_ONES[r]}` : T1_ORDINAL_TENS[t];
+    }
+
+    function cleanT1RawToken(str) {
+      return String(str || '').trim().toLowerCase().replace(/^[^a-z0-9'$€£&#]+|[^a-z0-9'%]+$/g, '');
+    }
 
     function normT1Word(str) {
       return String(str || '').toLowerCase().replace(/[^a-z0-9]/g, '');
     }
 
+    function getT1SpokenVariantsForToken(rawToken) {
+      const raw = cleanT1RawToken(rawToken);
+      if (!raw) return new Set();
+      if (T1_SPOKEN_VARIANTS_CACHE.has(raw)) return T1_SPOKEN_VARIANTS_CACHE.get(raw);
+
+      const out = new Set();
+      const add = (val) => {
+        const s = String(val || '').toLowerCase().replace(/[^a-z0-9:\s]/g, ' ').replace(/\s+/g, ' ').trim();
+        if (s) out.add(s);
+      };
+      const addIntForms = (n) => {
+        if (!Number.isFinite(n) || n < 0 || n > 999999) return;
+        const w = t1IntToWords(n, false);
+        if (w) add(w);
+        if (n >= 101) {
+          const wa = t1IntToWords(n, true);
+          if (wa) add(wa);
+        }
+        if (n === 0) { add('oh'); add('o'); }
+        if (n === 100) add('a hundred');
+        if (n === 1000) add('a thousand');
+        if (n >= 1 && n <= 31) {
+          const ord = t1IntToOrdinal(n);
+          if (ord) add(ord);
+        }
+        // 항공편·호실 번호 3자리(408 -> four oh eight / four zero eight, 315 -> three fifteen / three one five)
+        if (n >= 100 && n <= 999) {
+          const d1 = Math.floor(n / 100);
+          const rem = n % 100;
+          const d2 = Math.floor(rem / 10);
+          const d3 = rem % 10;
+          if (rem === 0) {
+            add(`${T1_ONES_WORDS[d1]} zero zero`);
+            add(`${T1_ONES_WORDS[d1]} oh oh`);
+          } else if (rem < 10) {
+            add(`${T1_ONES_WORDS[d1]} oh ${T1_ONES_WORDS[d3]}`);
+            add(`${T1_ONES_WORDS[d1]} o ${T1_ONES_WORDS[d3]}`);
+            add(`${T1_ONES_WORDS[d1]} zero ${T1_ONES_WORDS[d3]}`);
+          } else {
+            add(`${T1_ONES_WORDS[d1]} ${t1IntToWords(rem)}`);
+            add(`${T1_ONES_WORDS[d1]} ${T1_ONES_WORDS[d2]} ${T1_ONES_WORDS[d3]}`);
+          }
+        }
+        // 연도·4자리(2026 -> twenty twenty six / two thousand twenty six, 1500 -> fifteen hundred)
+        if (n >= 1100 && n <= 2999) {
+          const hi = Math.floor(n / 100);
+          const lo = n % 100;
+          if (lo === 0 && hi % 10 !== 0) {
+            add(`${t1IntToWords(hi)} hundred`);
+          } else if (lo > 0 && lo < 10) {
+            add(`${t1IntToWords(hi)} oh ${T1_ONES_WORDS[lo]}`);
+            add(`${t1IntToWords(hi)} o ${T1_ONES_WORDS[lo]}`);
+            add(`${t1IntToWords(hi)} zero ${T1_ONES_WORDS[lo]}`);
+          } else if (lo >= 10) {
+            add(`${t1IntToWords(hi)} ${t1IntToWords(lo)}`);
+          }
+          const digits = String(n).split('').map(ch => T1_ONES_WORDS[Number(ch)]);
+          add(digits.join(' '));
+          if (String(n).includes('0')) {
+            add(String(n).split('').map(ch => (ch === '0' ? 'oh' : T1_ONES_WORDS[Number(ch)])).join(' '));
+          }
+        }
+      };
+
+      const norm = normT1Word(raw);
+
+      // 1) 시각 표기 (5:00, 5:00pm, 9:30, 10:05, 12:45 등) — "5:00"이 "500(five hundred)"로 오인되지 않도록 전용 처리
+      const timeMatch = raw.match(/^(\d{1,2}):(\d{2})(a\.?m\.?|p\.?m\.?)?$/);
+      if (timeMatch) {
+        const h = parseInt(timeMatch[1], 10);
+        const min = parseInt(timeMatch[2], 10);
+        const ampmRaw = timeMatch[3] ? timeMatch[3].replace(/\./g, '') : '';
+        if (h >= 0 && h <= 24 && min >= 0 && min <= 59) {
+          const hWord = t1IntToWords(h);
+          const ampmSuffixes = ampmRaw ? [` ${ampmRaw}`, ` ${ampmRaw[0]} ${ampmRaw[1]}`] : [''];
+          const baseTimes = [];
+          if (min === 0) {
+            baseTimes.push(hWord, `${hWord} oclock`, `${hWord} o clock`);
+            if (timeMatch[1].length === 2 && timeMatch[1].startsWith('0')) {
+              baseTimes.push(`oh ${hWord} hundred`, `zero ${hWord} hundred`, `${hWord} hundred`);
+            }
+            if (!ampmRaw) add(String(h));
+          } else if (min < 10) {
+            const mWord = t1IntToWords(min);
+            baseTimes.push(`${hWord} oh ${mWord}`, `${hWord} o ${mWord}`, `${hWord} zero ${mWord}`, `${hWord} ${mWord}`);
+          } else {
+            const mWord = t1IntToWords(min);
+            baseTimes.push(`${hWord} ${mWord}`);
+            if (min === 15) baseTimes.push(`quarter past ${hWord}`, `a quarter past ${hWord}`, `quarter after ${hWord}`);
+            if (min === 30) baseTimes.push(`half past ${hWord}`);
+            if (min === 45) {
+              const nextH = t1IntToWords((h % 12) + 1);
+              baseTimes.push(`quarter to ${nextH}`, `a quarter to ${nextH}`);
+            }
+          }
+          add(`${h}:${timeMatch[2]}${ampmRaw}`);
+          baseTimes.forEach(bt => {
+            ampmSuffixes.forEach(suf => add(`${bt}${suf}`));
+          });
+        }
+      } else {
+        if (norm) add(norm);
+
+        // 2) 콜론 없는 시각+am/pm (5pm, 5p.m., 9am)
+        const shortTimeMatch = raw.match(/^(\d{1,2})(a\.?m\.?|p\.?m\.?)$/);
+        if (shortTimeMatch) {
+          const h = parseInt(shortTimeMatch[1], 10);
+          const ap = shortTimeMatch[2].replace(/\./g, '');
+          if (h >= 0 && h <= 24) {
+            const hw = t1IntToWords(h);
+            add(`${hw} ${ap}`);
+            add(`${hw} ${ap[0]} ${ap[1]}`);
+            add(`${hw} oclock ${ap}`);
+            add(`${h}:00${ap}`);
+          }
+        }
+
+        // 3) 금액 ($5, $25, $19.99, $1,500)
+        const currMatch = raw.match(/^([$€£])(\d[\d,]*(?:\.\d{1,2})?)$/);
+        if (currMatch) {
+          const sym = currMatch[1];
+          const unitSing = sym === '€' ? 'euro' : sym === '£' ? 'pound' : 'dollar';
+          const unitPlur = `${unitSing}s`;
+          const valParts = currMatch[2].replace(/,/g, '').split('.');
+          const whole = parseInt(valParts[0], 10);
+          const wholeWord = t1IntToWords(whole);
+          if (valParts.length === 1) {
+            addIntForms(whole);
+            if (wholeWord) {
+              add(`${wholeWord} ${whole === 1 ? unitSing : unitPlur}`);
+              add(`${wholeWord} ${unitPlur}`);
+              if (sym === '$') add(`${wholeWord} bucks`);
+            }
+          } else {
+            const cents = parseInt(valParts[1].padEnd(2, '0'), 10);
+            const centWord = t1IntToWords(cents);
+            if (wholeWord && centWord) {
+              add(`${wholeWord} ${centWord}`);
+              add(`${wholeWord} ${unitPlur} ${centWord} cents`);
+              add(`${wholeWord} ${unitPlur} and ${centWord} cents`);
+              add(`${wholeWord} point ${valParts[1].split('').map(d => T1_ONES_WORDS[Number(d)]).join(' ')}`);
+            }
+          }
+        }
+
+        // 4) 퍼센트 (50%, 12.5%)
+        const pctMatch = raw.match(/^(\d[\d,]*(?:\.\d+)?)%$/);
+        if (pctMatch) {
+          const numStr = pctMatch[1].replace(/,/g, '');
+          if (numStr.includes('.')) {
+            const [a, b] = numStr.split('.');
+            const pWord = `${t1IntToWords(parseInt(a, 10))} point ${b.split('').map(d => T1_ONES_WORDS[Number(d)]).join(' ')}`;
+            add(`${pWord} percent`);
+            add(`${pWord} per cent`);
+          } else {
+            const nWord = t1IntToWords(parseInt(numStr, 10));
+            if (nWord) {
+              add(`${nWord} percent`);
+              add(`${nWord} per cent`);
+            }
+          }
+        }
+
+        // 5) 서수 (1st, 2nd, 3rd, 15th, 21st, 31st)
+        const ordMatch = raw.match(/^(\d+)(st|nd|rd|th)$/);
+        if (ordMatch) {
+          const n = parseInt(ordMatch[1], 10);
+          const ordWord = t1IntToOrdinal(n);
+          if (ordWord) add(ordWord);
+          addIntForms(n);
+        }
+
+        // 6) 슬래시 비율 (24/7)
+        const slashMatch = raw.match(/^(\d+)\/(\d+)$/);
+        if (slashMatch) {
+          const a = t1IntToWords(parseInt(slashMatch[1], 10));
+          const b = t1IntToWords(parseInt(slashMatch[2], 10));
+          if (a && b) add(`${a} ${b}`);
+        }
+
+        // 7) 소수 (3.5)
+        const decMatch = raw.match(/^(\d+)\.(\d+)$/);
+        if (decMatch) {
+          const a = t1IntToWords(parseInt(decMatch[1], 10));
+          const b = decMatch[2].split('').map(d => T1_ONES_WORDS[Number(d)]).join(' ');
+          if (a && b) add(`${a} point ${b}`);
+        }
+
+        // 8) 순수 정수 / 콤마 숫자 (5, 15, 408, 1,500, 2026 등)
+        if (/^\d{1,3}(?:,\d{3})*$|^\d+$/.test(raw)) {
+          const n = parseInt(raw.replace(/,/g, ''), 10);
+          addIntForms(n);
+          if (n >= 0 && n <= 24) add(`${n}:00`);
+        }
+
+        // 9) 기호·하이픈 결합어(&, twenty-five, 5-minute 등)
+        if (raw === '&') add('and');
+        if (raw.includes('-')) {
+          const parts = raw.split('-').filter(Boolean);
+          if (parts.length === 2) {
+            const left = /^\d+$/.test(parts[0]) ? t1IntToWords(parseInt(parts[0], 10)) : normT1Word(parts[0]);
+            const right = /^\d+$/.test(parts[1]) ? t1IntToWords(parseInt(parts[1], 10)) : normT1Word(parts[1]);
+            if (left && right) {
+              add(`${left} ${right}`);
+              add(`${left}${right}`);
+            }
+          }
+        }
+
+        // 10) 약어·축약형·영/미 철자 변형 사전
+        if (norm && T1_EQUIV_WORD_MAP[norm]) {
+          T1_EQUIV_WORD_MAP[norm].forEach(add);
+        }
+      }
+
+      if (T1_SPOKEN_VARIANTS_CACHE.size >= 800) T1_SPOKEN_VARIANTS_CACHE.clear();
+      T1_SPOKEN_VARIANTS_CACHE.set(raw, out);
+      return out;
+    }
+
     function areT1WordsEquivalent(a, b) {
-      const na = normT1Word(a);
-      const nb = normT1Word(b);
-      if (!na || !nb) return false;
-      if (na === nb) return true;
-      const ma = T1_EQUIV_WORD_MAP[na] || na;
-      const mb = T1_EQUIV_WORD_MAP[nb] || nb;
-      return ma === mb;
+      const ca = cleanT1RawToken(a);
+      const cb = cleanT1RawToken(b);
+      if (!ca || !cb) return false;
+      if (ca === cb) return true;
+      const va = getT1SpokenVariantsForToken(ca);
+      const vb = getT1SpokenVariantsForToken(cb);
+      for (const x of va) {
+        if (vb.has(x)) return true;
+      }
+      return false;
+    }
+
+    function getT1SegmentSpokenForms(tokenArr) {
+      const cleaned = (Array.isArray(tokenArr) ? tokenArr : []).map(cleanT1RawToken).filter(Boolean);
+      const forms = new Set();
+      if (cleaned.length === 0 || cleaned.length > 7) return forms;
+
+      let acc = [''];
+      for (const tok of cleaned) {
+        const variants = Array.from(getT1SpokenVariantsForToken(tok)).slice(0, 10);
+        if (variants.length === 0) continue;
+        const nextAcc = [];
+        for (const prefix of acc) {
+          for (const v of variants) {
+            nextAcc.push(prefix ? `${prefix} ${v}` : v);
+            if (nextAcc.length >= 64) break;
+          }
+          if (nextAcc.length >= 64) break;
+        }
+        acc = nextAcc;
+      }
+
+      acc.forEach(str => {
+        const normPhrase = str.replace(/\s+/g, ' ').trim();
+        if (!normPhrase) return;
+        forms.add(normPhrase);
+        // 복합어 붙여쓰기/띄어쓰기 동등 처리 ("check in" <-> "checkin", "o clock" <-> "oclock", "per cent" <-> "percent")
+        if (normPhrase.includes(' ') && !normPhrase.includes(':')) {
+          forms.add(normPhrase.replace(/\s+/g, ''));
+        }
+        if (normPhrase.includes(' and ')) {
+          forms.add(normPhrase.replace(/\s+and\s+/g, ' '));
+        }
+      });
+      return forms;
+    }
+
+    function areT1TokenSegmentsEquivalent(refArr, spokenArr) {
+      if (!Array.isArray(refArr) || !Array.isArray(spokenArr) || refArr.length === 0 || spokenArr.length === 0) return false;
+      if (refArr.length > 7 || spokenArr.length > 7) return false;
+      const rf = getT1SegmentSpokenForms(refArr);
+      const sf = getT1SegmentSpokenForms(spokenArr);
+      for (const x of rf) {
+        if (sf.has(x)) return true;
+      }
+      return false;
     }
 
     function getPart1ReferenceWordsForAlign(qIdx) {
@@ -38443,8 +38850,8 @@ ${callBlocks}
           .replace(/[↗↘\/]/g, ' ')
           .replace(/[-—–]/g, ' ')
           .split(/\s+/)
-          .map(w => w.replace(/^[^a-zA-Z0-9']+|[^a-zA-Z0-9']+$/g, ''))
-          .filter(w => normT1Word(w).length > 0);
+          .map(w => w.replace(/^[^a-zA-Z0-9'$€£&]+|[^a-zA-Z0-9'%]+$/g, ''))
+          .filter(w => cleanT1RawToken(w).length > 0);
       } catch (e) {
         return [];
       }
@@ -38452,13 +38859,13 @@ ${callBlocks}
 
     function buildTranscribeTimelineIssueMap(tokens, rec, partNum, qIdx) {
       const byWordIdx = Object.create(null);
-      const wordTokens = (Array.isArray(tokens) ? tokens : []).filter(t => t && t.type === 'word' && normT1Word(t.text).length > 0);
+      const wordTokens = (Array.isArray(tokens) ? tokens : []).filter(t => t && t.type === 'word' && cleanT1RawToken(t.text).length > 0);
       if (wordTokens.length === 0) return { byWordIdx, issueCount: 0, hasAiDiag: false };
 
       const aiRes = (rec && rec.aiGrammarResult && typeof rec.aiGrammarResult === 'object') ? rec.aiGrammarResult : null;
       const hasAiDiag = Boolean(aiRes && (aiRes.isAudioNative || Array.isArray(aiRes.pronunciationIssues) || Array.isArray(aiRes.errors)));
 
-      // 1순위: Part 1 지문 원문 LCS 시퀀스 대조 (녹음 직후 즉시 오독·발음 불일치 단어 포착)
+      // 1순위: Part 1 지문 원문 LCS 시퀀스 대조 (녹음 직후 즉시 오독·발음 불일치 단어 포착 + 숫자·시각·금액·서수·약어 구어 동등 처리)
       if (partNum === 1) {
         const refWords = getPart1ReferenceWordsForAlign(qIdx);
         const m = refWords.length;
@@ -38507,18 +38914,56 @@ ${callBlocks}
             for (let r = prevRefIdx + 1; r < nextRefIdx; r++) {
               if (r >= 0 && r < m) skippedRefs.push(refWords[r]);
             }
+            const spokenSegTexts = wordTokens.slice(segStart, segEnd).map(t => t.text);
 
-            // 바로 직전/직후 단어가 축약형 매칭으로 분리된 보조어면 스킵
+            // A) 바로 직전/직후 단어가 축약형/복합어/숫자·시각 구어 변환으로 전체 구간이 동등하면 스킵
             const skippedCleanJoined = skippedRefs.map(normT1Word).join('');
-            const spokenCleanJoined = wordTokens.slice(segStart, segEnd).map(t => normT1Word(t.text)).join('');
+            const spokenCleanJoined = spokenSegTexts.map(normT1Word).join('');
             if (skippedCleanJoined && skippedCleanJoined === spokenCleanJoined) continue;
+            if (areT1TokenSegmentsEquivalent(skippedRefs, spokenSegTexts)) continue;
+
+            // B) 직전 매칭 토큰 1개를 포함한 창에서 동등하면 스킵 (예: 원문 "5:00" <-> 발화 "five"+"o'clock", "it's" <-> "it"+"is")
+            if (segStart > 0 && prevRefIdx >= 0 && prevRefIdx < nextRefIdx) {
+              const leftRefWindow = refWords.slice(prevRefIdx, nextRefIdx);
+              const leftSpokenWindow = wordTokens.slice(segStart - 1, segEnd).map(t => t.text);
+              if (areT1TokenSegmentsEquivalent(leftRefWindow, leftSpokenWindow)) continue;
+            }
+
+            // C) 직후 매칭 토큰 1개를 포함한 창에서 동등하면 스킵 (예: 원문 "50%" <-> 발화 "fifty"+"percent")
+            if (segEnd < n && nextRefIdx < m && prevRefIdx + 1 <= nextRefIdx) {
+              const rightRefWindow = refWords.slice(prevRefIdx + 1, nextRefIdx + 1);
+              const rightSpokenWindow = wordTokens.slice(segStart, segEnd + 1).map(t => t.text);
+              if (areT1TokenSegmentsEquivalent(rightRefWindow, rightSpokenWindow)) continue;
+            }
+
+            // D) 불일치 구간 내부에 숫자·시각 등 부분 구어 일치가 섞여 있으면 해당 단어만 안전 처리 (인접 오독 단어는 정확히 유지)
+            const safeSpokenOffsets = new Set();
+            if (skippedRefs.length > 0 && spokenSegTexts.length > 0) {
+              for (let sPos = 0; sPos < spokenSegTexts.length; sPos++) {
+                if (safeSpokenOffsets.has(sPos)) continue;
+                let foundSub = false;
+                for (let sLen = Math.min(4, spokenSegTexts.length - sPos); sLen >= 1 && !foundSub; sLen--) {
+                  const subSpoken = spokenSegTexts.slice(sPos, sPos + sLen);
+                  for (let rPos = 0; rPos < skippedRefs.length && !foundSub; rPos++) {
+                    for (let rLen = Math.min(4, skippedRefs.length - rPos); rLen >= 1 && !foundSub; rLen--) {
+                      const subRef = skippedRefs.slice(rPos, rPos + rLen);
+                      if (areT1TokenSegmentsEquivalent(subRef, subSpoken)) {
+                        for (let off = sPos; off < sPos + sLen; off++) safeSpokenOffsets.add(off);
+                        foundSub = true;
+                      }
+                    }
+                  }
+                }
+              }
+            }
 
             for (let s = segStart; s < segEnd; s++) {
+              const offsetInSeg = s - segStart;
+              if (safeSpokenOffsets.has(offsetInSeg)) continue;
               const tok = wordTokens[s];
               const cleanSpoken = normT1Word(tok.text);
               if (tok.isFiller) continue;
               if (contractionParts.has(cleanSpoken) && skippedRefs.length === 0) continue;
-              const offsetInSeg = s - segStart;
               const pairedRef = skippedRefs.length > 0
                 ? (skippedRefs[Math.min(offsetInSeg, skippedRefs.length - 1)] || skippedRefs.join(' '))
                 : '';
