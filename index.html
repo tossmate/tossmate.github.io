@@ -8193,15 +8193,28 @@ Return ONLY valid JSON:
             || voices.find(v => /^en/i.test(v.lang));
           if (preferredVoice) utt.voice = preferredVoice;
           let finished = false;
+          let uttStarted = false;
+          let startGuardTimer = null;
           const done = () => {
             if (finished) return;
             finished = true;
             clearTimeout(guardTimer);
+            if (startGuardTimer) { clearTimeout(startGuardTimer); startGuardTimer = null; }
             if (window.__activeWebSpeechUtt === utt) window.__activeWebSpeechUtt = null;
             if (myRunId === currentTtsRunId) onDone();
           };
-          const guardTimer = setTimeout(done, Math.max(3500, chunkText.length * 95));
-          activeTtsWatchdogCleanups.push(() => clearTimeout(guardTimer));
+          const guardTimer = setTimeout(done, Math.max(3200, chunkText.length * 85));
+          // Safari에서 비동기 WebSpeech가 조용히 차단된 경우 12초 침묵 없이 1.5초 만에 다음 단계로 안전 진행
+          startGuardTimer = setTimeout(() => {
+            if (!finished && !uttStarted && !synth.speaking && !synth.pending) {
+              done();
+            }
+          }, 1500);
+          activeTtsWatchdogCleanups.push(() => {
+            clearTimeout(guardTimer);
+            if (startGuardTimer) { clearTimeout(startGuardTimer); startGuardTimer = null; }
+          });
+          utt.onstart = () => { uttStarted = true; };
           utt.onend = done;
           utt.onerror = done;
           synth.speak(utt);
@@ -9064,9 +9077,29 @@ Return ONLY valid JSON:
       }
     }
 
-    // 긴 문장을 자연스러운 호흡 단위로 분할 (Google Neural Stream 용)
-    function splitTextIntoChunks(text, maxLen = 175) {
-      const sentences = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
+    // 긴 문장을 자연스러운 호흡 단위로 분할 (Google Neural Stream 200자 한도 내 최대 190자 단일 스트림 유지)
+    function splitTextIntoChunks(text, maxLen = 190) {
+      const rawSentences = text.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [text];
+      const sentences = [];
+      for (const raw of rawSentences) {
+        const trimmed = raw.trim();
+        if (!trimmed) continue;
+        if (trimmed.length <= maxLen) {
+          sentences.push(trimmed);
+        } else {
+          // 단일 문장이 190자를 넘을 때만 쉼표/공백 기준으로 안전 분할
+          let rem = trimmed;
+          while (rem.length > maxLen) {
+            let cut = rem.lastIndexOf(',', maxLen);
+            if (cut < Math.floor(maxLen * 0.45)) cut = rem.lastIndexOf(' ', maxLen);
+            if (cut <= 0) cut = maxLen;
+            else if (rem[cut] === ',') cut += 1;
+            sentences.push(rem.slice(0, cut).trim());
+            rem = rem.slice(cut).trim();
+          }
+          if (rem) sentences.push(rem);
+        }
+      }
       const chunks = [];
       let current = "";
       for (const s of sentences) {
@@ -9098,7 +9131,7 @@ Return ONLY valid JSON:
 
     function buildPrebufferedAudioEntry(cleanText) {
       if (prebufferedAudioCache.has(cleanText)) return prebufferedAudioCache.get(cleanText);
-      const chunks = splitTextIntoChunks(cleanText, 165);
+      const chunks = splitTextIntoChunks(cleanText, 190);
       const serverIdx = workingFreeTtsServerIdx;
       const items = chunks.map((chunk) => {
         const urls = getFreeStreamUrlsForChunk(chunk);
@@ -9296,7 +9329,7 @@ Return ONLY valid JSON:
         }
       };
 
-      const chunks = splitTextIntoChunks(cleanText, 165);
+      const chunks = splitTextIntoChunks(cleanText, 190);
       const cachedItems = prebufferedAudioCache.get(cleanText) || null;
       let chunkIdx = 0;
 
@@ -9356,13 +9389,13 @@ Return ONLY valid JSON:
           currentTtsAudio = audio;
           audio.playbackRate = 0.97;
 
-          // 단일 시도 상태 머신 + Safari 멈춤(stalled/AbortError/onended 누락) 완전 방어 워치독
+          // 단일 시도 상태 머신 + Safari 멈춤/onended 누락 고속 감지 워치독 (0.2~0.65초 즉각 전환)
           let attemptSettled = false;
           let hasStartedPlaying = false;
           let lastAudioTime = -1;
           let lastProgressAt = Date.now();
           const attemptStartedAt = Date.now();
-          const maxChunkPlayMs = Math.max(12000, chunkText.length * 145);
+          const maxChunkPlayMs = Math.max(9500, chunkText.length * 125);
 
           let startWatchdogId = null;
           let progressWatchId = null;
@@ -9374,9 +9407,9 @@ Return ONLY valid JSON:
 
           const advanceToNextChunkSafe = () => {
             if (myRunId !== currentTtsRunId) return;
-            // Safari에서 onended 콜백 내부에서 즉시 동일 Audio의 src를 교체하면 AbortError/멈춤이 생기므로 80ms 틱 양보 후 다음 청크 재생
+            // Safari에서 onended 콜백 내부에서 즉시 동일 Audio의 src를 교체하면 AbortError가 생기므로 40ms만 짧게 양보 후 다음 청크 재생
             if (useSafariShared) {
-              scheduleTtsTimer(playNextChunk, 80, myRunId);
+              scheduleTtsTimer(playNextChunk, 40, myRunId);
             } else {
               playNextChunk();
             }
@@ -9396,7 +9429,7 @@ Return ONLY valid JSON:
               workingFreeTtsServerIdx = serverIdx;
               if (startWatchdogId) { clearTimeout(startWatchdogId); startWatchdogId = null; }
             }
-            if (audio.currentTime !== lastAudioTime) {
+            if (Math.abs(audio.currentTime - lastAudioTime) > 0.005) {
               lastAudioTime = audio.currentTime;
               lastProgressAt = Date.now();
             }
@@ -9424,9 +9457,10 @@ Return ONLY valid JSON:
               return;
             }
 
-            // Safari에서 AbortError 또는 오디오 라우트 전환 중 일시 실패 시 260ms 뒤 같은 서버 1회 재시도 -> 안 되면 다음 서버/WebSpeech 폴백
-            if (useSafariShared && orderPos === 0 && !routeRetryDone) {
-              scheduleTtsTimer(() => tryServerAttempt(0, true), 260, myRunId);
+            // Safari에서 AbortError/NotAllowedError 같은 즉각 라우트 전환 오류만 150ms 뒤 1회 재시도 (타임아웃/서버오류는 기다리지 않고 바로 다음 서버로!)
+            const isQuickRouteAbort = Boolean(err && (err.name === 'AbortError' || err.name === 'NotAllowedError'));
+            if (useSafariShared && orderPos === 0 && !routeRetryDone && isQuickRouteAbort) {
+              scheduleTtsTimer(() => tryServerAttempt(0, true), 150, myRunId);
               return;
             }
 
@@ -9436,21 +9470,44 @@ Return ONLY valid JSON:
             tryServerAttempt(orderPos + 1, routeRetryDone);
           };
 
-          // 워치독 1: 4.5초 안에 재생이 시작되지 않으면 다음 TTS 서버 -> Web Speech API 폴백으로 자동 전환 (Safari 무응답 멈춤 원천 차단)
+          // 워치독 1: 2.2초 안에 서버 응답이 전혀 없으면(readyState===0) 즉시 다음 서버로, 로딩 중이면 최대 3.4초까지만 대기 후 전환
           startWatchdogId = setTimeout(() => {
-            if (!attemptSettled && !hasStartedPlaying && myRunId === currentTtsRunId) {
+            if (attemptSettled || hasStartedPlaying || myRunId !== currentTtsRunId) return;
+            if (audio.readyState === 0) {
               failAttempt(new Error('TTS_START_TIMEOUT'));
+            } else {
+              startWatchdogId = setTimeout(() => {
+                if (!attemptSettled && !hasStartedPlaying && myRunId === currentTtsRunId) {
+                  failAttempt(new Error('TTS_START_TIMEOUT'));
+                }
+              }, 1200);
             }
-          }, 4500);
+          }, 2200);
 
-          // 워치독 2: 재생 시작 후 Safari에서 onended가 누락되거나 4.5초 이상 시간이 멈춰있으면 안전하게 다음 청크로 진행
+          // 워치독 2 (200ms 고속 점검): Safari에서 translate_tts 스트림 onended 누락 시 duration 도달(0.2초)·다운로드 완료(NETWORK_IDLE 0.45~0.7초) 즉시 감지해 긴 침묵 텀 제거
           progressWatchId = setInterval(() => {
             if (attemptSettled || myRunId !== currentTtsRunId) {
               clearWatchdogs();
               return;
             }
+            if (!hasStartedPlaying) return;
             const nowMs = Date.now();
-            if (hasStartedPlaying && (audio.ended || (nowMs - lastProgressAt) >= 4500 || (nowMs - attemptStartedAt) >= maxChunkPlayMs)) {
+            const stalledMs = nowMs - lastProgressAt;
+            const dur = audio.duration;
+            const reachedDuration = Number.isFinite(dur) && dur > 0.25 && audio.currentTime >= (dur - 0.12);
+            const pausedAtEnd = audio.paused && audio.currentTime > 0.2 && stalledMs >= 300;
+
+            let bufEnd = 0;
+            try {
+              if (audio.buffered && audio.buffered.length > 0) {
+                bufEnd = audio.buffered.end(audio.buffered.length - 1);
+              }
+            } catch (e) {}
+            const isDownloadDone = audio.networkState === 1; // HTMLMediaElement.NETWORK_IDLE (MP3 수신 완료)
+            const atBufferedEnd = bufEnd > 0.2 && audio.currentTime >= (bufEnd - 0.15);
+            const finishedIdleStream = isDownloadDone && ((atBufferedEnd && stalledMs >= 450) || stalledMs >= 700);
+
+            if (audio.ended || reachedDuration || pausedAtEnd || finishedIdleStream || stalledMs >= 2400 || (nowMs - attemptStartedAt) >= maxChunkPlayMs) {
               attemptSettled = true;
               clearWatchdogs();
               detachAudioHandlers(audio);
@@ -9458,7 +9515,7 @@ Return ONLY valid JSON:
               if (currentTtsAudio === audio) currentTtsAudio = null;
               advanceToNextChunkSafe();
             }
-          }, 1000);
+          }, 200);
 
           audio.onerror = () => failAttempt(null);
 
@@ -9512,11 +9569,15 @@ Return ONLY valid JSON:
 
     function playBeep(freq = 880, duration = 350) {
       try {
-        if (!sharedBeepAudioCtx || sharedBeepAudioCtx.state === 'closed') {
+        // Safari에서 getUserMedia 직후 audioContext가 이미 running이면 동일 컨텍스트를 우선 사용해 오디오 라우트 끊김 방지
+        let ctx = (typeof audioContext !== 'undefined' && audioContext && audioContext.state === 'running')
+          ? audioContext
+          : sharedBeepAudioCtx;
+        if (!ctx || ctx.state === 'closed') {
           sharedBeepAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          ctx = sharedBeepAudioCtx;
         }
-        const ctx = sharedBeepAudioCtx;
-        if (ctx.state === 'suspended') {
+        if (ctx.state !== 'running') {
           ctx.resume().catch(() => {});
         }
         const osc = ctx.createOscillator();
@@ -18779,7 +18840,7 @@ Return ONLY valid JSON:
         scheduleTtsTimer(() => {
           if (engineState !== 'listening') return;
           proceedToQuestionReading(questionText);
-        }, 400, currentTtsRunId);
+        }, 250, currentTtsRunId);
       });
     }
     // 질문 낭독 -> "Begin preparing now." -> 삐- -> 준비 시간(Part 3·4: 3초 / Part 5: 45초) -> "Begin speaking now." -> 삐- -> 녹음
@@ -18859,13 +18920,6 @@ Return ONLY valid JSON:
       const liveDisplayAtStart = document.getElementById('liveTranscriptDisplay');
       const liveWordsAtStart = document.getElementById('liveLiveWords');
       if (liveWordsAtStart) liveWordsAtStart.innerText = "0";
-      if (liveDisplayAtStart) {
-        if (useLive1Stt) {
-          liveDisplayAtStart.innerHTML = `<span class="text-cyan-200/90 italic">Live 1 실시간 영어 음성인식 연결 중... 영어로 말씀하시면 이곳에 바로 타이핑됩니다.</span>`;
-        } else if (!shouldUseAiAudioSttMode()) {
-          liveDisplayAtStart.innerHTML = `<span class="text-slate-400/80 italic">영어로 말씀하시면 이곳에 실시간으로 타이핑됩니다...</span>`;
-        }
-      }
 
       const qMeta = TOS_EXAM_STRUCTURE[currentPart].questions[currentQuestionIndex];
       timeLeft = qMeta ? qMeta.respSec : 45;
@@ -18879,29 +18933,55 @@ Return ONLY valid JSON:
       const btn = document.getElementById('btnStartPhase');
 
       if (timerEl) timerEl.innerText = formatTime(timeLeft);
-      if (typeLabel) typeLabel.innerText = "답변 녹음 진행 중";
-      if (phaseDot) phaseDot.className = "w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping";
-      if (phaseLabel) phaseLabel.innerText = "답변 녹음 중 (RECORDING)";
+      if (typeLabel) typeLabel.innerText = "마이크 준비 중";
+      if (phaseDot) phaseDot.className = "w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse";
+      if (phaseLabel) phaseLabel.innerText = "마이크 준비 중... (곧 삐- 후 시작)";
 
       if (btnIcon) btnIcon.className = "fa-solid fa-stop";
       if (btnText) btnText.innerText = "답변 완료 (녹음 종료)";
       if (btn) btn.className = "w-full sm:w-auto px-7 py-4 rounded-2xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-extrabold text-base shadow-xl shadow-rose-600/30 transition transform active:scale-95 flex items-center justify-center space-x-2";
 
-      // 삐- 소리(280ms) 재생
-      playBeep(920, 280);
-
-      // 안드로이드 크롬에서 Live 1이 OFF일 때만 기존 브라우저 SpeechRecognition에 마이크 양보;
-      // Live 1이 ON이면 단일 getUserMedia 스트림을 MediaRecorder + Live 1이 공유하므로 마이크 충돌 없이 원음 녹음 + 실시간 타이핑 동시 지원!
-      if (!useLive1Stt && isAndroidChromeBrowser() && !shouldUseAiAudioSttMode()) {
+      // 1단계: Safari 오디오 라우트 전환(getUserMedia + AudioContext)을 삐- 신호와 녹음 시작 전에 먼저 끝내
+      // 하드웨어 준비 지연 및 삐- 소리 구간이 Transcribe 1의 '첫 발화 반응 속도'에 산정되지 않도록 차단
+      const useAndroidBrowserSttOnly = !useLive1Stt && isAndroidChromeBrowser() && !shouldUseAiAudioSttMode();
+      if (useAndroidBrowserSttOnly) {
         const curRec = getQuestionResponseRecord(currentPart, currentQuestionIndex);
         curRec.audioBlob = null;
         curRec.audioUrl = "";
         drawSttReactiveVisualizer();
       } else {
-        await initAudioRecording();
+        await initAudioRecording({ deferStart: true });
         if (myStartToken !== responseSessionToken || engineState !== 'recording') {
           stopAudioRecording();
           return;
+        }
+      }
+
+      // 2단계: 마이크가 완전히 열린 상태에서 선명한 삐- 소리(260ms) 재생 후 종료 시점(0.00초)에 딱 맞춰 녹음·타이머 시작
+      playBeep(920, 260);
+      await new Promise((resolve) => setTimeout(resolve, 270));
+      if (myStartToken !== responseSessionToken || engineState !== 'recording') {
+        stopAudioRecording();
+        return;
+      }
+
+      // 3단계: 삐- 종료 직후(0.00초) MediaRecorder 시작 + 즉시 발화 안내 표시 (연결 대기 문구로 인한 망설임 원천 차단)
+      if (!useAndroidBrowserSttOnly && mediaRecorder && mediaRecorder.state === 'inactive') {
+        try {
+          mediaRecorder.start(250);
+        } catch (startErr) {
+          try { mediaRecorder.start(); } catch (e) {}
+        }
+      }
+
+      if (typeLabel) typeLabel.innerText = "답변 녹음 진행 중";
+      if (phaseDot) phaseDot.className = "w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping";
+      if (phaseLabel) phaseLabel.innerText = "지금 말씀하세요! (RECORDING)";
+      if (liveDisplayAtStart) {
+        if (useLive1Stt) {
+          liveDisplayAtStart.innerHTML = `<span class="text-emerald-200/95 font-medium">지금 바로 영어로 말씀하세요! (첫 단어부터 자동 녹음 · 실시간 자막이 이어집니다)</span>`;
+        } else if (!shouldUseAiAudioSttMode()) {
+          liveDisplayAtStart.innerHTML = `<span class="text-slate-300/90 italic">지금 바로 영어로 말씀하시면 이곳에 실시간으로 타이핑됩니다...</span>`;
         }
       }
 
@@ -19418,7 +19498,8 @@ Return ONLY valid JSON:
     /* =====================================================================
        5. AUDIO RECORDING & VISUALIZER ENGINE
        ===================================================================== */
-    async function initAudioRecording() {
+    async function initAudioRecording(options = {}) {
+      const deferStart = Boolean(options && options.deferStart);
       try {
         recordedChunks = [];
         audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -19527,11 +19608,14 @@ Return ONLY valid JSON:
             resolveFn({ blob, mimeType: activeMime, ext: activeExt });
           }
         };
-        // 250ms 단위 청크 저장으로 시작·종료 구간 음성 유실 최소화
-        try {
-          mediaRecorder.start(250);
-        } catch (startErr) {
-          mediaRecorder.start();
+        // deferStart가 true이면 삐- 신호 종료 직후 startResponsePhase()가 0.00초에 맞춰 start(250)를 호출
+        if (!deferStart) {
+          // 250ms 단위 청크 저장으로 시작·종료 구간 음성 유실 최소화
+          try {
+            mediaRecorder.start(250);
+          } catch (startErr) {
+            mediaRecorder.start();
+          }
         }
         return true;
       } catch (err) {
@@ -39450,7 +39534,7 @@ ${callBlocks}
 
         ${transcribe1SilenceMapCollapsed ? '' : `
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
-            <div class="p-2 rounded-lg bg-slate-950 border border-slate-800">
+            <div class="p-2 rounded-lg bg-slate-950 border border-slate-800" title="삐- 시작 신호 종료 후 녹음 시작(0.00초)부터 첫 영어 단어가 발화된 시간">
               <span class="text-slate-400 block text-[10px]">첫 발화 반응 속도</span>
               <span class="font-mono font-extrabold ${startColor}">${s.firstWordSec !== null ? `${s.firstWordSec.toFixed(2)}초 만에 시작` : '측정 불가'}</span>
             </div>
@@ -39746,8 +39830,8 @@ ${callBlocks}
 
       const badge = document.getElementById('sttStatusBadge');
       if (badge) {
-        badge.innerText = 'Live 1 실시간 연결 중...';
-        badge.className = 'px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-200 text-[11px] font-semibold';
+        badge.innerText = '녹음 중 · 실시간 자막 준비';
+        badge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 text-[11px] font-semibold';
       }
 
       // 1) WebSocket 핸드셰이크 동안 첫 음절이 사라지지 않도록 즉시 PCM 캡처 가동
@@ -39804,7 +39888,7 @@ ${callBlocks}
             try { ws.close(); } catch (e) {}
             tryAttempt(idx + 1);
           }
-        }, 3800);
+        }, 2600);
 
         ws.onopen = () => {
           if (mySeq !== transcribeLiveRuntime.seq) {
